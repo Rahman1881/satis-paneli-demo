@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5YVgiLDC/XrEzYIpiR0VN7QmC0Z1pDYrZNexzjXRFlY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PHpj0jY01iiJUq3PlwTOcjn9I/7V9wTwx83AT01/YJw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -595,7 +595,9 @@ function payInfo(raw) {
 function load(P) {
   BASE = Date.parse(P.meta.base + 'T00:00:00Z');
   BRANDS = P.meta.brands || BRANDS0;
-  const D = { meta: P.meta, ver: (DB?.ver || 0) + 1 };
+  // iadeDus: iade satırları gerçek iade faturalarıdır (Logo); net satıştan düşülür. Eski raporda (Excel) iade satırları
+  // ciroya eklenmiş satırlardı; orada yalnız ayrılır, ikinci kez düşülmez.
+  const D = { meta: P.meta, ver: (DB?.ver || 0) + 1, iadeDus: P.meta?.iadeDus === true };
   D.depo = P.depo.map(nice);
   D.fam = P.fam.map(nice);
   D.prod = P.prod.map(([code, name]) => ({ code: String(code), name: String(name).trim() }));
@@ -654,7 +656,7 @@ function periodText() { return S.from === S.to ? fd(S.from) : `${fd(S.from).repl
 // ───────────── Hesap ─────────────
 function A0() { return { s: 0, q: 0, l: 0, o: new Set(), rt: 0, rq: 0, rl: 0, pq: 0, pl: 0, pd: 0, pv: 0, dn: 0, lt: 0, ln: 0 }; }
 function add(a, r) {
-  if (r.k === 2) { a.rt += V(r); a.rq += r.q; a.rl++; return; }
+  if (r.k === 2) { a.rt += V(r); a.rq += r.q; a.rl++; if (DB.iadeDus) a.s -= V(r); return; }
   if (r.k === 1) { a.pq += r.q; a.pl++; } else { a.s += V(r); a.q += r.q; a.l++; a.o.add(r.ord); }
   if (r.ok) { a.dn++; if (r.dd >= r.sd) { a.lt += r.dd - r.sd; a.ln++; } } else { a.pd++; a.pv += V(r); }
 }
@@ -1190,7 +1192,7 @@ function pIade() {
   const fee = I2.filter((r) => isFee(r.pr)), bp = list(by(I2.filter((r) => !isFee(r.pr)), (r) => r.pr), (a) => a.rq), bse = list(by(I2.filter((r) => r.se >= 0), (r) => r.se), (a) => a.rt);
   const ms = monthly(R);
   return `
-  <div class="pnote">${icon('bilgi')}<span>Ödeme şeklinde “İADE” geçen satırlar iade sayıldı ve net satıştan düşüldü. Excel'de bu satırlar ciroya dahildi.${fee.length ? ` “Fiyat farkı” iadeleri (${nf0.format(fee.length)} satır, ${tlc(sumV(fee))}) tutara dahil, ürün sıralamasına katılmadı.` : ''}</span></div>
+  <div class="pnote">${icon('bilgi')}<span>${DB.iadeDus ? 'İade faturaları net satıştan düşüldü; aşağıda ayrı gösterilir.' : 'Ödeme şeklinde “İADE” geçen satırlar iade sayıldı ve net satıştan düşüldü. Excel\'de bu satırlar ciroya dahildi.'}${fee.length ? ` “Fiyat farkı” iadeleri (${nf0.format(fee.length)} satır, ${tlc(sumV(fee))}) tutara dahil, ürün sıralamasına katılmadı.` : ''}</span></div>
   <div class="grid g-kpi">
     ${kpi('iade', 'İade tutarı', tlc(T.rt), vatLbl(), { tone: 'warn' })}
     ${kpi('liste', 'İade kalemi', nf0.format(T.rl), `${nf0.format(T.rq)} adet ürün`)}
@@ -1269,7 +1271,7 @@ function quality() {
     ${ck(!ns.length, 'Satıcı boş', 'Satış ekibi tablolarında görünmez, toplamlara katılır.', ns.length)}
     ${ck(!bad.length, 'Teslim tarihi satış tarihinden önce', 'Teslim süresi hesabına katılmadı.', bad.length)}
     ${ck(true, '0 TL satırlar promosyon sayıldı', 'Satışa ve sipariş sayısına katılmadı; Promosyonlar sayfasında ayrı gösterilir.', pr.length)}
-    ${ck(true, 'Ödeme şeklinde “İADE” geçen satırlar iade sayıldı', 'Net satıştan düşüldü; İadeler sayfasında ayrı gösterilir.', ia.length)}
+    ${ck(true, DB.iadeDus ? 'İade faturaları iade sayıldı' : 'Ödeme şeklinde “İADE” geçen satırlar iade sayıldı', 'Net satıştan düşüldü; İadeler sayfasında ayrı gösterilir.', ia.length)}
     ${ck(true, 'Teslim durumu yazımı', 'Logo “Teslim Edidi” yazıyor. Excel formülleri bu yazıma bağlıydı; panel iki yazımı da tanır, Logo düzeltse de rapor bozulmaz.', null)}
   </div>`;
 }
