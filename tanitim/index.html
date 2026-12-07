@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W3neRhHiyo08X+G/Kr7+RHspZqp3pUpPgRxi9xs4nj4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZhDuVuAocMNdx+2KfOLjr2bufW+qXdoKwknVYUWKU4I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -51,8 +51,8 @@ body.locked .app { visibility: hidden; }
 /* ───── Kenar menüsü: dar durur, fare gelince açılır (RotaNet paneliyle aynı) ───── */
 .rail { position: sticky; top: 0; height: 100vh; z-index: 30; }
 .panel { position: absolute; inset: 0 auto 0 0; width: 72px; background: var(--side); color: var(--side-fg); overflow: hidden; transition: width .15s ease-out, box-shadow .15s; display: flex; flex-direction: column; }
-.rail.peek .panel { width: 264px; box-shadow: 0 0 44px rgba(4,12,22,.35); }
-.panel > * { width: 264px; flex: none; }
+.rail.peek .panel { width: 280px; box-shadow: 0 0 44px rgba(4,12,22,.35); }
+.panel > * { width: 280px; flex: none; }
 .bt, .ct, .gl, .chev, .sf-t { transition: opacity .12s; white-space: nowrap; }
 .rail:not(.peek) .bt, .rail:not(.peek) .ct, .rail:not(.peek) .gl, .rail:not(.peek) .chev, .rail:not(.peek) .sf-t { opacity: 0; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 22px 18px 18px; color: #fff; }
@@ -93,6 +93,8 @@ body.locked .app { visibility: hidden; }
 .soon-h { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .soon-h .sic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--muted); color: var(--muted-fg); flex: none; }
 .soon-h h2 { margin: 0; font-size: 18px; }
+.card.yek { box-shadow: none; background: transparent; border-style: dashed; }
+.yek-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
 .stkpill { display: inline-block; min-width: 54px; text-align: center; }
 .side-foot { border-top: 1px solid var(--side-border); padding: 14px 20px; display: flex; gap: 12px; align-items: center; font-size: 12px; }
 .side-foot .av { background: #1e9bd7; }
@@ -578,53 +580,73 @@ const I = {
   fabrika: '<path d="M2 20h20M4 20V9l5 3V9l5 3V9l5 3v8"/><path d="M19 4v5"/>',
   belge: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   cuzdan: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/>',
+  yuzde: '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  telefon: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  sirket: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/>',
+  kiyas: '<path d="M12 3v18"/><path d="M6 8l-4 4 4 4M18 8l4 4-4 4"/>',
 };
 const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k] || ''}</svg>`;
 
 // ───────────── Menü: ana başlıklar ve alt sayfalar ─────────────
 // Sayfa: [anahtar, ad, ikon, açıklama, yakında]. Yakında olanlar menüde etiketle görünür; sayfası ne olacağını ve ne gerektiğini anlatır (YAKINDA).
 const NAV = [
-  { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
-  { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_gecmis', 'Geçen yıl kıyası', 'trend', 'Aynı dönemin geçen yılla karşılaştırması', 1]] },
-  { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['y_teklif', 'Teklifler', 'fatura', 'Müşteriye teklif hazırlama ve satışa dönüşünü izleme', 1]] },
-  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_sevk', 'Sevkiyat planı', 'takvim', 'Ertesi günün teslimatlarını planlama ve teslim formu', 1], ['y_arac', 'Araç takibi', 'pin', 'Teslimat araçlarının konumu ve rotası', 1], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
+  { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['y_gecmis', 'Dönem kıyası', 'trend', 'Geçen yılla, ayların ilk günleriyle ve en yüksek günlerle karşılaştırma', 1], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
+  { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
+  { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['y_kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana karşılaştırma', 1], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['y_teklif', 'Teklifler', 'fatura', 'Müşteriye teklif hazırlama ve satışa dönüşünü izleme', 1]] },
+  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['y_sevk', 'Sevkiyat planı', 'takvim', 'Teslimat planı, mağazalar arası sevk talebi, teslim formu ve onayı', 1], ['y_arac', 'Araç takibi', 'pin', 'Teslimat araçlarının konumu ve rotası', 1], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['y_kasa', 'Kasa ve gün sonu', 'cuzdan', 'Mağaza kasa hareketleri ve gün sonu', 1], ['y_cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap tahsilatı ve borçlu müşteriler', 1], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
-  { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyurular', 'mesaj', 'Merkezden mağazalara duyuru, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1]] },
-  { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi']] },
+  { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
+  { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['y_fatura', 'Faturalar', 'fatura', 'Fatura fatura liste, irsaliye ve teslim durumu', 1], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
 const PAGE = {};
 NAV.forEach((g) => g.p.forEach(([k, l, ic, sub, y]) => (PAGE[k] = { k, l, ic, sub, g, y: !!y })));
 
 // Yakında bölümler: ne yapacak, ne gerekiyor
 const YAKINDA = {
-  y_gecmis: [['Geçen yılın aynı ayıyla mağaza, satıcı ve ürün ailesi karşılaştırması', 'Yıllık büyüme ve mevsim etkisi'], 'Önceki yılın faturalarının Logo’dan bir kez okunması.'],
+  y_gecmis: [['Geçen yılın aynı dönemiyle mağaza, satıcı ve ürün ailesi karşılaştırması', 'Ayların ilk N gününün cirosu yan yana: bu ay önceki aylara göre nerede', 'En yüksek satış yapılan 10 gün', 'Yıllık büyüme ve mevsim etkisi'], 'Geçen yıl kıyası için önceki yılın faturalarının Logo’dan bir kez okunması. İlk günler ve en yüksek günler eldeki veriden hazırlanacak.'],
+  y_indirim: [['Satış satış verilen indirim: oran, tutar, kim verdi', 'Mağaza ve satıcı bazında ortalama indirim', 'Anlaşmalı firma satışları: siparişteki 3. indirim alanı ve açıklamadaki firma adıyla kim, ne, ne kadar aldı'], 'Siparişteki indirim alanlarının ve açıklamanın Logo’dan okunması.'],
   y_koleksiyon: [['Mağaza mağaza koleksiyon (seri) bazında satış ve pay', 'Hangi koleksiyon hangi mağazada satıyor, hangisi durgun'], 'Ürünlerin koleksiyon bilgisinin Logo’nun ürün kartından okunması.'],
-  y_teklif: [['Şablonla hızlı teklif; müşteri çıktısında ürün kodu görünmez', 'Çok renk seçeneği olan ürünlerde kolay seçim', 'Teklifin satışa dönüp dönmediği ve dönüşüm oranı'], 'Panelin kendi veritabanı. Teklifler Logo’ya yazılmaz.'],
-  y_sevk: [['Teslimat sorumlusu bekleyen listeden işaretleyip ertesi günü planlar', 'Fatura kesilince mağaza, teslimatı başlayan satışlarını görür', 'Teslim formu ve teslim onayı'], 'Logo’dan merkezden teslim bilgisi yetkisi (istendi) ve panelin kendi veritabanı.'],
+  y_kiyas: [['İki ya da daha çok ürünü yan yana: satış, adet, ortalama fiyat, iade, stok', 'Mağaza mağaza ve ay ay karşılaştırma'], 'Eldeki veriden hazırlanacak.'],
+  y_teklif: [['Şablonla hızlı teklif; müşteri çıktısında ürün kodu görünmez', 'Seri sonu ürünler için teklif; stoktan seçilen ürünlerden teklif', 'Çok renk seçeneği olan ürünlerde kolay seçim', 'Teklifin satışa dönüp dönmediği ve dönüşüm oranı'], 'Panelin kendi veritabanı. Teklifler Logo’ya yazılmaz.'],
+  y_emanet: [['İleri teslim (emanet) satışların ayrı raporu: ürün hangi satış için bekliyor, termin tarihi', 'Geçmiş yıllardan kalan, hâlâ teslim edilmemiş emanetler', 'Fabrikadan gelecek ürünlerle eşleştirme', 'Elle tutulan emanet listesiyle karşılaştırma'], 'Geçmiş yılların emanet faturalarının Logo’dan bir kez okunması. Bu yılın bekleyen emanetleri şimdiden “Teslim bekleyenler” sayfasında.'],
+  y_sevk: [['Teslimat sorumlusu bekleyen listeden işaretleyip ertesi günü planlar', 'Mağazalar arası sevk talebi', 'Sevkiyatın aşamaları: hazırlanıyor, yolda, teslim edildi', 'Fatura kesilince mağaza, teslimatı başlayan satışlarını görür', 'Teslim formu; mağazanın ve müşterinin teslim onayı'], 'Logo’dan merkezden teslim bilgisi yetkisi (istendi) ve panelin kendi veritabanı.'],
   y_arac: [['Teslimat araçlarının konumu ve günlük rotası', 'Teslimatın hangi araçta olduğu'], 'Araçlarda konum cihazı ya da sürücü telefonunda uygulama.'],
-  y_fabrika: [['Fabrikaya verilmiş, henüz gelmemiş ürünler', 'Ürünün hangi satış için geldiği ve termin tarihi'], 'Bu bilginin Logo’dan hangi yöntemle okunacağı soruldu.'],
+  y_fabrika: [['Fabrikaya verilmiş, henüz gelmemiş ürünler', 'Ürünün hangi satış için geldiği ve termin tarihi'], 'Fabrikadan beklenen ürünlerin Logo’dan okunması (soruldu) ya da fabrika raporunun Excel’den yüklenmesi.'],
   y_kasa: [['Mağaza kasa hareketleri ve gün sonu', 'Kasa farkı uyarısı'], 'Logo’daki kasa hareketleri sorgusu şu an zaman aşımına düşüyor; düzeltilmesi istendi.'],
-  y_cari: [['Açık hesap satışların tahsilat takibi', 'Borçlu müşteriler; teslimattan önce tahsilat uyarısı'], 'Müşteri adı panele girmez; cari kodu ve fatura numarasıyla nasıl gösterileceğine birlikte karar verilmeli.'],
+  y_cari: [['Açık hesap satışların tahsilat takibi', 'Borçlu müşteriler; teslime hazır faturalarda borçlu ve borçsuz ayrımı, teslimattan önce tahsilat uyarısı'], 'Müşteri adı panele girmez; cari kodu ve fatura numarasıyla nasıl gösterileceğine birlikte karar verilmeli.'],
   y_kar: [['Ürün, aile, mağaza ve satıcı bazında brüt kâr', 'İndirimin kâra etkisi'], 'Logo web servisi maliyet vermiyor; maliyetin kaynağına karar verilmeli.'],
   y_gorev: [['Kişiye ya da birime görev atama', 'Cevap ve fotoğraf zorunlu tutulabilir', 'Tamamlanma takibi'], 'Panelin kendi veritabanı.'],
-  y_duyuru: [['Merkezden mağazalara duyuru', 'Kimin okuduğu bilgisi'], 'Panelin kendi veritabanı.'],
+  y_duyuru: [['Merkezden mağazalara duyuru', 'Kişiden kişiye ve birime mesaj', 'Kimin okuduğu bilgisi'], 'Panelin kendi veritabanı.'],
   y_vardiya: [['Mağaza vardiya planı', 'İzin isteği ve onayı'], 'Panelin kendi veritabanı.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
   y_belge: [['Araç muayene, sigorta, personel ve iş belgelerinin bitiş tarihleri', 'Süresi yaklaşanlar için hatırlatma'], 'Panelin kendi veritabanı.'],
+  y_mobil: [['Telefona ve bilgisayara kurulan uygulama', 'Bildirimler: hedef uyarısı, teslimat, görev ve duyuru (telefona ve e-postaya)', 'Panel şimdiden telefonda tarayıcıdan açılır'], 'Bildirimler için panelin kendi veritabanı; uygulama mağazaları için Apple ve Google geliştirici hesapları.'],
+  y_fatura: [['Fatura fatura liste: mağaza, satıcı, tarih, tutar, kalem sayısı', 'Faturanın içeriği ve teslim durumu', 'İrsaliye bilgisi'], 'Fatura listesi eldeki veriden hazırlanacak; irsaliye için Logo’dan merkezden teslim bilgisi yetkisi (istendi).'],
+  y_sirket: [['Grubun ayrı şirket olarak çalışan mağaza ve depolarının satış, stok ve cari bilgisi', 'Şirket seçimi: tek şirket ya da grup toplamı'], 'Logo’dan grubun diğer şirketini okuma yetkisi (istendi).'],
+  y_asistan: [['Panele soru yazarak rapor isteme (ör. “geçen ay en çok satan 10 ürün”)', 'Sonuç tablo ya da grafik olarak gelir, Excel’e aktarılır'], 'Hangi yapay zekâ hizmetinin kullanılacağına karar verilmeli; satış verisi o hizmete gideceği için firmanın onayı gerekir.'],
+};
+// Gerçek sayfaların altında: o sayfaya yakında eklenecekler
+const YAKINDA_EK = {
+  ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
+  hedef: ['Mağaza müdürü primi ve %70 eşiği', 'Danışman hedefleri toplamının mağaza hedefinden farkı', 'Hedefin gerisinde kalınca uyarı', 'Mağaza müdürünün hedefini danışmanlarına dağıtması', 'Ay sonu kapanış ve geçmiş ayların arşivi'],
+  ekip: ['Karnede hedefin yüzde kaçının tuttuğu', 'PDF karne (aylık ve yıllık)'],
+  stok: ['Seçim listesi: ürünleri işaretleyip kaydetme, Excel ya da PDF olarak alma, teklife ya da sevk talebine çevirme', 'Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
+  teslimat: ['İl il bekleyen dağılımı', 'Emanet satışların ayrı raporu (Emanet raporu)'],
+  kalem: ['Firma logolu Excel ve PDF çıktısı'],
 };
 
 // Rol (portalda girişle gelir; GitHub sürümünde ve tanıtımda yok): hangi sayfalar menüde görünür.
 // Asıl kısıtlama veridedir: her rol yalnız kendi verisini indirir (sunucu keser). Bu liste menüyü sadeleştirir.
 let CTX = {};
 const ROL_SAYFA = {
-  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_sevk', 'y_arac', 'y_fabrika', 'kalem', 'yukle', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge'],
-  satici: ['ozet', 'gunluk', 'trend', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'y_teklif', 'stok', 'teslimat', 'y_gorev', 'y_duyuru', 'y_vardiya', 'kalem', 'yukle'],
+  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'y_sevk', 'y_arac', 'y_fabrika', 'kalem', 'yukle', 'y_fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge', 'y_mobil'],
+  satici: ['ozet', 'gunluk', 'trend', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'y_kiyas', 'y_teklif', 'stok', 'teslimat', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'y_fatura'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
   const r = CTX.rol;
   if (!r || r === 'yonetici' || r === 'muhasebe') return true;
-  if (r === 'magaza') return !['odeme', 'y_cari', 'y_kar'].includes(k);
+  if (r === 'magaza') return !['odeme', 'y_cari', 'y_kar', 'y_sirket'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
 };
 // Kartlar: sevkiyat tutarsız veri aldığı için kart açmaz; satış danışmanı mağaza kartı açmaz (verisi yalnız kendi satışları)
@@ -1297,6 +1319,13 @@ function pYakinda() {
     ${ne.length ? `<b>Bu bölümde neler olacak</b><ul class="ul" style="margin-top:8px">${ne.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${gerek ? `<div class="pnote" style="margin-top:14px">${icon('bilgi')}<span><b>Ne gerekiyor:</b> ${esc(gerek)}</span></div>` : ''}
   </div></div>`;
+}
+
+// Gerçek sayfanın altında: bu sayfaya yakında eklenecekler
+function ekHtml() {
+  const ek = YAKINDA_EK[S.page];
+  if (!ek) return '';
+  return `<div class="card yek"><div class="card-b"><div class="yek-h"><span class="tag neutral">Yakında</span><b>Bu sayfaya eklenecekler</b></div><ul class="ul">${ek.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
 }
 
 // Satılabilir stok: depodaki stok − o depodan teslim edilecek, henüz teslim edilmemiş satışlar
@@ -2139,10 +2168,10 @@ function filtersHtml() {
   if (S.page === 'yukle' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page);
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
-  const opts = [['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ...DB.months.slice().reverse().map((m) => ['m:' + m, monthLabel(m) + (m === monthOf(DB.maxDay) && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : '')]), ['custom', 'Özel aralık…']];
+  const opts = [['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().map((m) => ['m:' + m, monthLabel(m) + (m === monthOf(DB.maxDay) && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : '')]), ['custom', 'Özel aralık…']];
   const brands = [...new Set(DB.store.map((s) => s.brand))].filter((b) => b !== 'Merkez');
   return `<div class="filters">
-    ${usesPer ? `<select class="sel" id="perSel" aria-label="Dönem">${opts.map(([v, l]) => `<option value="${v}" ${S.per === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${S.per === 'custom' ? `<input class="dinp" type="date" id="cFrom" value="${iso(S.from)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" id="cTo" value="${iso(S.to)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : ''}` : ''}
+    ${usesPer ? `<select class="sel" id="perSel" aria-label="Dönem">${opts.map(([v, l, y]) => `<option value="${v}" ${S.per === v ? 'selected' : ''}${y ? ' disabled' : ''}>${l}</option>`).join('')}</select>${S.per === 'custom' ? `<input class="dinp" type="date" id="cFrom" value="${iso(S.from)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" id="cTo" value="${iso(S.to)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : ''}` : ''}
     ${(S.page === 'kart' && S.card.t === 'store') || DB.store.length < 2 ? '' : `<select class="sel" id="stSel" aria-label="Mağaza"><option value="all">Bütün mağazalar</option>${brands.map((b) => `<option value="b:${b}" ${S.st === 'b:' + b ? 'selected' : ''}>${b} mağazaları</option>`).join('')}${DB.store.map((s, i) => [s, i]).sort((a, b) => a[0].name.localeCompare(b[0].name, 'tr')).map(([s, i]) => `<option value="${i}" ${S.st === String(i) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`}
     ${!NOAMT() && ['kart', 'ozet', 'gunluk', 'trend', 'oneri', 'magaza', 'ekip', 'hedef', 'aile', 'urun', 'depo', 'matris', 'iade', 'odeme', 'bolge', 'kalem', 'promo', 'teslimat'].includes(S.page) ? `<div class="seg" aria-label="KDV">${[['0', 'KDV hariç'], ['1', 'KDV dahil']].map(([v, l]) => `<button class="${(v === '1') === S.vat ? 'on' : ''}" data-vat="${v}">${l}</button>`).join('')}</div>` : ''}
   </div>`;
@@ -2164,7 +2193,7 @@ function render() {
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
   const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, promo: pPromo, stok: pStok, teslimat: pTeslimat, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, bolge: pBolge, kalem: pKalem, yukle: pYukle }[S.page];
-  document.getElementById('view').innerHTML = fn();
+  document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
 }
