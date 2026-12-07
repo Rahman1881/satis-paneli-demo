@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PHpj0jY01iiJUq3PlwTOcjn9I/7V9wTwx83AT01/YJw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAEOUBKElauVksUJ26wexVL/8zfLwKDjmYKHXVyDzJc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -581,9 +581,10 @@ NAV.forEach((g) => g.p.forEach(([k, l, ic, sub]) => (PAGE[k] = { k, l, ic, sub, 
 
 // ───────────── Veri ─────────────
 let DB = null, SAMPLE_P = null;
-const CATN = { 'NAKİT': 'Nakit', 'HAVALE/EFT': 'Havale / EFT', 'AÇIK HESAP': 'Açık hesap', 'E-TİCARET': 'E-ticaret' };
+// İADE MAHSUBU: Logo'da satışın bir kısmı ya da tamamı önceki bir iadeden kalan tutarla ödenmiş (değişim). Satıştır, iade değildir.
+const CATN = { 'NAKİT': 'Nakit', 'HAVALE/EFT': 'Havale / EFT', 'AÇIK HESAP': 'Açık hesap', 'E-TİCARET': 'E-ticaret', 'İADE MAHSUBU': 'İade mahsubu' };
 const BANK = { 'GARANTİ BANKASI': 'Garanti Bankası', 'İŞ BANKASI': 'İş Bankası', 'WORLD': 'World', 'AXCESS': 'Axcess', 'VAKIFBANK': 'Vakıfbank', 'YAPIKREDI': 'Yapı Kredi', 'YAPIKREDİ': 'Yapı Kredi', 'KUVEYTTÜRK': 'Kuveyt Türk', 'FİNANS BANK': 'Finans Bank', 'HALKBANK': 'Halkbank', 'ZİRAAT BANKASI': 'Ziraat Bankası', 'İNG BANK': 'ING Bank', 'HSBC': 'HSBC', 'COMBO': 'Combo', 'KREDİ KARTI': 'Kredi kartı (banka yazılmamış)' };
-const CAT_COLOR = { 'Kredi kartı': 'var(--c1)', 'Açık hesap': '#e09a00', 'Nakit': '#2e9d53', 'Havale / EFT': '#1e9bd7', 'Karma ödeme': '#7c5cc4', 'E-ticaret': '#d0457a', 'Belirtilmemiş': '#8a97a8' };
+const CAT_COLOR = { 'Kredi kartı': 'var(--c1)', 'Açık hesap': '#e09a00', 'Nakit': '#2e9d53', 'Havale / EFT': '#1e9bd7', 'Karma ödeme': '#7c5cc4', 'E-ticaret': '#d0457a', 'İade mahsubu': '#b5673a', 'Belirtilmemiş': '#8a97a8' };
 function payInfo(raw) {
   const ms = [...new Set(String(raw ?? '').split(',').map((s) => s.trim().replace(/^'+|'+$/g, '').trim().toLocaleUpperCase('tr')).filter(Boolean))];
   const iade = ms.includes('İADE');
