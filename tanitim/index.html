@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lzUYarjwa8eo5tlFZxgf/heDCE6P5ufUAf4tvrPNoMc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1/tL796BBvzqCBIxnjELSVe+7DtXutYcWM+GuMbcsBc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -709,6 +709,10 @@ function load(P) {
   D.prodFam = new Array(D.prod.length).fill(-1);
   D.icIl = new Array(D.ilce.length).fill(-1);
   for (const r of D.rows) { if (r.sd < D.minDay) D.minDay = r.sd; if (r.sd > D.maxDay) D.maxDay = r.sd; if (r.fm >= 0 && D.prodFam[r.pr] < 0) D.prodFam[r.pr] = r.fm; if (r.ic >= 0 && r.il >= 0 && D.icIl[r.ic] < 0) D.icIl[r.ic] = r.il; }
+  // Logo verisinde eski yıllardan yalnız açık emanetler var (meta.tamBas'tan önce): dönemler tamBas'tan başlar,
+  // o satırlar Teslim bekleyenler'de ve müşteri penceresinde görünür.
+  D.firstDay = D.minDay;
+  if (P.meta?.tamBas) { const t = Math.round((Date.parse(P.meta.tamBas + 'T00:00:00Z') - BASE) / 864e5); if (t > D.minDay && t <= D.maxDay) D.minDay = t; }
   D.months = []; for (let m = monthOf(D.minDay); m <= monthOf(D.maxDay); m++) D.months.push(m);
   // Depo stoğu (yalnız Logo verisinde): [depo, ürün, aile, miktar, bekleyen]; depo → mağaza, şube koduyla bulunur
   D.stok = null;
@@ -1279,7 +1283,8 @@ function pPromo() {
 }
 
 function pTeslimat() {
-  const R = F(), P = R.filter(isPend), late = P.filter(isLate), old = P.filter((r) => DB.maxDay - r.sd > 90), nodepo = P.filter((r) => r.dp < 0), nodate = P.filter((r) => r.dd < 0);
+  // Bekleyenler dönemden bağımsızdır (eski yıllardan açık kalanlar dahil); teslim süresi istatistikleri seçili dönemden
+  const R = F(), P = DB.rows.filter((r) => inStore(r) && isPend(r)), late = P.filter(isLate), old = P.filter((r) => DB.maxDay - r.sd > 90), nodepo = P.filter((r) => r.dp < 0), nodate = P.filter((r) => r.dd < 0);
   const T = tot(R), LS = leadStats(R, (r) => r.fm), LA = leadStats(R, () => 0).get(0);
   const B = [['0–15 gün', 0, 15], ['16–30 gün', 16, 30], ['31–60 gün', 31, 60], ['61–90 gün', 61, 90], ['90 günden eski', 91, 1e9]];
   const age = (r) => DB.maxDay - r.sd;
@@ -1307,7 +1312,7 @@ function pTeslimat() {
     ...(NOAMT() ? [] : [{ k: 'v', l: 'Tutar', r: 1, v: (x) => sumV(x.rows), f: (x) => tl(sumV(x.rows)) }]),
   ];
   return `
-  <div class="pnote">${icon('bilgi')}<span>Gün hesapları son veri günü (${fd(DB.maxDay)}) esas alınarak yapıldı. Satış tarihi seçilen dönemde olan siparişler listelenir.${hasSk ? ' Stok durumu: planlanan teslim deposundaki stok, bekleyen satışlara planlanan teslim sırasıyla dağıtıldı (önce teslim edilecek önce alır).' : ''}</span></div>
+  <div class="pnote">${icon('bilgi')}<span>Gün hesapları son veri günü (${fd(DB.maxDay)}) esas alınarak yapıldı. Teslim edilmemiş kalemlerin hepsi listelenir (seçili dönemden bağımsız${DB.firstDay < DB.minDay ? `; en eskisi ${fd(Math.min(...P.map((r) => r.sd), DB.maxDay))}` : ''}); teslim süresi ve oranı seçili döneme göredir.${hasSk ? ' Stok durumu: planlanan teslim deposundaki stok, bekleyen satışlara planlanan teslim sırasıyla dağıtıldı (önce teslim edilecek önce alır).' : ''}</span></div>
   <div class="grid g-kpi">
     ${kpi('kamyon', 'Teslim bekleyen', nf0.format(P.length) + ' kalem', tut(P), { attr: 'data-set="tf=all"' })}
     ${kpi('uyari', 'Tarihi geçmiş', nf0.format(late.length), tut(late), { tone: 'bad', attr: 'data-set="tf=late"' })}
