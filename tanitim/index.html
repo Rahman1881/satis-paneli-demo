@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LFSAy3GitevN0/r2EDPj0ysturPHSxsNq2BMv9fPbfw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ovhgdyRzljoaKxCF7SpDc7iMM+qVZrW0OMu8rZMH7ro='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -278,6 +278,7 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .kd-hz b { font-size: 12.5px; font-weight: 600; }
 .kd-hz small { font-size: 11.5px; color: var(--muted-fg); }
 .kd-hz:hover, .kd-hz.on { border-color: var(--primary); background: var(--accent); }
+.kd-yon { font-size: 11.5px; color: var(--muted-fg); white-space: nowrap; }
 .kd-oknot { font-size: 12px; color: var(--muted-fg); margin: 0 0 8px; }
 .kd-satir { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .kd-satir > b { font-size: 12.5px; color: var(--muted-fg); font-weight: 600; min-width: 150px; }
@@ -1250,13 +1251,19 @@ function pDonem() {
   if (A.yok || !K.length) return ust;
 
   // Okun anlamı: her zaman bakılan dönem, o sütundaki döneme göre
-  const ok = (v, kv, inv = false) => (kv ? dl(v, kv, inv) : v > 0 ? '<span class="tag neutral">önceki yok</span>' : '');
-  const okNot = `<div class="kd-oknot">▲ ▼ oklar: <b>${esc(A.ad)}</b>, o sütundaki döneme göre ne kadar arttı ya da azaldı.</div>`;
+  // Değişim her zaman eski dönemden yeni döneme gösterilir ("2025 → 2026 ▲ %15"): satış arttıysa hep yeşil,
+  // hangi dönemin "bakılan" seçildiği fark etmez. Aynı türde yalnız yılı farklı dönemler yılla kısaltılır.
+  const kisaAd = (d) => (d.p.t !== 'ozel' && d.p.t === A.p.t && JSON.stringify({ ...d.p, y: 0 }) === JSON.stringify({ ...A.p, y: 0 }) ? String(d.p.y) : d.ad);
+  const sira2 = (d, va, vd) => (A.a <= d.a ? [A, d, va, vd] : [d, A, vd, va]); // [eski, yeni, eskiDeğer, yeniDeğer]
+  const yon = (d, va, vd, inv = false) => { const [e, y, ve, vy] = sira2(d, va, vd); return `<span class="kd-yon">${esc(kisaAd(e))} → ${esc(kisaAd(y))}</span> ${ve ? dl(vy, ve, inv) : vy > 0 ? '<span class="tag neutral">yeni</span>' : ''}`; };
+  const yonYuzde = (d, va, vd) => { const [, , ve, vy] = sira2(d, va, vd); return ve ? (vy / ve - 1) * 100 : ''; };
+  const yonBaslik = (d) => { const [e, y] = sira2(d, 0, 0); return `${e.ad} → ${y.ad} değişim %`; };
+  const okNot = `<div class="kd-oknot">Değişim her zaman eski dönemden yeni döneme gösterilir: <b>▲</b> arttı, <b>▼</b> azaldı.</div>`;
   // 2) Özet kartları: bakılan dönem + her karşılaştırılan dönemin farkı
   const fark = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tlc(Math.abs(v))}`;
   const kartlar = `<div class="grid g-kpi">
     <div class="card kpi kd-kart" style="border-top:3px solid ${A.renk}"><div class="lbl">Bakılan dönem · net satış</div><div class="val num">${tlc(A.T.s)}</div><div class="sub"><b style="color:var(--fg)">${esc(A.ad)}</b> · ${esc(kisaAralik(A.ea, A.eb))}</div></div>
-    ${K.map((d) => `<div class="card kpi kd-kart" style="border-top:3px solid ${d.renk}"><div class="lbl">${esc(d.ad)} · net satış</div><div class="val num">${tlc(d.T.s)}</div><div class="sub">${esc(A.ad)} buna göre ${ok(A.T.s, d.T.s)} <span class="num">${fark(A.T.s - d.T.s)}</span></div></div>`).join('')}
+    ${K.map((d) => `<div class="card kpi kd-kart" style="border-top:3px solid ${d.renk}"><div class="lbl">${esc(d.ad)} · net satış</div><div class="val num">${tlc(d.T.s)}</div><div class="sub">${yon(d, A.T.s, d.T.s)} <span class="num">${fark(sira2(d, A.T.s, d.T.s)[3] - sira2(d, A.T.s, d.T.s)[2])}</span></div></div>`).join('')}
   </div>`;
 
   // 3) Ölçüler tablosu: bakılan dönem ilk sütunda; karşılaştırılan sütunlarda bakılan dönemin ona göre değişimi
@@ -1265,8 +1272,8 @@ function pDonem() {
     ['Günlük ortalama satış', (T, d) => (d.gun ? T.s / d.gun : 0), tl], ['İade', (T) => T.rt, tl, 1], ['İade oranı', (T) => T.retRate, (v) => pct(v), 1], ['Promosyon ürünü', (T) => T.pq, (v) => nf0.format(v)], ['Gün sayısı', (T, d) => d.gun, (v) => nf0.format(v), 2],
   ];
   const th = P.map((d) => `<th class="r"><i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}${d === A ? '<br><small class="muted">bakılan</small>' : ''}</th>`).join('');
-  const olcuTablo = `${okNot}<div class="tbl-wrap"><table><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, inv]) => `<tr><td>${l}${l === 'Sipariş' ? hint(ORD_HINT) : ''}</td>${P.map((d) => { const v = f(d.T, d); return `<td class="r num">${d === A ? `<b>${fmt(v)}</b>` : `${fmt(v)}${inv === 2 ? '' : `<br>${ok(f(A.T, A), v, inv === 1)}`}`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const olcuCsv = csvBtn('donem-kiyasi', () => downloadCsv('donem-kiyasi', ['Ölçü', ...P.map((d) => `${d.ad} (${aralik(d.ea, d.eb)})`), ...K.map((d) => `${A.ad} / ${d.ad} değişim %`)], olcu.map(([l, f]) => [l, ...P.map((d) => f(d.T, d)), ...K.map((d) => { const kv = f(d.T, d); return kv ? (f(A.T, A) / kv - 1) * 100 : ''; })])));
+  const olcuTablo = `${okNot}<div class="tbl-wrap"><table><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, inv]) => `<tr><td>${l}${l === 'Sipariş' ? hint(ORD_HINT) : ''}</td>${P.map((d) => { const v = f(d.T, d); return `<td class="r num">${d === A ? `<b>${fmt(v)}</b>` : `${fmt(v)}${inv === 2 ? '' : `<br>${yon(d, f(A.T, A), v, inv === 1)}`}`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const olcuCsv = csvBtn('donem-kiyasi', () => downloadCsv('donem-kiyasi', ['Ölçü', ...P.map((d) => `${d.ad} (${aralik(d.ea, d.eb)})`), ...K.map(yonBaslik)], olcu.map(([l, f]) => [l, ...P.map((d) => f(d.T, d)), ...K.map((d) => yonYuzde(d, f(A.T, A), f(d.T, d)))])));
 
   // 4) Mağaza / satıcı / ürün ailesi
   const boyut = (S.kBoyut = S.kBoyut === 'seller' || S.kBoyut === 'fam' ? S.kBoyut : CTX.rol === 'satici' ? 'fam' : 'store');
@@ -1276,8 +1283,8 @@ function pDonem() {
   const boyutAd = { store: 'Mağaza', seller: 'Satıcı', fam: 'Ürün ailesi' }[boyut];
   const mapler = P.map((d) => by(d.R, anahtar));
   const satir = [...new Set(mapler.flatMap((m) => [...m.keys()]))].map((k) => ({ k, v: mapler.map((m) => m.get(k)?.s || 0) })).filter((x) => x.v.some(Boolean));
-  const cols = [{ k: 'ad', l: boyutAd, v: (x) => adTxt(x.k), f: (x) => adOf(x.k) }, ...P.map((d, j) => ({ k: 'p' + j, l: `<i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}`, r: 1, def: j === 0, v: (x) => x.v[j], f: (x) => (j === 0 ? `<b>${tl(x.v[0])}</b>` : `${tl(x.v[j])}<br>${ok(x.v[0], x.v[j])}`) }))];
-  const boyutCsv = csvBtn(`donem-kiyasi-${boyut}`, () => downloadCsv(`donem-kiyasi-${boyut}`, [boyutAd, ...P.map((d) => d.ad), ...K.map((d) => `${A.ad} / ${d.ad} değişim %`)], satir.map((x) => [adTxt(x.k), ...x.v, ...K.map((_, j) => (x.v[j + 1] ? (x.v[0] / x.v[j + 1] - 1) * 100 : ''))])));
+  const cols = [{ k: 'ad', l: boyutAd, v: (x) => adTxt(x.k), f: (x) => adOf(x.k) }, ...P.map((d, j) => ({ k: 'p' + j, l: `<i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}`, r: 1, def: j === 0, v: (x) => x.v[j], f: (x) => (j === 0 ? `<b>${tl(x.v[0])}</b>` : `${tl(x.v[j])}<br>${yon(d, x.v[0], x.v[j])}`) }))];
+  const boyutCsv = csvBtn(`donem-kiyasi-${boyut}`, () => downloadCsv(`donem-kiyasi-${boyut}`, [boyutAd, ...P.map((d) => d.ad), ...K.map(yonBaslik)], satir.map((x) => [adTxt(x.k), ...x.v, ...K.map((d, j) => yonYuzde(d, x.v[0], x.v[j + 1]))])));
   const boyutKart = card(`${boyutAd} bazında net satış`, `${vatLbl()} · başlığa tıklayınca sıralanır`, `<div class="toolbar" style="padding:0 20px 8px">${segBtns('kBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı'], ['fam', 'Ürün ailesi']].filter(([v]) => v !== 'store' || CTX.rol !== 'satici'))}</div><div style="padding:0 20px">${okNot}</div>${tbl('kd-' + boyut + P.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
 
   // 5) Gün gün birikimli satış
@@ -1297,7 +1304,7 @@ function pDonem() {
     // Mevsim etkisi: tamamlanmış bir yılda her ayın satışı ÷ o yılın aylık ortalaması
     const tamYil = P.findIndex((d) => d.p.t === 'yil' && d.b <= DB.maxDay && d.a >= DB.minDay);
     const ortYil = tamYil >= 0 ? ser[tamYil].v.reduce((a, x) => a + (x || 0), 0) / 12 : 0;
-    const ayTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ay</th>${th}${tamYil >= 0 ? `<th class="r">Mevsim etkisi ${hint(`${P[tamYil].ad}: o ayın satışı, yılın aylık ortalamasına göre. %100 ortalama ay; %130 ortalamanın %30 üstü.`)}</th>` : ''}</tr></thead><tbody>${labels.map((lb, i) => `<tr><td><b>${esc(lb)}</b></td>${ser.map((s, j) => `<td class="r num">${s.v[i] == null ? '<span class="muted">—</span>' : `${j === 0 ? `<b>${tl(s.v[i])}</b>` : tl(s.v[i])}${s.dim[i] ? ' <span class="tag neutral">eksik</span>' : ''}${j && ser[0].v[i] != null && !s.dim[i] && !ser[0].dim[i] ? `<br>${ok(ser[0].v[i], s.v[i])}` : ''}`}</td>`).join('')}${tamYil >= 0 ? `<td class="r num">${ortYil ? pct((ser[tamYil].v[i] || 0) / ortYil, 0) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    const ayTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ay</th>${th}${tamYil >= 0 ? `<th class="r">Mevsim etkisi ${hint(`${P[tamYil].ad}: o ayın satışı, yılın aylık ortalamasına göre. %100 ortalama ay; %130 ortalamanın %30 üstü.`)}</th>` : ''}</tr></thead><tbody>${labels.map((lb, i) => `<tr><td><b>${esc(lb)}</b></td>${ser.map((s, j) => `<td class="r num">${s.v[i] == null ? '<span class="muted">—</span>' : `${j === 0 ? `<b>${tl(s.v[i])}</b>` : tl(s.v[i])}${s.dim[i] ? ' <span class="tag neutral">eksik</span>' : ''}${j && ser[0].v[i] != null && !s.dim[i] && !ser[0].dim[i] ? `<br>${yon(P[j], ser[0].v[i], s.v[i])}` : ''}`}</td>`).join('')}${tamYil >= 0 ? `<td class="r num">${ortYil ? pct((ser[tamYil].v[i] || 0) / ortYil, 0) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     const ayCsv = csvBtn('donem-kiyasi-aylar', () => downloadCsv('donem-kiyasi-aylar', ['Ay', ...P.map((d) => d.ad), ...(tamYil >= 0 ? ['Mevsim etkisi %'] : [])], labels.map((lb, i) => [lb, ...ser.map((s) => s.v[i] ?? ''), ...(tamYil >= 0 ? [ortYil ? ((ser[tamYil].v[i] || 0) / ortYil) * 100 : ''] : [])])));
     ayKart = card('Ay ay', `${vatLbl()} · net satış · soluk: ayın yalnız bir kısmı dönemde`, `${grupChart(labels, ser, { legend })}<div style="height:14px"></div>${okNot}${ayTablo}`, { right: ayCsv });
   }
