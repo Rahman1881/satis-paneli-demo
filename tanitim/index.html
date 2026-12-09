@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gRCzkhIIohZYJLYU9RDb2i7lcjhJAW5bhhvfFps63e0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LFSAy3GitevN0/r2EDPj0ysturPHSxsNq2BMv9fPbfw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -265,7 +265,20 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted-fg); white-space: nowrap; }
 .seg button.on { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
 .seg button:disabled { opacity: .45; cursor: not-allowed; }
-.kd-ust { display: flex; flex-direction: column; gap: 12px; }
+.kd-ust { display: flex; flex-direction: column; gap: 14px; }
+.kd-cumle { font-size: 16px; line-height: 1.5; }
+.kd-not { font-size: 13px; color: var(--muted-fg); background: var(--muted); border-radius: 10px; padding: 8px 12px; }
+.lnkbtn { border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+.kd-slotlar { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.kd-slot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; border-left: 4px solid var(--kr); padding: 4px 0 4px 12px; width: 100%; }
+.kd-rol { font-size: 12.5px; font-weight: 700; min-width: 112px; }
+.kd-bas { font-size: 12.5px; font-weight: 600; color: var(--muted-fg); margin-bottom: 8px; }
+.kd-hzs { display: flex; gap: 8px; flex-wrap: wrap; }
+.kd-hz { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 10px; padding: 7px 11px; cursor: pointer; font: inherit; max-width: 100%; }
+.kd-hz b { font-size: 12.5px; font-weight: 600; }
+.kd-hz small { font-size: 11.5px; color: var(--muted-fg); }
+.kd-hz:hover, .kd-hz.on { border-color: var(--primary); background: var(--accent); }
+.kd-oknot { font-size: 12px; color: var(--muted-fg); margin: 0 0 8px; }
 .kd-satir { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .kd-satir > b { font-size: 12.5px; color: var(--muted-fg); font-weight: 600; min-width: 150px; }
 .kd-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1092,7 +1105,7 @@ const yilaTasi = (d, Y) => { const x = dt(d), m = x.getUTCMonth(), son = new Dat
 const degisim = (a, b) => (b ? (a - b) / Math.abs(b) : null);
 const degTag = (a, b, inv = false) => (b ? dl(a, b, inv) : a > 0 ? '<span class="tag neutral">yeni</span>' : '');
 // Kıyaslanacak dönem: {t:'ay',y,m} {t:'ceyrek',y,q} {t:'ilk',y,n} {t:'ytd',y} {t:'yil',y} {t:'ozel',a,b}
-const KTUR = [['ay', 'Ay'], ['ceyrek', 'Çeyrek'], ['ilk', 'Yılın ilk ayları'], ['ytd', 'Yılbaşından son veri gününe'], ['yil', 'Bütün yıl'], ['ozel', 'Özel aralık']];
+const KTUR = [['ay', 'Ay'], ['ceyrek', 'Çeyrek'], ['ilk', 'Yılın ilk ayları'], ['ytd', 'Yılbaşından bugüne'], ['yil', 'Bütün yıl'], ['ozel', 'Özel aralık']];
 const KRENK = ['var(--c1)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c2)'], KMAX = 5;
 function kAralik(p) {
   const Y = +p.y;
@@ -1106,41 +1119,56 @@ function kAralik(p) {
 }
 const kYillar = () => { const y = []; for (let Y = dt(DB.minDay).getUTCFullYear(); Y <= dt(DB.maxDay).getUTCFullYear(); Y++) if (monthStart(Y * 12) >= DB.minDay || Y === dt(DB.minDay).getUTCFullYear()) y.push(Y); return y; };
 const kTamYillar = () => kYillar().filter((Y) => monthStart(Y * 12) >= DB.minDay);
-// Hazır kıyaslar
+// Hazır seçimler: ilk dönem bakılan dönem (en yeni), sonrakiler karşılaştırılanlar (yeniden eskiye)
 function kHazir() {
-  const Y = dt(DB.maxDay).getUTCFullYear(), M = dt(DB.maxDay).getUTCMonth(), yy = kTamYillar(), m0 = Y * 12 + M;
-  const ayOk = (m) => monthStart(m) >= DB.minDay;
-  const q = Math.floor(M / 3) + 1;
+  const Y = dt(DB.maxDay).getUTCFullYear(), M = dt(DB.maxDay).getUTCMonth(), yy = kTamYillar().slice().reverse(), m0 = Y * 12 + M, q = Math.floor(M / 3) + 1;
+  const ayOk = (m) => monthStart(m) >= DB.minDay, ok = (p) => kAralik(p).a >= DB.minDay;
   return [
-    ['ytd', 'Yılbaşından bugüne · yıllar', yy.map((y) => ({ t: 'ytd', y }))],
-    ['ayYil', 'Bu ay · geçen yıllar', yy.filter((y) => ayOk(y * 12 + M)).map((y) => ({ t: 'ay', y, m: M }))],
-    ['ayOnce', 'Bu ay · geçen ay', [m0 - 1, m0].filter(ayOk).map((m) => ({ t: 'ay', y: Math.floor(m / 12), m: m % 12 }))],
-    ['ilk3', 'İlk 3 ay · yıllar', yy.map((y) => ({ t: 'ilk', y, n: 3 }))],
-    ['ilk6', 'İlk 6 ay · yıllar', yy.map((y) => ({ t: 'ilk', y, n: 6 }))],
-    ['ceyrek', `${Y} çeyrekleri`, Array.from({ length: q }, (_, i) => ({ t: 'ceyrek', y: Y, q: i + 1 })).filter((p) => kAralik(p).a >= DB.minDay)],
-    ['yil', 'Yıllar', yy.map((y) => ({ t: 'yil', y }))],
-  ].map(([k, l, d]) => [k, l, d.slice(-KMAX)]);
+    ['Bu ay, geçen yıllarla', yy.map((y) => ({ t: 'ay', y, m: M }))],
+    ['Bu ay, geçen ayla', [m0, m0 - 1].filter(ayOk).map((m) => ({ t: 'ay', y: Math.floor(m / 12), m: m % 12 }))],
+    ['Yılbaşından bugüne, geçen yıllarla', yy.map((y) => ({ t: 'ytd', y }))],
+    ['Bu çeyrek, geçen yıllarla', yy.map((y) => ({ t: 'ceyrek', y, q }))],
+    ['İlk 3 ay, geçen yıllarla', yy.map((y) => ({ t: 'ilk', y, n: 3 }))],
+    ['İlk 6 ay, geçen yıllarla', yy.map((y) => ({ t: 'ilk', y, n: 6 }))],
+    ['Yıllar', yy.map((y) => ({ t: 'yil', y }))],
+  ].map(([l, d], i) => [i, l, d.filter(ok).slice(0, KMAX)]).filter(([, , d]) => d.length > 1);
 }
-function kVarsayilan() {
-  const h = kHazir();
-  return (h.find((x) => x[0] === 'ytd')[2].length > 1 ? h.find((x) => x[0] === 'ytd') : h.find((x) => x[0] === 'ayOnce'))[2];
+function kVarsayilan() { const h = kHazir(); return (h.find((x) => x[1].startsWith('Yılbaşından')) || h.find((x) => x[1] === 'Bu ay, geçen ayla') || h[0])?.[2] || [{ t: 'ay', y: dt(DB.maxDay).getUTCFullYear(), m: dt(DB.maxDay).getUTCMonth() }]; }
+// Bir türün varsayılan dönemi (tür değişince)
+function kYeni(t, y) {
+  const M = dt(DB.maxDay).getUTCMonth();
+  if (t === 'ay') return { t, y, m: M };
+  if (t === 'ceyrek') return { t, y, q: Math.floor(M / 3) + 1 };
+  if (t === 'ilk') return { t, y, n: Math.max(2, Math.min(11, M || 3)) };
+  if (t === 'ozel') return { t, a: iso(Math.max(DB.minDay, DB.maxDay - 29)), b: iso(DB.maxDay) };
+  return { t, y };
 }
+// Yeni karşılaştırılan dönem: bakılan dönemin bir yıl öncesi (verisi olan ilk), yoksa hemen önceki dönem
+function kSonraki(liste) {
+  const p = liste[0], var_ = (x) => kAralik(x).a >= DB.minDay && !liste.some((y) => JSON.stringify(y) === JSON.stringify(x));
+  if (p.t !== 'ozel') for (let y = p.y - 1; y >= dt(DB.minDay).getUTCFullYear(); y--) { const x = { ...p, y }; if (var_(x)) return x; }
+  const son = liste[liste.length - 1];
+  if (son.t === 'ay') { const m = son.y * 12 + son.m - 1, x = { t: 'ay', y: Math.floor(m / 12), m: m % 12 }; if (var_(x)) return x; }
+  if (son.t === 'ceyrek') { const k = son.y * 4 + son.q - 2, x = { t: 'ceyrek', y: Math.floor(k / 4), q: (k % 4) + 1 }; if (var_(x)) return x; }
+  const r = kAralik(son), L = r.b - r.a + 1;
+  return { t: 'ozel', a: iso(Math.max(DB.minDay, r.a - L)), b: iso(Math.max(DB.minDay, r.a - 1)) };
+}
+function kKaydet() { store.set('kd', S.kd); S.pg = {}; render(); }
 function kAct(v) {
   const [a, b] = v.split(':');
   if (a === 'sil') S.kd.splice(+b, 1);
-  else if (a === 'hazir') { const h = kHazir().find((x) => x[0] === b); if (h) S.kd = h[2].slice(); }
+  else if (a === 'hazir') { const h = kHazir().find((x) => x[0] === +b); if (h) S.kd = h[2].map((p) => ({ ...p })); }
   else if (a === 'esit') { S.kEsit = !S.kEsit; store.set('kEsit', S.kEsit); }
-  else if (a === 'temizle') S.kd = [];
-  else if (a === 'ekle') {
-    if (S.kd.length >= KMAX) return toast(`En çok ${KMAX} dönem yan yana konabilir; önce birini çıkarın.`);
-    const t = S.kTur || 'ay', y = +(S.kYil || dt(DB.maxDay).getUTCFullYear());
-    const p = t === 'ay' ? { t, y, m: +(S.kAy ?? dt(DB.maxDay).getUTCMonth()) } : t === 'ceyrek' ? { t, y, q: +(S.kCeyrek || 1) } : t === 'ilk' ? { t, y, n: +(S.kIlk || 3) } : t === 'ozel' ? { t, a: S.kA || iso(Math.max(DB.minDay, DB.maxDay - 29)), b: S.kB || iso(DB.maxDay) } : { t, y };
-    if (S.kd.some((x) => JSON.stringify(x) === JSON.stringify(p))) return toast('Bu dönem zaten listede.');
-    S.kd.push(p);
-  }
-  store.set('kd', S.kd); S.pg = {}; render();
+  else if (a === 'ekle') { if (S.kd.length >= KMAX) return toast(`En çok ${KMAX} dönem yan yana konabilir.`); S.kd.push(kSonraki(S.kd)); }
+  kKaydet();
 }
-// Birden çok seriyi yan yana gösteren sütun grafiği
+// Dönem satırındaki açılır kutular (data-kslot="sıra:alan")
+function kSlot(ks, v) {
+  const [i, alan] = ks.split(':'), p = S.kd[+i]; if (!p) return;
+  if (alan === 't') S.kd[+i] = kYeni(v, p.y ?? dt(DB.maxDay).getUTCFullYear());
+  else p[alan] = alan === 'a' || alan === 'b' ? v : +v;
+  kKaydet();
+}
 function grupChart(labels, ser, o = {}) {
   if (!labels.length) return '<div class="empty">Bu süzgeçte veri yok</div>';
   const W = innerWidth < 720 ? 400 : 760, H = innerWidth < 720 ? 220 : 250, L = 54, R = 10, T = 16, B = 26, k = ser.length;
@@ -1175,54 +1203,72 @@ function birikimChart(ser, o = {}) {
 }
 
 function pDonem() {
-  if (!Array.isArray(S.kd)) { const k = store.get('kd', null); S.kd = Array.isArray(k) ? k.filter((p) => p && KTUR.some(([t]) => t === p.t)).slice(0, KMAX) : null; }
+  if (!Array.isArray(S.kd)) { const k = store.get('kd', null); S.kd = Array.isArray(k) && k.length ? k.filter((p) => p && KTUR.some(([t]) => t === p.t)).slice(0, KMAX) : null; }
   const yukleniyor = (DB.eksikYil || []).length > 0;
-  const liste = S.kd || kVarsayilan(); // yükleme sürerken varsayılan kaydedilmez
-  if (!S.kd && !yukleniyor) S.kd = liste.slice();
-  const Ymax = dt(DB.maxDay).getUTCFullYear();
+  if (!S.kd?.length) { S.kd = kVarsayilan().map((p) => ({ ...p })); if (!yukleniyor) store.set('kd', S.kd); }
+  const liste = S.kd, Ymax = dt(DB.maxDay).getUTCFullYear();
 
-  // Dönemlerin gerçek aralığı: veri yoksa ya da dönem sürüyorsa işaretlenir; "aynı gün sayısı" açıksa
-  // süren dönemin gün sayısı kadarıyla kıyaslanır (ör. Aralık 2026'nın 9 günü ↔ Aralık 2025'in ilk 9 günü).
+  // Dönemlerin gerçek aralığı. Bitmemiş bir dönem varsa (ör. bu ay) ve "aynı gün sayısı" açıksa öbür dönemler de
+  // o gün sayısıyla kesilir: Aralık 2026'nın 9 günü ↔ Aralık 2025'in ilk 9 günü.
   const D0 = liste.map((p, i) => { const r = kAralik(p); return { p, i, ...r, renk: KRENK[i % KRENK.length], yok: r.b < DB.minDay || r.a > DB.maxDay, basEksik: r.a < DB.minDay && r.b >= DB.minDay, surer: r.b > DB.maxDay && r.a <= DB.maxDay }; });
   const sureler = D0.filter((d) => d.surer).map((d) => DB.maxDay - d.a + 1), kesGun = S.kEsit && sureler.length ? Math.min(...sureler) : null;
   const Dn = D0.map((d) => { let b = Math.min(d.b, DB.maxDay); const kes = kesGun != null && b - d.a + 1 > kesGun; if (kes) b = d.a + kesGun - 1; const a = Math.max(d.a, DB.minDay); return { ...d, ea: a, eb: b, kes, gun: d.yok ? 0 : b - a + 1, tamGun: d.b - d.a + 1 }; });
   for (const d of Dn) { d.R = d.yok ? [] : Fr(d.ea, d.eb); d.T = tot(d.R); }
-  const P = Dn.filter((d) => !d.yok).sort((x, y) => x.a - y.a || x.b - y.b); // eskiden yeniye
+  const A = Dn[0], P = Dn.filter((d) => !d.yok), K = P.filter((d) => d !== A); // A: bakılan dönem, K: karşılaştırılanlar
+  const kisaAralik = (a, b) => (a === b ? fd(a).replace(/ \d{4}$/, '') : `${fd(a).replace(/ \d{4}$/, '')} – ${fd(b).replace(/ \d{4}$/, '')}`);
   const aralik = (a, b) => (a === b ? fd(a) : `${fd(a).replace(/ \d{4}$/, dt(a).getUTCFullYear() === dt(b).getUTCFullYear() ? '' : '$&')} – ${fd(b)}`);
-  const notOf = (d) => d.yok ? (yukleniyor ? 'veri yükleniyor…' : `veri yok (veri ${fd(DB.minDay)} tarihinden başlıyor)`) : [aralik(d.ea, d.eb), d.kes ? `ilk ${d.gun} gün` : '', d.surer && !d.kes ? `sürüyor: ${d.gun} / ${d.tamGun} gün` : '', d.basEksik ? `veri ${fd(DB.minDay)} tarihinden` : ''].filter(Boolean).join(' · ');
-  const onceki = (d) => { const j = P.indexOf(d); return j > 0 ? P[j - 1] : null; };
+  const yokYazi = yukleniyor ? 'verisi yükleniyor…' : `verisi yok (panelde veri ${fd(DB.minDay)} tarihinden başlıyor)`;
 
-  // Üst bölüm: hazır kıyaslar + dönem ekleme
-  const tur = S.kTur || 'ay', yillar = kYillar(), yil = +(S.kYil || Ymax);
-  const sel = (key, opts, val, lbl) => `<select class="sel" data-bind="${key}" aria-label="${lbl}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  const alt = tur === 'ay' ? sel('kAy', MONTHS.map((m, i) => [i, m]), S.kAy ?? dt(DB.maxDay).getUTCMonth(), 'Ay')
-    : tur === 'ceyrek' ? sel('kCeyrek', [1, 2, 3, 4].map((q) => [q, `${q}. çeyrek`]), S.kCeyrek || 1, 'Çeyrek')
-    : tur === 'ilk' ? sel('kIlk', [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => [n, `İlk ${n} ay`]), S.kIlk || 3, 'Ay sayısı')
-    : tur === 'ozel' ? `<input class="dinp" type="date" data-bind="kA" value="${S.kA || iso(Math.max(DB.minDay, DB.maxDay - 29))}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" data-bind="kB" value="${S.kB || iso(DB.maxDay)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : '';
-  const hz = kHazir(), hazir = hz.filter(([, , d]) => d.length > 1).map(([k, l, d]) => `<button class="btn sm${JSON.stringify(d) === JSON.stringify(liste) ? ' on' : ''}" data-kact="hazir:${k}" title="${esc(d.map((p) => kAralik(p).ad).join(' · '))}">${esc(l)}</button>`).join('') + (kTamYillar().length < 2 ? `<span class="note">${yukleniyor ? 'Önceki yıl yükleniyor…' : 'Yıl yıl kıyaslar için en az iki yılın verisi gerekir.'}</span>` : '');
+  // 1) Dönem satırları: bakılan dönem + karşılaştırılanlar; her biri yerinde değiştirilir
+  const sel = (ks, opts, val, lbl) => `<select class="sel" data-kslot="${ks}" aria-label="${lbl}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const yillar = kYillar();
+  const satirHtml = (d) => {
+    const p = d.p, i = d.i;
+    const alt = p.t === 'ay' ? sel(`${i}:m`, MONTHS.map((m, j) => [j, m]), p.m, 'Ay') : p.t === 'ceyrek' ? sel(`${i}:q`, [1, 2, 3, 4].map((q) => [q, `${q}. çeyrek`]), p.q, 'Çeyrek') : p.t === 'ilk' ? sel(`${i}:n`, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => [n, `ilk ${n} ay`]), p.n, 'Ay sayısı') : '';
+    const tarih = p.t === 'ozel' ? `<input class="dinp" type="date" data-kslot="${i}:a" value="${esc(p.a)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" data-kslot="${i}:b" value="${esc(p.b)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : sel(`${i}:y`, (yillar.includes(+p.y) ? yillar : [...yillar, +p.y].sort()).map((y) => [y, y]), p.y, 'Yıl');
+    const durum = d.yok ? `<span class="tag bad">${esc(yokYazi)}</span>` : `<span class="note">${esc(kisaAralik(d.ea, d.eb))}${d.kes ? ` · ilk ${d.gun} gün` : d.surer ? ` · ${d.gun} / ${d.tamGun} gün (sürüyor)` : ''}${d.basEksik ? ` · veri ${fd(DB.minDay)}’ten` : ''}</span>`;
+    return `<div class="kd-slot" style="--kr:${d.renk}"><span class="kd-rol">${i === 0 ? 'Bakılan dönem' : 'Karşılaştırılan'}</span><div class="kd-btns">${sel(`${i}:t`, KTUR, p.t, 'Dönem türü')}${tarih}${alt}</div>${durum}${i ? `<button class="kd-x" data-kact="sil:${i}" aria-label="Bu dönemi çıkar" title="Çıkar">×</button>` : ''}</div>`;
+  };
+  // Düz cümle: neyin neyle karşılaştırıldığı
+  const adAralik = (d) => `<b>${esc(d.ad)}</b> <span class="muted">(${esc(kisaAralik(d.ea, d.eb))})</span>`;
+  const surenD = Dn.find((d) => d.surer && !d.yok);
+  let cumle = '';
+  if (A.yok) cumle = `<b>${esc(A.ad)}</b> için ${esc(yokYazi)}. Bakılan dönemi değiştirin.`;
+  else if (!K.length) cumle = `Şu an yalnız <b>${esc(A.ad)}</b> seçili. Karşılaştırmak için aşağıdan bir dönem ekleyin ya da hazır seçimlerden birine tıklayın.`;
+  else cumle = `${adAralik(A)}, ${K.map(adAralik).join(', ')} ile karşılaştırılıyor.`;
+  const kesNot = surenD && K.length ? (S.kEsit && Dn.some((d) => d.kes)
+    ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmediği için (${surenD.gun} gün geçti) öbür dönemlerin de <b>ilk ${kesGun} günü</b> alındı; böylece eşit günler karşılaştırılıyor. <button class="lnkbtn" data-kact="esit">Öbür dönemlerin tamamını al</button></div>`
+    : !S.kEsit ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmedi (${surenD.gun} / ${surenD.tamGun} gün); öbür dönemler tam alındı, bu yüzden rakamlar eşit gün sayısını göstermiyor. <button class="lnkbtn" data-kact="esit">Eşit gün sayısıyla karşılaştır</button></div>` : '') : '';
+  const hazir = kHazir().map(([k, l, d]) => `<button class="kd-hz${JSON.stringify(d) === JSON.stringify(liste) ? ' on' : ''}" data-kact="hazir:${k}"><b>${esc(l)}</b><small>${esc(d.map((p) => kAralik(p).ad).join(' ↔ '))}</small></button>`).join('');
   const ust = `<div class="card"><div class="card-b kd-ust">
-    <div class="kd-satir"><b>Hazır kıyaslar</b><div class="kd-btns">${hazir}</div></div>
-    <div class="kd-satir"><b>Dönem ekle</b><div class="kd-btns">${sel('kTur', KTUR, tur, 'Dönem türü')}${tur === 'ozel' ? '' : sel('kYil', yillar.map((y) => [y, y]), yil, 'Yıl')}${alt}<button class="btn pri" data-kact="ekle">+ Ekle</button></div></div>
-    <div class="kd-satir"><b>Sürmekte olan dönem</b><div class="kd-btns"><div class="seg"><button class="${S.kEsit ? 'on' : ''}" ${S.kEsit ? '' : 'data-kact="esit"'}>Aynı gün sayısıyla kıyasla</button><button class="${S.kEsit ? '' : 'on'}" ${S.kEsit ? 'data-kact="esit"' : ''}>Bütün günleriyle</button></div>${hint('Bir dönem henüz bitmediyse (ör. bu ay), diğer dönemler de aynı gün sayısıyla kıyaslanır: Aralık 2026’nın ilk 9 günü ↔ Aralık 2025’in ilk 9 günü. “Bütün günleriyle” seçilirse geçmiş dönemler tam alınır.')}</div></div>
-    ${yukleniyor ? `<div class="pnote">${icon('bilgi')}<span>Önceki yılın verisi yükleniyor; birkaç saniye içinde önceki yıllar da seçilebilecek.</span></div>` : ''}
+    <div class="kd-cumle">${cumle}</div>${kesNot}
+    <div class="kd-slotlar">${Dn.map(satirHtml).join('')}
+      ${liste.length < KMAX ? `<button class="btn sm" data-kact="ekle">+ Karşılaştırılacak dönem ekle</button>` : ''}</div>
+    ${hazir ? `<div><div class="kd-bas">Hazır seçimler</div><div class="kd-hzs">${hazir}</div></div>` : ''}
+    ${kTamYillar().length < 2 ? `<div class="note">${yukleniyor ? 'Önceki yılın verisi yükleniyor; birkaç saniye içinde önceki yıllar da seçilebilecek.' : 'Panelde tek yılın verisi var; yıl yıl karşılaştırma için önceki yılın verisi gerekir.'}</div>` : ''}
   </div></div>`;
+  if (A.yok || !K.length) return ust;
 
-  // Dönem kartları (seçilen sırayla, renkleriyle)
-  const kartlar = `<div class="grid g-kpi">${Dn.map((d) => { const o = onceki(d); return `<div class="card kpi kd-kart" style="border-top:3px solid ${d.renk}"><div class="lbl"><b style="color:var(--fg);font-size:13.5px">${esc(d.ad)}</b><button class="kd-x" data-kact="sil:${d.i}" aria-label="${esc(d.ad)} dönemini çıkar" title="Çıkar">×</button></div><div class="val num">${d.yok ? '—' : tlc(d.T.s)}</div><div class="sub">${esc(notOf(d))}${o ? `<br>${degTag(d.T.s, o.T.s)} <span class="note">${esc(o.ad)} ile</span>` : ''}</div></div>`; }).join('')}${Dn.length ? '' : `<div class="card"><div class="card-b note">Kıyaslamak için yukarıdan dönem ekleyin ya da hazır bir kıyas seçin.</div></div>`}</div>`;
-  if (P.length === 0) return ust + kartlar;
-  const tek = P.length < 2;
-  const tekNot = tek ? `<div class="card"><div class="card-b"><div class="pnote">${icon('bilgi')}<span>Kıyas için en az iki dönem gerekir; yukarıdan bir dönem daha ekleyin.</span></div></div></div>` : '';
+  // Okun anlamı: her zaman bakılan dönem, o sütundaki döneme göre
+  const ok = (v, kv, inv = false) => (kv ? dl(v, kv, inv) : v > 0 ? '<span class="tag neutral">önceki yok</span>' : '');
+  const okNot = `<div class="kd-oknot">▲ ▼ oklar: <b>${esc(A.ad)}</b>, o sütundaki döneme göre ne kadar arttı ya da azaldı.</div>`;
+  // 2) Özet kartları: bakılan dönem + her karşılaştırılan dönemin farkı
+  const fark = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tlc(Math.abs(v))}`;
+  const kartlar = `<div class="grid g-kpi">
+    <div class="card kpi kd-kart" style="border-top:3px solid ${A.renk}"><div class="lbl">Bakılan dönem · net satış</div><div class="val num">${tlc(A.T.s)}</div><div class="sub"><b style="color:var(--fg)">${esc(A.ad)}</b> · ${esc(kisaAralik(A.ea, A.eb))}</div></div>
+    ${K.map((d) => `<div class="card kpi kd-kart" style="border-top:3px solid ${d.renk}"><div class="lbl">${esc(d.ad)} · net satış</div><div class="val num">${tlc(d.T.s)}</div><div class="sub">${esc(A.ad)} buna göre ${ok(A.T.s, d.T.s)} <span class="num">${fark(A.T.s - d.T.s)}</span></div></div>`).join('')}
+  </div>`;
 
-  // Ölçüler tablosu: dönemler eskiden yeniye; her hücrede bir önceki döneme göre değişim
+  // 3) Ölçüler tablosu: bakılan dönem ilk sütunda; karşılaştırılan sütunlarda bakılan dönemin ona göre değişimi
   const olcu = [
-    ['Net satış', (T) => T.s, tl], ['Sipariş', (T) => T.orders, (v) => nf0.format(v)], ['Sepet ortalaması', (T) => T.basket, tl], ['Satılan ürün', (T) => T.q, (v) => nf0.format(v)],
+    ['Net satış', (T) => T.s, tl], ['Sipariş', (T) => T.orders, (v) => nf0.format(v)], ['Sepet ortalaması', (T) => T.basket, tl], ['Satılan ürün (adet)', (T) => T.q, (v) => nf0.format(v)],
     ['Günlük ortalama satış', (T, d) => (d.gun ? T.s / d.gun : 0), tl], ['İade', (T) => T.rt, tl, 1], ['İade oranı', (T) => T.retRate, (v) => pct(v), 1], ['Promosyon ürünü', (T) => T.pq, (v) => nf0.format(v)], ['Gün sayısı', (T, d) => d.gun, (v) => nf0.format(v), 2],
   ];
-  const th = P.map((d) => `<th class="r"><i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}</th>`).join('');
-  const olcuTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, inv]) => `<tr><td>${l}${l === 'Sipariş' ? hint(ORD_HINT) : ''}</td>${P.map((d, j) => { const v = f(d.T, d), pv = j ? f(P[j - 1].T, P[j - 1]) : null; return `<td class="r num">${l === 'Net satış' ? `<b>${fmt(v)}</b>` : fmt(v)}${j && inv !== 2 ? `<br>${degTag(v, pv, inv === 1)}` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const olcuCsv = csvBtn('donem-kiyasi', () => downloadCsv('donem-kiyasi', ['Ölçü', ...P.map((d) => `${d.ad} (${aralik(d.ea, d.eb)})`)], olcu.map(([l, f]) => [l, ...P.map((d) => f(d.T, d))])));
+  const th = P.map((d) => `<th class="r"><i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}${d === A ? '<br><small class="muted">bakılan</small>' : ''}</th>`).join('');
+  const olcuTablo = `${okNot}<div class="tbl-wrap"><table><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, inv]) => `<tr><td>${l}${l === 'Sipariş' ? hint(ORD_HINT) : ''}</td>${P.map((d) => { const v = f(d.T, d); return `<td class="r num">${d === A ? `<b>${fmt(v)}</b>` : `${fmt(v)}${inv === 2 ? '' : `<br>${ok(f(A.T, A), v, inv === 1)}`}`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const olcuCsv = csvBtn('donem-kiyasi', () => downloadCsv('donem-kiyasi', ['Ölçü', ...P.map((d) => `${d.ad} (${aralik(d.ea, d.eb)})`), ...K.map((d) => `${A.ad} / ${d.ad} değişim %`)], olcu.map(([l, f]) => [l, ...P.map((d) => f(d.T, d)), ...K.map((d) => { const kv = f(d.T, d); return kv ? (f(A.T, A) / kv - 1) * 100 : ''; })])));
 
-  // Mağaza / satıcı / ürün ailesi bazında
+  // 4) Mağaza / satıcı / ürün ailesi
   const boyut = (S.kBoyut = S.kBoyut === 'seller' || S.kBoyut === 'fam' ? S.kBoyut : CTX.rol === 'satici' ? 'fam' : 'store');
   const anahtar = { store: (r) => r.so, seller: (r) => r.se, fam: (r) => r.fm }[boyut];
   const adOf = { store: (k) => lnk('store', k, storeN(k)), seller: (k) => lnk('seller', k, sellerN(k)), fam: (k) => lnk('fam', k, famN(k)) }[boyut];
@@ -1230,16 +1276,16 @@ function pDonem() {
   const boyutAd = { store: 'Mağaza', seller: 'Satıcı', fam: 'Ürün ailesi' }[boyut];
   const mapler = P.map((d) => by(d.R, anahtar));
   const satir = [...new Set(mapler.flatMap((m) => [...m.keys()]))].map((k) => ({ k, v: mapler.map((m) => m.get(k)?.s || 0) })).filter((x) => x.v.some(Boolean));
-  const cols = [{ k: 'ad', l: boyutAd, v: (x) => adTxt(x.k), f: (x) => adOf(x.k) }, ...P.map((d, j) => ({ k: 'p' + j, l: `<i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}`, r: 1, def: j === P.length - 1, v: (x) => x.v[j], f: (x) => `${tl(x.v[j])}${j ? `<br>${degTag(x.v[j], x.v[j - 1])}` : ''}` }))];
-  const boyutCsv = csvBtn(`donem-kiyasi-${boyut}`, () => downloadCsv(`donem-kiyasi-${boyut}`, [boyutAd, ...P.map((d) => d.ad)], satir.map((x) => [adTxt(x.k), ...x.v])));
-  const boyutKart = card(`${boyutAd} bazında`, `${vatLbl()} · net satış · altındaki oran bir önceki döneme göre · başlığa tıklayınca sıralanır`, `<div class="toolbar" style="padding:0 20px 12px">${segBtns('kBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı'], ['fam', 'Ürün ailesi']].filter(([v]) => v !== 'store' || CTX.rol !== 'satici').map(([v, l]) => [v, l]))}</div>${tbl('kd-' + boyut + P.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
+  const cols = [{ k: 'ad', l: boyutAd, v: (x) => adTxt(x.k), f: (x) => adOf(x.k) }, ...P.map((d, j) => ({ k: 'p' + j, l: `<i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}`, r: 1, def: j === 0, v: (x) => x.v[j], f: (x) => (j === 0 ? `<b>${tl(x.v[0])}</b>` : `${tl(x.v[j])}<br>${ok(x.v[0], x.v[j])}`) }))];
+  const boyutCsv = csvBtn(`donem-kiyasi-${boyut}`, () => downloadCsv(`donem-kiyasi-${boyut}`, [boyutAd, ...P.map((d) => d.ad), ...K.map((d) => `${A.ad} / ${d.ad} değişim %`)], satir.map((x) => [adTxt(x.k), ...x.v, ...K.map((_, j) => (x.v[j + 1] ? (x.v[0] / x.v[j + 1] - 1) * 100 : ''))])));
+  const boyutKart = card(`${boyutAd} bazında net satış`, `${vatLbl()} · başlığa tıklayınca sıralanır`, `<div class="toolbar" style="padding:0 20px 8px">${segBtns('kBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı'], ['fam', 'Ürün ailesi']].filter(([v]) => v !== 'store' || CTX.rol !== 'satici'))}</div><div style="padding:0 20px">${okNot}</div>${tbl('kd-' + boyut + P.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
 
-  // Gün gün birikimli satış
+  // 5) Gün gün birikimli satış
   const birikim = P.map((d) => { const g = new Array(d.gun).fill(0); for (const r of d.R) { if (r.k === 1) continue; const i = r.sd - d.ea; if (i >= 0 && i < d.gun) g[i] += r.k === 2 ? (DB.iadeDus ? -V(r) : 0) : V(r); } let t = 0; return { ad: d.ad, renk: d.renk, v: g.map((x) => (t += x)) }; });
-  const legend = `<div class="legend" style="margin-top:8px">${P.map((d) => `<span><i class="dot" style="background:${d.renk}"></i>${esc(d.ad)}</span>`).join('')}</div>`;
-  const birikimKart = card('Gün gün birikimli satış', `${vatLbl()} · her dönem kendi ilk gününden başlar; çizgi dikleştikçe satış hızlanır`, birikimChart(birikim, { legend }));
+  const legend = `<div class="legend" style="margin-top:8px">${P.map((d) => `<span><i class="dot" style="background:${d.renk}"></i>${esc(d.ad)}${d === A ? ' (bakılan)' : ''}</span>`).join('')}</div>`;
+  const birikimKart = card('Gün gün birikimli satış', `${vatLbl()} · her dönem kendi ilk gününden başlar; üstte kalan çizgi o güne kadar daha çok satmış`, birikimChart(birikim, { legend }));
 
-  // Ay ay (dönemlerin hepsi en az iki ay sürüyorsa): dönemin 1., 2., … ayı yan yana
+  // 6) Ay ay (dönemlerin hepsi en az iki ay sürüyorsa)
   const ayliste = P.map((d) => { const out = []; for (let m = monthOf(d.ea); m <= monthOf(d.eb); m++) out.push(m); return out; });
   const ayN = Math.max(...ayliste.map((x) => x.length));
   let ayKart = '';
@@ -1251,9 +1297,9 @@ function pDonem() {
     // Mevsim etkisi: tamamlanmış bir yılda her ayın satışı ÷ o yılın aylık ortalaması
     const tamYil = P.findIndex((d) => d.p.t === 'yil' && d.b <= DB.maxDay && d.a >= DB.minDay);
     const ortYil = tamYil >= 0 ? ser[tamYil].v.reduce((a, x) => a + (x || 0), 0) / 12 : 0;
-    const ayTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ay</th>${th}${tamYil >= 0 ? `<th class="r">Mevsim etkisi ${hint(`${P[tamYil].ad}: o ayın satışı, yılın aylık ortalamasına göre. %100 ortalama ay; %130 ortalamanın %30 üstü.`)}</th>` : ''}</tr></thead><tbody>${labels.map((lb, i) => `<tr><td><b>${esc(lb)}</b></td>${ser.map((s, j) => `<td class="r num">${s.v[i] == null ? '<span class="muted">—</span>' : `${tl(s.v[i])}${s.dim[i] ? ' <span class="tag neutral">eksik</span>' : ''}${j && ser[j - 1].v[i] != null && !s.dim[i] && !ser[j - 1].dim[i] ? `<br>${degTag(s.v[i], ser[j - 1].v[i])}` : ''}`}</td>`).join('')}${tamYil >= 0 ? `<td class="r num">${ortYil ? pct((ser[tamYil].v[i] || 0) / ortYil, 0) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    const ayTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ay</th>${th}${tamYil >= 0 ? `<th class="r">Mevsim etkisi ${hint(`${P[tamYil].ad}: o ayın satışı, yılın aylık ortalamasına göre. %100 ortalama ay; %130 ortalamanın %30 üstü.`)}</th>` : ''}</tr></thead><tbody>${labels.map((lb, i) => `<tr><td><b>${esc(lb)}</b></td>${ser.map((s, j) => `<td class="r num">${s.v[i] == null ? '<span class="muted">—</span>' : `${j === 0 ? `<b>${tl(s.v[i])}</b>` : tl(s.v[i])}${s.dim[i] ? ' <span class="tag neutral">eksik</span>' : ''}${j && ser[0].v[i] != null && !s.dim[i] && !ser[0].dim[i] ? `<br>${ok(ser[0].v[i], s.v[i])}` : ''}`}</td>`).join('')}${tamYil >= 0 ? `<td class="r num">${ortYil ? pct((ser[tamYil].v[i] || 0) / ortYil, 0) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     const ayCsv = csvBtn('donem-kiyasi-aylar', () => downloadCsv('donem-kiyasi-aylar', ['Ay', ...P.map((d) => d.ad), ...(tamYil >= 0 ? ['Mevsim etkisi %'] : [])], labels.map((lb, i) => [lb, ...ser.map((s) => s.v[i] ?? ''), ...(tamYil >= 0 ? [ortYil ? ((ser[tamYil].v[i] || 0) / ortYil) * 100 : ''] : [])])));
-    ayKart = card('Ay ay', `${vatLbl()} · net satış · soluk: ayın bir kısmı dönemde`, `${grupChart(labels, ser, { legend })}<div style="height:14px"></div>${ayTablo}`, { right: ayCsv });
+    ayKart = card('Ay ay', `${vatLbl()} · net satış · soluk: ayın yalnız bir kısmı dönemde`, `${grupChart(labels, ser, { legend })}<div style="height:14px"></div>${okNot}${ayTablo}`, { right: ayCsv });
   }
 
   // En yüksek 10 gün (seçilen dönemlerin hepsinde)
@@ -1286,9 +1332,9 @@ function pDonem() {
     ${colChart(ilk.map((x) => ({ label: MON3[x.m % 12] + (x.m % 12 === 0 || x === ilk[0] ? ` ${String(Math.floor(x.m / 12)).slice(2)}` : ''), v: x.v, active: x.m === sonAy, dim: x.eksik, attr: `data-month="${x.m}"`, tip: `<b>${monthLabel(x.m)}</b><br>İlk ${x.gun} gün: ${tl(x.v)} · ${nf0.format(x.o)} sipariş${aySon(x.m) ? '' : `<br>Ay toplamı: ${tl(x.t)} (ilk günler ${pct(x.t ? x.v / x.t : 0)})`}` })), { values: 1 })}
     <div style="height:14px"></div><div class="tbl-wrap"><table><thead><tr><th>Ay</th><th class="r">İlk ${N} gün</th><th class="r">Sipariş</th><th class="r">Ay toplamı</th><th class="r">Aya payı</th></tr></thead><tbody>${ilk.slice().reverse().map((x) => `<tr><td><b>${monthLabel(x.m)}</b>${x.eksik ? ` <span class="tag neutral">${x.gun} gün</span>` : ''}</td><td class="r num"><b>${tl(x.v)}</b></td><td class="r num">${nf0.format(x.o)}</td><td class="r num">${aySon(x.m) ? '<span class="muted">sürüyor</span>' : tl(x.t)}</td><td class="r num">${aySon(x.m) || !x.t ? '' : pct(x.v / x.t)}</td></tr>`).join('')}</tbody></table></div>`, { right: ilkCsv });
 
-  return `${ust}${kartlar}${tekNot}
-  ${tek ? '' : card('Dönemler yan yana', `${vatLbl()} · eskiden yeniye · altındaki oran bir önceki döneme göre`, olcuTablo, { flush: 1, right: olcuCsv })}
-  ${tek ? '' : boyutKart}
+  return `${ust}${kartlar}
+  ${card('Dönemler yan yana', `${vatLbl()} · ilk sütun bakılan dönem`, olcuTablo, { right: olcuCsv })}
+  ${boyutKart}
   ${birikimKart}
   ${ayKart}
   <div class="grid g-2e">${topKart}${ilkKart}</div>`;
@@ -2555,6 +2601,7 @@ document.addEventListener('click', (e) => {
   if (d.month) { setPeriod('m:' + d.month); closeDrawer(); return render(); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.dataset?.kslot) return kSlot(e.target.dataset.kslot, e.target.value);
   const k = e.target.dataset?.bind; if (!k) return;
   S[k] = k === 'hm' ? +e.target.value : e.target.value; S.pg = {}; render();
 });
