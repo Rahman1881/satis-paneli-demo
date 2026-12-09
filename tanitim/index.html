@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1/tL796BBvzqCBIxnjELSVe+7DtXutYcWM+GuMbcsBc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0rSxHMOFDpEX3YHe3XN0cAVN9QLR8etPZloUq1QaJtw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -713,6 +713,10 @@ function load(P) {
   // o satırlar Teslim bekleyenler'de ve müşteri penceresinde görünür.
   D.firstDay = D.minDay;
   if (P.meta?.tamBas) { const t = Math.round((Date.parse(P.meta.tamBas + 'T00:00:00Z') - BASE) / 864e5); if (t > D.minDay && t <= D.maxDay) D.minDay = t; }
+  // Portal: önceki yıllar henüz gelmediyse dönemler yüklenen ilk yıldan başlar (parça gelince yeniden kurulur)
+  const bekleyen = (P.meta?.parcalar || []).map((p) => p.yil).filter((y) => !(P.meta.yuklenen || []).includes(y));
+  if (bekleyen.length) { const t = Math.round((Date.parse(`${Math.max(...bekleyen) + 1}-01-01T00:00:00Z`) - BASE) / 864e5); if (t > D.minDay && t <= D.maxDay) D.minDay = t; }
+  D.eksikYil = bekleyen;
   D.months = []; for (let m = monthOf(D.minDay); m <= monthOf(D.maxDay); m++) D.months.push(m);
   // Depo stoğu (yalnız Logo verisinde): [depo, ürün, aile, miktar, bekleyen]; depo → mağaza, şube koduyla bulunur
   D.stok = null;
@@ -2396,9 +2400,28 @@ function start(P, ctx = {}) {
   const co = DB.meta.company || 'Satış yönetimi';
   document.getElementById('coName').textContent = co; document.getElementById('coIni').textContent = initials(co); document.getElementById('meCo').textContent = co;
   document.getElementById('sfDate').textContent = 'son veri ' + fd(DB.maxDay);
-  document.getElementById('dataChip').innerHTML = `<i></i>Son veri: ${fd(DB.maxDay)}`;
+  veriCip();
   document.getElementById('lock').hidden = true; document.body.classList.remove('locked');
   syncRail(); nav(location.hash.slice(1) || homePage(), false);
+}
+const veriCip = () => { const c = document.getElementById('dataChip'); if (c) c.innerHTML = `<i></i>Son veri: ${fd(DB.maxDay)}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} yükleniyor…` : ''}`; };
+// Önceki yıl parçası (portal): panel açıldıktan sonra arkadan gelir (portal/giris.js). Fatura no ve müşteri listeleri
+// parçaya özeldir; sıraları kaydırılıp ilk veriye eklenir, panel yeniden kurulur. Seçili sayfa, dönem ve süzgeçler kalır.
+function parcaEkle(Q) {
+  const P = SAMPLE_P; if (!P || !Array.isArray(Q?.r)) return;
+  const fo = (P.fno || []).length, mo = (P.mus || []).length;
+  for (const a of Q.r) { if (a[14] >= 0) a[14] += fo; if (a[16] >= 0) a[16] += mo; P.r.push(a); }
+  if (Q.fno) { P.fno ||= []; for (const x of Q.fno) P.fno.push(x); }
+  if (Q.mus) { P.mus ||= []; for (const x of Q.mus) P.mus.push(x); }
+  P.meta.yuklenen = [...(P.meta.yuklenen || []), Q.meta?.parca];
+  const { per, from, to } = S;
+  load(P);
+  if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per);
+  veriCip();
+  // Kullanıcı bir kutuya yazıyorsa sayfa o kutudan çıkınca yenilenir (yazdığı kaybolmasın)
+  const el = document.activeElement;
+  if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && document.getElementById('lock')?.hidden) el.addEventListener('blur', () => render(), { once: true });
+  else render();
 }
 async function boot() {
   const th0 = store.get('theme', null); if (th0) document.documentElement.dataset.theme = th0;
