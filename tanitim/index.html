@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pyg7rmyU8XHLufmwsIyXaOVyUAi09B9NBB5XeF33dPo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u68wnRK4lfsBtunJfnHY+15dYeErh1jKKwybvz1m6/U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -592,7 +592,10 @@ const store = {
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const tl = (n) => nf0.format(Math.round(n)) + ' ₺';
-const tlc = (n) => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + nf1.format(a / 1e6).replace(/,0$/, '') + ' Mn ₺'; if (a >= 1e4) return s + nf0.format(a / 1e3) + ' bin ₺'; if (a >= 1e3) return s + nf1.format(a / 1e3).replace(/,0$/, '') + ' bin ₺'; return s + nf0.format(a) + ' ₺'; };
+// Tutarlar her yerde tam yazılır (müşterinin isteği, 2026-12-10: "TL rakamlarını tam görelim, kısaltma olmadan").
+const tlc = (n) => (n < 0 ? '−' : '') + nf0.format(Math.round(Math.abs(n))) + ' ₺';
+// Yalnız grafik eksenlerindeki ölçek yazıları kısaltılır (ör. 40 Mn); bunlar tutar değil, ölçek çizgisidir
+const tlk = (n) => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + nf1.format(a / 1e6).replace(/,0$/, '') + ' Mn ₺'; if (a >= 1e4) return s + nf0.format(a / 1e3) + ' bin ₺'; if (a >= 1e3) return s + nf1.format(a / 1e3).replace(/,0$/, '') + ' bin ₺'; return s + nf0.format(a) + ' ₺'; };
 const pct = (n, d = 1) => '%' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d }).format((n || 0) * 100);
 const gun = (n) => (n == null ? '—' : nf1.format(n).replace(/,0$/, '') + ' gün');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -927,13 +930,15 @@ function colChart(items, o = {}) {
   const n = items.length, slot = (W - L - R) / n, bw = Math.max(3, Math.min(44, slot * 0.66));
   const y = (v) => T + (H - T - B) * (1 - v / max);
   let g = '';
-  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v).replace(' ₺', '')}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(o.ax || (fmt === tlc ? tlk : fmt))(v).replace(' ₺', '')}</text>`; }
   const every = Math.ceil(n / (o.maxLabels || 14));
+  // Çubuk üstü tutar: yer yetiyorsa tam, dar grafikte (telefon) kısaltılmış; üstüne gelince her zaman tam tutar görünür
+  const vfmt = fmt === tlc && slot < 50 ? tlk : fmt, vk = fmt === tlc && slot >= 50 && slot < 70 ? ' style="font-size:8.5px"' : '';
   items.forEach((it, i) => {
     const x = L + slot * i + (slot - bw) / 2, yy = y(Math.max(0, it.v)), h = Math.max(it.v > 0 ? 1.5 : 0, H - B - yy);
     g += `<rect class="b" x="${x}" y="${H - B - h}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 3)}" fill="${it.color || (it.active ? 'var(--c2)' : o.color || 'var(--c1)')}" ${it.dim ? 'fill-opacity=".45"' : ''} ${it.attr || ''} data-tip="${esc(it.tip || `<b>${it.label}</b><br>${fmt(it.v)}`)}"/>`;
     if ((i % every === 0 || it.active) && it.label) g += `<text x="${x + bw / 2}" y="${H - B + 16}" text-anchor="middle" ${it.active ? 'style="fill:var(--fg);font-weight:700"' : ''}>${esc(it.label)}</text>`;
-    if (o.values && n <= 13 && it.v > 0) g += `<text class="vl" x="${x + bw / 2}" y="${H - B - h - 5}" text-anchor="middle">${fmt(it.v).replace(' ₺', '')}</text>`;
+    if (o.values && n <= 13 && it.v > 0) g += `<text class="vl" x="${x + bw / 2}" y="${H - B - h - 5}" text-anchor="middle"${vk}>${vfmt(it.v).replace(' ₺', '')}</text>`;
   });
   const lp = items.map((it, i) => (it.line == null ? null : [L + slot * i + slot / 2, T + (H - T - B) * (1 - it.line)])).filter(Boolean);
   if (lp.length) {
@@ -1236,7 +1241,7 @@ function grupChart(labels, ser, o = {}) {
   const max = niceMax(Math.max(...ser.flatMap((s) => s.v.map((x) => x ?? 0)), 0)), n = labels.length, slot = (W - L - R) / n, bw = Math.max(2, Math.min(18, (slot * 0.8) / k));
   const y = (v) => T + (H - T - B) * (1 - v / max);
   let g = '';
-  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(o.ax || ((x) => tlc(x).replace(' ₺', '')))(v)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(o.ax || ((x) => tlk(x).replace(' ₺', '')))(v)}</text>`; }
   labels.forEach((lb, i) => {
     const x0 = L + slot * i + slot / 2 - (k * (bw + 2)) / 2;
     ser.forEach((s, j) => { const v = s.v[i]; if (v == null) return; const h = Math.max(v > 0 ? 1.5 : 0, H - B - y(Math.max(0, v))); g += `<rect class="b" x="${x0 + j * (bw + 2)}" y="${H - B - h}" width="${bw}" height="${h}" rx="${Math.min(3, bw / 3)}" fill="${s.renk}" ${s.dim?.[i] ? 'fill-opacity=".45"' : ''} data-tip="${esc(`<b>${s.ad}</b><br>${lb}${s.alt?.[i] ? ` (${s.alt[i]})` : ''}: ${(o.fmt || tl)(v)}`)}"/>`; });
@@ -1251,7 +1256,7 @@ function birikimChart(ser, o = {}) {
   const W = innerWidth < 720 ? 400 : 760, H = innerWidth < 720 ? 220 : 260, L = 54, R = 16, T = 16, B = 26;
   const max = niceMax(Math.max(...ser.flatMap((s) => s.v), 0)), x = (i) => L + (W - L - R) * (n > 1 ? i / (n - 1) : 0.5), y = (v) => T + (H - T - B) * (1 - v / max);
   let g = '';
-  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tlc(v).replace(' ₺', '')}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tlk(v).replace(' ₺', '')}</text>`; }
   const ticks = [...new Set([0, 1, 2, 3, 4].map((k) => Math.round((k * (n - 1)) / 4)))];
   for (const i of ticks) g += `<text x="${x(i)}" y="${H - B + 16}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${i + 1}. gün</text>`;
   for (const s of ser) {
@@ -1484,7 +1489,7 @@ function scatter(pts, main, T) {
   const x = (v) => L + (v / xMax) * (W - L - R), y = (v) => H - B - (v / yMax) * (H - Tp - B);
   const rMax = Math.max(...pts.map((p) => p.s)), avgI = pts.reduce((a, p) => a + p.orders, 0) / pts.length;
   let g = '';
-  for (let i = 0; i <= 4; i++) { const v = (yMax / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tlc(v).replace(' ₺', '')}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = (yMax / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tlk(v).replace(' ₺', '')}</text>`; }
   for (let i = 0; i <= 4; i++) { const v = (xMax / 4) * i; g += `<text x="${x(v)}" y="${H - B + 18}" text-anchor="middle">${nf0.format(v)}</text>`; }
   g += `<line x1="${x(avgI)}" x2="${x(avgI)}" y1="${Tp}" y2="${H - B}" stroke="var(--muted-fg)" stroke-dasharray="4 4" opacity=".5"/><line x1="${L}" x2="${W - R}" y1="${y(T.basket)}" y2="${y(T.basket)}" stroke="var(--muted-fg)" stroke-dasharray="4 4" opacity=".5"/>`;
   g += `<text x="${W - R}" y="${Tp + 12}" text-anchor="end" font-weight="600">Çok sipariş, büyük sepet</text><text x="${L + 8}" y="${Tp + 12}" font-weight="600">Az sipariş, büyük sepet</text><text x="${W - R}" y="${H - B - 8}" text-anchor="end" font-weight="600">Çok sipariş, küçük sepet</text><text x="${(L + W) / 2}" y="${H - 2}" text-anchor="middle">Sipariş sayısı →</text>`;
