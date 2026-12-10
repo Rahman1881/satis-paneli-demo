@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Az0NsqJ0ipkU8iytWyomMALultvhfZWZPoDy1UqGZMo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l6ristv8iq6G4GPCDMlX6aXC4su72OaEEYWw7ohFW9I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -506,7 +506,11 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
   body.yazdir > *:not(#cikti) { display: none !important; }
-  body.yazdir #cikti { display: block; color: #000; background: #fff; font: 11pt/1.45 Inter, system-ui, sans-serif; }
+  /* Kenar boşluğu 0: tarayıcı üste/alta sayfa adı ve adres basmaz; boşluğu çıktı kendisi verir. Koyu tema çıktıya geçmez. */
+  @page { size: A4; margin: 0; }
+  html:has(body.yazdir), body.yazdir { background: #fff !important; color: #000 !important; }
+  body.yazdir #cikti { display: block; color: #000; background: #fff; font: 11pt/1.45 Inter, system-ui, sans-serif; padding: 14mm 15mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.yazdir #cikti * { color: inherit; background: transparent; box-shadow: none; text-shadow: none; }
   #cikti .ck-ust { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px; }
   #cikti .ck-firma { font-size: 17pt; font-weight: 700; }
   #cikti .ck-sag { text-align: right; }
@@ -514,7 +518,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .ck-mus { margin-bottom: 16px; } #cikti .ck-k { color: #555; font-size: 9.5pt; }
   #cikti .ck-tbl { width: 100%; border-collapse: collapse; }
   #cikti .ck-tbl th, #cikti .ck-tbl td { border-bottom: 1px solid #bbb; padding: 6px 6px; text-align: left; vertical-align: top; }
-  #cikti .ck-tbl th { font-size: 9.5pt; color: #333; border-bottom: 1.5px solid #000; }
+  #cikti .ck-tbl th { font-size: 9.5pt; font-weight: 600; color: #000 !important; background: #eef0f3 !important; border-bottom: 1.5px solid #000; position: static; }
   #cikti .r { text-align: right !important; white-space: nowrap; }
   #cikti .ck-renk { color: #444; font-size: 9.5pt; }
   #cikti .ck-top { margin: 12px 0 0 auto; width: 300px; } #cikti .ck-top > div { display: flex; justify-content: space-between; padding: 3px 0; }
@@ -2148,9 +2152,12 @@ function tkYazdir(t) {
   ${t.not ? `<div class="ck-not">${esc(t.not)}</div>` : ''}
   <div class="ck-alt"><div>Fiyatlara KDV dahildir. Bu teklif ${fdn(gec)} tarihine kadar geçerlidir.${t.satici ? `<br>Satış danışmanı: ${esc(t.satici)}` : ''}</div><div class="ck-imza"><div>Müşteri</div><div>Mağaza</div></div></div>`;
   document.body.classList.add('yazdir');
+  // PDF'e kaydederken dosya adı teklif no olsun
+  tkBaslik = document.title; document.title = `Teklif ${t.no || ''} ${t.musteri?.ad || ''}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   setTimeout(() => { window.print(); }, 50);
 }
-window.addEventListener('afterprint', () => document.body.classList.remove('yazdir'));
+let tkBaslik = null;
+window.addEventListener('afterprint', () => { document.body.classList.remove('yazdir'); if (tkBaslik) { document.title = tkBaslik; tkBaslik = null; } });
 // Tanıtım: uydurma veriden örnek teklifler (gerçek veriye bakmaz; yalnız meta.ornekTeklif olan veride)
 function tkOrnek(v) {
   let s = 1234567; const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
