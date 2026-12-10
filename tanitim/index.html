@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x/+YBKY/zeDEI3QJ3Y2EyoLwBvKBb4CW9Kcr/6hrfak='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r/5NBKjyN+sCZczF30+j5ot2SSO+fM8XA2aN8P1CrBw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -690,7 +690,7 @@ const NAV = [
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş']] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['y_sevk', 'Sevkiyat planı', 'takvim', 'Teslimat planı, mağazalar arası sevk talebi, teslim formu ve onayı', 1], ['y_arac', 'Araç takibi', 'pin', 'Teslimat araçlarının konumu ve rotası', 1], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
-  { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Mağaza mağaza günün tahsilatı, iadesi ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
+  { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
@@ -2555,31 +2555,45 @@ function gsTopla(G, K) {
   t.nakit = (t.sat['Nakit'] || 0) + t.tahNakit - t.iadeNakit + t.kg - t.kc;
   return t;
 }
+// Kasa aralığı: gün, hafta (Pazartesi–Pazar), ay ya da üstteki dönem seçicisi (S.gsKip). S.gsGun aralığın dayandığı gün.
+const GS_KIP = [['gun', 'Gün'], ['hafta', 'Hafta'], ['ay', 'Ay'], ['donem', 'Dönem']];
+function gsAralik(d, kip, gmin, gmax) {
+  if (kip === 'hafta') { const a = d - ((dow(d) + 6) % 7); return [Math.max(a, gmin), Math.min(a + 6, gmax), `${fds(a)} – ${fd(a + 6)} haftası`]; }
+  if (kip === 'ay') { const m = monthOf(d); return [Math.max(monthStart(m), gmin), Math.min(monthEnd(m), gmax), monthLabel(m) + (monthEnd(m) > gmax ? ` (${fds(gmax)}’e kadar)` : '')]; }
+  if (kip === 'donem') return [Math.max(S.from, gmin), Math.min(S.to, gmax), periodText()];
+  return [d, d, `${fd(d)}, ${WD[dow(d)]}`];
+}
 function pKasa() {
   const X = DB.fin;
   if (!X) return finYok('Kasa ve gün sonu');
   const gmin = Math.max(X.bas, DB.firstDay ?? DB.minDay), gmax = DB.maxDay;
+  const kip = GS_KIP.some(([k]) => k === S.gsKip) ? S.gsKip : (S.gsKip = 'gun');
   let d = S.gsGun; if (typeof d === 'string' && d.includes('-')) d = fromIso(d);
   d = S.gsGun = clamp(Number.isFinite(+d) && d != null && d !== '' ? +d : gmax, gmin, gmax);
+  const [a, b, adi] = gsAralik(d, kip, gmin, gmax);
+  // İleri / geri: bir birim (gün, hafta, ay)
+  const kay = (n) => (kip === 'gun' ? d + n : kip === 'hafta' ? d + 7 * n : (() => { const m = monthOf(d) + n; return clamp(n < 0 ? monthEnd(m) : monthStart(m), gmin, gmax); })());
+  const geri = kip !== 'donem' && a > gmin, ileri = kip !== 'donem' && b < gmax;
   const G = X.gs.filter((x) => finSo(x.so)), K = X.kasa.r.filter((x) => finSo(x.so));
-  const Gd = G.filter((x) => x.d === d), Kd = K.filter((x) => x.d === d);
-  const magazalar = [...new Set([...Gd, ...Kd].map((x) => x.so))].sort((a, b) => storeN(a).localeCompare(storeN(b), 'tr'));
+  const Gd = G.filter((x) => x.d >= a && x.d <= b), Kd = K.filter((x) => x.d >= a && x.d <= b);
+  const magazalar = [...new Set([...Gd, ...Kd].map((x) => x.so))].sort((p, q) => storeN(p).localeCompare(storeN(q), 'tr'));
   const satirlar = magazalar.map((so) => ({ so, t: gsTopla(Gd.filter((x) => x.so === so), Kd.filter((x) => x.so === so)) }));
   const TT = gsTopla(Gd, Kd);
   const hucre = (v, cls = '') => `<td class="r num"${cls ? ' style="color:var(--bad)"' : ''}>${v ? tl(v) : '<span class="muted">—</span>'}</td>`;
-  const gsSatir = (ad, t, b) => `<tr${b ? ' style="font-weight:700"' : ''}><td>${ad}</td>${GS_KOL.map(([k]) => hucre(t.sat[k] || 0)).join('')}${hucre(t.satDiger)}${hucre(t.iade ? -t.iade : 0)}${hucre(t.tah)}${hucre(t.kg)}${hucre(t.kc ? -t.kc : 0)}${hucre(t.nakit, t.nakit < 0 ? 'neg' : '')}</tr>`;
-  const gsTablo = `<div class="tbl-wrap"><table><thead><tr><th>Mağaza</th>${GS_KOL.map(([, l]) => `<th class="r">${l}</th>`).join('')}<th class="r">Diğer</th><th class="r">İade ödemesi</th><th class="r">Cari tahsilat ${hint('Daha önceki açık hesap satışlar için müşteriden alınan ödeme (Borçlu müşteriler sayfası).')}</th><th class="r">Kasaya giriş</th><th class="r">Kasadan çıkış ${hint('Masraf, bankaya yatırılan para gibi kasa belgeleri.')}</th><th class="r">Nakit değişimi ${hint('Nakit satış + nakit tahsilat − nakit iade + kasaya giriş − kasadan çıkış. Kasanın açılış bakiyesi (devir) Logo’dan gelmediği için kasadaki toplam para değil, günün nakit hareketidir.')}</th></tr></thead><tbody>${satirlar.length ? satirlar.map((x) => gsSatir(esc(storeN(x.so)), x.t)).join('') + (satirlar.length > 1 ? gsSatir('Toplam', TT, 1) : '') : '<tr><td colspan="11" class="empty">O gün kayıt yok</td></tr>'}</tbody></table></div>`;
-  // Dönem: gün gün
-  const a = Math.max(S.from, gmin), b = Math.min(S.to, gmax);
-  const Gp = G.filter((x) => x.d >= a && x.d <= b), Kp = K.filter((x) => x.d >= a && x.d <= b);
-  const gunler = [];
-  const gK = new Map();
-  const gm = new Map(); for (const x of Gp) { if (!gm.has(x.d)) gm.set(x.d, []); gm.get(x.d).push(x); }
-  for (const x of Kp) { if (!gK.has(x.d)) gK.set(x.d, []); gK.get(x.d).push(x); }
-  for (let g = b; g >= a; g--) { if (!gm.has(g) && !gK.has(g)) continue; gunler.push({ d: g, t: gsTopla(gm.get(g) || [], gK.get(g) || []) }); }
-  const PT = gsTopla(Gp, Kp);
+  const gsSatir = (ad, t, kalin) => `<tr${kalin ? ' style="font-weight:700"' : ''}><td>${ad}</td>${GS_KOL.map(([k]) => hucre(t.sat[k] || 0)).join('')}${hucre(t.satDiger)}${hucre(t.iade ? -t.iade : 0)}${hucre(t.tah)}${hucre(t.kg)}${hucre(t.kc ? -t.kc : 0)}${hucre(t.nakit, t.nakit < 0 ? 'neg' : '')}</tr>`;
+  const gsTablo = `<div class="tbl-wrap"><table><thead><tr><th>Mağaza</th>${GS_KOL.map(([, l]) => `<th class="r">${l}</th>`).join('')}<th class="r">Diğer</th><th class="r">İade ödemesi</th><th class="r">Cari tahsilat ${hint('Daha önceki açık hesap satışlar için müşteriden alınan ödeme (tahsilat makbuzu).')}</th><th class="r">Kasaya giriş</th><th class="r">Kasadan çıkış ${hint('Masraf, bankaya yatırılan para gibi kasa belgeleri.')}</th><th class="r">Nakit değişimi ${hint('Nakit satış + nakit tahsilat − nakit iade + kasaya giriş − kasadan çıkış. Kasanın açılış bakiyesi (devir) Logo’dan gelmediği için kasadaki toplam para değil, aralığın nakit hareketidir.')}</th></tr></thead><tbody>${satirlar.length ? satirlar.map((x) => gsSatir(esc(storeN(x.so)), x.t)).join('') + (satirlar.length > 1 ? gsSatir('Toplam', TT, 1) : '') : '<tr><td colspan="11" class="empty">Bu aralıkta kayıt yok</td></tr>'}</tbody></table></div>`;
+  // Döküm: tek günde üstteki dönemin günleri (tıklanınca o gün); hafta ve ayda aralığın günleri; dönemde 62 günden uzunsa ay ay
+  const [la, lb] = kip === 'gun' ? [Math.max(S.from, gmin), Math.min(S.to, gmax)] : [a, b];
+  const ayAy = kip === 'donem' && lb - la > 62;
+  const Gp = G.filter((x) => x.d >= la && x.d <= lb), Kp = K.filter((x) => x.d >= la && x.d <= lb);
+  const anah = (g) => (ayAy ? monthOf(g) : g);
+  const gm = new Map(), gK = new Map();
+  for (const x of Gp) { const k = anah(x.d); if (!gm.has(k)) gm.set(k, []); gm.get(k).push(x); }
+  for (const x of Kp) { const k = anah(x.d); if (!gK.has(k)) gK.set(k, []); gK.get(k).push(x); }
+  const dokum = [...new Set([...gm.keys(), ...gK.keys()])].sort((p, q) => q - p).map((k) => ({ d: k, t: gsTopla(gm.get(k) || [], gK.get(k) || []) }));
+  const dAd = (x) => (ayAy ? `<b>${monthLabel(x.d)}</b>` : `<b>${fdn(x.d)}</b><br><small>${WD[dow(x.d)]}</small>`);
   const dcols = [
-    { k: 'd', l: 'Gün', def: 1, v: (x) => x.d, f: (x) => `<b>${fdn(x.d)}</b><br><small>${WD[dow(x.d)]}</small>` },
+    { k: 'd', l: ayAy ? 'Ay' : 'Gün', def: 1, v: (x) => x.d, f: dAd },
     { k: 'sp', l: 'Satış tahsilatı', r: 1, v: (x) => x.t.satPara, f: (x) => tl(x.t.satPara) },
     { k: 'ah', l: 'Açık hesap', r: 1, v: (x) => x.t.sat['Açık hesap'] || 0, f: (x) => tl(x.t.sat['Açık hesap'] || 0) },
     { k: 'ia', l: 'İade ödemesi', r: 1, v: (x) => x.t.iade, f: (x) => (x.t.iade ? tl(-x.t.iade) : '—') },
@@ -2587,6 +2601,7 @@ function pKasa() {
     { k: 'kc', l: 'Kasadan çıkış', r: 1, v: (x) => x.t.kc, f: (x) => (x.t.kc ? tl(-x.t.kc) : '—') },
     { k: 'nk', l: 'Nakit değişimi', r: 1, v: (x) => x.t.nakit, f: (x) => tl(x.t.nakit) },
   ];
+  const dokumAttr = ayAy ? (x) => `data-set="gsKip=ay" data-gsgun="${monthStart(x.d)}"` : (x) => `data-set="gsKip=gun" data-gsgun="${x.d}"`;
   const kcols = [
     { k: 'd', l: 'Tarih', def: 1, v: (x) => x.d, f: (x) => fdn(x.d) },
     { k: 'so', l: 'Mağaza', v: (x) => storeN(x.so), f: (x) => (x.so >= 0 ? esc(storeN(x.so)) : '—') },
@@ -2594,29 +2609,33 @@ function pKasa() {
     { k: 'v', l: 'Tutar', r: 1, v: (x) => (x.ba === 1 ? x.v : -x.v), f: (x) => `<span style="color:var(${x.ba === 1 ? '--good' : '--bad'})">${tl(x.ba === 1 ? x.v : -x.v)}</span>` },
     { k: 'ac', l: 'Açıklama', v: (x) => X.kasa.ac[x.ai] || '', f: (x) => esc(X.kasa.ac[x.ai] || '—'), cls: 'pc' },
   ];
-  const catT = Object.entries(PT.sat).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
+  const catT = Object.entries(TT.sat).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
+  const dosya = 'kasa-' + (a === b ? iso(a) : `${iso(a)}_${iso(b)}`);
+  const birim = { gun: 'gün', hafta: 'hafta', ay: 'ay' }[kip];
   return `
   <div class="card"><div class="card-b daybar">
-    <button class="icon-btn" data-set="gsGun=${d - 1}" aria-label="Önceki gün" ${d <= gmin ? 'disabled' : ''}>${icon('sol')}</button>
-    <input class="inp" type="date" data-bind="gsGun" min="${iso(gmin)}" max="${iso(gmax)}" value="${iso(d)}" aria-label="Gün sonu günü" />
-    <button class="icon-btn" data-set="gsGun=${d + 1}" aria-label="Sonraki gün" ${d >= gmax ? 'disabled' : ''}>${icon('sag')}</button>
-    <div class="dn"><b>${fd(d)}</b><small>${WD[dow(d)]} · gün sonu</small></div>
+    ${segBtns('gsKip', GS_KIP)}
+    ${kip === 'donem' ? '<span class="muted" style="font-size:13px">Aralığı üstteki dönem seçiciyle değiştirin</span>' : `
+    <button class="icon-btn" data-set="gsGun=${kay(-1)}" aria-label="Önceki ${birim}" ${geri ? '' : 'disabled'}>${icon('sol')}</button>
+    <input class="inp" type="date" data-bind="gsGun" min="${iso(gmin)}" max="${iso(gmax)}" value="${iso(d)}" aria-label="Gün" />
+    <button class="icon-btn" data-set="gsGun=${kay(1)}" aria-label="Sonraki ${birim}" ${ileri ? '' : 'disabled'}>${icon('sag')}</button>`}
+    <div class="dn"><b>${esc(adi)}</b><small>${a === b ? 'gün sonu' : `${nf0.format(b - a + 1)} gün`}</small></div>
     <div class="grow"></div>
-    <button class="btn" data-set="gsGun=${gmax}" ${d === gmax ? 'disabled' : ''}>Son veri günü</button>
+    ${kip === 'donem' ? '' : `<button class="btn" data-set="gsGun=${gmax}" ${b >= gmax ? 'disabled' : ''}>Bugüne dön</button>`}
   </div></div>
   <div class="grid g-kpi">
     ${kpi('cuzdan', 'Satış tahsilatı', tl(TT.satPara), `nakit ${tl(TT.sat['Nakit'] || 0)} · kart ${tl(TT.sat['Kredi kartı'] || 0)}`, { tone: 'good' })}
     ${kpi('fatura', 'Açık hesap satış', tl(TT.sat['Açık hesap'] || 0), 'veresiye; sonradan tahsil edilecek', { attr: 'data-page="cari"' })}
     ${kpi('kart', 'Cari tahsilat', tl(TT.tah), 'önceki borçlara ödeme')}
     ${kpi('iade', 'İade ödemesi', tl(TT.iade), `kasadan çıkış ${tl(TT.kc)}`, { tone: TT.iade || TT.kc ? 'warn' : '' })}
-    ${kpi('ciro', 'Nakit değişimi', tl(TT.nakit), 'günün nakit hareketi (devir hariç)', { tone: TT.nakit < 0 ? 'bad' : '' })}
+    ${kpi('ciro', 'Nakit değişimi', tl(TT.nakit), 'nakit hareketi (devir hariç)', { tone: TT.nakit < 0 ? 'bad' : '' })}
   </div>
-  ${card(`Gün sonu · ${fd(d)}`, 'mağaza mağaza · KDV dahil', gsTablo, { flush: 1, right: csvBtn('gun-sonu-' + iso(d), () => downloadCsv('gun-sonu-' + iso(d), ['Mağaza', 'Nakit', 'Kart', 'Havale', 'Açık hesap', 'Diğer', 'İade ödemesi', 'Cari tahsilat', 'Kasaya giriş', 'Kasadan çıkış', 'Nakit değişimi'], [...satirlar.map((x) => [storeN(x.so), x.t]), ['Toplam', TT]].map(([ad, t]) => [ad, t.sat['Nakit'] || 0, t.sat['Kredi kartı'] || 0, t.sat['Havale / EFT'] || 0, t.sat['Açık hesap'] || 0, t.satDiger, -t.iade, t.tah, t.kg, -t.kc, t.nakit]))) })}
+  ${card(a === b ? `Gün sonu · ${fd(a)}` : `Kasa özeti · ${esc(adi)}`, 'mağaza mağaza · KDV dahil', gsTablo, { flush: 1, right: csvBtn(dosya, () => downloadCsv(dosya, ['Mağaza', 'Nakit', 'Kart', 'Havale', 'Açık hesap', 'Diğer', 'İade ödemesi', 'Cari tahsilat', 'Kasaya giriş', 'Kasadan çıkış', 'Nakit değişimi'], [...satirlar.map((x) => [storeN(x.so), x.t]), ['Toplam', TT]].map(([ad, t]) => [ad, t.sat['Nakit'] || 0, t.sat['Kredi kartı'] || 0, t.sat['Havale / EFT'] || 0, t.sat['Açık hesap'] || 0, t.satDiger, -t.iade, t.tah, t.kg, -t.kc, t.nakit]))) })}
   <div class="grid g-2">
-    ${card('Gün gün', `${periodText()} · tıklayınca o günün gün sonu`, gunler.length ? tbl('gsg', dcols, gunler, { per: 15, attr: (x) => `data-set="gsGun=${x.d}"` }) : '<div class="empty">Bu dönemde kayıt yok</div>', { flush: 1, right: csvBtn('gun-gun-kasa', () => downloadCsv('gun-gun-kasa', ['Gün', 'Satış tahsilatı', 'Açık hesap', 'İade ödemesi', 'Cari tahsilat', 'Kasaya giriş', 'Kasadan çıkış', 'Nakit değişimi'], gunler.map((x) => [fdn(x.d), x.t.satPara, x.t.sat['Açık hesap'] || 0, -x.t.iade, x.t.tah, x.t.kg, -x.t.kc, x.t.nakit]))) })}
-    ${card('Dönemin satış tahsilatı', `${periodText()} · ödeme türüne göre`, catT.length ? bars(catT.map(([c, v]) => ({ name: c, v, color: CAT_COLOR[c] || '#8a97a8' }))) : '<div class="empty">Bu dönemde kayıt yok</div>')}
+    ${card(ayAy ? 'Ay ay' : 'Gün gün', `${kip === 'gun' ? periodText() : esc(adi)} · tıklayınca o ${ayAy ? 'ay' : 'gün'}`, dokum.length ? tbl('gsg', dcols, dokum, { per: 15, attr: dokumAttr }) : '<div class="empty">Bu aralıkta kayıt yok</div>', { flush: 1, right: csvBtn('kasa-dokum', () => downloadCsv('kasa-dokum', [ayAy ? 'Ay' : 'Gün', 'Satış tahsilatı', 'Açık hesap', 'İade ödemesi', 'Cari tahsilat', 'Kasaya giriş', 'Kasadan çıkış', 'Nakit değişimi'], dokum.map((x) => [ayAy ? monthLabel(x.d) : fdn(x.d), x.t.satPara, x.t.sat['Açık hesap'] || 0, -x.t.iade, x.t.tah, x.t.kg, -x.t.kc, x.t.nakit]))) })}
+    ${card('Satış tahsilatı', `${esc(adi)} · ödeme türüne göre`, catT.length ? bars(catT.map(([c, v]) => ({ name: c, v, color: CAT_COLOR[c] || '#8a97a8' }))) : '<div class="empty">Bu aralıkta kayıt yok</div>')}
   </div>
-  ${card('Kasa hareketleri', `${periodText()} · ${nf0.format(Kp.length)} belge · giriş ${tl(PT.kg)} · çıkış ${tl(PT.kc)}`, Kp.length ? tbl('kh', kcols, Kp, { per: 15 }) : '<div class="empty">Bu dönemde kasa hareketi yok</div>', { flush: 1, right: csvBtn('kasa-hareketleri', () => downloadCsv('kasa-hareketleri', ['Tarih', 'Mağaza', 'Belge', 'Yön', 'Tutar', 'Açıklama'], Kp.map((x) => [fdn(x.d), x.so >= 0 ? storeN(x.so) : '', kasaTip(X.kasa.tip[x.ti]), x.ba === 1 ? 'Giriş' : 'Çıkış', x.ba === 1 ? x.v : -x.v, X.kasa.ac[x.ai] || '']))) })}
+  ${card('Kasa hareketleri', `${esc(adi)} · ${nf0.format(Kd.length)} belge · giriş ${tl(TT.kg)} · çıkış ${tl(TT.kc)}`, Kd.length ? tbl('kh', kcols, Kd, { per: 15 }) : '<div class="empty">Bu aralıkta kasa hareketi yok</div>', { flush: 1, right: csvBtn('kasa-hareketleri', () => downloadCsv('kasa-hareketleri', ['Tarih', 'Mağaza', 'Belge', 'Yön', 'Tutar', 'Açıklama'], Kd.map((x) => [fdn(x.d), x.so >= 0 ? storeN(x.so) : '', kasaTip(X.kasa.tip[x.ti]), x.ba === 1 ? 'Giriş' : 'Çıkış', x.ba === 1 ? x.v : -x.v, X.kasa.ac[x.ai] || '']))) })}
   <div class="pnote">${icon('bilgi')}<span>Satış tahsilatı emanet ve doğrudan satış faturalarındaki ödemelerdir (teslim faturaları önceki ödemenin mahsubu olduğu için sayılmaz). Kasa hareketleri Logo’daki kasa belgeleridir; belge türlerinin adları Logo’dan gelmediği için kodla gösterilir.</span></div>`;
 }
 
@@ -3387,7 +3406,7 @@ function navHtml() {
 const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif'];
 function filtersHtml() {
   if (S.page === 'yukle' || PAGE[S.page]?.y) return '';
-  const usesPer = !NOPER.includes(S.page);
+  const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const opts = [['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().map((m) => ['m:' + m, monthLabel(m) + (m === monthOf(DB.maxDay) && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : '')]), ['custom', 'Özel aralık…']];
   const brands = [...new Set(DB.store.map((s) => s.brand))].filter((b) => b !== 'Merkez');
@@ -3409,7 +3428,7 @@ function render() {
     document.title = `${CT[t].name(i)} · ${CT[t].l} kartı`;
     return bindPage();
   }
-  const usesPer = !NOPER.includes(S.page) && !pg.y;
+  const usesPer = !NOPER.includes(S.page) && !pg.y && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
@@ -3496,7 +3515,7 @@ document.addEventListener('click', (e) => {
   if (d.open) return openKey(d.open);
   if (d.sort) { const [id, k] = d.sort.split(':'), cur = S.sort[id]; S.sort[id] = { k, d: cur && cur.k === k ? -cur.d : -1 }; S.pg[id] = 0; return render(); }
   if (d.pg) { const [id, n] = d.pg.split(':'); S.pg[id] = (S.pg[id] || 0) + +n; render(); const el = document.querySelector(`[data-pg="${id}:1"]`)?.closest('.card'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-  if (d.set) { const [k, v] = d.set.split('='); S[k] = v; S.pg = {}; return render(); }
+  if (d.set) { const [k, v] = d.set.split('='); S[k] = v; if (d.gsgun) S.gsGun = +d.gsgun; S.pg = {}; return render(); }
   if (d.vat) { S.vat = d.vat === '1'; store.set('vat', S.vat); return render(); }
   if (d.csv) return CSVS[+d.csv]?.fn();
   if (d.day) { S.day = +d.day; if (S.page !== 'gunluk') return go('gunluk'); return render(); }
