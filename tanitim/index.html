@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JsxCvYoxTjQ3SvdkhwOwtXRHj6wj6TTUzbC4XuP4MPY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kxkYWW0LDzg4UGKO+0YbBWdVYCtIvfUYZue/jk2hU9o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -503,14 +503,24 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   .kpi .ic { display: none; }
   .kpi .val { font-size: 17px; }
 }
-/* Sevkiyat durakları telefonda alt alta (yana kaydırmadan) */
-@media (max-width: 719px) {
-  .sv-tbl thead { display: none; }
-  .sv-tbl tr { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-  .sv-tbl td { display: block; border: 0 !important; padding: 2px 0 !important; grid-column: 2; }
-  .sv-tbl td:first-child { grid-column: 1; grid-row: 1 / span 5; }
-  .sv-tbl td:last-child > div { flex-direction: row !important; }
-}
+/* Ortada açılan pencere (çekmece öğesi; telefonda tam ekran) */
+.drawer.mdl { top: 50%; left: 50%; right: auto; bottom: auto; width: min(920px, 96vw); max-height: 92vh; border-radius: 16px; transform: translate(-50%, -48%); opacity: 0; transition: opacity .18s, transform .18s; box-shadow: 0 24px 60px rgba(8,19,31,.3); }
+.drawer.mdl.open { transform: translate(-50%, -50%); opacity: 1; }
+@media (max-width: 719px) { .drawer.mdl { top: 0; left: 0; width: 100vw; height: 100%; max-height: none; border-radius: 0; transform: none; } .drawer.mdl.open { transform: none; } }
+.sv-araclar { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.sv-arac { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.sv-arac:hover { border-color: var(--primary); }
+.sv-arac.on { outline: 2px solid var(--primary); outline-offset: -1px; }
+.sv-arac.bos { background: transparent; border-style: dashed; }
+.sv-arac .pl { font-weight: 700; font-size: 16px; letter-spacing: .02em; }
+.sv-ust { padding: 0 20px 12px; display: grid; gap: 10px; }
+.sv-suz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sv-suz .sel, .sv-suz .inp { width: auto; min-width: 150px; text-align: left; }
+.sv-secbar { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 20px; background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -6px 16px rgba(8,19,31,.08); }
+.sv-durak { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.sv-dh { display: flex; gap: 10px; align-items: flex-start; }
+.sv-dh .no { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--primary); color: #fff; }
+.sv-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
   body.yazdir > *:not(#cikti) { display: none !important; }
@@ -698,7 +708,7 @@ const NAV = [
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş']] },
-  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['y_arac', 'Araç takibi', 'pin', 'Teslimat araçlarının konumu ve rotası', 1], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
+  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araç takibi', 'pin', 'Araçlar, şoförler ve seferleri; konum yakında'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
@@ -715,7 +725,7 @@ const YAKINDA = {
   y_koleksiyon: [['Mağaza mağaza koleksiyon (seri) bazında satış ve pay', 'Hangi koleksiyon hangi mağazada satıyor, hangisi durgun'], 'Ürünlerin koleksiyon bilgisinin Logo’nun ürün kartından okunması.'],
   y_emanet: [['İleri teslim (emanet) satışların ayrı raporu: ürün hangi satış için bekliyor, termin tarihi', 'Geçmiş yıllardan kalan, hâlâ teslim edilmemiş emanetler', 'Fabrikadan gelecek ürünlerle eşleştirme', 'Elle tutulan emanet listesiyle karşılaştırma'], 'Geçmiş yılların emanet faturalarının Logo’dan bir kez okunması. Bu yılın bekleyen emanetleri şimdiden “Teslim bekleyenler” sayfasında.'],
   sevk: [['Teslimat sorumlusu bekleyen listeden işaretleyip ertesi günü planlar', 'Mağazalar arası sevk talebi', 'Sevkiyatın aşamaları: hazırlanıyor, yolda, teslim edildi', 'Fatura kesilince mağaza, teslimatı başlayan satışlarını görür', 'Teslim formu; mağazanın ve müşterinin teslim onayı'], 'Logo’dan merkezden teslim bilgisi yetkisi (istendi) ve panelin kendi veritabanı.'],
-  y_arac: [['Teslimat araçlarının konumu ve günlük rotası', 'Teslimatın hangi araçta olduğu'], 'Araçlarda konum cihazı ya da sürücü telefonunda uygulama.'],
+  arac: [['Teslimat araçlarının konumu ve günlük rotası', 'Teslimatın hangi araçta olduğu'], 'Araçlarda konum cihazı ya da sürücü telefonunda uygulama.'],
   y_fabrika: [['Fabrikaya verilmiş, henüz gelmemiş ürünler', 'Ürünün hangi satış için geldiği ve termin tarihi'], 'Fabrikadan beklenen ürünlerin Logo’dan okunması (soruldu) ya da fabrika raporunun Excel’den yüklenmesi.'],
   y_kar: [['Ürün, aile, mağaza ve satıcı bazında brüt kâr', 'İndirimin kâra etkisi'], 'Logo web servisi maliyet vermiyor; maliyetin kaynağına karar verilmeli.'],
   y_gorev: [['Kişiye ya da birime görev atama', 'Cevap ve fotoğraf zorunlu tutulabilir', 'Tamamlanma takibi'], 'Panelin kendi veritabanı.'],
@@ -730,7 +740,8 @@ const YAKINDA = {
 };
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
 const YAKINDA_EK = {
-  sevk: ['Mağazalar arası sevk talebi ve onayı', 'Teslimatçının durakları telefondan işaretlemesi için sade görünüm (Mobil uygulama ile)', 'Araçların konumu (Araç takibi)'],
+  sevk: ['Mağazalar arası sevk talebi ve onayı', 'Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
+  arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre bildirim', 'Araç belgeleri: muayene, sigorta, kasko bitiş günleri (Belge takibi ile)'],
   teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
   hedef: ['Mağaza müdürü primi ve %70 eşiği', 'Danışman hedefleri toplamının mağaza hedefinden farkı', 'Hedefin gerisinde kalınca uyarı', 'Mağaza müdürünün hedefini danışmanlarına dağıtması', 'Ay sonu kapanış ve geçmiş ayların arşivi'],
@@ -746,7 +757,7 @@ const YAKINDA_EK = {
 // Asıl kısıtlama veridedir: her rol yalnız kendi verisini indirir (sunucu keser). Bu liste menüyü sadeleştirir.
 let CTX = {};
 const ROL_SAYFA = {
-  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'y_arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge', 'y_mobil'],
+  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge', 'y_mobil'],
   satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'stok', 'teslimat', 'sevk', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
@@ -847,7 +858,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -2257,30 +2268,49 @@ function pPromo() {
   ${card('Promosyon ürünleri', `${nf0.format(byP.length)} ürün`, tbl('po', cols, byP, { attr: (x) => drill(prodN(x.k), 'promosyon satırları', () => P.filter((r) => r.pr === x.k)), per: 25 }), { flush: 1, right: linesCsv('promosyonlar', () => P) })}`;
 }
 
-// Sevkiyat planı: teslimat sorumlusu teslim bekleyen faturaları günlere ve araçlara dağıtır (sefer = gün + araç + duraklar).
+// Sevkiyat planı ve Araç takibi. Teslimat sorumlusu teslim bekleyen faturaları süzer (planlanan teslim günü, gecikme, il/ilçe,
+// depo, stok), seçer ve bir pencerede özetini görüp bir güne ve bir araca atar. Bir araç bir günde tek seferdir (gün_araç).
+// Araç listesi (plaka, tür, şoför, şoförün telefonu) Araç takibi sayfasındadır; ileride mobil uygulamada şoföre bildirim gider.
 // Logo'ya yazılmaz. Portalda sunucudadır (CTX.sevk; yönetici ve sevkiyat yazar, mağaza kendi mağazasının, danışman kendi
-// sattığı faturaların duraklarını görür); GitHub sürümü ve tanıtımda bu tarayıcının belleğindedir (sv). Durakta müşterinin
-// adı, telefonu ve adresi faturadan (DB.mus) gösterilir; seferde yalnız şube kodu + fatura no + stok no + adet saklanır.
+// sattığı faturaların duraklarını görür); GitHub sürümünde (fatura no yok) Yakında; tanıtımda tarayıcının belleğinde (sv2).
+// Durakta müşterinin adı, telefonu ve adresi faturadan (DB.mus) gösterilir; seferde yalnız şube kodu + fatura no + stok no + adet.
 const SV = { veri: null, yuk: null, hata: '', ix: null };
 const SV_ASAMA = { plan: ['Planlandı', 'neutral'], hazir: ['Yükleniyor', 'warn'], yolda: ['Yolda', 'warn'], bitti: ['Tamamlandı', 'good'] };
 const SV_SIRA = ['plan', 'hazir', 'yolda', 'bitti'];
 const SV_DURAK = { bekliyor: ['Bekliyor', 'neutral'], teslim: ['Teslim edildi', 'good'], gelmedi: ['Evde yok', 'warn'], ret: ['Kabul etmedi', 'bad'] };
+const SV_MAX = 120;
 const svTag = (L, k) => { const [l, t] = L[k] || L[Object.keys(L)[0]]; return `<span class="tag ${t}">${l}</span>`; };
+// Bugün: portalda gerçek bugün (sabah henüz satış yokken de doğru gün); tanıtımda verinin son günü
+const svBugun = () => (CTX.ben && !DB.meta?.ornekTeklif ? Math.max(DB.maxDay, fromIso(bugunIso())) : DB.maxDay);
+const svGunAd = (g) => { const b = svBugun(); return g === b ? 'Bugün' : g === b + 1 ? 'Yarın' : g === b - 1 ? 'Dün' : `${fds(g)}, ${WD[dow(g)]}`; };
+const svId = (gun, aracId) => `${gun}_${aracId}`;
+const svBirlestir = (eski, yeni) => [...eski, ...yeni.filter((d) => !eski.some((e) => e.sube === d.sube && e.fno === d.fno))];
+// GitHub sürümü ve tanıtım: tarayıcının belleği (sunucudaki işlemlerin aynısı, tek kullanıcı)
 const svYerel = {
-  oku() { const v = store.get(tkAnahtar('sv'), null); return v && Array.isArray(v.seferler) ? v : { seferler: [] }; },
-  yaz(v) { store.set(tkAnahtar('sv'), v); },
+  oku() { const v = store.get(tkAnahtar('sv2'), null); return v && Array.isArray(v.seferler) ? { araclar: [], ...v } : { seferler: [], araclar: [] }; },
+  yaz(v) { store.set(tkAnahtar('sv2'), v); },
   async yukle() {
     let v = this.oku();
-    if (!v.ornek && !v.seferler.length && DB.meta?.ornekTeklif) { v = svOrnek(); this.yaz(v); }
-    return { seferler: v.seferler, yetki: { yazar: true } };
+    if (!v.ornek && !v.seferler.length && !v.araclar.length && DB.meta?.ornekTeklif) { v = svOrnek(); this.yaz(v); }
+    return { seferler: v.seferler, araclar: v.araclar, yetki: { yazar: true } };
   },
   async islem(d) {
     const v = this.oku(), simdi = new Date().toISOString(), bul = (id) => { const i = v.seferler.findIndex((x) => x.id === id); if (i < 0) throw new Error('Sefer bulunamadı.'); return i; };
+    const arac = (id) => { const a = v.araclar.find((x) => x.id === id && x.aktif !== false); if (!a) throw new Error('Araç bulunamadı; araç listesinden seçin.'); return { aracId: a.id, arac: a.plaka, aracAd: a.ad || '', sofor: a.sofor || '', soforTel: a.tel || '' }; };
     let out;
-    if (d.islem === 'kaydet') {
-      const alan = { gun: d.gun, arac: d.arac || 'Araç', ekip: d.ekip || '', not: d.not || '', duraklar: d.duraklar, guncelleme: simdi, ...(d.durum ? { durum: d.durum } : {}) };
-      if (d.id) { const i = bul(d.id); out = v.seferler[i] = { ...v.seferler[i], ...alan }; }
-      else { out = { id: 'v' + Date.now().toString(36), durum: 'plan', ...alan, olusturma: simdi }; v.seferler.push(out); }
+    if (d.islem === 'araclar') { v.araclar = d.liste.map((a) => ({ ...a, id: a.id || Math.random().toString(36).slice(2, 10), plaka: String(a.plaka || '').toLocaleUpperCase('tr').trim(), aktif: a.aktif !== false })); out = { ok: true, araclar: v.araclar }; }
+    else if (d.islem === 'ata') {
+      const A = arac(d.aracId), id = svId(d.gun, A.aracId), i = v.seferler.findIndex((x) => x.id === id);
+      if (i >= 0) { const s = v.seferler[i], tum = svBirlestir(s.duraklar, d.duraklar); if (tum.length > SV_MAX) throw new Error(`Bir seferde en çok ${SV_MAX} durak olabilir.`); out = v.seferler[i] = { ...s, ...A, duraklar: tum, guncelleme: simdi }; }
+      else { out = { id, gun: d.gun, ...A, ekip: '', not: '', durum: 'plan', duraklar: d.duraklar, olusturma: simdi }; v.seferler.push(out); }
+    } else if (d.islem === 'kaydet') { const i = bul(d.id); out = v.seferler[i] = { ...v.seferler[i], ...(d.duraklar ? { duraklar: d.duraklar } : {}), ...(d.ekip != null ? { ekip: d.ekip } : {}), ...(d.not != null ? { not: d.not } : {}), guncelleme: simdi }; }
+    else if (d.islem === 'tasi') {
+      const A = arac(d.aracId), i = bul(d.id), e = v.seferler[i], id = svId(d.gun, A.aracId);
+      if (id === e.id) throw new Error('Sefer zaten bu gün ve bu araçta.');
+      const j = v.seferler.findIndex((x) => x.id === id);
+      if (j >= 0) out = v.seferler[j] = { ...v.seferler[j], duraklar: svBirlestir(v.seferler[j].duraklar, e.duraklar), guncelleme: simdi };
+      else { out = { ...e, id, gun: d.gun, ...A, guncelleme: simdi }; v.seferler.push(out); }
+      v.seferler = v.seferler.filter((x) => x.id !== e.id); out = { ...out, eskiId: e.id };
     } else if (d.islem === 'durum') { const i = bul(d.id); out = v.seferler[i] = { ...v.seferler[i], durum: d.durum, ['zaman_' + d.durum]: simdi }; }
     else if (d.islem === 'durak') { const i = bul(d.id), s = v.seferler[i]; out = v.seferler[i] = { ...s, duraklar: s.duraklar.map((x) => (x.sube === d.sube && x.fno === d.fno ? { ...x, durum: d.durum, zaman: simdi } : x)) }; }
     else if (d.islem === 'sil') v.seferler.splice(bul(d.id), 1);
@@ -2289,23 +2319,29 @@ const svYerel = {
   },
 };
 const svKaynak = () => CTX.sevk || svYerel;
+const svSayfa = () => S.page === 'sevk' || S.page === 'arac';
 function svYukle() {
   if (SV.yuk) return SV.yuk;
   SV.hata = '';
-  SV.yuk = svKaynak().yukle().then((v) => { SV.veri = v; }).catch((e) => { console.error(e); SV.hata = tkHata(e); })
-    .finally(() => { SV.yuk = null; if (S.page === 'sevk') render(); });
+  SV.yuk = svKaynak().yukle().then((v) => { SV.veri = { araclar: [], ...v }; }).catch((e) => { console.error(e); SV.hata = tkHata(e); })
+    .finally(() => { SV.yuk = null; if (svSayfa()) render(); });
   return SV.yuk;
 }
 async function svIslem(d, basari) {
   try {
     const r = await svKaynak().islem(d), V0 = SV.veri;
-    if (d.islem === 'sil') V0.seferler = V0.seferler.filter((x) => x.id !== d.id);
-    else { const i = V0.seferler.findIndex((x) => x.id === r.id); if (i >= 0) V0.seferler[i] = r; else V0.seferler.push(r); }
+    if (d.islem === 'araclar') V0.araclar = r.araclar;
+    else if (d.islem === 'sil') V0.seferler = V0.seferler.filter((x) => x.id !== d.id);
+    else {
+      if (r.eskiId) { V0.seferler = V0.seferler.filter((x) => x.id !== r.eskiId); if (S.svMdl?.id === r.eskiId) S.svMdl.id = r.id; delete r.eskiId; }
+      const i = V0.seferler.findIndex((x) => x.id === r.id); if (i >= 0) V0.seferler[i] = r; else V0.seferler.push(r);
+    }
     if (basari) toast(basari);
     return r;
   } catch (e) { console.error(e); toast(tkHata(e)); return null; }
-  finally { if (S.page === 'sevk') render(); }
+  finally { if (svSayfa()) render(); if (S.svMdl) svModalCiz(); }
 }
+const svYukleniyor = () => { if (!SV.veri && !SV.hata && !SV.yuk) svYukle(); return `<div class="card"><div class="card-b">${SV.hata ? `<div class="pnote">${icon('uyari')}<span>Sevkiyat bilgisi alınamadı: ${esc(SV.hata)}</span></div><button class="btn" data-sv="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`; };
 // "şube kodu|fatura no" → faturanın satırları (yıl parçaları gelince DB.rows değişir, dizin yeniden kurulur)
 function svIndeks() {
   if (SV.ix?.rows === DB.rows) return SV.ix.m;
@@ -2321,154 +2357,349 @@ function svDurakYeni(rows) {
   for (const r of P) { const c = DB.prod[r.pr].code; m.set(c, (m.get(c) || 0) + Math.max(1, Math.round(r.q))); }
   return { sube: DB.storeKod[rows[0].so] || '', fno: DB.fno[rows[0].fn], calisan: DB.sellerKod[rows[0].se] || '', durum: 'bekliyor', not: '', kalemler: [...m].slice(0, 60).map(([stok, adet]) => ({ stok, adet })) };
 }
-// Durağı panel verisiyle birleştirir: müşteri, mağaza, ürün adları, Logo'daki teslim durumu
+// Durağı panel verisiyle birleştirir: müşteri, yer, ürün adları, Logo'daki teslim durumu
 function svCoz(d) {
   const rows = svIndeks().get(d.sube + '|' + d.fno) || [], r0 = rows[0];
   const ad = new Map(rows.map((r) => [DB.prod[r.pr].code, r]));
   const kal = (d.kalemler || []).map((k) => { const r = ad.get(k.stok); return { ...k, ad: r ? prodN(r.pr) : k.stok, dp: r ? r.dp : -1, sk: r?.sk, ok: r ? r.ok : false }; });
-  return { d, rows, r0, mu: r0 ? r0.mu : -1, so: r0 ? r0.so : -1, se: r0 ? r0.se : -1, kal, logoTeslim: !!rows.length && kal.every((k) => k.ok) };
+  return { d, rows, r0, mu: r0 ? r0.mu : -1, so: r0 ? r0.so : -1, se: r0 ? r0.se : -1, il: r0 ? r0.il : -1, ic: r0 ? r0.ic : -1, kal, logoTeslim: !!rows.length && kal.every((k) => k.ok) };
 }
-function svOrnek() {
-  const g = svGruplar(DB.rows.filter(isPend)).filter((x) => x.hazir).sort((a, b) => (a.dd < 0 ? 1e9 : a.dd) - (b.dd < 0 ? 1e9 : b.dd));
-  const al = (n) => g.splice(0, n).map((x) => svDurakYeni(x.rows));
-  const gun = (k) => iso(DB.maxDay + k), out = [];
-  const ekle = (k, arac, ekip, durum, duraklar, isaret) => out.push({ id: 'o' + out.length, gun: gun(k), arac, ekip, not: '', durum, duraklar: duraklar.map((x, i) => ({ ...x, durum: isaret ? isaret[i % isaret.length] : 'bekliyor' })), olusturma: new Date().toISOString() });
-  ekle(-1, '16 ABC 101', '1. ekip', 'bitti', al(5), ['teslim', 'teslim', 'gelmedi', 'teslim']);
-  ekle(0, '16 ABC 101', '1. ekip', 'yolda', al(6), ['teslim', 'teslim', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
-  ekle(0, '16 DEF 202', '2. ekip', 'yolda', al(4), ['teslim', 'ret', 'bekliyor', 'bekliyor']);
-  ekle(1, '16 ABC 101', '1. ekip', 'plan', al(6));
-  ekle(1, '16 DEF 202', '2. ekip', 'plan', al(5));
-  return { ornek: true, seferler: out };
-}
-// Teslim bekleyen faturalar (bekleyen kalemleriyle)
+const svYer = (ic, il) => (ic >= 0 ? `${ilceN(ic)}${il >= 0 ? ' / ' + ilN(il) : ''}` : il >= 0 ? ilN(il) : 'Yeri belirsiz');
+// Teslim bekleyen faturalar (bekleyen kalemleriyle); planlanan teslim gününe göre kova
 function svGruplar(P) {
-  const m = new Map();
+  const m = new Map(), b = svBugun();
   for (const r of P) {
     if (r.fn < 0 || r.so < 0 || r.k === 2) continue;
     const k = r.so + '|' + r.fn; let x = m.get(k);
-    if (!x) m.set(k, (x = { k, so: r.so, fn: r.fn, sd: r.sd, se: r.se, mu: r.mu, dd: -1, rows: [], hazir: true, late: false, q: 0 }));
-    x.rows.push(r); x.q += r.q;
+    if (!x) m.set(k, (x = { k, so: r.so, fn: r.fn, sd: r.sd, se: r.se, mu: r.mu, il: r.il, ic: r.ic, dd: -1, rows: [], dps: new Set(), hazir: true, eksik: false, q: 0 }));
+    x.rows.push(r); x.q += r.q; x.dps.add(r.dp);
     if (r.sk !== 2) x.hazir = false;
-    if (isLate(r)) x.late = true;
+    if (r.sk === 0 || r.sk === 1) x.eksik = true;
     if (r.dd >= 0 && (x.dd < 0 || r.dd < x.dd)) x.dd = r.dd;
   }
+  for (const x of m.values()) { const f = x.dd < 0 ? null : x.dd - b; x.fark = f; x.kova = f == null ? 'yok' : f < 0 ? 'gec' : f === 0 ? 'bugun' : f <= 3 ? 'yakin' : f <= 7 ? 'hafta' : 'ileri'; }
   return [...m.values()];
+}
+const svGunTag = (x) => (x.fark == null ? '<span class="tag neutral">Tarih yok</span>' : x.fark < 0 ? `<span class="tag bad">${nf0.format(-x.fark)} gün gecikmiş</span>` : x.fark === 0 ? '<span class="tag warn">Bugün</span>' : x.fark <= 3 ? `<span class="tag warn">${x.fark} gün sonra</span>` : `<span class="tag neutral">${nf0.format(x.fark)} gün sonra</span>`) + (x.dd >= 0 ? `<br><small>${fdn(x.dd)}</small>` : '');
+const svStokTag = (x) => (x.hazir ? '<span class="tag good">Stok hazır</span>' : x.rows.some((r) => r.sk === 2 || r.sk === 1) ? '<span class="tag warn">Stok kısmen</span>' : x.rows.some((r) => r.sk === 0) ? '<span class="tag bad">Stok yok</span>' : '');
+// Tanıtım: uydurma araçlar ve seferler (uydurma veriden)
+function svOrnek() {
+  const b = svBugun(), g = svGruplar(DB.rows.filter(isPend)).filter((x) => x.hazir).sort((p, q) => (p.dd < 0 ? 1e9 : p.dd) - (q.dd < 0 ? 1e9 : q.dd));
+  const araclar = [
+    { id: 'a1', plaka: '16 ABC 101', ad: 'Kamyon', sofor: 'Örnek Şoför 1', tel: '0500 000 00 01', aktif: true },
+    { id: 'a2', plaka: '16 DEF 202', ad: 'Kamyonet', sofor: 'Örnek Şoför 2', tel: '0500 000 00 02', aktif: true },
+    { id: 'a3', plaka: '16 GHI 303', ad: 'Panelvan', sofor: 'Örnek Şoför 3', tel: '0500 000 00 03', aktif: true },
+  ];
+  const al = (n) => g.splice(0, n).map((x) => svDurakYeni(x.rows)), out = [];
+  const ekle = (k, a, durum, duraklar, isaret) => { const A = araclar.find((x) => x.id === a); out.push({ id: svId(iso(b + k), a), gun: iso(b + k), aracId: a, arac: A.plaka, aracAd: A.ad, sofor: A.sofor, soforTel: A.tel, ekip: 'Montaj ekibi', not: '', durum, duraklar: duraklar.map((x, i) => ({ ...x, durum: isaret ? isaret[i % isaret.length] : 'bekliyor' })), olusturma: new Date().toISOString() }); };
+  ekle(-1, 'a1', 'bitti', al(5), ['teslim', 'teslim', 'gelmedi', 'teslim']);
+  ekle(-1, 'a2', 'bitti', al(4), ['teslim', 'teslim', 'teslim', 'ret']);
+  ekle(0, 'a1', 'yolda', al(6), ['teslim', 'teslim', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
+  ekle(0, 'a2', 'yolda', al(4), ['teslim', 'ret', 'bekliyor', 'bekliyor']);
+  ekle(1, 'a1', 'plan', al(6));
+  ekle(1, 'a2', 'plan', al(5));
+  ekle(2, 'a1', 'plan', al(4));
+  return { ornek: true, araclar, seferler: out };
+}
+// Planlanmış sayılan faturalar: bir seferde bekliyor ya da teslim edildi (evde yok / kabul etmedi yeniden planlanır)
+function svPlanli(V) {
+  const planli = new Map(), deneme = new Map();
+  for (const s of V.seferler) for (const d of s.duraklar || []) { const k = d.sube + '|' + d.fno; if (d.durum === 'bekliyor' || d.durum === 'teslim') planli.set(k, s); else if (!deneme.has(k) || deneme.get(k).gun < s.gun) deneme.set(k, { gun: s.gun, durum: d.durum }); }
+  return { planli, deneme };
+}
+const svAracTop = (s) => { const D = s.duraklar || []; return { n: D.length, ok: D.filter((d) => d.durum === 'teslim').length, sorun: D.filter((d) => d.durum === 'gelmedi' || d.durum === 'ret').length, adet: D.reduce((a, d) => a + (d.kalemler || []).reduce((b, k) => b + k.adet, 0), 0) }; };
+// Araç kutucuğu (sevkiyat planında o günün yükü; atama penceresinde seçim)
+function svAracKutu(a, s, o = {}) {
+  const T = s ? svAracTop(s) : null, D = s ? (s.duraklar || []).map(svCoz) : [];
+  const yerler = [...new Set(D.map((x) => (x.ic >= 0 ? ilceN(x.ic) : '')).filter(Boolean))];
+  return `<button class="sv-arac${o.on ? ' on' : ''}${s ? '' : ' bos'}" ${o.attr || ''}>
+    <span class="pl">${esc(a.plaka || s?.arac || 'Araç')}</span>
+    <small>${esc([a.ad || s?.aracAd, a.sofor || s?.sofor].filter(Boolean).join(' · ') || '—')}</small>
+    ${s ? `<span>${svTag(SV_ASAMA, s.durum)} <b>${nf0.format(T.n)}</b> durak · ${nf0.format(T.adet)} adet</span>${miniBar(T.ok, T.n)}<small>teslim ${nf0.format(T.ok)}/${nf0.format(T.n)}${T.sorun ? ` · ${nf0.format(T.sorun)} teslim edilemedi` : ''}</small>${yerler.length ? `<small class="muted">${esc(yerler.slice(0, 4).join(', '))}${yerler.length > 4 ? ` +${yerler.length - 4}` : ''}</small>` : ''}`
+      : `<small class="muted">${o.bosYazi || 'Bu gün sefer yok'}</small>`}
+  </button>`;
 }
 function pSevk() {
   if (!DB.hasFno || !DB.storeKod.length) return pYakinda();
-  if (!SV.veri) { if (!SV.hata) svYukle(); return `<div class="card"><div class="card-b">${SV.hata ? `<div class="pnote">${icon('uyari')}<span>Sevkiyat planı alınamadı: ${esc(SV.hata)}</span></div><button class="btn" data-sv="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Sevkiyat planı yükleniyor…</div>'}</div></div>`; }
-  const V = SV.veri, yaz = !!V.yetki?.yazar, today = DB.maxDay;
+  if (!SV.veri) return svYukleniyor();
+  const V = SV.veri, yaz = !!V.yetki?.yazar, b = svBugun();
   let gun = S.svGun; if (typeof gun === 'string' && gun.includes('-')) gun = fromIso(gun);
-  gun = S.svGun = Number.isFinite(+gun) && gun != null && gun !== '' ? +gun : today + 1;
-  const gIso = iso(gun), gunun = V.seferler.filter((s) => s.gun === gIso).sort((a, b) => String(a.arac).localeCompare(String(b.arac), 'tr') || String(a.id).localeCompare(String(b.id)));
-  // Planlanmış sayılan faturalar: bir seferde bekliyor ya da teslim edildi işaretli (evde yok / kabul etmedi yeniden planlanır)
-  const planli = new Map(), deneme = new Map();
-  for (const s of V.seferler) for (const d of s.duraklar || []) { const k = d.sube + '|' + d.fno; if (d.durum === 'bekliyor' || d.durum === 'teslim') planli.set(k, s); else if (!deneme.has(k) || deneme.get(k).gun < s.gun) deneme.set(k, { gun: s.gun, durum: d.durum }); }
-  const A = svGruplar(DB.rows.filter((r) => inStore(r) && isPend(r))).filter((x) => !planli.has(svAnahtar(x.so, x.fn)));
-  const q = fold(S.q.svq || '');
-  const fl = { all: () => true, hazir: (x) => x.hazir, gec: (x) => x.late, gun: (x) => x.dd >= 0 && x.dd <= gun, tekrar: (x) => deneme.has(svAnahtar(x.so, x.fn)) };
-  const F0 = fl[S.svF] ? S.svF : (S.svF = 'all');
-  let L = A.filter(fl[F0]);
-  if (q) L = L.filter((x) => fold(DB.fno[x.fn]).includes(q) || x.rows.some((r) => lineText(r).includes(q)));
-  L.sort((a, b) => (a.dd < 0 ? 1e9 : a.dd) - (b.dd < 0 ? 1e9 : b.dd) || a.sd - b.sd);
-  S.svListe = L.map((x) => x.k);
-  const sec = (S.svSec ||= new Set());
-  for (const k of [...sec]) if (!A.some((x) => x.k === k)) sec.delete(k);
-  // Gün özeti
-  const durakTum = gunun.flatMap((s) => s.duraklar || []), say = (dr) => durakTum.filter((d) => d.durum === dr).length;
-  const yakin = [...new Set(V.seferler.map((s) => s.gun))].map(fromIso).filter((d) => d >= today - 7).sort((a, b) => a - b);
+  gun = S.svGun = Number.isFinite(+gun) && gun != null && gun !== '' ? +gun : b + 1;
+  const gIso = iso(gun), gunun = V.seferler.filter((s) => s.gun === gIso);
+  const aktif = V.araclar.filter((a) => a.aktif !== false);
+  // Araçlar: listedekiler + listede olmayan (silinmiş) araçların o günkü seferleri
+  const kutular = [...aktif.map((a) => [a, gunun.find((s) => s.aracId === a.id)]), ...gunun.filter((s) => !aktif.some((a) => a.id === s.aracId)).map((s) => [{ plaka: s.arac, ad: s.aracAd, sofor: s.sofor }, s])];
   const gunBar = `<div class="card"><div class="card-b daybar">
+    <div class="seg"><button class="${gun === b ? 'on' : ''}" data-set="svGun=${b}">Bugün</button><button class="${gun === b + 1 ? 'on' : ''}" data-set="svGun=${b + 1}">Yarın</button></div>
     <button class="icon-btn" data-set="svGun=${gun - 1}" aria-label="Önceki gün">${icon('sol')}</button>
     <input class="inp" type="date" data-bind="svGun" value="${gIso}" aria-label="Sevkiyat günü" />
     <button class="icon-btn" data-set="svGun=${gun + 1}" aria-label="Sonraki gün">${icon('sag')}</button>
-    <div class="dn"><b>${fd(gun)}, ${WD[dow(gun)]}</b><small>${gun === today ? 'bugün' : gun === today + 1 ? 'yarın' : gun < today ? 'geçmiş gün' : `${gun - today} gün sonra`}</small></div>
-    <div class="grow"></div>
-    ${gun !== today + 1 ? `<button class="btn" data-set="svGun=${today + 1}">Yarın</button>` : ''}
-    ${yaz ? `<button class="btn pri" data-sv="yeni">Yeni sefer</button>` : ''}
-  </div>${yakin.length ? `<div class="card-b" style="padding-top:0"><div class="fchips">${yakin.map((d) => { const n = V.seferler.filter((s) => s.gun === iso(d)); return `<button class="fchip ${d === gun ? 'on' : ''}" data-set="svGun=${d}">${fds(d)}${d === today ? ' · bugün' : ''}<b>${nf0.format(n.reduce((a, s) => a + (s.duraklar || []).length, 0))}</b></button>`; }).join('')}</div></div>` : ''}</div>`;
-  const kpis = `<div class="grid g-kpi">
-    ${kpi('kamyon', 'Sefer', nf0.format(gunun.length), `${nf0.format(durakTum.length)} durak (fatura)`)}
-    ${kpi('okd', 'Teslim edildi', nf0.format(say('teslim')), durakTum.length ? `${pct(say('teslim') / durakTum.length)} tamamlandı` : '—', { tone: 'good' })}
-    ${kpi('uyari', 'Evde yok / kabul etmedi', nf0.format(say('gelmedi') + say('ret')), 'yeniden planlanacaklar listesine döner', { tone: say('gelmedi') + say('ret') ? 'warn' : '' })}
-    ${kpi('takvim', 'Planlanmayı bekleyen', nf0.format(A.length), `${nf0.format(A.filter((x) => x.hazir).length)} fatura teslime hazır (stok var)`, { attr: 'data-set="svF=all"' })}
+    <div class="dn"><b>${fd(gun)}, ${WD[dow(gun)]}</b><small>${gun === b ? 'bugün' : gun === b + 1 ? 'yarın' : gun < b ? 'geçmiş gün' : `${gun - b} gün sonra`}</small></div>
+  </div></div>`;
+  const aracKart = card(`Araçlar · ${esc(svGunAd(gun))}`, `${nf0.format(gunun.length)} sefer · ${nf0.format(gunun.reduce((a, s) => a + (s.duraklar || []).length, 0))} durak · araca basınca sefer ayrıntısı`,
+    kutular.length ? `<div class="sv-araclar">${kutular.map(([a, s]) => svAracKutu(a, s, { attr: s ? `data-sv="mdl:${esc(s.id)}"` : yaz && a.id ? `data-sv="bosArac:${esc(a.id)}"` : '', bosYazi: yaz ? 'Boş · faturaları seçip bu araca atayın' : 'Bu gün sefer yok' })).join('')}</div>`
+      : `<div class="empty">Henüz araç yok. ${yaz ? 'Araçları <span class="lnk" data-page="arac">Araç takibi</span> sayfasından ekleyin (plaka, şoför).' : ''}</div>`,
+    { right: `<button class="btn sm" data-page="arac">${icon('pin', 15)}Araç takibi</button>` });
+  // Planlanacak faturalar ve süzgeçler
+  const { planli, deneme } = svPlanli(V);
+  const A = svGruplar(DB.rows.filter((r) => inStore(r) && isPend(r))).filter((x) => !planli.has(svAnahtar(x.so, x.fn)));
+  const q = fold(S.q.svq || '');
+  S.svT ||= 'all'; S.svGec ||= '0'; S.svIl ??= 'all'; S.svIlce ??= 'all'; S.svDepo ??= 'all'; S.svStok ||= 'all';
+  if (S.svIl !== 'all' && S.svIlce !== 'all' && DB.icIl[+S.svIlce] !== +S.svIl) S.svIlce = 'all';
+  const F = {
+    kova: (x) => S.svT === 'all' || (S.svT === 'tekrar' ? deneme.has(svAnahtar(x.so, x.fn)) : x.kova === S.svT && (S.svT !== 'gec' || -x.fark >= +S.svGec)),
+    il: (x) => S.svIl === 'all' || x.il === +S.svIl,
+    ilce: (x) => S.svIlce === 'all' || x.ic === +S.svIlce,
+    depo: (x) => S.svDepo === 'all' || x.dps.has(+S.svDepo),
+    stok: (x) => S.svStok === 'all' || (S.svStok === 'hazir' ? x.hazir : !x.hazir),
+    ara: (x) => !q || fold(DB.fno[x.fn]).includes(q) || x.rows.some((r) => lineText(r).includes(q)),
+  };
+  const suz = (...haric) => A.filter((x) => Object.entries(F).every(([k, f]) => haric.includes(k) || f(x)));
+  const L = suz(), Lk = suz('kova'), Li = suz('ilce');
+  L.sort((p, r) => (p.dd < 0 ? 1e9 : p.dd) - (r.dd < 0 ? 1e9 : r.dd) || p.sd - r.sd);
+  S.svListe = L.map((x) => x.k);
+  const sec = (S.svSec ||= new Set());
+  for (const k of [...sec]) if (!A.some((x) => x.k === k)) sec.delete(k);
+  const say = (f) => Lk.filter(f).length;
+  const kovaCip = chips('svT', [['all', 'Hepsi', Lk.length], ['gec', 'Gecikmiş', say((x) => x.kova === 'gec')], ['bugun', 'Bugün', say((x) => x.kova === 'bugun')], ['yakin', '1–3 gün içinde', say((x) => x.kova === 'yakin')], ['hafta', '4–7 gün içinde', say((x) => x.kova === 'hafta')], ['ileri', 'Daha ileri', say((x) => x.kova === 'ileri')], ['yok', 'Tarih yok', say((x) => x.kova === 'yok')], ['tekrar', 'Teslim edilemeyen', say((x) => deneme.has(svAnahtar(x.so, x.fn)))]]);
+  const gecL = Lk.filter((x) => x.kova === 'gec');
+  const gecCip = S.svT === 'gec' ? `<div class="fchips"><span class="muted" style="align-self:center;font-size:13px">Ne kadar gecikmiş:</span>${[['0', 'Hepsi'], ['7', '7 günden çok'], ['30', '30 günden çok'], ['90', '90 günden çok'], ['365', '1 yıldan çok']].map(([v, l]) => `<button class="fchip ${S.svGec === v ? 'on' : ''}" data-set="svGec=${v}">${l}<b>${nf0.format(gecL.filter((x) => -x.fark >= +v).length)}</b></button>`).join('')}</div>` : '';
+  const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
+  const ilS = [...new Set(A.map((x) => x.il).filter((i) => i >= 0))].sort((p, r) => ilN(p).localeCompare(ilN(r), 'tr'));
+  const icS = [...new Set(A.filter(F.il).map((x) => x.ic).filter((i) => i >= 0))].sort((p, r) => ilceN(p).localeCompare(ilceN(r), 'tr'));
+  const dpS = [...new Set(A.flatMap((x) => [...x.dps]).filter((i) => i >= 0))].sort((p, r) => depoN(p).localeCompare(depoN(r), 'tr'));
+  const secimler = `<div class="sv-suz">
+    <select class="sel" data-bind="svIl" aria-label="İl">${opt('all', 'Bütün iller', S.svIl)}${ilS.map((i) => opt(i, ilN(i), S.svIl)).join('')}</select>
+    <select class="sel" data-bind="svIlce" aria-label="İlçe">${opt('all', 'Bütün ilçeler', S.svIlce)}${icS.map((i) => opt(i, ilceN(i) + (S.svIl === 'all' && DB.icIl[i] >= 0 ? ' / ' + ilN(DB.icIl[i]) : ''), S.svIlce)).join('')}</select>
+    <select class="sel" data-bind="svDepo" aria-label="Teslim deposu">${opt('all', 'Bütün depolar', S.svDepo)}${dpS.map((i) => opt(i, depoN(i), S.svDepo)).join('')}</select>
+    <select class="sel" data-bind="svStok" aria-label="Stok">${opt('all', 'Stok: hepsi', S.svStok)}${opt('hazir', 'Stoğu hazır olanlar', S.svStok)}${opt('eksik', 'Stoğu eksik olanlar', S.svStok)}</select>
+    ${S.svIl !== 'all' || S.svIlce !== 'all' || S.svDepo !== 'all' || S.svStok !== 'all' || S.svT !== 'all' || q ? '<button class="btn sm" data-sv="suzTemizle">Süzgeçleri temizle</button>' : ''}
   </div>`;
-  const seferHtml = gunun.length ? gunun.map((s) => svSeferHtml(s, yaz, gunun)).join('') : card('Seferler', fd(gun), `<div class="empty">Bu gün için sefer yok.${yaz ? ' Aşağıdaki listeden faturaları işaretleyip “Sefere ekle”ye basın ya da “Yeni sefer” açın.' : ''}</div>`);
-  // Planlanacak faturalar
+  // Aynı yere gidecekler: ilçe ilçe (seçili ilçe dışındaki süzgeçlerle)
+  const ilceSay = [...Li.reduce((m, x) => m.set(x.ic, (m.get(x.ic) || 0) + 1), new Map())].filter(([i]) => i >= 0).sort((p, r) => r[1] - p[1]);
+  const ilceCip = ilceSay.length > 1 || S.svIlce !== 'all' ? `<div class="fchips"><span class="muted" style="align-self:center;font-size:13px">Aynı yere gidecekler:</span>${S.svIlce !== 'all' ? `<button class="fchip on" data-set="svIlce=all">${esc(ilceN(+S.svIlce))} ×</button>` : ilceSay.slice(0, 14).map(([i, n]) => `<button class="fchip" data-set="svIlce=${i}">${esc(ilceN(i))}<b>${nf0.format(n)}</b></button>`).join('')}</div>` : '';
   const cols = [
     ...(yaz ? [{ k: 'sec', l: '', ns: 1, v: (x) => (sec.has(x.k) ? 1 : 0), f: (x) => `<input type="checkbox" tabindex="-1" style="pointer-events:none" ${sec.has(x.k) ? 'checked' : ''} aria-label="Seç" />` }] : []),
-    { k: 'fn', l: 'Fatura', v: (x) => DB.fno[x.fn], f: (x) => `<b class="num">${esc(DB.fno[x.fn])}</b><br><small>${esc(storeN(x.so))}</small>` },
     ...(DB.hasMus ? [{ k: 'mu', l: 'Müşteri', v: (x) => musN(x.mu), f: (x) => musCell(x.mu, true), cls: 'pc mus' }] : []),
-    { k: 'kal', l: 'Bekleyen ürünler', v: (x) => x.rows.length, f: (x) => x.rows.slice(0, 4).map((r) => `<small>${nf0.format(r.q)} × ${esc(prodN(r.pr))}</small>`).join('<br>') + (x.rows.length > 4 ? `<br><small class="muted">+${x.rows.length - 4} kalem</small>` : ''), cls: 'pc' },
-    { k: 'dd', l: 'Planlanan teslim', def: 1, v: (x) => (x.dd < 0 ? -1e9 : -x.dd), f: (x) => (x.dd >= 0 ? `${fdn(x.dd)}${x.late ? ' <span class="tag bad">gecikmiş</span>' : ''}` : '<span class="tag warn">Tarih yok</span>') + (x.rows[0].dp >= 0 ? `<br><small>${esc(depoN(x.rows[0].dp))}</small>` : '') },
-    { k: 'sk', l: 'Stok', v: (x) => (x.hazir ? 1 : 0), f: (x) => (x.hazir ? '<span class="tag good">Hazır</span>' : x.rows.some((r) => r.sk === 2 || r.sk === 1) ? '<span class="tag warn">Kısmen</span>' : x.rows.some((r) => r.sk === 0) ? '<span class="tag bad">Stok yok</span>' : '<span class="muted">—</span>') + (deneme.has(x.k2 ??= svAnahtar(x.so, x.fn)) ? `<br><small>${esc(SV_DURAK[deneme.get(x.k2).durum]?.[0] || '')} · ${fdn(fromIso(deneme.get(x.k2).gun))}</small>` : '') },
-    ...(DB.borclu?.size ? [{ k: 'cari', l: 'Cari', v: (x) => (DB.borclu.has(musOf(x.mu)?.[7]) ? 1 : 0), f: (x) => (DB.borclu.has(musOf(x.mu)?.[7]) ? '<span class="tag bad">Borçlu</span>' : '') }] : []),
+    { k: 'yer', l: 'İlçe / il', v: (x) => svYer(x.ic, x.il), f: (x) => `<b>${esc(x.ic >= 0 ? ilceN(x.ic) : '—')}</b><br><small>${esc(x.il >= 0 ? ilN(x.il) : '')}</small>` },
+    { k: 'fn', l: 'Fatura', v: (x) => DB.fno[x.fn], f: (x) => `<b class="num">${esc(DB.fno[x.fn])}</b><br><small>${esc(storeN(x.so))} · ${fdn(x.sd)}</small>` },
+    { k: 'kal', l: 'Bekleyen ürünler', v: (x) => x.q, f: (x) => x.rows.slice(0, 4).map((r) => `<small>${nf0.format(r.q)} × ${esc(prodN(r.pr))}</small>`).join('<br>') + (x.rows.length > 4 ? `<br><small class="muted">+${x.rows.length - 4} kalem</small>` : ''), cls: 'pc' },
+    { k: 'dd', l: 'Planlanan teslim', def: 1, v: (x) => (x.dd < 0 ? -1e9 : -x.dd), f: (x) => svGunTag(x) + (deneme.has(x.k2 ??= svAnahtar(x.so, x.fn)) ? `<br><small>${esc(SV_DURAK[deneme.get(x.k2).durum]?.[0] || '')} · ${fdn(fromIso(deneme.get(x.k2).gun))}</small>` : '') },
+    { k: 'dp', l: 'Depo · stok', v: (x) => depoN([...x.dps][0]), f: (x) => `<small>${esc([...x.dps].map(depoN).join(', '))}</small><br>${svStokTag(x)}${DB.borclu?.has(musOf(x.mu)?.[7]) ? ' <span class="tag bad">Borçlu</span>' : ''}` },
   ];
-  const hedefSec = yaz ? `<select class="sel" data-svf="hedef" aria-label="Hangi sefere"><option value="">Yeni sefer · ${esc(fd(gun))}</option>${gunun.filter((s) => s.durum !== 'bitti').map((s) => `<option value="${esc(s.id)}" ${S.svHedef === s.id ? 'selected' : ''}>${esc(s.arac)}${s.ekip ? ' · ' + esc(s.ekip) : ''} (${nf0.format((s.duraklar || []).length)} durak)</option>`).join('')}</select>` : '';
-  const arac = yaz ? `<div class="toolbar" style="padding:0 20px 12px;gap:8px;flex-wrap:wrap"><b>${nf0.format(sec.size)} fatura seçili</b>${hedefSec}<button class="btn pri" data-sv="ekle" ${sec.size ? '' : 'disabled'}>Sefere ekle</button><button class="btn" data-sv="hepsiniSec">Listedekileri seç${L.length > 80 ? ' (ilk 80)' : ''}</button>${sec.size ? '<button class="btn" data-sv="temizle">Seçimi kaldır</button>' : ''}</div>` : '';
-  const liste = card('Planlanacak faturalar', `${nf0.format(L.length)} fatura · teslim bekleyen, henüz bir sefere konmamış${yaz ? ' · satıra tıklayınca seçilir' : ''}`,
-    `<div class="toolbar" style="padding:0 20px 12px">${searchBox('svq', DB.hasMus ? 'Fatura no, müşteri, telefon, ilçe, ürün…' : 'Fatura no, ürün…')}${chips('svF', [['all', 'Hepsi', A.length], ['hazir', 'Stoğu hazır', A.filter(fl.hazir).length], ['gun', `${fds(gun)} ve öncesine planlı`, A.filter(fl.gun).length], ['gec', 'Gecikmiş', A.filter(fl.gec).length], ['tekrar', 'Önceki denemede teslim edilemedi', A.filter(fl.tekrar).length]])}</div>${arac}${tbl('svl', cols, L, { per: 20, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : null })}`, { flush: 1 });
-  return `${gunBar}${kpis}${seferHtml}${liste}
-  <div class="pnote">${icon('bilgi')}<span>Plan panelin kendi kaydıdır, Logo’ya yazılmaz. “Teslim edildi” işareti teslimatçınındır; Logo’da teslim (emanet teslim faturası) kesilince durakta “Logo’da teslim edildi” görünür ve fatura teslim bekleyenlerden çıkar. ${CTX.sevk ? 'Planı yönetici ve sevkiyat yazar; mağazalar kendi faturalarının durumunu görür.' : 'Bu sürümde plan yalnız bu tarayıcıda saklanır; girişli portalda ortaktır.'}</span></div>`;
+  const secL = A.filter((x) => sec.has(x.k));
+  const secBar = yaz ? `<div class="sv-secbar"><b>${nf0.format(sec.size)} fatura seçili</b>${sec.size ? `<small class="muted">${nf0.format(secL.reduce((a, x) => a + x.q, 0))} adet · ${nf0.format(new Set(secL.map((x) => x.ic)).size)} ilçe</small>` : '<small class="muted">satırlara tıklayarak seçin</small>'}<div class="grow"></div>
+    <button class="btn" data-sv="hepsiniSec" ${L.length ? '' : 'disabled'}>Listedekileri seç${L.length > SV_MAX ? ` (ilk ${SV_MAX})` : ''}</button>${sec.size ? '<button class="btn" data-sv="temizle">Seçimi kaldır</button>' : ''}<button class="btn pri" data-sv="ataAc" ${sec.size ? '' : 'disabled'}>${icon('kamyon', 15)}Araca ata…</button></div>` : '';
+  const liste = card('Planlanacak faturalar', `${nf0.format(L.length)} fatura · teslim bekleyen, henüz bir araca atanmamış${yaz ? ' · satıra tıklayınca seçilir' : ''}`,
+    `<div class="sv-ust">${searchBox('svq', DB.hasMus ? 'Müşteri, telefon, adres, fatura no, ürün…' : 'Fatura no, ürün…')}${kovaCip}${gecCip}${secimler}${ilceCip}</div>${tbl('svl', cols, L, { per: 25, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : null, empty: 'Bu süzgeçlerle planlanacak fatura yok' })}${secBar}`, { flush: 1 });
+  const gec90 = A.filter((x) => x.kova === 'gec' && -x.fark >= 90).length;
+  const kpis = `<div class="grid g-kpi">
+    ${kpi('takvim', 'Planlanmayı bekleyen', nf0.format(A.length), `${nf0.format(A.filter((x) => x.hazir).length)} faturanın stoğu hazır`, { attr: 'data-sv="filtre:all:0"' })}
+    ${kpi('uyari', 'Teslim günü geçmiş', nf0.format(A.filter((x) => x.kova === 'gec').length), 'planlanan teslim günü geçti', { tone: 'bad', attr: 'data-sv="filtre:gec:0"' })}
+    ${kpi('saat', '90 günden çok gecikmiş', nf0.format(gec90), 'çok eski açık teslimatlar', { tone: gec90 ? 'warn' : '', attr: 'data-sv="filtre:gec:90"' })}
+    ${kpi('kamyon', 'Bugün ve yarın', nf0.format(A.filter((x) => x.kova === 'bugun' || (x.fark === 1)).length), 'teslim günü gelen, henüz araca atanmamış', { attr: 'data-sv="filtre:bugun:0"' })}
+  </div>`;
+  return `${gunBar}${aracKart}${kpis}${liste}
+  <div class="pnote">${icon('bilgi')}<span>Plan panelin kendi kaydıdır, Logo’ya yazılmaz. İl ve ilçe faturadaki adrestendir. “Teslim edildi” işareti teslimatçınındır; Logo’da teslim kesilince durakta “Logo’da teslim edildi” görünür ve fatura teslim bekleyenlerden çıkar. ${CTX.sevk ? 'Planı yönetici ve sevkiyat yazar; mağazalar kendi faturalarının durumunu görür.' : 'Bu sürümde plan yalnız bu tarayıcıda saklanır; girişli portalda ortaktır.'}</span></div>`;
 }
-function svSeferHtml(s, yaz, gunun) {
-  const D = (s.duraklar || []).map(svCoz), n = D.length, ok = D.filter((x) => x.d.durum === 'teslim').length, adet = D.reduce((a, x) => a + x.kal.reduce((b, k) => b + k.adet, 0), 0);
-  const duz = yaz && S.svDuz === s.id, f = S.svForm || {};
-  const asama = yaz ? `<div class="seg">${SV_SIRA.map((k) => `<button class="${s.durum === k ? 'on' : ''}" data-sv="asama:${esc(s.id)}:${k}">${SV_ASAMA[k][0]}</button>`).join('')}</div>` : svTag(SV_ASAMA, s.durum);
-  const ust = `<div class="toolbar" style="padding:0 20px 12px;gap:8px;flex-wrap:wrap">${asama}<div class="grow"></div><button class="btn" data-sv="form:${esc(s.id)}">${icon('fatura', 15)}Teslim formu</button>${yaz ? `<button class="btn" data-sv="duz:${esc(s.id)}">Düzenle</button><button class="btn" data-sv="sil:${esc(s.id)}">Sil</button>` : ''}</div>
-  ${duz ? `<div class="toolbar" style="padding:0 20px 12px;gap:8px;flex-wrap:wrap"><input class="inp" data-svf="arac" value="${esc(f.arac ?? s.arac)}" placeholder="Araç (plaka)" maxlength="40" aria-label="Araç" /><input class="inp" data-svf="ekip" value="${esc(f.ekip ?? s.ekip ?? '')}" placeholder="Ekip (şoför, montajcı)" maxlength="120" aria-label="Ekip" /><input class="inp" type="date" data-svf="gun" value="${esc(f.gun ?? s.gun)}" aria-label="Gün" /><input class="inp" data-svf="not" value="${esc(f.not ?? s.not ?? '')}" placeholder="Not" maxlength="500" aria-label="Not" style="flex:1;min-width:160px" /><button class="btn pri" data-sv="duzKaydet:${esc(s.id)}">Kaydet</button><button class="btn" data-sv="duzVazgec">Vazgeç</button></div>` : s.not ? `<div class="note" style="padding:0 20px 12px">${esc(s.not)}</div>` : ''}`;
-  const satir = (x, i) => {
-    const d = x.d, k = esc(s.id) + ':' + i;
-    const dur = `${svTag(SV_DURAK, d.durum)}${x.logoTeslim ? '<br><span class="tag good">Logo’da teslim edildi</span>' : ''}${d.kim ? `<br><small>${esc(d.kim)}</small>` : ''}`;
-    const btn = yaz ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${['teslim', 'gelmedi', 'ret', 'bekliyor'].filter((y) => y !== d.durum).map((y) => `<button class="btn sm${y === 'teslim' ? ' pri' : ''}" data-sv="durak:${k}:${y}">${y === 'bekliyor' ? 'Geri al' : SV_DURAK[y][0]}</button>`).join('')}</div>` : '';
-    const sira = yaz ? `<div style="display:flex;flex-direction:column;gap:2px"><button class="icon-btn" data-sv="yukari:${k}" aria-label="Yukarı" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn" data-sv="asagi:${k}" aria-label="Aşağı" ${i < n - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn" data-sv="cikar:${k}" aria-label="Seferden çıkar">×</button></div>` : '';
-    return `<tr><td><b>${i + 1}</b></td>
-      <td class="pc mus">${x.r0 ? (DB.hasMus ? musCell(x.mu, true) : '—') : '<span class="muted">Fatura panelde bulunamadı</span>'}${x.r0 && musOf(x.mu)?.[5] ? `<br><small>Teslim alacak: ${esc(musOf(x.mu)[5])}</small>` : ''}</td>
-      <td><b class="num">${esc(d.fno)}</b><br><small>${x.so >= 0 ? esc(storeN(x.so)) : esc(d.sube)}${x.se >= 0 ? ' · ' + esc(sellerN(x.se)) : ''}</small></td>
-      <td class="pc">${x.kal.map((k2) => `<small>${nf0.format(k2.adet)} × ${esc(k2.ad)}${k2.dp >= 0 ? ` <span class="muted">· ${esc(depoN(k2.dp))}</span>` : ''}</small>`).join('<br>')}</td>
-      <td>${dur}${btn}</td>${yaz ? `<td>${sira}</td>` : ''}</tr>`;
+// Pencere (ortada; telefonda tam ekran): seçim özeti + araca atama ya da sefer ayrıntısı. Çekmece öğesini kullanır.
+function svModalCiz() {
+  const M = S.svMdl;
+  if (!M || !SV.veri) return;
+  let h, body;
+  if (M.t === 'ata') [h, body] = svAtaHtml();
+  else { const s = SV.veri.seferler.find((x) => x.id === M.id); if (!s) { closeDrawer(); return; } [h, body] = svSeferHtml(s); }
+  const dEl = document.getElementById('drawer'), db = document.getElementById('db'), top = dEl.classList.contains('open') && M._ayni ? db.scrollTop : 0;
+  document.getElementById('dh').innerHTML = h + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
+  db.innerHTML = body; db.scrollTop = top; kb(db); M._ayni = true;
+  dEl.classList.add('mdl', 'open'); dEl.setAttribute('aria-hidden', 'false');
+  document.getElementById('scrim').classList.add('open');
+  document.getElementById('dclose').onclick = closeDrawer;
+}
+function svAtaHtml() {
+  const V = SV.veri, b = svBugun(), sec = S.svSec || new Set();
+  const X = svGruplar(DB.rows.filter(isPend)).filter((x) => sec.has(x.k)).sort((p, r) => ilceN(p.ic).localeCompare(ilceN(r.ic), 'tr'));
+  const gun = S.svAtaGun ?? S.svGun ?? b + 1, gIso = iso(gun);
+  const aktif = V.araclar.filter((a) => a.aktif !== false);
+  if (S.svAtaArac && !aktif.some((a) => a.id === S.svAtaArac)) S.svAtaArac = null;
+  if (!S.svAtaArac && aktif.length === 1) S.svAtaArac = aktif[0].id;
+  const adet = X.reduce((a, x) => a + x.q, 0), kalem = X.reduce((a, x) => a + x.rows.length, 0);
+  const ilceler = [...X.reduce((m, x) => m.set(x.ic, (m.get(x.ic) || 0) + 1), new Map())].sort((p, r) => r[1] - p[1]);
+  const depolar = [...X.flatMap((x) => x.rows).reduce((m, r) => m.set(r.dp, (m.get(r.dp) || 0) + r.q), new Map())].sort((p, r) => r[1] - p[1]);
+  const eksik = X.filter((x) => !x.hazir).length, gec = X.filter((x) => x.kova === 'gec').length, borclu = DB.borclu?.size ? X.filter((x) => DB.borclu.has(musOf(x.mu)?.[7])).length : 0;
+  const secA = aktif.find((a) => a.id === S.svAtaArac), hedefS = secA && V.seferler.find((s) => s.id === svId(gIso, secA.id));
+  const fazla = hedefS && svBirlestir(hedefS.duraklar || [], X.map((x) => ({ sube: DB.storeKod[x.so], fno: DB.fno[x.fn] }))).length > SV_MAX;
+  const body = `
+    <div class="grid g-kpi">
+      ${kpi('fatura', 'Fatura', nf0.format(X.length), `${nf0.format(kalem)} kalem`)}
+      ${kpi('kutu', 'Adet', nf0.format(adet), `${nf0.format(depolar.length)} depodan yüklenecek`)}
+      ${kpi('pin', 'Gidilecek yer', nf0.format(ilceler.length), 'ilçe')}
+      ${kpi('uyari', 'Dikkat edilecek', nf0.format(X.filter((x) => !x.hazir || x.kova === 'gec').length), [eksik ? `${eksik} faturada stok eksik` : '', gec ? `${gec} gecikmiş` : '', borclu ? `${borclu} borçlu` : ''].filter(Boolean).join(' · ') || 'sorun yok', { tone: eksik ? 'warn' : '' })}
+    </div>
+    <div class="card"><div class="card-b" style="display:grid;gap:10px">
+      <div><b>Gidilecek yerler</b><div class="fchips" style="margin-top:6px">${ilceler.map(([i, n]) => `<span class="fchip">${esc(i >= 0 ? svYer(i, DB.icIl[i]) : 'Yeri belirsiz')}<b>${nf0.format(n)}</b></span>`).join('')}</div></div>
+      <div><b>Yüklenecek depolar</b><div class="fchips" style="margin-top:6px">${depolar.map(([d, n]) => `<span class="fchip">${esc(depoN(d))}<b>${nf0.format(n)} adet</b></span>`).join('')}</div></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>1. Gün</h2></div><div class="card-b daybar">
+      <div class="seg"><button class="${gun === b ? 'on' : ''}" data-sv="ataGun:${b}">Bugün</button><button class="${gun === b + 1 ? 'on' : ''}" data-sv="ataGun:${b + 1}">Yarın</button></div>
+      <input class="inp" type="date" data-svf="ataGun" value="${gIso}" aria-label="Sevkiyat günü" /><div class="dn"><b>${fd(gun)}, ${WD[dow(gun)]}</b></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>2. Araç</h2><span>${esc(svGunAd(gun))} için araçların yükü</span></div><div class="card-b">
+      ${aktif.length ? `<div class="sv-araclar">${aktif.map((a) => svAracKutu(a, V.seferler.find((s) => s.id === svId(gIso, a.id)), { on: a.id === S.svAtaArac, attr: `data-sv="ataArac:${esc(a.id)}"`, bosYazi: 'Bu gün boş' })).join('')}</div>` : '<div class="empty">Araç listesi boş. Önce <span class="lnk" data-sv="aracaGit">Araç takibi</span> sayfasından araç ekleyin.</div>'}
+      ${hedefS ? `<div class="note" style="margin-top:8px">${esc(secA.plaka)} aracının bu günkü seferine eklenecek (${nf0.format((hedefS.duraklar || []).length)} durak var${hedefS.durum !== 'plan' ? `, aşama: ${SV_ASAMA[hedefS.durum]?.[0]}` : ''}).</div>` : ''}
+    </div></div>
+    <div class="sv-secbar" style="border-radius:12px"><div class="grow"><b>${secA ? `${nf0.format(X.length)} fatura → ${esc(secA.plaka)}${secA.sofor ? ' (' + esc(secA.sofor) + ')' : ''} · ${esc(svGunAd(gun))}` : 'Araç seçin'}</b>${fazla ? `<br><small style="color:var(--bad)">Bir seferde en çok ${SV_MAX} durak olabilir</small>` : '<br><small class="muted">Mobil uygulama gelince sefer şoförün telefonuna bildirim olarak gidecek.</small>'}</div>
+      <button class="btn" data-sv="kapat">Vazgeç</button><button class="btn pri" data-sv="ata" ${secA && X.length && !fazla ? '' : 'disabled'}>Araca ata</button></div>
+    <div class="card"><div class="card-h"><h2>Seçilen faturalar</h2><span>ilçeye göre sıralı · × seçimden çıkarır</span></div><div class="tbl-wrap"><table><thead><tr><th>Müşteri</th><th>İlçe</th><th>Fatura</th><th>Ürünler</th><th>Teslim</th><th></th></tr></thead><tbody>
+    ${X.map((x) => { const m = musOf(x.mu); return `<tr><td class="pc"><b>${esc(m?.[0] || '—')}</b>${m ? `<br><small class="num">${esc([m[1], m[2]].filter(Boolean).join(' · '))}</small><br><small>${esc(m[6] || m[4] || '')}</small>` : ''}</td><td>${esc(x.ic >= 0 ? ilceN(x.ic) : '—')}</td><td><b class="num">${esc(DB.fno[x.fn])}</b><br><small>${esc(storeN(x.so))}</small></td><td class="pc">${x.rows.map((r) => `<small>${nf0.format(r.q)} × ${esc(prodN(r.pr))}</small>`).join('<br>')}</td><td>${svGunTag(x)}<br>${svStokTag(x)}</td><td><button class="icon-btn" data-sv="secCikar:${esc(x.k)}" aria-label="Seçimden çıkar">×</button></td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+  return [dHead('kamyon', 'Araca ata', `${nf0.format(X.length)} fatura seçildi · özet, gün ve araç`), body];
+}
+function svSeferHtml(s) {
+  const V = SV.veri, yaz = !!V.yetki?.yazar, D = (s.duraklar || []).map(svCoz), T = svAracTop(s), g = fromIso(s.gun), f = S.svForm || {};
+  const aktif = V.araclar.filter((a) => a.aktif !== false);
+  const tel = (t) => `<a class="num" href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
+  const yerler = [...D.reduce((m, x) => m.set(x.ic, (m.get(x.ic) || 0) + 1), new Map())].sort((p, r) => r[1] - p[1]);
+  const durak = (x, i) => {
+    const d = x.d, k = esc(s.id) + ':' + i, m = x.r0 && DB.hasMus ? musOf(x.mu) : null;
+    return `<div class="sv-durak"><div class="sv-dh"><span class="no">${i + 1}</span><div class="grow">
+        <b>${x.r0 ? esc(m?.[0] || '—') : 'Fatura panelde bulunamadı'}</b>${x.r0 && x.mu >= 0 ? borcTag(x.mu) : ''}
+        ${m && (m[1] || m[2]) ? `<div>${[m[1], m[2]].filter(Boolean).map(tel).join(' · ')}</div>` : ''}
+        ${m && (m[6] || m[4]) ? `<small>${esc(m[6] || m[4])}</small>` : ''}${x.ic >= 0 ? `<small class="muted"> · ${esc(svYer(x.ic, x.il))}</small>` : ''}
+        ${m?.[5] ? `<div><small>Teslim alacak: ${esc(m[5])}</small></div>` : ''}
+      </div><div style="text-align:right">${svTag(SV_DURAK, d.durum)}${x.logoTeslim ? '<br><span class="tag good">Logo’da teslim edildi</span>' : ''}${d.kim ? `<br><small class="muted">${esc(d.kim)}</small>` : ''}</div></div>
+      <small>Fatura <b class="num">${esc(d.fno)}</b> · ${x.so >= 0 ? esc(storeN(x.so)) : esc(d.sube)}${x.se >= 0 ? ' · ' + esc(sellerN(x.se)) : ''}</small>
+      <div>${x.kal.map((k2) => `<small>${nf0.format(k2.adet)} × ${esc(k2.ad)}${k2.dp >= 0 ? ` <span class="muted">· ${esc(depoN(k2.dp))}</span>` : ''}</small>`).join('<br>')}</div>
+      ${yaz ? `<div class="sv-btn">${['teslim', 'gelmedi', 'ret', 'bekliyor'].filter((y) => y !== d.durum).map((y) => `<button class="btn sm${y === 'teslim' ? ' pri' : ''}" data-sv="durak:${k}:${y}">${y === 'bekliyor' ? 'Geri al' : SV_DURAK[y][0]}</button>`).join('')}<div class="grow"></div><button class="icon-btn" data-sv="yukari:${k}" aria-label="Yukarı" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn" data-sv="asagi:${k}" aria-label="Aşağı" ${i < D.length - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn" data-sv="cikar:${k}" aria-label="Seferden çıkar">×</button></div>` : ''}
+    </div>`;
   };
-  const tablo = `<div class="tbl-wrap"><table class="sv-tbl"><thead><tr><th>#</th><th>Müşteri</th><th>Fatura</th><th>Ürünler</th><th>Durum</th>${yaz ? '<th></th>' : ''}</tr></thead><tbody>${n ? D.map(satir).join('') : `<tr><td colspan="${yaz ? 6 : 5}" class="empty">Durak yok</td></tr>`}</tbody></table></div>`;
-  return card(`${icon('kamyon', 16)} ${esc(s.arac || 'Araç')}${s.ekip ? ` <small class="muted">· ${esc(s.ekip)}</small>` : ''}`, `${nf0.format(n)} durak · ${nf0.format(adet)} adet · teslim ${nf0.format(ok)}/${nf0.format(n)}`, ust + tablo, { flush: 1, right: svTag(SV_ASAMA, s.durum) });
+  const body = `
+    <div class="card"><div class="card-b" style="display:grid;gap:10px">
+      ${yaz ? `<div class="seg">${SV_SIRA.map((k) => `<button class="${s.durum === k ? 'on' : ''}" data-sv="asama:${esc(s.id)}:${k}">${SV_ASAMA[k][0]}</button>`).join('')}</div>` : `<div>${svTag(SV_ASAMA, s.durum)}</div>`}
+      <div class="mbilgi">
+        <div class="mrow"><span>Araç</span><b>${esc(s.arac || '')}${s.aracAd ? ` · ${esc(s.aracAd)}` : ''}</b></div>
+        <div class="mrow"><span>Şoför</span><b>${esc(s.sofor || '—')}${s.soforTel ? ` · ${tel(s.soforTel)}` : ''}</b></div>
+        ${s.ekip && !yaz ? `<div class="mrow"><span>Ekip</span><b>${esc(s.ekip)}</b></div>` : ''}${s.not && !yaz ? `<div class="mrow"><span>Not</span><b>${esc(s.not)}</b></div>` : ''}
+      </div>
+      ${yerler.length ? `<div class="fchips">${yerler.map(([i, n]) => `<span class="fchip">${esc(i >= 0 ? ilceN(i) : 'Yeri belirsiz')}<b>${nf0.format(n)}</b></span>`).join('')}</div>` : ''}
+      ${yaz ? `<div class="sv-suz"><input class="inp" data-svf="ekip" value="${esc(f.ekip ?? s.ekip ?? '')}" placeholder="Yardımcı / montaj ekibi" maxlength="120" aria-label="Ekip" /><input class="inp" data-svf="not" value="${esc(f.not ?? s.not ?? '')}" placeholder="Not" maxlength="500" aria-label="Not" style="flex:1;min-width:160px" /><button class="btn sm" data-sv="detayKaydet:${esc(s.id)}">Kaydet</button></div>` : ''}
+      <div class="sv-suz"><button class="btn sm" data-sv="form:${esc(s.id)}">${icon('fatura', 15)}Teslim formu yazdır</button>${yaz ? `<div class="grow"></div><button class="btn sm" data-sv="tasiAc">Başka güne / araca taşı</button><button class="btn sm" data-sv="sil:${esc(s.id)}">Seferi sil</button>` : ''}</div>
+      ${yaz && S.svTasi ? `<div class="sv-suz"><input class="inp" type="date" data-svf="tasiGun" value="${esc(f.tasiGun ?? s.gun)}" aria-label="Yeni gün" /><select class="sel" data-svf="tasiArac" aria-label="Yeni araç">${aktif.map((a) => `<option value="${esc(a.id)}" ${(f.tasiArac ?? s.aracId) === a.id ? 'selected' : ''}>${esc(a.plaka)}${a.sofor ? ' · ' + esc(a.sofor) : ''}</option>`).join('')}</select><button class="btn sm pri" data-sv="tasi:${esc(s.id)}">Taşı</button><button class="btn sm" data-sv="tasiKapat">Vazgeç</button><small class="muted">O araçta o gün sefer varsa birleşir.</small></div>` : ''}
+    </div></div>
+    <div class="grid g-kpi">${kpi('pin', 'Durak', nf0.format(T.n), `${nf0.format(T.adet)} adet`)}${kpi('okd', 'Teslim edildi', `${nf0.format(T.ok)}/${nf0.format(T.n)}`, T.sorun ? `${nf0.format(T.sorun)} teslim edilemedi` : '', { tone: 'good' })}</div>
+    ${D.length ? D.map(durak).join('') : '<div class="empty">Durak yok</div>'}`;
+  return [dHead('kamyon', `${s.arac || 'Araç'} · ${fd(g)}`, `${WD[dow(g)]} · ${esc(s.sofor || 'şoför yazılmamış')} · ${nf0.format(T.n)} durak`), body];
 }
 async function svAct(v) {
-  const [a, id, b, c] = v.split(':'), V = SV.veri;
+  const p = v.split(':'), a = p[0], V = SV.veri;
   if (a === 'yenile') return svYukle();
+  if (a === 'kapat') return closeDrawer();
   if (!V) return;
   const bul = (x) => V.seferler.find((s) => s.id === x);
-  const kaydet = (s, duraklar, ek = {}, msg) => svIslem({ islem: 'kaydet', id: s?.id, gun: s?.gun || iso(S.svGun), arac: s?.arac, ekip: s?.ekip || '', not: s?.not || '', duraklar, ...ek }, msg);
+  const mdl = () => (S.svMdl ? svModalCiz() : null);
   if (a === 'sec') { const k = v.slice(4); if (S.svSec.has(k)) S.svSec.delete(k); else S.svSec.add(k); return render(); }
   if (a === 'temizle') { S.svSec.clear(); return render(); }
-  if (a === 'hepsiniSec') {
-    for (const k of S.svListe || []) { if (S.svSec.size >= 80) break; S.svSec.add(k); } // süzülmüş liste, sırasıyla en çok 80
-    return render();
-  }
-  if (a === 'ekle') {
-    const yeni = [...S.svSec].map((k) => { const [so, fn] = k.split('|').map(Number); return svDurakYeni(DB.rows.filter((r) => r.so === so && r.fn === fn && r.k !== 2)); }).filter((d) => d.kalemler.length);
-    const hedef = S.svHedef && bul(S.svHedef);
-    const gunun = V.seferler.filter((s) => s.gun === iso(S.svGun));
-    const eski = hedef ? hedef.duraklar || [] : [];
-    const D = [...eski, ...yeni.filter((d) => !eski.some((e) => e.sube === d.sube && e.fno === d.fno))];
-    if (D.length > 80) return toast('Bir seferde en çok 80 durak olabilir');
-    const r = await kaydet(hedef || { arac: `Araç ${gunun.length + 1}` }, D, {}, `${nf0.format(yeni.length)} fatura sefere eklendi`);
-    if (r) { S.svSec.clear(); S.svHedef = r.id; render(); }
+  if (a === 'hepsiniSec') { for (const k of S.svListe || []) { if (S.svSec.size >= SV_MAX) break; S.svSec.add(k); } return render(); }
+  if (a === 'suzTemizle') { Object.assign(S, { svT: 'all', svGec: '0', svIl: 'all', svIlce: 'all', svDepo: 'all', svStok: 'all' }); S.q.svq = ''; S.pg = {}; return render(); }
+  if (a === 'filtre') { S.svT = p[1]; S.svGec = p[2]; S.pg = {}; render(); document.getElementById('q-svq')?.closest('.card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (a === 'ataAc') { if (!S.svSec.size) return; S.svAtaGun = S.svGun; S.svMdl = { t: 'ata' }; return svModalCiz(); }
+  if (a === 'bosArac') { S.svAtaArac = p[1]; if (!S.svSec.size) return toast('Önce aşağıdaki listeden faturaları seçin, sonra “Araca ata”'); S.svAtaGun = S.svGun; S.svMdl = { t: 'ata' }; return svModalCiz(); }
+  if (a === 'ataGun') { S.svAtaGun = +p[1]; return mdl(); }
+  if (a === 'ataArac') { S.svAtaArac = p[1]; return mdl(); }
+  if (a === 'secCikar') { S.svSec.delete(v.slice(9)); render(); if (!S.svSec.size) return closeDrawer(); return mdl(); }
+  if (a === 'aracaGit') { closeDrawer(); return go('arac'); }
+  if (a === 'ata') {
+    const X = svGruplar(DB.rows.filter(isPend)).filter((x) => S.svSec.has(x.k)), gun = iso(S.svAtaGun ?? S.svGun);
+    const duraklar = X.map((x) => svDurakYeni(x.rows)).filter((d) => d.kalemler.length);
+    const ar = V.araclar.find((x) => x.id === S.svAtaArac);
+    const r = await svIslem({ islem: 'ata', gun, aracId: S.svAtaArac, duraklar }, `${nf0.format(duraklar.length)} fatura ${ar?.plaka || ''} aracına atandı (${svGunAd(fromIso(gun))})`);
+    if (r) { S.svSec.clear(); S.svGun = fromIso(gun); closeDrawer(); render(); }
     return;
   }
-  if (a === 'yeni') { const gunun = V.seferler.filter((s) => s.gun === iso(S.svGun)); if (!S.svSec.size) return toast('Önce listeden fatura seçin; sefer en az bir durakla açılır'); S.svHedef = ''; return svAct('ekle'); }
-  const s = bul(id);
+  if (a === 'mdl') { S.svMdl = { t: 'sefer', id: p[1] }; S.svForm = {}; S.svTasi = false; return svModalCiz(); }
+  if (a === 'tasiAc' || a === 'tasiKapat') { S.svTasi = a === 'tasiAc'; return mdl(); }
+  // Araç listesi (Araç takibi)
+  if (a === 'aracYeni') { S.svAracE = { plaka: '', ad: '', sofor: '', tel: '', aktif: true }; return render(); }
+  if (a === 'aracDuz') { const x = V.araclar.find((y) => y.id === p[1]); if (x) S.svAracE = { ...x }; return render(); }
+  if (a === 'aracVazgec') { S.svAracE = null; return render(); }
+  if (a === 'aracKaydet') {
+    const E = S.svAracE; if (!E) return;
+    if (!String(E.plaka || '').trim()) return toast('Plakayı yazın');
+    const liste = E.id ? V.araclar.map((x) => (x.id === E.id ? E : x)) : [...V.araclar, E];
+    if (await svIslem({ islem: 'araclar', liste }, E.id ? 'Araç kaydedildi' : 'Araç eklendi')) { S.svAracE = null; render(); }
+    return;
+  }
+  if (a === 'aracAktif') { const liste = V.araclar.map((x) => (x.id === p[1] ? { ...x, aktif: x.aktif === false } : x)); return svIslem({ islem: 'araclar', liste }, 'Araç güncellendi'); }
+  if (a === 'aracSil') {
+    const x = V.araclar.find((y) => y.id === p[1]); if (!x) return;
+    if (V.seferler.some((s) => s.aracId === x.id && fromIso(s.gun) >= svBugun())) return toast('Bu aracın bugün ya da ileride seferi var; önce seferleri taşıyın ya da aracı pasife alın');
+    if (!confirm(`${x.plaka} araç listesinden silinsin mi? Geçmiş seferleri yerinde kalır.`)) return;
+    return svIslem({ islem: 'araclar', liste: V.araclar.filter((y) => y.id !== x.id) }, 'Araç silindi');
+  }
+  const s = bul(p[1]);
   if (!s) return;
-  if (a === 'asama') return svIslem({ islem: 'durum', id, durum: b }, `${s.arac}: ${SV_ASAMA[b][0]}`);
-  if (a === 'durak') { const d = s.duraklar[+b]; return svIslem({ islem: 'durak', id, sube: d.sube, fno: d.fno, durum: c }, `Fatura ${d.fno}: ${c === 'bekliyor' ? 'geri alındı' : SV_DURAK[c][0]}`); }
-  if (a === 'yukari' || a === 'asagi') { const D = s.duraklar.slice(), i = +b, j = a === 'yukari' ? i - 1 : i + 1; if (j < 0 || j >= D.length) return; [D[i], D[j]] = [D[j], D[i]]; return kaydet(s, D); }
-  if (a === 'cikar') { const D = s.duraklar.filter((_, i) => i !== +b); if (!D.length) { if (confirm('Seferde başka durak kalmıyor. Sefer silinsin mi?')) return svIslem({ islem: 'sil', id }, 'Sefer silindi'); return; } return kaydet(s, D, {}, 'Fatura seferden çıkarıldı; planlanacaklar listesine döndü'); }
-  if (a === 'sil') { if (confirm(`${s.arac} seferi silinsin mi? Faturaları planlanacaklar listesine döner.`)) await svIslem({ islem: 'sil', id }, 'Sefer silindi'); return; }
-  if (a === 'duz') { S.svDuz = id; S.svForm = {}; return render(); }
-  if (a === 'duzKaydet') { const f = S.svForm || {}; const r = await kaydet({ ...s, ...f }, s.duraklar, {}, 'Sefer kaydedildi'); if (r) { S.svDuz = null; S.svForm = {}; if (f.gun && f.gun !== iso(S.svGun)) { S.svGun = fromIso(f.gun); render(); } } return; }
+  const kaydet = (duraklar, msg) => svIslem({ islem: 'kaydet', id: s.id, duraklar }, msg);
+  if (a === 'asama') return svIslem({ islem: 'durum', id: s.id, durum: p[2] }, `${s.arac}: ${SV_ASAMA[p[2]][0]}`);
+  if (a === 'durak') { const d = s.duraklar[+p[2]]; return svIslem({ islem: 'durak', id: s.id, sube: d.sube, fno: d.fno, durum: p[3] }, `Fatura ${d.fno}: ${p[3] === 'bekliyor' ? 'geri alındı' : SV_DURAK[p[3]][0]}`); }
+  if (a === 'yukari' || a === 'asagi') { const D = s.duraklar.slice(), i = +p[2], j = a === 'yukari' ? i - 1 : i + 1; if (j < 0 || j >= D.length) return; [D[i], D[j]] = [D[j], D[i]]; return kaydet(D); }
+  if (a === 'cikar') { const D = s.duraklar.filter((_, i) => i !== +p[2]); if (!D.length) { if (confirm('Seferde başka durak kalmıyor. Sefer silinsin mi?')) { await svIslem({ islem: 'sil', id: s.id }, 'Sefer silindi'); closeDrawer(); } return; } return kaydet(D, 'Fatura seferden çıkarıldı; planlanacaklar listesine döndü'); }
+  if (a === 'sil') { if (confirm(`${s.arac} · ${fd(fromIso(s.gun))} seferi silinsin mi? Faturaları planlanacaklar listesine döner.`)) { await svIslem({ islem: 'sil', id: s.id }, 'Sefer silindi'); closeDrawer(); } return; }
+  if (a === 'detayKaydet') { const f = S.svForm || {}; if (await svIslem({ islem: 'kaydet', id: s.id, ekip: f.ekip ?? s.ekip ?? '', not: f.not ?? s.not ?? '' }, 'Sefer kaydedildi')) S.svForm = {}; return; }
+  if (a === 'tasi') {
+    const f = S.svForm || {}, gun = f.tasiGun || s.gun, arac = f.tasiArac || s.aracId;
+    if (!GUN_RE.test(gun)) return toast('Günü seçin');
+    const r = await svIslem({ islem: 'tasi', id: s.id, gun, aracId: arac }, 'Sefer taşındı');
+    if (r) { S.svTasi = false; S.svForm = {}; S.svGun = fromIso(gun); render(); svModalCiz(); }
+    return;
+  }
   if (a === 'form') return svYazdir(s);
 }
+const GUN_RE = /^\d{4}-\d{2}-\d{2}$/;
 function svAlan(el) {
   const k = el.dataset.svf;
-  if (k === 'hedef') { S.svHedef = el.value; return; }
+  if (k === 'ataGun') { if (GUN_RE.test(el.value)) S.svAtaGun = fromIso(el.value); return svModalCiz(); }
+  if (k.startsWith('ae:')) { (S.svAracE ||= {})[k.slice(3)] = el.type === 'checkbox' ? el.checked : el.value; return; }
   (S.svForm ||= {})[k] = el.value;
+}
+// Araç takibi: araç listesi (plaka, tür, şoför, telefon), her aracın bugünkü ve yaklaşan seferleri, son 30 gün
+function pArac() {
+  if (!DB.hasFno || !DB.storeKod.length) return pYakinda();
+  if (!SV.veri) return svYukleniyor();
+  const V = SV.veri, yaz = !!V.yetki?.yazar, b = svBugun(), E = S.svAracE;
+  const tel = (t) => `<a class="num" href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
+  const ekli = new Set(V.araclar.map((a) => a.id));
+  const araclar = [...V.araclar, ...[...new Map(V.seferler.filter((s) => s.aracId && !ekli.has(s.aracId)).map((s) => [s.aracId, { id: s.aracId, plaka: s.arac, ad: s.aracAd, sofor: s.sofor, aktif: false, silinmis: true }])).values()]];
+  const form = yaz && E ? card(E.id ? `${esc(E.plaka || 'Araç')} · düzenle` : 'Yeni araç', 'plaka zorunlu; şoförün telefonu ileride bildirim için', `<div class="sv-suz">
+      <input class="inp" data-svf="ae:plaka" value="${esc(E.plaka || '')}" placeholder="Plaka (ör. 54 ABC 123)" maxlength="20" aria-label="Plaka" />
+      <input class="inp" data-svf="ae:ad" value="${esc(E.ad || '')}" placeholder="Tür (ör. Kamyon, Kamyonet)" maxlength="40" aria-label="Araç türü" />
+      <input class="inp" data-svf="ae:sofor" value="${esc(E.sofor || '')}" placeholder="Şoförün adı" maxlength="80" aria-label="Şoför" />
+      <input class="inp" type="tel" data-svf="ae:tel" value="${esc(E.tel || '')}" placeholder="Şoförün telefonu" maxlength="30" aria-label="Şoförün telefonu" />
+      <button class="btn pri" data-sv="aracKaydet">Kaydet</button><button class="btn" data-sv="aracVazgec">Vazgeç</button></div>`) : '';
+  const kart = (a) => {
+    const S0 = V.seferler.filter((s) => s.aracId === a.id), bug = S0.find((s) => s.gun === iso(b)), ileri = S0.filter((s) => fromIso(s.gun) > b).sort((p, q) => p.gun.localeCompare(q.gun));
+    const son = S0.filter((s) => { const g = fromIso(s.gun); return g < b && g >= b - 30; }), T = son.reduce((t, s) => { const x = svAracTop(s); t.n += x.n; t.ok += x.ok; t.sorun += x.sorun; return t; }, { n: 0, ok: 0, sorun: 0 });
+    const bt = bug ? svAracTop(bug) : null;
+    return `<div class="card"><div class="card-b" style="display:grid;gap:8px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sic">${icon('kamyon', 20)}</span><div class="grow"><b style="font-size:17px">${esc(a.plaka || '')}</b> ${a.silinmis ? '<span class="tag neutral">Listeden silinmiş</span>' : a.aktif === false ? '<span class="tag neutral">Pasif</span>' : ''}<br><small>${esc(a.ad || '')}</small></div>
+        ${yaz && !a.silinmis ? `<button class="btn sm" data-sv="aracDuz:${esc(a.id)}">Düzenle</button><button class="btn sm" data-sv="aracAktif:${esc(a.id)}">${a.aktif === false ? 'Etkinleştir' : 'Pasife al'}</button><button class="btn sm" data-sv="aracSil:${esc(a.id)}" aria-label="Sil">${icon('kapat', 14)}</button>` : ''}</div>
+      <div class="mbilgi"><div class="mrow"><span>Şoför</span><b>${esc(a.sofor || '—')}${a.tel ? ' · ' + tel(a.tel) : ''}</b></div>
+        <div class="mrow"><span>Konum</span><b><span class="tag neutral">Yakında</span> <small class="muted">mobil uygulama ile</small></b></div></div>
+      <div><b>Bugün</b> · ${bug ? `<span class="lnk" data-sv="mdl:${esc(bug.id)}">${svTag(SV_ASAMA, bug.durum)} ${nf0.format(bt.n)} durak · teslim ${nf0.format(bt.ok)}/${nf0.format(bt.n)}</span>${miniBar(bt.ok, bt.n)}` : '<span class="muted">sefer yok</span>'}</div>
+      <div><b>Yaklaşan seferler</b><div class="fchips" style="margin-top:4px">${ileri.length ? ileri.slice(0, 8).map((s) => `<button class="fchip" data-sv="mdl:${esc(s.id)}">${esc(svGunAd(fromIso(s.gun)))}<b>${nf0.format((s.duraklar || []).length)}</b></button>`).join('') : '<span class="muted">yok</span>'}</div></div>
+      <small class="muted">Son 30 gün: ${nf0.format(son.length)} sefer · ${nf0.format(T.n)} durak · teslim ${T.n ? pct(T.ok / T.n) : '—'}${T.sorun ? ` · ${nf0.format(T.sorun)} teslim edilemedi` : ''}</small>
+    </div></div>`;
+  };
+  const bugunS = V.seferler.filter((s) => s.gun === iso(b)), bT = bugunS.reduce((t, s) => { const x = svAracTop(s); t.n += x.n; t.ok += x.ok; return t; }, { n: 0, ok: 0 });
+  return `
+  <div class="grid g-kpi">
+    ${kpi('kamyon', 'Araç', nf0.format(V.araclar.filter((a) => a.aktif !== false).length), `${nf0.format(V.araclar.filter((a) => a.aktif === false).length)} pasif`)}
+    ${kpi('pin', 'Bugün yolda', nf0.format(bugunS.filter((s) => s.durum === 'yolda').length), `${nf0.format(bugunS.length)} sefer · ${nf0.format(bT.n)} durak`, { attr: 'data-page="sevk"' })}
+    ${kpi('okd', 'Bugün teslim edilen', `${nf0.format(bT.ok)}/${nf0.format(bT.n)}`, bT.n ? pct(bT.ok / bT.n) : '—', { tone: 'good' })}
+  </div>
+  ${yaz ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-sv="aracYeni">Araç ekle</button><button class="btn" data-page="sevk">${icon('takvim', 15)}Sevkiyat planı</button></div>` : ''}
+  ${form}
+  ${araclar.length ? `<div class="grid g-2">${araclar.map(kart).join('')}</div>` : card('Araçlar', '', `<div class="empty">Henüz araç yok.${yaz ? ' “Araç ekle” ile plakayı ve şoförü yazın; sevkiyat planında faturalar bu araçlara atanır.' : ''}</div>`)}
+  <div class="pnote">${icon('bilgi')}<span>Araçların anlık konumu ve rotası, şoförün telefonundaki mobil uygulamayla gelecek; sefer atanınca şoföre bildirim de oradan gidecek. ${CTX.sevk ? 'Araç listesini yönetici ve sevkiyat düzenler.' : 'Bu sürümde araç listesi yalnız bu tarayıcıda saklanır.'}</span></div>`;
 }
 // Yazdırma: 1. sayfa sefer listesi (sırayla duraklar), sonra her durak için müşterinin imzalayacağı teslim formu
 function svYazdir(s) {
@@ -2477,13 +2708,13 @@ function svYazdir(s) {
   const D = (s.duraklar || []).map(svCoz), g = fromIso(s.gun), firma = esc(DB.meta.company || '');
   const mus = (x) => (x.r0 && DB.hasMus ? musOf(x.mu) : null);
   const ust = (baslik, sag) => `<div class="ck-ust"><div><div class="ck-firma">${firma}</div><div>${baslik}</div></div><div class="ck-sag">${sag}</div></div>`;
-  const liste = `${ust(`Sevkiyat · ${esc(s.arac || '')}${s.ekip ? ' · ' + esc(s.ekip) : ''}`, `<div class="ck-baslik">SEFER LİSTESİ</div><div>${fdn(g)}, ${WD[dow(g)]}</div><div>${nf0.format(D.length)} durak</div>`)}
+  const liste = `${ust(`Araç: <b>${esc(s.arac || '')}</b>${s.aracAd ? ' · ' + esc(s.aracAd) : ''}<br>Şoför: ${esc(s.sofor || '—')}${s.soforTel ? ' · ' + esc(s.soforTel) : ''}${s.ekip ? `<br>Ekip: ${esc(s.ekip)}` : ''}`, `<div class="ck-baslik">SEFER LİSTESİ</div><div>${fdn(g)}, ${WD[dow(g)]}</div><div>${nf0.format(D.length)} durak</div>`)}
   <table class="ck-tbl"><thead><tr><th>#</th><th>Müşteri · adres</th><th>Fatura</th><th>Ürünler</th><th>İmza</th></tr></thead><tbody>
-  ${D.map((x, i) => { const m = mus(x); return `<tr><td>${i + 1}</td><td><b>${esc(m?.[0] || '—')}</b>${m ? `<div>${esc([m[1], m[2]].filter(Boolean).join(' · '))}</div><div class="ck-renk">${esc(m[6] || m[4] || '')}</div>` : ''}</td><td>${esc(x.d.fno)}<div class="ck-renk">${x.so >= 0 ? esc(storeN(x.so)) : ''}</div></td><td>${x.kal.map((k) => `${nf0.format(k.adet)} × ${esc(k.ad)}`).join('<br>')}</td><td style="width:22%"></td></tr>`; }).join('')}
+  ${D.map((x, i) => { const m = mus(x); return `<tr><td>${i + 1}</td><td><b>${esc(m?.[0] || '—')}</b>${m ? `<div>${esc([m[1], m[2]].filter(Boolean).join(' · '))}</div><div class="ck-renk">${esc(m[6] || m[4] || '')}</div>` : ''}${x.ic >= 0 ? `<div class="ck-renk">${esc(svYer(x.ic, x.il))}</div>` : ''}</td><td>${esc(x.d.fno)}<div class="ck-renk">${x.so >= 0 ? esc(storeN(x.so)) : ''}</div></td><td>${x.kal.map((k) => `${nf0.format(k.adet)} × ${esc(k.ad)}`).join('<br>')}</td><td style="width:20%"></td></tr>`; }).join('')}
   </tbody></table>${s.not ? `<div class="ck-not">${esc(s.not)}</div>` : ''}`;
   const formlar = D.map((x) => {
     const m = mus(x);
-    return `<div class="sv-sayfa">${ust(x.so >= 0 ? esc(storeN(x.so)) : '', `<div class="ck-baslik">TESLİM FORMU</div><div>Fatura no: <b>${esc(x.d.fno)}</b></div><div>Teslim günü: ${fdn(g)}</div>`)}
+    return `<div class="sv-sayfa">${ust(x.so >= 0 ? esc(storeN(x.so)) : '', `<div class="ck-baslik">TESLİM FORMU</div><div>Fatura no: <b>${esc(x.d.fno)}</b></div><div>Teslim günü: ${fdn(g)}</div><div>Araç: ${esc(s.arac || '')}</div>`)}
     <div class="ck-mus"><div class="ck-k">Müşteri</div><b>${esc(m?.[0] || '')}</b>${m ? `<div>${esc([m[1], m[2]].filter(Boolean).join(' · '))}</div><div>${esc(m[6] || m[4] || '')}</div>${m[5] ? `<div>Teslim alacak kişi: ${esc(m[5])}</div>` : ''}` : ''}</div>
     <table class="ck-tbl"><thead><tr><th>#</th><th>Ürün</th><th class="r">Adet</th><th>Teslim alındı</th><th>Not (hasar, eksik)</th></tr></thead><tbody>
     ${x.kal.map((k, j) => `<tr><td>${j + 1}</td><td>${esc(k.ad)}</td><td class="r">${nf0.format(k.adet)}</td><td>☐ Eksiksiz</td><td style="width:30%"></td></tr>`).join('')}
@@ -3021,11 +3252,11 @@ function pYukle() {
 function openDrawer(head, body) {
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl'); S.svMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
-function closeDrawer() { const d = document.getElementById('drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function closeDrawer() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl'); S.svMdl = null; S.svTasi = false; d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -3653,7 +3884,7 @@ function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
   return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk'];
+const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac'];
 function filtersHtml() {
   if (S.page === 'yukle' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
@@ -3682,7 +3913,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
