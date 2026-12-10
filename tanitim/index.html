@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pQ/iR+1TYZyOW/wqtUABf7RTeFrPJHajVPA8tXLf/Q8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Az0NsqJ0ipkU8iytWyomMALultvhfZWZPoDy1UqGZMo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1760,7 +1760,21 @@ function tkVaryant(n) {
   return m ? { model: n.slice(0, m.index).trim(), renk: m[1].trim(), kod: '', k: '', ek: '' } : null;
 }
 // Müşteriye görünen ad: kumaş, ayak ve kırlent kodları ile model numarası çıkar
-const tkTemizAd = (n) => { const v = tkVaryant(n); return v?.kod ? `${v.model.replace(/\s\d{3,5}$/, '')} · ${v.renk}` : String(n).replace(/\s+/g, ' ').trim(); };
+// Müşteriye giden adlardan kodları çıkarır (Notion: "müşteriye verilen çıktılarda ürün kodları gözükmez"):
+// GK:/AR:/BK:/KRL1: gibi kodlar, 4–5 haneli kumaş/model kodları, (169) gibi model no'ları, K1 kumaş grubu.
+// Ölçü ve birimli sayılar (160X200, 1600*900, 1000 G, 233 CM) kalır.
+const TKB = '(^|[\\s\\-\\/(])', TKS = '(?=[\\s\\-\\/)]|$)';
+const TK_KOD5 = new RegExp(TKB + '[A-Z]?\\d{5,}' + TKS, 'g'), TK_KOD4 = new RegExp(TKB + '\\d{4}(?!\\s?(?:G|GR|KG|CM|MM|ML|LT|W)\\b)' + TKS, 'g');
+function tkKodSil(s) {
+  let t = ' ' + String(s || '').replace(/\s+/g, ' ') + ' ';
+  const ilk = t;
+  t = t.replace(/\s[A-ZÇĞİÖŞÜ]{1,4}\d?\s?:\s?[\w.\-\/]*/g, ' ').replace(TK_KOD5, '$1').replace(/(^|\s)\d{5,}(?=[A-ZÇĞİÖŞÜ]{3})/g, '$1').replace(TK_KOD4, '$1');
+  t = t.replace(/\(\d{2,4}\)/g, ' ').replace(/\s\bK\d\b/g, ' ');
+  if (t !== ilk) t = t.replace(/\s\d{2,3}\s*$/, ' '); // kod silindiyse sondaki ayak kodu (306, 233)
+  t = t.replace(/(\s-\s*)+(?=\s-|\s*$)/g, ' ').replace(/^\s*-\s*/, '').replace(/\s+/g, ' ').trim();
+  return t.replace(/\b([A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ ]*?)\s?-\s?\1\b/g, '$1').replace(/\s*-\s*$/, '');
+}
+const tkTemizAd = (n) => { const v = tkVaryant(n); if (!v?.kod) return tkKodSil(n) || String(n).trim(); const r = tkKodSil(v.renk); return tkKodSil(v.model.replace(/\s\d{3,5}$/, '')) + (r ? ' · ' + r : ''); };
 const TKI = { ver: -1 };
 function tkIndeks() {
   if (TKI.ver === DB.ver) return TKI;
@@ -2128,7 +2142,7 @@ function tkYazdir(t) {
     <div class="ck-sag"><div class="ck-baslik">TEKLİF${t.serisonu ? ' · SERİ SONU' : ''}</div><div>No: <b>${esc(t.no || '—')}</b></div><div>Tarih: ${fdn(fromIso(t.tarih || bugunIso()))}</div><div>Geçerlilik: ${fdn(gec)} tarihine kadar</div></div></div>
   <div class="ck-mus"><div class="ck-k">Sayın</div><b>${esc(t.musteri?.ad || '')}</b>${t.musteri?.tel ? `<div>${esc(t.musteri.tel)}</div>` : ''}${t.musteri?.eposta ? `<div>${esc(t.musteri.eposta)}</div>` : ''}</div>
   <table class="ck-tbl"><thead><tr><th>#</th><th>Ürün</th><th class="r">Adet</th>${indVar ? '<th class="r">Liste fiyatı</th><th class="r">İndirim</th>' : ''}<th class="r">Birim fiyat</th><th class="r">Tutar</th></tr></thead><tbody>
-  ${t.kalemler.map((k, j) => `<tr><td>${j + 1}</td><td>${esc(k.ad)}${k.renk && !String(k.ad).includes(k.renk) ? `<div class="ck-renk">${esc(k.renk)}</div>` : ''}</td><td class="r">${nf0.format(k.adet)}</td>${indVar ? `<td class="r">${k.liste > k.fiyat + 0.005 ? tl(k.liste) : ''}</td><td class="r">${k.liste > k.fiyat + 0.005 ? '%' + nf1.format((1 - k.fiyat / k.liste) * 100) : ''}</td>` : ''}<td class="r">${tl(k.fiyat)}</td><td class="r">${tl(k.adet * k.fiyat)}</td></tr>`).join('')}
+  ${t.kalemler.map((k, j) => { const ad = tkTemizAd(k.ad), rk = tkKodSil(k.renk); return `<tr><td>${j + 1}</td><td>${esc(ad)}${rk && !ad.includes(rk) ? `<div class="ck-renk">${esc(rk)}</div>` : ''}</td><td class="r">${nf0.format(k.adet)}</td>${indVar ? `<td class="r">${k.liste > k.fiyat + 0.005 ? tl(k.liste) : ''}</td><td class="r">${k.liste > k.fiyat + 0.005 ? '%' + nf1.format((1 - k.fiyat / k.liste) * 100) : ''}</td>` : ''}<td class="r">${tl(k.fiyat)}</td><td class="r">${tl(k.adet * k.fiyat)}</td></tr>`; }).join('')}
   </tbody></table>
   <div class="ck-top">${indVar ? `<div><span>Liste toplamı</span><span>${tl(lt)}</span></div><div><span>İndirim</span><span>−${tl(lt - tt)}</span></div>` : ''}<div class="ck-genel"><span>Genel toplam (KDV dahil)</span><span>${tl(tt)}</span></div></div>
   ${t.not ? `<div class="ck-not">${esc(t.not)}</div>` : ''}
