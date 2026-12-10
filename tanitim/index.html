@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l6ristv8iq6G4GPCDMlX6aXC4su72OaEEYWw7ohFW9I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MH47Yp6R//NMwiiTnxpo5RlTODJqJ3GhzPvGKpfMr8U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -286,7 +286,7 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .tk-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
 .tk-form .tk-gen, .tk-form #tkOner, .tk-form .note { grid-column: 1 / -1; }
 .tk-form .tk-cb { flex-direction: row; align-items: center; gap: 8px; align-self: end; height: 36px; }
-.tk-sabit { height: 36px; display: flex; align-items: center; font-weight: 600; color: var(--fg); font-size: 13.5px; }
+.tk-sabit { height: 36px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; color: var(--fg); font-size: 13.5px; }
 .inp.tk-yazi { text-align: left; color: var(--fg); font: inherit; font-size: 13.5px; }
 textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .inp.tk-say { width: 92px; color: var(--fg); font: inherit; font-size: 13.5px; }
@@ -1692,7 +1692,8 @@ const telKey = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.l
 const tkPara = (v) => Math.round((+v || 0) * 100) / 100;
 // GitHub sürümü ve tanıtım: tarayıcının belleği (sunucudaki işlemlerin aynısı, tek kullanıcı: her şeyi yapabilir)
 // Tanıtım aynı adreste yayında: onun örnek teklifleri ayrı anahtarda durur, gerçek panele karışmaz
-const tkAnahtar = (k) => (DB?.meta?.ornekTeklif ? k + '.ornek' : k);
+// Portalda taslak kişiye özeldir: mağazada ortak bilgisayarda bir başkasının yarım teklifi açılmasın
+const tkAnahtar = (k) => (CTX.ben?.uid ? k + '.' + CTX.ben.uid : DB?.meta?.ornekTeklif ? k + '.ornek' : k);
 const tkYerel = {
   oku() { const v = store.get(tkAnahtar('tk'), null); return v && Array.isArray(v.teklifler) ? v : { teklifler: [], sablonlar: [], serisonu: [], onayEsik: null, sayac: {} }; },
   yaz(v) { store.set(tkAnahtar('tk'), v); },
@@ -1890,7 +1891,7 @@ function tkSayfaRapor() {
   const m = new Map(), ekle = (k, ad, t, tutar) => { let a = m.get(k); if (!a) m.set(k, (a = { k, ad, n: 0, tutar: 0, liste: 0, kabul: 0, red: 0, sure: 0, onay: 0, sat: 0, adet: 0 })); a.n++; a.tutar += tutar; const d = tkDurum(t); if (d === 'kabul') a.kabul++; else if (d === 'red') a.red++; else if (d === 'sure') a.sure++; else if (d === 'onay') a.onay++; if (DB.hasMus && tkSatis(t)?.guclu) a.sat++; return a; };
   for (const t of L) {
     if (boyut === 'store') ekle(t.magaza || '—', t.magaza || 'Mağaza belirtilmemiş', t, tkTop(t)).liste += tkListeTop(t);
-    else if (boyut === 'seller') ekle(t.satici || '—', t.satici || 'Danışman belirtilmemiş', t, tkTop(t)).liste += tkListeTop(t);
+    else if (boyut === 'seller') ekle(t.satici || '—', t.satici || 'Belirtilmemiş', t, tkTop(t)).liste += tkListeTop(t);
     else if (boyut === 'ay') ekle(t.tarih.slice(0, 7), monthLabel(monthOf(fromIso(t.tarih))), t, tkTop(t)).liste += tkListeTop(t);
     else {
       const gor = new Set();
@@ -1903,7 +1904,7 @@ function tkSayfaRapor() {
     }
   }
   const rows = [...m.values()].map((a) => ({ ...a, oran: a.n - a.onay ? a.kabul / (a.n - a.onay) : null, ind: a.liste ? 1 - a.tutar / a.liste : 0 }));
-  const ad = { store: 'Mağaza', seller: 'Satış danışmanı', urun: 'Ürün', fam: 'Ürün ailesi', ay: 'Ay' }[boyut];
+  const ad = { store: 'Mağaza', seller: 'Teklifi veren', urun: 'Ürün', fam: 'Ürün ailesi', ay: 'Ay' }[boyut];
   const cols = [
     { k: 'ad', l: ad, v: (x) => (boyut === 'ay' ? x.k : x.ad), f: (x) => esc(x.ad), cls: 'pc' },
     { k: 'n', l: 'Teklif', r: 1, f: (x) => nf0.format(x.n) },
@@ -1919,7 +1920,7 @@ function tkSayfaRapor() {
   if (boyut === 'ay') cols[0].def = 1;
   const csv = csvBtn('teklif-raporu-' + boyut, () => downloadCsv('teklif-raporu-' + boyut, [ad, 'Teklif', ...(boyut === 'urun' || boyut === 'fam' ? ['Adet'] : []), 'Liste toplamı', 'Teklif tutarı', 'Ortalama indirim %', 'Kabul', 'Red', 'Süresi doldu', 'Onay bekliyor', 'Kabul oranı %', ...(DB.hasMus ? ['Satışa dönen'] : [])],
     rows.map((x) => [x.ad, x.n, ...(boyut === 'urun' || boyut === 'fam' ? [x.adet] : []), x.liste, x.tutar, Math.round(x.ind * 1000) / 10, x.kabul, x.red, x.sure, x.onay, x.oran == null ? '' : Math.round(x.oran * 1000) / 10, ...(DB.hasMus ? [x.sat] : [])])));
-  return card('Teklif raporu', `${nf0.format(L.length)} teklif · tutarlar KDV dahil · ürün ve aile bazında bir teklif birden çok satıra girebilir`, `<div class="toolbar" style="padding:0 20px 12px">${segBtns('tkBoyut', [['store', 'Mağaza'], ['seller', 'Danışman'], ['urun', 'Ürün'], ['fam', 'Aile'], ['ay', 'Ay']])}${tkPerSel()}</div>${tbl('tkr-' + boyut, cols, rows, { per: 50, empty: 'Bu dönemde teklif yok' })}`, { flush: 1, right: csv });
+  return card('Teklif raporu', `${nf0.format(L.length)} teklif · tutarlar KDV dahil · ürün ve aile bazında bir teklif birden çok satıra girebilir`, `<div class="toolbar" style="padding:0 20px 12px">${segBtns('tkBoyut', [['store', 'Mağaza'], ['seller', 'Kişi'], ['urun', 'Ürün'], ['fam', 'Aile'], ['ay', 'Ay']])}${tkPerSel()}</div>${tbl('tkr-' + boyut, cols, rows, { per: 50, empty: 'Bu dönemde teklif yok' })}`, { flush: 1, right: csv });
 }
 function tkSayfaSablon() {
   const L = TK.veri.sablonlar.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')), uid = TK.veri.yetki?.uid;
@@ -1953,9 +1954,10 @@ function tkSayfaSeriSonu() {
 }
 
 // Teklif ekranı: S.tkE taslaktır (kaydedilmemiş değişiklikler tarayıcıda da saklanır)
+const TK_VEREN = { satici: 'Satış danışmanı', magaza: 'Mağaza müdürü', yonetici: 'Yetkili', merkez: 'Yetkili' };
 function tkTaslak(t) {
   const ben = CTX.ben || {}, so = ben.sube ? DB.storeKod.indexOf(ben.sube) : /^\d+$/.test(S.st) ? +S.st : -1, se = ben.calisan ? DB.sellerKod.indexOf(ben.calisan) : -1;
-  return { musteri: { ad: '', tel: '', eposta: '' }, kalemler: [], gecerlilik: 15, not: '', serisonu: false, sube: so >= 0 ? DB.storeKod[so] || '' : '', magaza: so >= 0 ? storeN(so) : '', calisan: se >= 0 ? DB.sellerKod[se] || '' : ben.calisan || '', satici: se >= 0 ? sellerN(se) : CTX.rol === 'satici' ? ben.ad || '' : '', ...(t || {}), _degisti: !t };
+  return { musteri: { ad: '', tel: '', eposta: '' }, kalemler: [], gecerlilik: 15, not: '', serisonu: false, sube: so >= 0 ? DB.storeKod[so] || '' : '', magaza: so >= 0 ? storeN(so) : '', calisan: se >= 0 ? DB.sellerKod[se] || '' : ben.calisan || '', satici: se >= 0 ? sellerN(se) : ben.ad || '', verenRol: CTX.ben ? CTX.rol : '', ...(t || {}), _degisti: !t };
 }
 const tkKaydetTaslak = () => store.set(tkAnahtar('tkTaslak'), S.tkE);
 function tkEditor() {
@@ -1966,7 +1968,9 @@ function tkEditor() {
   const sats = (() => { const m = new Map(); for (const r of DB.rows) if (r.k === 0 && r.se >= 0 && (soSel < 0 || r.so === soSel) && r.sd >= DB.maxDay - 365) m.set(r.se, (m.get(r.se) || 0) + 1); return [...m.keys()].sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr')); })();
   const seSel = E.calisan ? DB.sellerKod.indexOf(E.calisan) : DB.seller.indexOf(E.satici);
   const magHtml = magSabit ? `<div class="tk-sabit">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`;
-  const satHtml = CTX.rol === 'satici' ? `<div class="tk-sabit">${esc(E.satici || '—')}</div>` : `<select class="sel" data-tkf="se"${ro} aria-label="Satış danışmanı"><option value="-1">Danışman seçin…</option>${[...new Set([...(seSel >= 0 ? [seSel] : []), ...sats])].map((i) => `<option value="${i}" ${i === seSel ? 'selected' : ''}>${esc(sellerN(i))}</option>`).join('')}</select>`;
+  // Teklifi veren: girişli portalda her zaman teklifi açan kişi (sunucu da böyle yazar), seçilemez.
+  // Girişsiz sürümde (GitHub, tanıtım) kim olduğu bilinmediği için listeden seçilir.
+  const satHtml = CTX.ben ? `<div class="tk-sabit">${esc(E.satici || '—')}${E.verenRol ? ` <small class="muted">· ${esc(TK_VEREN[E.verenRol] || '')}</small>` : ''}</div>` : `<select class="sel" data-tkf="se"${ro} aria-label="Satış danışmanı"><option value="-1">Danışman seçin…</option>${[...new Set([...(seSel >= 0 ? [seSel] : []), ...sats])].map((i) => `<option value="${i}" ${i === seSel ? 'selected' : ''}>${esc(sellerN(i))}</option>`).join('')}</select>`;
   const durum = eski ? tkDurum(eski) : null;
   const dBtn = !kayitli || !yaz ? '' : durum === 'onay' ? (tkYonetici() ? `<button class="btn sm" data-tk="durum:verildi">Onayla</button><button class="btn sm" data-tk="durum:red">Reddet</button>` : '<span class="note">Yönetici onayı bekleniyor</span>')
     : `${durum !== 'kabul' ? '<button class="btn sm" data-tk="durum:kabul">Kabul edildi</button>' : ''}${durum !== 'red' ? '<button class="btn sm" data-tk="durum:red">Reddedildi</button>' : ''}${durum === 'kabul' || durum === 'red' ? '<button class="btn sm" data-tk="durum:verildi">Sonucu geri al</button>' : ''}`;
@@ -1986,7 +1990,7 @@ function tkEditor() {
     <div id="tkOner"></div>
     ${DB.hasMus ? '<div class="note">Kayıtlı bir müşterinin adını ya da telefonunu yazınca seçebilirsiniz. Telefon yazılırsa teklifin satışa dönüp dönmediği kendiliğinden bulunur.</div>' : ''}</div>`);
   const tkCard = card('Teklif', '', `<div class="tk-form">
-    <label>Mağaza${magHtml}</label><label>Satış danışmanı${satHtml}</label>
+    <label>Mağaza${magHtml}</label><label>Teklifi veren${satHtml}</label>
     <label>Geçerlilik (gün)<input class="inp tk-say" data-tkf="gecerlilik" value="${esc(E.gecerlilik)}" inputmode="numeric"${ro} /></label>
     <label class="tk-cb"><input type="checkbox" data-tkf="serisonu" ${E.serisonu ? 'checked' : ''}${ro} /> Seri sonu teklifi</label>
     <label class="tk-gen">Not (müşteri çıktısında görünür)<textarea class="inp tk-yazi" data-tkf="not" rows="2" maxlength="1000"${ro}>${esc(E.not)}</textarea></label></div>`);
@@ -2150,7 +2154,7 @@ function tkYazdir(t) {
   </tbody></table>
   <div class="ck-top">${indVar ? `<div><span>Liste toplamı</span><span>${tl(lt)}</span></div><div><span>İndirim</span><span>−${tl(lt - tt)}</span></div>` : ''}<div class="ck-genel"><span>Genel toplam (KDV dahil)</span><span>${tl(tt)}</span></div></div>
   ${t.not ? `<div class="ck-not">${esc(t.not)}</div>` : ''}
-  <div class="ck-alt"><div>Fiyatlara KDV dahildir. Bu teklif ${fdn(gec)} tarihine kadar geçerlidir.${t.satici ? `<br>Satış danışmanı: ${esc(t.satici)}` : ''}</div><div class="ck-imza"><div>Müşteri</div><div>Mağaza</div></div></div>`;
+  <div class="ck-alt"><div>Fiyatlara KDV dahildir. Bu teklif ${fdn(gec)} tarihine kadar geçerlidir.${t.satici ? `<br>${TK_VEREN[t.verenRol] || 'Satış danışmanı'}: ${esc(t.satici)}` : ''}</div><div class="ck-imza"><div>Müşteri</div><div>Mağaza</div></div></div>`;
   document.body.classList.add('yazdir');
   // PDF'e kaydederken dosya adı teklif no olsun
   tkBaslik = document.title; document.title = `Teklif ${t.no || ''} ${t.musteri?.ad || ''}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
