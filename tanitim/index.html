@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kxkYWW0LDzg4UGKO+0YbBWdVYCtIvfUYZue/jk2hU9o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zEMJ8UJRuSyg37JIPurvSULeoVxL762PUZxRGpPeZw0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -520,6 +520,10 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .sv-durak { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .sv-dh { display: flex; gap: 10px; align-items: flex-start; }
 .sv-dh .no { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--primary); color: #fff; }
+.ar-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--muted); color: var(--muted-fg); flex: none; }
+.ar-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.ar-f { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.ar-f .inp, .ar-f .sel { width: 100%; text-align: left; color: var(--fg); font-size: 14px; }
 .sv-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
@@ -708,7 +712,7 @@ const NAV = [
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş']] },
-  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araç takibi', 'pin', 'Araçlar, şoförler ve seferleri; konum yakında'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
+  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
@@ -732,7 +736,7 @@ const YAKINDA = {
   y_duyuru: [['Merkezden mağazalara duyuru', 'Kişiden kişiye ve birime mesaj', 'Kimin okuduğu bilgisi'], 'Panelin kendi veritabanı.'],
   y_vardiya: [['Mağaza vardiya planı', 'İzin isteği ve onayı'], 'Panelin kendi veritabanı.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
-  y_belge: [['Araç muayene, sigorta, personel ve iş belgelerinin bitiş tarihleri', 'Süresi yaklaşanlar için hatırlatma'], 'Panelin kendi veritabanı.'],
+  y_belge: [['Personel ve iş belgelerinin bitiş tarihleri (sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşmeler)', 'Süresi yaklaşanlar için hatırlatma', 'Araç belgeleri (muayene, sigorta, kasko) Araçlar sayfasında'], 'Panelin kendi veritabanı.'],
   y_mobil: [['Telefona ve bilgisayara kurulan uygulama', 'Bildirimler: hedef uyarısı, teslimat, görev ve duyuru (telefona ve e-postaya)', 'Panel şimdiden telefonda tarayıcıdan açılır'], 'Bildirimler için panelin kendi veritabanı; uygulama mağazaları için Apple ve Google geliştirici hesapları.'],
   fatura: [['Fatura fatura liste: mağaza, satıcı, müşteri, tarih, tutar, kalem sayısı', 'Faturanın içeriği ve teslim durumu'], 'Fatura numarası Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda fatura numarası yok.'],
   y_sirket: [['Grubun ayrı şirket olarak çalışan mağaza ve depolarının satış, stok ve cari bilgisi', 'Şirket seçimi: tek şirket ya da grup toplamı'], 'Logo’dan grubun diğer şirketini okuma yetkisi (istendi).'],
@@ -741,7 +745,7 @@ const YAKINDA = {
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
 const YAKINDA_EK = {
   sevk: ['Mağazalar arası sevk talebi ve onayı', 'Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
-  arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre bildirim', 'Araç belgeleri: muayene, sigorta, kasko bitiş günleri (Belge takibi ile)'],
+  arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Yakıt kayıtları ve kilometre başına masraf'],
   teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
   hedef: ['Mağaza müdürü primi ve %70 eşiği', 'Danışman hedefleri toplamının mağaza hedefinden farkı', 'Hedefin gerisinde kalınca uyarı', 'Mağaza müdürünün hedefini danışmanlarına dağıtması', 'Ay sonu kapanış ve geçmiş ayların arşivi'],
@@ -2268,9 +2272,9 @@ function pPromo() {
   ${card('Promosyon ürünleri', `${nf0.format(byP.length)} ürün`, tbl('po', cols, byP, { attr: (x) => drill(prodN(x.k), 'promosyon satırları', () => P.filter((r) => r.pr === x.k)), per: 25 }), { flush: 1, right: linesCsv('promosyonlar', () => P) })}`;
 }
 
-// Sevkiyat planı ve Araç takibi. Teslimat sorumlusu teslim bekleyen faturaları süzer (planlanan teslim günü, gecikme, il/ilçe,
+// Sevkiyat planı ve Araçlar. Teslimat sorumlusu teslim bekleyen faturaları süzer (planlanan teslim günü, gecikme, il/ilçe,
 // depo, stok), seçer ve bir pencerede özetini görüp bir güne ve bir araca atar. Bir araç bir günde tek seferdir (gün_araç).
-// Araç listesi (plaka, tür, şoför, şoförün telefonu) Araç takibi sayfasındadır; ileride mobil uygulamada şoföre bildirim gider.
+// Araç listesi (plaka, tür, şoför, şoförün telefonu, belgeler, bakım) Araçlar sayfasındadır; ileride mobil uygulamada şoföre bildirim gider.
 // Logo'ya yazılmaz. Portalda sunucudadır (CTX.sevk; yönetici ve sevkiyat yazar, mağaza kendi mağazasının, danışman kendi
 // sattığı faturaların duraklarını görür); GitHub sürümünde (fatura no yok) Yakında; tanıtımda tarayıcının belleğinde (sv2).
 // Durakta müşterinin adı, telefonu ve adresi faturadan (DB.mus) gösterilir; seferde yalnız şube kodu + fatura no + stok no + adet.
@@ -2298,7 +2302,14 @@ const svYerel = {
     const v = this.oku(), simdi = new Date().toISOString(), bul = (id) => { const i = v.seferler.findIndex((x) => x.id === id); if (i < 0) throw new Error('Sefer bulunamadı.'); return i; };
     const arac = (id) => { const a = v.araclar.find((x) => x.id === id && x.aktif !== false); if (!a) throw new Error('Araç bulunamadı; araç listesinden seçin.'); return { aracId: a.id, arac: a.plaka, aracAd: a.ad || '', sofor: a.sofor || '', soforTel: a.tel || '' }; };
     let out;
-    if (d.islem === 'araclar') { v.araclar = d.liste.map((a) => ({ ...a, id: a.id || Math.random().toString(36).slice(2, 10), plaka: String(a.plaka || '').toLocaleUpperCase('tr').trim(), aktif: a.aktif !== false })); out = { ok: true, araclar: v.araclar }; }
+    if (d.islem === 'arac') {
+      const x = { ...d.arac, id: d.arac.id || Math.random().toString(36).slice(2, 10), plaka: String(d.arac.plaka || '').toLocaleUpperCase('tr').trim(), aktif: d.arac.aktif !== false };
+      if (v.araclar.some((y) => y.id !== x.id && y.plaka === x.plaka)) throw new Error(`${x.plaka} plakalı araç zaten listede.`);
+      for (const k of ['yil', 'kapasite', 'hacim', 'km']) x[k] = x[k] === '' || x[k] == null || !Number.isFinite(+x[k]) ? null : Math.round(+x[k]);
+      x.bakim = (x.bakim || []).map((b2) => ({ ...b2, km: b2.km === '' || b2.km == null ? null : Math.round(+b2.km), tutar: b2.tutar === '' || b2.tutar == null ? null : Math.round(+b2.tutar) }));
+      if (x.sonrakiBakim) x.sonrakiBakim = { tarih: x.sonrakiBakim.tarih || '', km: x.sonrakiBakim.km === '' || x.sonrakiBakim.km == null ? null : Math.round(+x.sonrakiBakim.km) };
+      v.araclar = v.araclar.some((y) => y.id === x.id) ? v.araclar.map((y) => (y.id === x.id ? x : y)) : [...v.araclar, x]; out = { ok: true, araclar: v.araclar };
+    } else if (d.islem === 'aracSil') { v.araclar = v.araclar.filter((y) => y.id !== d.id); out = { ok: true, araclar: v.araclar }; }
     else if (d.islem === 'ata') {
       const A = arac(d.aracId), id = svId(d.gun, A.aracId), i = v.seferler.findIndex((x) => x.id === id);
       if (i >= 0) { const s = v.seferler[i], tum = svBirlestir(s.duraklar, d.duraklar); if (tum.length > SV_MAX) throw new Error(`Bir seferde en çok ${SV_MAX} durak olabilir.`); out = v.seferler[i] = { ...s, ...A, duraklar: tum, guncelleme: simdi }; }
@@ -2330,7 +2341,7 @@ function svYukle() {
 async function svIslem(d, basari) {
   try {
     const r = await svKaynak().islem(d), V0 = SV.veri;
-    if (d.islem === 'araclar') V0.araclar = r.araclar;
+    if (d.islem === 'arac' || d.islem === 'aracSil') V0.araclar = r.araclar;
     else if (d.islem === 'sil') V0.seferler = V0.seferler.filter((x) => x.id !== d.id);
     else {
       if (r.eskiId) { V0.seferler = V0.seferler.filter((x) => x.id !== r.eskiId); if (S.svMdl?.id === r.eskiId) S.svMdl.id = r.id; delete r.eskiId; }
@@ -2384,13 +2395,26 @@ const svGunTag = (x) => (x.fark == null ? '<span class="tag neutral">Tarih yok</
 const svStokTag = (x) => (x.hazir ? '<span class="tag good">Stok hazır</span>' : x.rows.some((r) => r.sk === 2 || r.sk === 1) ? '<span class="tag warn">Stok kısmen</span>' : x.rows.some((r) => r.sk === 0) ? '<span class="tag bad">Stok yok</span>' : '');
 // Tanıtım: uydurma araçlar ve seferler (uydurma veriden)
 function svOrnek() {
-  const b = svBugun(), g = svGruplar(DB.rows.filter(isPend)).filter((x) => x.hazir).sort((p, q) => (p.dd < 0 ? 1e9 : p.dd) - (q.dd < 0 ? 1e9 : q.dd));
+  const b = svBugun(), G0 = svGruplar(DB.rows.filter(isPend)).filter((x) => x.hazir).sort((p, q) => (p.dd < 0 ? 1e9 : p.dd) - (q.dd < 0 ? 1e9 : q.dd));
   const araclar = [
-    { id: 'a1', plaka: '16 ABC 101', ad: 'Kamyon', sofor: 'Örnek Şoför 1', tel: '0500 000 00 01', aktif: true },
-    { id: 'a2', plaka: '16 DEF 202', ad: 'Kamyonet', sofor: 'Örnek Şoför 2', tel: '0500 000 00 02', aktif: true },
-    { id: 'a3', plaka: '16 GHI 303', ad: 'Panelvan', sofor: 'Örnek Şoför 3', tel: '0500 000 00 03', aktif: true },
+    { id: 'a1', plaka: '16 ABC 101', ad: 'Kamyon', marka: 'Örnek', model: 'K-75', yil: 2019, kapasite: 7500, hacim: 38, km: 184250, sofor: 'Örnek Şoför 1', tel: '0500 000 00 01', aktif: true },
+    { id: 'a2', plaka: '16 DEF 202', ad: 'Kamyonet', marka: 'Örnek', model: 'T-35', yil: 2022, kapasite: 3500, hacim: 20, km: 96400, sofor: 'Örnek Şoför 2', tel: '0500 000 00 02', aktif: true },
+    { id: 'a3', plaka: '16 GHI 303', ad: 'Panelvan', marka: 'Örnek', model: 'V-15', yil: 2021, kapasite: 1500, hacim: 12, km: 121900, sofor: 'Örnek Şoför 3', tel: '0500 000 00 03', aktif: true },
   ];
-  const al = (n) => g.splice(0, n).map((x) => svDurakYeni(x.rows)), out = [];
+  // Uydurma belgeler (biri geçmiş, ikisi yaklaşan) ve bakım kayıtları
+  const g = (k) => iso(b + k), yil1 = (k) => [g(k - 365), g(k)];
+  const belge = (tur, k, no, kurum) => { const [bas, bit] = yil1(k); return { id: Math.random().toString(36).slice(2, 10), tur, no, kurum, bas, bit, not: '' }; };
+  araclar[0].belgeler = [belge('Muayene', 12, 'M-1001', 'Muayene istasyonu'), belge('Trafik sigortası', 210, 'TS-55001', 'Örnek Sigorta'), belge('Kasko', -5, 'KS-88101', 'Örnek Sigorta'), belge('Egzoz emisyon', 140, 'E-301', '')];
+  araclar[1].belgeler = [belge('Muayene', 320, 'M-1002', 'Muayene istasyonu'), belge('Trafik sigortası', 25, 'TS-55002', 'Örnek Sigorta'), belge('Kasko', 25, 'KS-88102', 'Örnek Sigorta')];
+  araclar[2].belgeler = [belge('Muayene', 400, 'M-1003', 'Muayene istasyonu'), belge('Trafik sigortası', 95, 'TS-55003', 'Örnek Sigorta')];
+  const bk = (k, tur, km, tutar, yer) => ({ id: Math.random().toString(36).slice(2, 10), tarih: g(k), tur, km, tutar, yer, not: '' });
+  araclar[0].bakim = [bk(-20, 'Periyodik bakım', 182900, 18500, 'Örnek Servis'), bk(-95, 'Lastik', 176300, 42000, 'Örnek Lastik'), bk(-200, 'Fren', 168100, 9800, 'Örnek Servis')];
+  araclar[0].sonrakiBakim = { tarih: g(70), km: 197900 };
+  araclar[1].bakim = [bk(-60, 'Yağ değişimi', 94100, 6200, 'Örnek Servis'), bk(-150, 'Onarım', 90500, 13400, 'Örnek Servis')];
+  araclar[1].sonrakiBakim = { tarih: g(-3), km: 96000 };
+  araclar[2].bakim = [bk(-35, 'Periyodik bakım', 120800, 11900, 'Örnek Servis')];
+  araclar[2].sonrakiBakim = { tarih: g(140), km: 135800 };
+  const al = (n) => G0.splice(0, n).map((x) => svDurakYeni(x.rows)), out = [];
   const ekle = (k, a, durum, duraklar, isaret) => { const A = araclar.find((x) => x.id === a); out.push({ id: svId(iso(b + k), a), gun: iso(b + k), aracId: a, arac: A.plaka, aracAd: A.ad, sofor: A.sofor, soforTel: A.tel, ekip: 'Montaj ekibi', not: '', durum, duraklar: duraklar.map((x, i) => ({ ...x, durum: isaret ? isaret[i % isaret.length] : 'bekliyor' })), olusturma: new Date().toISOString() }); };
   ekle(-1, 'a1', 'bitti', al(5), ['teslim', 'teslim', 'gelmedi', 'teslim']);
   ekle(-1, 'a2', 'bitti', al(4), ['teslim', 'teslim', 'teslim', 'ret']);
@@ -2414,7 +2438,7 @@ function svAracKutu(a, s, o = {}) {
   const yerler = [...new Set(D.map((x) => (x.ic >= 0 ? ilceN(x.ic) : '')).filter(Boolean))];
   return `<button class="sv-arac${o.on ? ' on' : ''}${s ? '' : ' bos'}" ${o.attr || ''}>
     <span class="pl">${esc(a.plaka || s?.arac || 'Araç')}</span>
-    <small>${esc([a.ad || s?.aracAd, a.sofor || s?.sofor].filter(Boolean).join(' · ') || '—')}</small>
+    <small>${esc([a.ad || s?.aracAd, a.sofor || s?.sofor].filter(Boolean).join(' · ') || '—')}</small>${a.belgeler && arUyari(a).gecmis.length ? `<span class="tag bad">${esc(arUyari(a).gecmis.map((x) => x.tur).join(', '))} süresi geçmiş</span>` : ''}
     ${s ? `<span>${svTag(SV_ASAMA, s.durum)} <b>${nf0.format(T.n)}</b> durak · ${nf0.format(T.adet)} adet</span>${miniBar(T.ok, T.n)}<small>teslim ${nf0.format(T.ok)}/${nf0.format(T.n)}${T.sorun ? ` · ${nf0.format(T.sorun)} teslim edilemedi` : ''}</small>${yerler.length ? `<small class="muted">${esc(yerler.slice(0, 4).join(', '))}${yerler.length > 4 ? ` +${yerler.length - 4}` : ''}</small>` : ''}`
       : `<small class="muted">${o.bosYazi || 'Bu gün sefer yok'}</small>`}
   </button>`;
@@ -2438,8 +2462,8 @@ function pSevk() {
   </div></div>`;
   const aracKart = card(`Araçlar · ${esc(svGunAd(gun))}`, `${nf0.format(gunun.length)} sefer · ${nf0.format(gunun.reduce((a, s) => a + (s.duraklar || []).length, 0))} durak · araca basınca sefer ayrıntısı`,
     kutular.length ? `<div class="sv-araclar">${kutular.map(([a, s]) => svAracKutu(a, s, { attr: s ? `data-sv="mdl:${esc(s.id)}"` : yaz && a.id ? `data-sv="bosArac:${esc(a.id)}"` : '', bosYazi: yaz ? 'Boş · faturaları seçip bu araca atayın' : 'Bu gün sefer yok' })).join('')}</div>`
-      : `<div class="empty">Henüz araç yok. ${yaz ? 'Araçları <span class="lnk" data-page="arac">Araç takibi</span> sayfasından ekleyin (plaka, şoför).' : ''}</div>`,
-    { right: `<button class="btn sm" data-page="arac">${icon('pin', 15)}Araç takibi</button>` });
+      : `<div class="empty">Henüz araç yok. ${yaz ? 'Araçları <span class="lnk" data-page="arac">Araçlar</span> sayfasından ekleyin (plaka, şoför).' : ''}</div>`,
+    { right: `<button class="btn sm" data-page="arac">${icon('kamyon', 15)}Araçlar</button>` });
   // Planlanacak faturalar ve süzgeçler
   const { planli, deneme } = svPlanli(V);
   const A = svGruplar(DB.rows.filter((r) => inStore(r) && isPend(r))).filter((x) => !planli.has(svAnahtar(x.so, x.fn)));
@@ -2545,7 +2569,7 @@ function svAtaHtml() {
       <input class="inp" type="date" data-svf="ataGun" value="${gIso}" aria-label="Sevkiyat günü" /><div class="dn"><b>${fd(gun)}, ${WD[dow(gun)]}</b></div>
     </div></div>
     <div class="card"><div class="card-h"><h2>2. Araç</h2><span>${esc(svGunAd(gun))} için araçların yükü</span></div><div class="card-b">
-      ${aktif.length ? `<div class="sv-araclar">${aktif.map((a) => svAracKutu(a, V.seferler.find((s) => s.id === svId(gIso, a.id)), { on: a.id === S.svAtaArac, attr: `data-sv="ataArac:${esc(a.id)}"`, bosYazi: 'Bu gün boş' })).join('')}</div>` : '<div class="empty">Araç listesi boş. Önce <span class="lnk" data-sv="aracaGit">Araç takibi</span> sayfasından araç ekleyin.</div>'}
+      ${aktif.length ? `<div class="sv-araclar">${aktif.map((a) => svAracKutu(a, V.seferler.find((s) => s.id === svId(gIso, a.id)), { on: a.id === S.svAtaArac, attr: `data-sv="ataArac:${esc(a.id)}"`, bosYazi: 'Bu gün boş' })).join('')}</div>` : '<div class="empty">Araç listesi boş. Önce <span class="lnk" data-sv="aracaGit">Araçlar</span> sayfasından araç ekleyin.</div>'}
       ${hedefS ? `<div class="note" style="margin-top:8px">${esc(secA.plaka)} aracının bu günkü seferine eklenecek (${nf0.format((hedefS.duraklar || []).length)} durak var${hedefS.durum !== 'plan' ? `, aşama: ${SV_ASAMA[hedefS.durum]?.[0]}` : ''}).</div>` : ''}
     </div></div>
     <div class="sv-secbar" style="border-radius:12px"><div class="grow"><b>${secA ? `${nf0.format(X.length)} fatura → ${esc(secA.plaka)}${secA.sofor ? ' (' + esc(secA.sofor) + ')' : ''} · ${esc(svGunAd(gun))}` : 'Araç seçin'}</b>${fazla ? `<br><small style="color:var(--bad)">Bir seferde en çok ${SV_MAX} durak olabilir</small>` : '<br><small class="muted">Mobil uygulama gelince sefer şoförün telefonuna bildirim olarak gidecek.</small>'}</div>
@@ -2618,24 +2642,57 @@ async function svAct(v) {
   }
   if (a === 'mdl') { S.svMdl = { t: 'sefer', id: p[1] }; S.svForm = {}; S.svTasi = false; return svModalCiz(); }
   if (a === 'tasiAc' || a === 'tasiKapat') { S.svTasi = a === 'tasiAc'; return mdl(); }
-  // Araç listesi (Araç takibi)
-  if (a === 'aracYeni') { S.svAracE = { plaka: '', ad: '', sofor: '', tel: '', aktif: true }; return render(); }
-  if (a === 'aracDuz') { const x = V.araclar.find((y) => y.id === p[1]); if (x) S.svAracE = { ...x }; return render(); }
-  if (a === 'aracVazgec') { S.svAracE = null; return render(); }
+  // Araçlar: liste, ayrıntı, belgeler, bakım
+  const arac = (id) => V.araclar.find((x) => x.id === (id ?? S.arSec));
+  const arKaydet = async (a, msg) => { const r = await svIslem({ islem: 'arac', arac: a }, msg); return r; };
+  const yeniId = () => Math.random().toString(36).slice(2, 10);
+  if (a === 'arAc') { S.arSec = p[1]; S.arTab = p[2] || 'genel'; S.arE = S.arBe = S.arBk = S.arSb = null; render(); return window.scrollTo({ top: 0 }); }
+  if (a === 'arGeri') { S.arSec = null; S.arE = S.arBe = S.arBk = null; render(); return window.scrollTo({ top: 0 }); }
+  if (a === 'arTab') { S.arTab = p[1]; S.arBe = S.arBk = null; return render(); }
+  if (a === 'aracYeni') { S.arSec = null; S.arE = { plaka: '', ad: '', sofor: '', tel: '', aktif: true }; return render(); }
+  if (a === 'aracDuz') { const x = arac(p[1]); if (x) { S.arE = JSON.parse(JSON.stringify(x)); S.arTab = 'genel'; } return render(); }
+  if (a === 'aracVazgec') { S.arE = null; return render(); }
   if (a === 'aracKaydet') {
-    const E = S.svAracE; if (!E) return;
+    const E = S.arE; if (!E) return;
     if (!String(E.plaka || '').trim()) return toast('Plakayı yazın');
-    const liste = E.id ? V.araclar.map((x) => (x.id === E.id ? E : x)) : [...V.araclar, E];
-    if (await svIslem({ islem: 'araclar', liste }, E.id ? 'Araç kaydedildi' : 'Araç eklendi')) { S.svAracE = null; render(); }
+    const r = await arKaydet(E, E.id ? 'Araç kaydedildi' : 'Araç eklendi');
+    if (r) { const pl = String(E.plaka).toLocaleUpperCase('tr').trim(); S.arE = null; S.arSec = V.araclar.find((x) => x.id === E.id || x.plaka === pl)?.id || null; render(); }
     return;
   }
-  if (a === 'aracAktif') { const liste = V.araclar.map((x) => (x.id === p[1] ? { ...x, aktif: x.aktif === false } : x)); return svIslem({ islem: 'araclar', liste }, 'Araç güncellendi'); }
+  if (a === 'aracAktif') { const x = arac(p[1]); return x && arKaydet({ ...x, aktif: x.aktif === false }, x.aktif === false ? 'Araç etkinleştirildi' : 'Araç pasife alındı'); }
   if (a === 'aracSil') {
-    const x = V.araclar.find((y) => y.id === p[1]); if (!x) return;
+    const x = arac(p[1]); if (!x) return;
     if (V.seferler.some((s) => s.aracId === x.id && fromIso(s.gun) >= svBugun())) return toast('Bu aracın bugün ya da ileride seferi var; önce seferleri taşıyın ya da aracı pasife alın');
-    if (!confirm(`${x.plaka} araç listesinden silinsin mi? Geçmiş seferleri yerinde kalır.`)) return;
-    return svIslem({ islem: 'araclar', liste: V.araclar.filter((y) => y.id !== x.id) }, 'Araç silindi');
+    if (!confirm(`${x.plaka} silinsin mi? Belgeleri ve bakım kayıtları da silinir; geçmiş seferleri yerinde kalır.`)) return;
+    if (await svIslem({ islem: 'aracSil', id: x.id }, 'Araç silindi')) { S.arSec = null; render(); }
+    return;
   }
+  if (a === 'belgeYeni') { S.arBe = { tur: 'Muayene', no: '', kurum: '', bas: '', bit: '', not: '' }; return render(); }
+  if (a === 'belgeDuz') { const x = arac()?.belgeler?.find((y) => y.id === p[1]); if (x) S.arBe = { ...x }; return render(); }
+  if (a === 'belgeYenile') { const x = arac()?.belgeler?.find((y) => y.id === p[1]); if (x) { const [y, m, g] = x.bit.split('-'); S.arBe = { tur: x.tur, no: '', kurum: x.kurum || '', bas: x.bit, bit: `${+y + 1}-${m}-${m === '02' && g === '29' ? '28' : g}`, not: '' }; } return render(); }
+  if (a === 'belgeVazgec') { S.arBe = null; return render(); }
+  if (a === 'belgeKaydet') {
+    const x = arac(), E = S.arBe; if (!x || !E) return;
+    if (!GUN_RE.test(E.bit || '')) return toast('Bitiş gününü seçin');
+    const L = x.belgeler || [], b2 = { ...E, id: E.id || yeniId() };
+    if (await arKaydet({ ...x, belgeler: E.id ? L.map((y) => (y.id === E.id ? b2 : y)) : [...L, b2] }, 'Belge kaydedildi')) { S.arBe = null; render(); }
+    return;
+  }
+  if (a === 'belgeSil') { const x = arac(); if (x && confirm('Belge silinsin mi?')) await arKaydet({ ...x, belgeler: (x.belgeler || []).filter((y) => y.id !== p[1]) }, 'Belge silindi'); return; }
+  if (a === 'bakimYeni') { const x = arac(); S.arBk = { tarih: iso(svBugun()), tur: 'Periyodik bakım', km: x?.km ?? '', tutar: '', yer: '', not: '' }; return render(); }
+  if (a === 'bakimDuz') { const x = arac()?.bakim?.find((y) => y.id === p[1]); if (x) S.arBk = { ...x }; return render(); }
+  if (a === 'bakimVazgec') { S.arBk = null; return render(); }
+  if (a === 'bakimKaydet') {
+    const x = arac(), E = S.arBk; if (!x || !E) return;
+    if (!GUN_RE.test(E.tarih || '')) return toast('Tarihi seçin');
+    const L = x.bakim || [], b2 = { ...E, id: E.id || yeniId() };
+    // Bakımdaki kilometre aracınkinden büyükse aracın kilometresi de güncellenir
+    const km = +E.km > (+x.km || 0) ? +E.km : x.km;
+    if (await arKaydet({ ...x, km, bakim: E.id ? L.map((y) => (y.id === E.id ? b2 : y)) : [...L, b2] }, 'Bakım kaydedildi')) { S.arBk = null; render(); }
+    return;
+  }
+  if (a === 'bakimSil') { const x = arac(); if (x && confirm('Bakım kaydı silinsin mi?')) await arKaydet({ ...x, bakim: (x.bakim || []).filter((y) => y.id !== p[1]) }, 'Bakım kaydı silindi'); return; }
+  if (a === 'sbKaydet') { const x = arac(), sb = S.arSb || {}; if (!x) return; if (await arKaydet({ ...x, sonrakiBakim: { tarih: sb.tarih ?? x.sonrakiBakim?.tarih ?? '', km: sb.km ?? x.sonrakiBakim?.km ?? null } }, 'Sonraki bakım kaydedildi')) { S.arSb = null; render(); } return; }
   const s = bul(p[1]);
   if (!s) return;
   const kaydet = (duraklar, msg) => svIslem({ islem: 'kaydet', id: s.id, duraklar }, msg);
@@ -2658,48 +2715,150 @@ const GUN_RE = /^\d{4}-\d{2}-\d{2}$/;
 function svAlan(el) {
   const k = el.dataset.svf;
   if (k === 'ataGun') { if (GUN_RE.test(el.value)) S.svAtaGun = fromIso(el.value); return svModalCiz(); }
-  if (k.startsWith('ae:')) { (S.svAracE ||= {})[k.slice(3)] = el.type === 'checkbox' ? el.checked : el.value; return; }
+  const ön = { 'ae:': 'arE', 'be:': 'arBe', 'bk:': 'arBk', 'sb:': 'arSb' }[k.slice(0, 3)];
+  if (ön) { (S[ön] ||= {})[k.slice(3)] = el.value; return; }
   (S.svForm ||= {})[k] = el.value;
 }
-// Araç takibi: araç listesi (plaka, tür, şoför, telefon), her aracın bugünkü ve yaklaşan seferleri, son 30 gün
+// Araçlar: araç listesi ve her aracın ayrıntısı (bilgiler, şoför, belgeler, bakım, seferler). Araç belgeleri (muayene,
+// sigorta, kasko …) burada izlenir; personel ve iş belgeleri Belge takibi'nde (Yakında). Bir türün en son bitecek belgesi
+// "güncel" sayılır; eski belgeler uyarı vermez. Mağaza ve danışman araçtan yalnız plaka, tür ve şoför adını görür (sunucu keser).
+const AR_BELGE = ['Muayene', 'Trafik sigortası', 'Kasko', 'Egzoz emisyon', 'Ruhsat', 'Takograf', 'K belgesi', 'Diğer'];
+const AR_BAKIM = ['Periyodik bakım', 'Yağ değişimi', 'Lastik', 'Fren', 'Onarım', 'Hasar', 'Diğer'];
+const arKalan = (g) => (g ? fromIso(g) - svBugun() : null);
+function arGuncel(a) {
+  const m = new Map();
+  for (const b of a.belgeler || []) { const k = b.tur === 'Diğer' ? 'd:' + b.id : b.tur; const e = m.get(k); if (!e || b.bit > e.bit) m.set(k, b); }
+  return [...m.values()];
+}
+const arUyari = (a) => { const G = arGuncel(a); return { gecmis: G.filter((b) => arKalan(b.bit) < 0), yakin: G.filter((b) => { const k = arKalan(b.bit); return k >= 0 && k <= 30; }), n: G.length }; };
+const arBelgeTag = (b) => { const k = arKalan(b.bit); return k < 0 ? `<span class="tag bad">${nf0.format(-k)} gün önce bitti</span>` : k <= 30 ? `<span class="tag warn">${k === 0 ? 'bugün bitiyor' : nf0.format(k) + ' gün kaldı'}</span>` : `<span class="tag good">Geçerli</span>`; };
+const arUyariTag = (a) => { const u = arUyari(a); return u.gecmis.length ? `<span class="tag bad">${u.gecmis.length} belge geçmiş</span>` : u.yakin.length ? `<span class="tag warn">${u.yakin.length} belge bitiyor</span>` : u.n ? '<span class="tag good">Belgeler tamam</span>' : '<span class="tag neutral">Belge girilmemiş</span>'; };
+const arAlt = (a) => [a.ad, [a.marka, a.model].filter(Boolean).join(' '), a.yil].filter(Boolean).join(' · ');
+const arTel = (t) => `<a class="num" href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
+const arSonBakim = (a) => (a.bakim || []).filter((b) => b.tarih).sort((p, q) => q.tarih.localeCompare(p.tarih))[0];
+const arYilMasraf = (a, y) => (a.bakim || []).filter((b) => b.tarih?.startsWith(String(y))).reduce((t, b) => t + (+b.tutar || 0), 0);
+const arSeferler = (a) => SV.veri.seferler.filter((s) => s.aracId === a.id).sort((p, q) => q.gun.localeCompare(p.gun));
+const arOzet = (a, gun) => { const L = arSeferler(a).filter((s) => { const g = fromIso(s.gun); return g < svBugun() && g >= svBugun() - gun; }); return L.reduce((t, s) => { const x = svAracTop(s); t.n += x.n; t.ok += x.ok; t.sorun += x.sorun; return t; }, { sefer: L.length, n: 0, ok: 0, sorun: 0 }); };
+const arInp = (k, v, ph, o = {}) => `<label class="ar-f"><span>${ph}</span><input class="inp" ${o.type ? `type="${o.type}"` : ''} data-svf="${k}" value="${esc(v ?? '')}" ${o.max ? `maxlength="${o.max}"` : ''} ${o.inputmode ? `inputmode="${o.inputmode}"` : ''} /></label>`;
+const arSel = (k, v, L, ph) => `<label class="ar-f"><span>${ph}</span><select class="sel" data-svf="${k}">${L.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+function arForm(E) {
+  return card(E.id ? `${esc(E.plaka || 'Araç')} · bilgileri düzenle` : 'Yeni araç', 'plaka zorunlu; şoförün telefonu ileride bildirim için', `<div class="ar-form">
+    ${arInp('ae:plaka', E.plaka, 'Plaka', { max: 20 })}${arInp('ae:ad', E.ad, 'Tür (kamyon, kamyonet …)', { max: 40 })}${arInp('ae:marka', E.marka, 'Marka', { max: 40 })}${arInp('ae:model', E.model, 'Model', { max: 40 })}
+    ${arInp('ae:yil', E.yil, 'Model yılı', { inputmode: 'numeric', max: 4 })}${arInp('ae:kapasite', E.kapasite, 'Taşıma kapasitesi (kg)', { inputmode: 'numeric', max: 6 })}${arInp('ae:hacim', E.hacim, 'Kasa hacmi (m³)', { inputmode: 'numeric', max: 4 })}${arInp('ae:km', E.km, 'Kilometre', { inputmode: 'numeric', max: 8 })}
+    ${arInp('ae:sofor', E.sofor, 'Şoförün adı', { max: 80 })}${arInp('ae:tel', E.tel, 'Şoförün telefonu', { type: 'tel', max: 30 })}
+    <label class="ar-f" style="grid-column:1/-1"><span>Not</span><input class="inp" data-svf="ae:not" value="${esc(E.not || '')}" maxlength="500" /></label>
+  </div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-sv="aracKaydet">Kaydet</button><button class="btn" data-sv="aracVazgec">Vazgeç</button></div>`);
+}
 function pArac() {
   if (!DB.hasFno || !DB.storeKod.length) return pYakinda();
   if (!SV.veri) return svYukleniyor();
-  const V = SV.veri, yaz = !!V.yetki?.yazar, b = svBugun(), E = S.svAracE;
-  const tel = (t) => `<a class="num" href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
-  const ekli = new Set(V.araclar.map((a) => a.id));
-  const araclar = [...V.araclar, ...[...new Map(V.seferler.filter((s) => s.aracId && !ekli.has(s.aracId)).map((s) => [s.aracId, { id: s.aracId, plaka: s.arac, ad: s.aracAd, sofor: s.sofor, aktif: false, silinmis: true }])).values()]];
-  const form = yaz && E ? card(E.id ? `${esc(E.plaka || 'Araç')} · düzenle` : 'Yeni araç', 'plaka zorunlu; şoförün telefonu ileride bildirim için', `<div class="sv-suz">
-      <input class="inp" data-svf="ae:plaka" value="${esc(E.plaka || '')}" placeholder="Plaka (ör. 54 ABC 123)" maxlength="20" aria-label="Plaka" />
-      <input class="inp" data-svf="ae:ad" value="${esc(E.ad || '')}" placeholder="Tür (ör. Kamyon, Kamyonet)" maxlength="40" aria-label="Araç türü" />
-      <input class="inp" data-svf="ae:sofor" value="${esc(E.sofor || '')}" placeholder="Şoförün adı" maxlength="80" aria-label="Şoför" />
-      <input class="inp" type="tel" data-svf="ae:tel" value="${esc(E.tel || '')}" placeholder="Şoförün telefonu" maxlength="30" aria-label="Şoförün telefonu" />
-      <button class="btn pri" data-sv="aracKaydet">Kaydet</button><button class="btn" data-sv="aracVazgec">Vazgeç</button></div>`) : '';
-  const kart = (a) => {
-    const S0 = V.seferler.filter((s) => s.aracId === a.id), bug = S0.find((s) => s.gun === iso(b)), ileri = S0.filter((s) => fromIso(s.gun) > b).sort((p, q) => p.gun.localeCompare(q.gun));
-    const son = S0.filter((s) => { const g = fromIso(s.gun); return g < b && g >= b - 30; }), T = son.reduce((t, s) => { const x = svAracTop(s); t.n += x.n; t.ok += x.ok; t.sorun += x.sorun; return t; }, { n: 0, ok: 0, sorun: 0 });
-    const bt = bug ? svAracTop(bug) : null;
-    return `<div class="card"><div class="card-b" style="display:grid;gap:8px">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sic">${icon('kamyon', 20)}</span><div class="grow"><b style="font-size:17px">${esc(a.plaka || '')}</b> ${a.silinmis ? '<span class="tag neutral">Listeden silinmiş</span>' : a.aktif === false ? '<span class="tag neutral">Pasif</span>' : ''}<br><small>${esc(a.ad || '')}</small></div>
-        ${yaz && !a.silinmis ? `<button class="btn sm" data-sv="aracDuz:${esc(a.id)}">Düzenle</button><button class="btn sm" data-sv="aracAktif:${esc(a.id)}">${a.aktif === false ? 'Etkinleştir' : 'Pasife al'}</button><button class="btn sm" data-sv="aracSil:${esc(a.id)}" aria-label="Sil">${icon('kapat', 14)}</button>` : ''}</div>
-      <div class="mbilgi"><div class="mrow"><span>Şoför</span><b>${esc(a.sofor || '—')}${a.tel ? ' · ' + tel(a.tel) : ''}</b></div>
-        <div class="mrow"><span>Konum</span><b><span class="tag neutral">Yakında</span> <small class="muted">mobil uygulama ile</small></b></div></div>
-      <div><b>Bugün</b> · ${bug ? `<span class="lnk" data-sv="mdl:${esc(bug.id)}">${svTag(SV_ASAMA, bug.durum)} ${nf0.format(bt.n)} durak · teslim ${nf0.format(bt.ok)}/${nf0.format(bt.n)}</span>${miniBar(bt.ok, bt.n)}` : '<span class="muted">sefer yok</span>'}</div>
-      <div><b>Yaklaşan seferler</b><div class="fchips" style="margin-top:4px">${ileri.length ? ileri.slice(0, 8).map((s) => `<button class="fchip" data-sv="mdl:${esc(s.id)}">${esc(svGunAd(fromIso(s.gun)))}<b>${nf0.format((s.duraklar || []).length)}</b></button>`).join('') : '<span class="muted">yok</span>'}</div></div>
-      <small class="muted">Son 30 gün: ${nf0.format(son.length)} sefer · ${nf0.format(T.n)} durak · teslim ${T.n ? pct(T.ok / T.n) : '—'}${T.sorun ? ` · ${nf0.format(T.sorun)} teslim edilemedi` : ''}</small>
-    </div></div>`;
-  };
+  const V = SV.veri, yaz = !!V.yetki?.yazar, b = svBugun();
+  if (S.arSec) { const a = V.araclar.find((x) => x.id === S.arSec); if (a) return pAracDetay(a, V, yaz); S.arSec = null; }
+  const A = V.araclar.slice().sort((p, q) => (p.aktif === false) - (q.aktif === false) || p.plaka.localeCompare(q.plaka, 'tr'));
   const bugunS = V.seferler.filter((s) => s.gun === iso(b)), bT = bugunS.reduce((t, s) => { const x = svAracTop(s); t.n += x.n; t.ok += x.ok; return t; }, { n: 0, ok: 0 });
+  const tumBelge = A.filter((a) => a.aktif !== false).flatMap((a) => arGuncel(a).map((x) => ({ ...x, a })));
+  const gec = tumBelge.filter((x) => arKalan(x.bit) < 0), yak = tumBelge.filter((x) => { const k = arKalan(x.bit); return k >= 0 && k <= 30; });
+  const yil = new Date().getFullYear(), masraf = A.reduce((t, a) => t + arYilMasraf(a, yil), 0), bakimVar = A.some((a) => (a.bakim || []).length || (a.belgeler || []).length);
+  const cols = [
+    { k: 'pl', l: 'Araç', v: (a) => a.plaka, f: (a) => `<b style="font-size:15px">${esc(a.plaka)}</b>${a.aktif === false ? ' <span class="tag neutral">Pasif</span>' : ''}<br><small>${esc(arAlt(a) || '—')}</small>` },
+    { k: 'so', l: 'Şoför', v: (a) => a.sofor || '', f: (a) => `${esc(a.sofor || '—')}${a.tel ? `<br><small>${arTel(a.tel)}</small>` : ''}` },
+    { k: 'bg', l: 'Bugün', v: (a) => { const s = bugunS.find((x) => x.aracId === a.id); return s ? svAracTop(s).n : -1; }, f: (a) => { const s = bugunS.find((x) => x.aracId === a.id); if (!s) return '<span class="muted">sefer yok</span>'; const t = svAracTop(s); return `${svTag(SV_ASAMA, s.durum)}<br><small>${nf0.format(t.n)} durak · teslim ${nf0.format(t.ok)}/${nf0.format(t.n)}</small>`; } },
+    ...(bakimVar || yaz ? [
+      { k: 'be', l: 'Belgeler', v: (a) => { const u = arUyari(a); return u.gecmis.length * 100 + u.yakin.length; }, f: (a) => { const u = arUyari(a); return `${arUyariTag(a)}${[...u.gecmis, ...u.yakin].slice(0, 2).map((x) => `<br><small>${esc(x.tur)} · ${fdn(fromIso(x.bit))}</small>`).join('')}`; } },
+      { k: 'bk', l: 'Bakım', v: (a) => a.sonrakiBakim?.tarih || '', f: (a) => { const s = arSonBakim(a), n = a.sonrakiBakim?.tarih; return `${s ? `<small>son: ${fdn(fromIso(s.tarih))}</small>` : '<small class="muted">kayıt yok</small>'}${n ? `<br><small>sonraki: ${fdn(fromIso(n))}</small> ${arKalan(n) < 0 ? '<span class="tag bad">gecikti</span>' : arKalan(n) <= 15 ? '<span class="tag warn">yaklaştı</span>' : ''}` : ''}`; } },
+      { k: 'km', l: 'Km', r: 1, v: (a) => +a.km || 0, f: (a) => (a.km != null && a.km !== '' ? nf0.format(+a.km) : '—') },
+    ] : []),
+    { k: 'o30', l: 'Son 30 gün', r: 1, v: (a) => arOzet(a, 30).n, f: (a) => { const o = arOzet(a, 30); return o.sefer ? `${nf0.format(o.sefer)} sefer<br><small>${nf0.format(o.n)} durak · teslim ${pct(o.ok / (o.n || 1))}</small>` : '—'; } },
+  ];
+  const belgeTablo = tbl('arbl', [
+    { k: 'a', l: 'Araç', v: (x) => x.a.plaka, f: (x) => `<b>${esc(x.a.plaka)}</b>` },
+    { k: 't', l: 'Belge', v: (x) => x.tur, f: (x) => `${esc(x.tur)}${x.no ? `<br><small>${esc(x.no)}</small>` : ''}` },
+    { k: 'bit', l: 'Bitiş', def: 1, v: (x) => -fromIso(x.bit), f: (x) => fdn(fromIso(x.bit)) },
+    { k: 'd', l: 'Durum', v: (x) => arKalan(x.bit), f: (x) => arBelgeTag(x) },
+  ], [...gec, ...yak], { attr: (x) => `data-sv="arAc:${esc(x.a.id)}:belge"` });
   return `
   <div class="grid g-kpi">
-    ${kpi('kamyon', 'Araç', nf0.format(V.araclar.filter((a) => a.aktif !== false).length), `${nf0.format(V.araclar.filter((a) => a.aktif === false).length)} pasif`)}
-    ${kpi('pin', 'Bugün yolda', nf0.format(bugunS.filter((s) => s.durum === 'yolda').length), `${nf0.format(bugunS.length)} sefer · ${nf0.format(bT.n)} durak`, { attr: 'data-page="sevk"' })}
-    ${kpi('okd', 'Bugün teslim edilen', `${nf0.format(bT.ok)}/${nf0.format(bT.n)}`, bT.n ? pct(bT.ok / bT.n) : '—', { tone: 'good' })}
+    ${kpi('kamyon', 'Araç', nf0.format(A.filter((a) => a.aktif !== false).length), `${nf0.format(A.filter((a) => a.aktif === false).length)} pasif`)}
+    ${kpi('pin', 'Bugün yolda', nf0.format(bugunS.filter((s) => s.durum === 'yolda').length), `${nf0.format(bugunS.length)} sefer · ${nf0.format(bT.n)} durak · teslim ${nf0.format(bT.ok)}`, { attr: 'data-page="sevk"' })}
+    ${bakimVar || yaz ? `${kpi('uyari', 'Süresi geçmiş belge', nf0.format(gec.length), gec.length ? esc([...new Set(gec.map((x) => x.a.plaka))].join(', ')) : 'yok', { tone: gec.length ? 'bad' : '' })}
+    ${kpi('saat', '30 gün içinde bitecek', nf0.format(yak.length), 'muayene, sigorta, kasko …', { tone: yak.length ? 'warn' : '' })}
+    ${kpi('ciro', `${yil} bakım masrafı`, tl(masraf), 'bakım kayıtlarından')}` : ''}
   </div>
   ${yaz ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-sv="aracYeni">Araç ekle</button><button class="btn" data-page="sevk">${icon('takvim', 15)}Sevkiyat planı</button></div>` : ''}
-  ${form}
-  ${araclar.length ? `<div class="grid g-2">${araclar.map(kart).join('')}</div>` : card('Araçlar', '', `<div class="empty">Henüz araç yok.${yaz ? ' “Araç ekle” ile plakayı ve şoförü yazın; sevkiyat planında faturalar bu araçlara atanır.' : ''}</div>`)}
-  <div class="pnote">${icon('bilgi')}<span>Araçların anlık konumu ve rotası, şoförün telefonundaki mobil uygulamayla gelecek; sefer atanınca şoföre bildirim de oradan gidecek. ${CTX.sevk ? 'Araç listesini yönetici ve sevkiyat düzenler.' : 'Bu sürümde araç listesi yalnız bu tarayıcıda saklanır.'}</span></div>`;
+  ${yaz && S.arE && !S.arE.id ? arForm(S.arE) : ''}
+  ${gec.length || yak.length ? card('Belge bitişleri', 'süresi geçmiş ya da 30 gün içinde bitecek · basınca aracın belgeleri', belgeTablo, { flush: 1 }) : ''}
+  ${card('Araçlar', `${nf0.format(A.length)} araç · basınca ayrıntı`, A.length ? tbl('arl', cols, A, { attr: (a) => `data-sv="arAc:${esc(a.id)}"` }) : `<div class="empty">Henüz araç yok.${yaz ? ' “Araç ekle” ile plakayı ve şoförü yazın; sevkiyat planında faturalar bu araçlara atanır.' : ''}</div>`, { flush: 1 })}
+  <div class="pnote">${icon('bilgi')}<span>Bir belge türünün en son biten kaydı geçerli sayılır; yenilenen belgenin eskisi uyarı vermez. Personel ve iş belgeleri Belge takibi’nde olacak. Araçların anlık konumu ve şoföre bildirim mobil uygulamayla gelecek. ${CTX.sevk ? 'Araçları yönetici ve sevkiyat düzenler; mağazalar yalnız plaka ve şoför adını görür.' : 'Bu sürümde araç bilgileri yalnız bu tarayıcıda saklanır.'}</span></div>`;
+}
+function pAracDetay(a, V, yaz) {
+  const b = svBugun(), tab = ['genel', 'belge', 'bakim', 'sefer'].includes(S.arTab) ? S.arTab : (S.arTab = 'genel');
+  const SF = arSeferler(a), bug = SF.find((s) => s.gun === iso(b)), ileri = SF.filter((s) => fromIso(s.gun) > b).reverse(), u = arUyari(a), o30 = arOzet(a, 30), son = arSonBakim(a);
+  const detay = !!(a.belgeler || a.bakim || yaz);
+  const tabs = `<div class="seg">${[['genel', 'Genel'], ...(detay ? [['belge', `Belgeler${(a.belgeler || []).length ? ` (${(a.belgeler || []).length})` : ''}`], ['bakim', `Bakım${(a.bakim || []).length ? ` (${(a.bakim || []).length})` : ''}`]] : []), ['sefer', `Seferler (${SF.length})`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-sv="arTab:${k}">${l}</button>`).join('')}</div>`;
+  const ust = `<div class="card"><div class="card-b" style="display:grid;gap:12px">
+    <div><button class="btn sm" data-sv="arGeri">${icon('sol', 15)}Bütün araçlar</button></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="ar-ic">${icon('kamyon', 22)}</span><div class="grow"><b style="font-size:20px;letter-spacing:.02em">${esc(a.plaka)}</b> ${a.aktif === false ? '<span class="tag neutral">Pasif</span>' : ''} ${detay ? arUyariTag(a) : ''}<br><small>${esc(arAlt(a) || '')}</small></div>
+      ${yaz ? `<button class="btn sm" data-sv="aracDuz:${esc(a.id)}">Bilgileri düzenle</button><button class="btn sm" data-sv="aracAktif:${esc(a.id)}">${a.aktif === false ? 'Etkinleştir' : 'Pasife al'}</button><button class="btn sm" data-sv="aracSil:${esc(a.id)}">Sil</button>` : ''}</div>
+    ${tabs}</div></div>`;
+  let govde = '';
+  if (tab === 'genel') {
+    const satir = (l, v) => (v != null && v !== '' ? `<div class="mrow"><span>${l}</span><b>${v}</b></div>` : '');
+    govde = `${yaz && S.arE?.id === a.id ? arForm(S.arE) : ''}
+    <div class="grid g-kpi">
+      ${kpi('pin', 'Bugün', bug ? `${nf0.format(svAracTop(bug).n)} durak` : 'Sefer yok', bug ? `${SV_ASAMA[bug.durum]?.[0] || ''} · teslim ${nf0.format(svAracTop(bug).ok)}/${nf0.format(svAracTop(bug).n)}` : '', bug ? { attr: `data-sv="mdl:${esc(bug.id)}"` } : {})}
+      ${kpi('kamyon', 'Son 30 gün', `${nf0.format(o30.sefer)} sefer`, `${nf0.format(o30.n)} durak · teslim ${o30.n ? pct(o30.ok / o30.n) : '—'}${o30.sorun ? ` · ${nf0.format(o30.sorun)} teslim edilemedi` : ''}`)}
+      ${detay ? kpi('belge', 'Belgeler', u.gecmis.length ? `${u.gecmis.length} geçmiş` : u.yakin.length ? `${u.yakin.length} bitiyor` : u.n ? 'Tamam' : '—', [...u.gecmis, ...u.yakin].map((x) => x.tur).join(', ') || `${nf0.format(u.n)} geçerli belge`, { tone: u.gecmis.length ? 'bad' : u.yakin.length ? 'warn' : 'good', attr: 'data-sv="arTab:belge"' }) : ''}
+      ${detay ? kpi('saat', 'Sonraki bakım', a.sonrakiBakim?.tarih ? fdn(fromIso(a.sonrakiBakim.tarih)) : '—', `${a.sonrakiBakim?.km ? nf0.format(a.sonrakiBakim.km) + ' km · ' : ''}${son ? 'son bakım ' + fdn(fromIso(son.tarih)) : 'bakım kaydı yok'}`, { tone: a.sonrakiBakim?.tarih && arKalan(a.sonrakiBakim.tarih) < 0 ? 'bad' : '', attr: 'data-sv="arTab:bakim"' }) : ''}
+    </div>
+    <div class="grid g-2">
+      ${card('Araç bilgileri', '', `<div class="mbilgi">${satir('Tür', esc(a.ad || ''))}${satir('Marka / model', esc([a.marka, a.model].filter(Boolean).join(' ')))}${satir('Model yılı', a.yil ?? '')}${satir('Taşıma kapasitesi', a.kapasite ? nf0.format(a.kapasite) + ' kg' : '')}${satir('Kasa hacmi', a.hacim ? nf0.format(a.hacim) + ' m³' : '')}${satir('Kilometre', a.km != null && a.km !== '' ? nf0.format(+a.km) + ' km' : '')}${satir('Şoför', esc(a.sofor || '—'))}${satir('Şoförün telefonu', a.tel ? arTel(a.tel) : '')}${satir('Not', esc(a.not || ''))}${satir('Konum', '<span class="tag neutral">Yakında</span> <small class="muted">mobil uygulama ile</small>')}</div>`)}
+      ${card('Yaklaşan seferler', ileri.length ? `${nf0.format(ileri.length)} sefer · basınca ayrıntı` : '', ileri.length ? `<div class="fchips">${ileri.map((s) => `<button class="fchip" data-sv="mdl:${esc(s.id)}">${esc(svGunAd(fromIso(s.gun)))}<b>${nf0.format((s.duraklar || []).length)} durak</b></button>`).join('')}</div>` : '<div class="empty">Planlanmış sefer yok</div>')}
+    </div>`;
+  } else if (tab === 'belge') {
+    const G = new Set(arGuncel(a).map((x) => x.id)), E = S.arBe;
+    const form = yaz && E ? card(E.id ? 'Belgeyi düzenle' : 'Yeni belge', 'bitiş günü zorunlu', `<div class="ar-form">${arSel('be:tur', E.tur, AR_BELGE, 'Belge')}${arInp('be:no', E.no, 'Poliçe / belge no', { max: 60 })}${arInp('be:kurum', E.kurum, 'Kurum (sigorta şirketi, TÜVTÜRK …)', { max: 80 })}${arInp('be:bas', E.bas, 'Başlangıç', { type: 'date' })}${arInp('be:bit', E.bit, 'Bitiş', { type: 'date' })}<label class="ar-f" style="grid-column:1/-1"><span>Not</span><input class="inp" data-svf="be:not" value="${esc(E.not || '')}" maxlength="300" /></label></div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-sv="belgeKaydet">Kaydet</button><button class="btn" data-sv="belgeVazgec">Vazgeç</button></div>`) : '';
+    const L = (a.belgeler || []).slice().sort((p, q) => (G.has(q.id) - G.has(p.id)) || q.bit.localeCompare(p.bit));
+    govde = `${yaz ? '<div><button class="btn pri" data-sv="belgeYeni">Belge ekle</button></div>' : ''}${form}
+    ${card('Belgeler', 'muayene, sigorta, kasko, egzoz, ruhsat …', tbl('arb', [
+      { k: 't', l: 'Belge', v: (x) => x.tur, f: (x) => `<b>${esc(x.tur)}</b>${G.has(x.id) ? '' : ' <span class="tag neutral">eski</span>'}${x.not ? `<br><small>${esc(x.not)}</small>` : ''}` },
+      { k: 'no', l: 'No · kurum', v: (x) => x.no, f: (x) => `${esc(x.no || '—')}${x.kurum ? `<br><small>${esc(x.kurum)}</small>` : ''}` },
+      { k: 'bas', l: 'Başlangıç', v: (x) => x.bas || '', f: (x) => (x.bas ? fdn(fromIso(x.bas)) : '—') },
+      { k: 'bit', l: 'Bitiş', def: 1, v: (x) => x.bit, f: (x) => fdn(fromIso(x.bit)) },
+      { k: 'd', l: 'Durum', ns: 1, v: (x) => 0, f: (x) => (G.has(x.id) ? arBelgeTag(x) : '<span class="muted">yenilendi</span>') },
+      ...(yaz ? [{ k: 'i', l: '', ns: 1, v: () => 0, f: (x) => `<div class="sv-btn">${G.has(x.id) ? `<button class="btn sm" data-sv="belgeYenile:${esc(x.id)}">Yenile</button>` : ''}<button class="btn sm" data-sv="belgeDuz:${esc(x.id)}">Düzenle</button><button class="icon-btn" data-sv="belgeSil:${esc(x.id)}" aria-label="Sil">×</button></div>` }] : []),
+    ], L, { empty: 'Belge girilmemiş' }), { flush: 1 })}
+    <div class="pnote">${icon('bilgi')}<span>“Yenile”, aynı türde yeni bir belge açar (başlangıç eskisinin bitişi, bitiş bir yıl sonrası); eskisi geçmiş kayıt olarak kalır. Belgenin taranmış kopyasını (PDF, fotoğraf) yükleme yakında.</span></div>`;
+  } else if (tab === 'bakim') {
+    const E = S.arBk, yil = new Date().getFullYear(), L = (a.bakim || []).slice().sort((p, q) => q.tarih.localeCompare(p.tarih));
+    const form = yaz && E ? card(E.id ? 'Bakım kaydını düzenle' : 'Yeni bakım kaydı', 'tarih zorunlu', `<div class="ar-form">${arInp('bk:tarih', E.tarih, 'Tarih', { type: 'date' })}${arSel('bk:tur', E.tur, AR_BAKIM, 'İşlem')}${arInp('bk:km', E.km, 'Kilometre', { inputmode: 'numeric', max: 8 })}${arInp('bk:tutar', E.tutar, 'Tutar (TL)', { inputmode: 'numeric', max: 9 })}${arInp('bk:yer', E.yer, 'Servis / yer', { max: 80 })}<label class="ar-f" style="grid-column:1/-1"><span>Not</span><input class="inp" data-svf="bk:not" value="${esc(E.not || '')}" maxlength="300" /></label></div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-sv="bakimKaydet">Kaydet</button><button class="btn" data-sv="bakimVazgec">Vazgeç</button></div>`) : '';
+    const sb = S.arSb || {};
+    govde = `<div class="grid g-kpi">
+      ${kpi('saat', 'Son bakım', son ? fdn(fromIso(son.tarih)) : '—', son ? `${esc(son.tur)}${son.km ? ' · ' + nf0.format(son.km) + ' km' : ''}` : 'kayıt yok')}
+      ${kpi('takvim', 'Sonraki bakım', a.sonrakiBakim?.tarih ? fdn(fromIso(a.sonrakiBakim.tarih)) : '—', a.sonrakiBakim?.km ? `${nf0.format(a.sonrakiBakim.km)} km${a.km ? ` · ${nf0.format(Math.max(0, a.sonrakiBakim.km - a.km))} km kaldı` : ''}` : '', { tone: a.sonrakiBakim?.tarih && arKalan(a.sonrakiBakim.tarih) < 0 ? 'bad' : '' })}
+      ${kpi('ciro', `${yil} masrafı`, tl(arYilMasraf(a, yil)), `${nf0.format(L.filter((x) => x.tarih.startsWith(String(yil))).length)} kayıt`)}
+      ${kpi('liste', 'Toplam masraf', tl(L.reduce((t, x) => t + (+x.tutar || 0), 0)), `${nf0.format(L.length)} kayıt`)}
+    </div>
+    ${yaz ? `<div class="card"><div class="card-b"><div class="sv-suz"><button class="btn pri" data-sv="bakimYeni">Bakım kaydı ekle</button><div class="grow"></div><b style="font-size:13px">Sonraki bakım:</b><input class="inp" type="date" data-svf="sb:tarih" value="${esc(sb.tarih ?? a.sonrakiBakim?.tarih ?? '')}" aria-label="Sonraki bakım günü" /><input class="inp" inputmode="numeric" data-svf="sb:km" value="${esc(sb.km ?? a.sonrakiBakim?.km ?? '')}" placeholder="km" aria-label="Sonraki bakım kilometresi" style="max-width:120px" /><button class="btn sm" data-sv="sbKaydet">Kaydet</button></div></div></div>` : ''}
+    ${form}
+    ${card('Bakım ve masraf kayıtları', '', tbl('arbk', [
+      { k: 'tarih', l: 'Tarih', def: 1, v: (x) => x.tarih, f: (x) => fdn(fromIso(x.tarih)) },
+      { k: 'tur', l: 'İşlem', v: (x) => x.tur, f: (x) => `<b>${esc(x.tur)}</b>${x.not ? `<br><small>${esc(x.not)}</small>` : ''}` },
+      { k: 'km', l: 'Km', r: 1, v: (x) => +x.km || 0, f: (x) => (x.km != null ? nf0.format(x.km) : '—') },
+      { k: 'tutar', l: 'Tutar', r: 1, v: (x) => +x.tutar || 0, f: (x) => (x.tutar != null ? tl(x.tutar) : '—') },
+      { k: 'yer', l: 'Servis', v: (x) => x.yer || '', f: (x) => esc(x.yer || '—') },
+      ...(yaz ? [{ k: 'i', l: '', ns: 1, v: () => 0, f: (x) => `<div class="sv-btn"><button class="btn sm" data-sv="bakimDuz:${esc(x.id)}">Düzenle</button><button class="icon-btn" data-sv="bakimSil:${esc(x.id)}" aria-label="Sil">×</button></div>` }] : []),
+    ], L, { empty: 'Bakım kaydı yok', per: 20 }), { flush: 1, right: L.length ? csvBtn('arac-bakim', () => downloadCsv(`bakim-${a.plaka}`, ['Tarih', 'İşlem', 'Km', 'Tutar', 'Servis', 'Not'], L.map((x) => [fdn(fromIso(x.tarih)), x.tur, x.km ?? '', x.tutar ?? '', x.yer || '', x.not || '']))) : '' })}`;
+  } else {
+    govde = card('Seferler', 'son 60 gün ve ileri · basınca sefer ayrıntısı', tbl('ars', [
+      { k: 'gun', l: 'Gün', def: 1, v: (s) => s.gun, f: (s) => `<b>${esc(svGunAd(fromIso(s.gun)))}</b><br><small>${fdn(fromIso(s.gun))}</small>` },
+      { k: 'd', l: 'Aşama', v: (s) => SV_SIRA.indexOf(s.durum), f: (s) => svTag(SV_ASAMA, s.durum) },
+      { k: 'n', l: 'Durak', r: 1, v: (s) => svAracTop(s).n, f: (s) => `${nf0.format(svAracTop(s).n)}<br><small>${nf0.format(svAracTop(s).adet)} adet</small>` },
+      { k: 'ok', l: 'Teslim', r: 1, v: (s) => svAracTop(s).ok, f: (s) => { const t = svAracTop(s); return `${nf0.format(t.ok)}/${nf0.format(t.n)}${t.sorun ? `<br><small>${nf0.format(t.sorun)} teslim edilemedi</small>` : ''}`; } },
+      { k: 'yer', l: 'Gidilen yerler', ns: 1, v: () => 0, f: (s) => `<small>${esc([...new Set((s.duraklar || []).map(svCoz).map((x) => (x.ic >= 0 ? ilceN(x.ic) : '')).filter(Boolean))].join(', ') || '—')}</small>`, cls: 'pc' },
+      { k: 'so', l: 'Şoför', v: (s) => s.sofor || '', f: (s) => esc(s.sofor || '—') },
+    ], SF, { per: 20, empty: 'Sefer yok', attr: (s) => `data-sv="mdl:${esc(s.id)}"` }), { flush: 1 });
+  }
+  return ust + govde;
 }
 // Yazdırma: 1. sayfa sefer listesi (sırayla duraklar), sonra her durak için müşterinin imzalayacağı teslim formu
 function svYazdir(s) {
