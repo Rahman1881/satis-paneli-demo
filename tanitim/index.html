@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ovhgdyRzljoaKxCF7SpDc7iMM+qVZrW0OMu8rZMH7ro='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VnIwXNZiy3mFIoitQe+LfR0WhA6uKSdiOGv/QkDpqs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -278,6 +278,18 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .kd-hz b { font-size: 12.5px; font-weight: 600; }
 .kd-hz small { font-size: 11.5px; color: var(--muted-fg); }
 .kd-hz:hover, .kd-hz.on { border-color: var(--primary); background: var(--accent); }
+.uk-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.uk-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-left: 4px solid var(--kr); border-radius: 8px; padding: 3px 4px 3px 9px; font-size: 13px; font-weight: 600; max-width: 100%; }
+.uk-sonuc { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-width: 720px; }
+.uk-bul { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 10px; padding: 7px 11px; cursor: pointer; font: inherit; }
+.uk-bul > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.uk-bul b { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.uk-bul small { font-size: 11.5px; color: var(--muted-fg); }
+.uk-bul .num { font-size: 12px; white-space: nowrap; }
+.uk-plus { font-size: 12px; font-weight: 600; color: var(--primary); white-space: nowrap; }
+.uk-bul:hover { border-color: var(--primary); background: var(--accent); }
+.uk-en { color: var(--good); }
+.uk-tbl th { min-width: 140px; }
 .kd-yon { font-size: 11.5px; color: var(--muted-fg); white-space: nowrap; }
 .kd-oknot { font-size: 12px; color: var(--muted-fg); margin: 0 0 8px; }
 .kd-satir { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
@@ -625,7 +637,7 @@ const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 const NAV = [
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
-  { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['y_kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana karşılaştırma', 1], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['y_teklif', 'Teklifler', 'fatura', 'Müşteriye teklif hazırlama ve satışa dönüşünü izleme', 1]] },
+  { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['y_teklif', 'Teklifler', 'fatura', 'Müşteriye teklif hazırlama ve satışa dönüşünü izleme', 1]] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['y_sevk', 'Sevkiyat planı', 'takvim', 'Teslimat planı, mağazalar arası sevk talebi, teslim formu ve onayı', 1], ['y_arac', 'Araç takibi', 'pin', 'Teslimat araçlarının konumu ve rotası', 1], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['y_kasa', 'Kasa ve gün sonu', 'cuzdan', 'Mağaza kasa hareketleri ve gün sonu', 1], ['y_cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap tahsilatı ve borçlu müşteriler', 1], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
@@ -638,7 +650,6 @@ NAV.forEach((g) => g.p.forEach(([k, l, ic, sub, y]) => (PAGE[k] = { k, l, ic, su
 const YAKINDA = {
   y_indirim: [['Satış satış verilen indirim: oran, tutar, kim verdi', 'Mağaza ve satıcı bazında ortalama indirim', 'Anlaşmalı firma satışları: siparişteki 3. indirim alanı ve açıklamadaki firma adıyla kim, ne, ne kadar aldı'], 'Siparişteki indirim alanlarının ve açıklamanın Logo’dan okunması.'],
   y_koleksiyon: [['Mağaza mağaza koleksiyon (seri) bazında satış ve pay', 'Hangi koleksiyon hangi mağazada satıyor, hangisi durgun'], 'Ürünlerin koleksiyon bilgisinin Logo’nun ürün kartından okunması.'],
-  y_kiyas: [['İki ya da daha çok ürünü yan yana: satış, adet, ortalama fiyat, iade, stok', 'Mağaza mağaza ve ay ay karşılaştırma'], 'Eldeki veriden hazırlanacak.'],
   y_teklif: [['Şablonla hızlı teklif; müşteri çıktısında ürün kodu görünmez', 'Seri sonu ürünler için teklif; stoktan seçilen ürünlerden teklif', 'Çok renk seçeneği olan ürünlerde kolay seçim', 'Teklifin satışa dönüp dönmediği ve dönüşüm oranı'], 'Panelin kendi veritabanı. Teklifler Logo’ya yazılmaz.'],
   y_emanet: [['İleri teslim (emanet) satışların ayrı raporu: ürün hangi satış için bekliyor, termin tarihi', 'Geçmiş yıllardan kalan, hâlâ teslim edilmemiş emanetler', 'Fabrikadan gelecek ürünlerle eşleştirme', 'Elle tutulan emanet listesiyle karşılaştırma'], 'Geçmiş yılların emanet faturalarının Logo’dan bir kez okunması. Bu yılın bekleyen emanetleri şimdiden “Teslim bekleyenler” sayfasında.'],
   y_sevk: [['Teslimat sorumlusu bekleyen listeden işaretleyip ertesi günü planlar', 'Mağazalar arası sevk talebi', 'Sevkiyatın aşamaları: hazırlanıyor, yolda, teslim edildi', 'Fatura kesilince mağaza, teslimatı başlayan satışlarını görür', 'Teslim formu; mağazanın ve müşterinin teslim onayı'], 'Logo’dan merkezden teslim bilgisi yetkisi (istendi) ve panelin kendi veritabanı.'],
@@ -672,7 +683,7 @@ const YAKINDA_EK = {
 let CTX = {};
 const ROL_SAYFA = {
   sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'y_sevk', 'y_arac', 'y_fabrika', 'kalem', 'yukle', 'y_fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge', 'y_mobil'],
-  satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'y_kiyas', 'y_teklif', 'stok', 'teslimat', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'y_fatura'],
+  satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'kiyas', 'y_teklif', 'stok', 'teslimat', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'y_fatura'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
@@ -758,7 +769,7 @@ function load(P) {
 }
 
 // ───────────── Durum ve süzgeçler ─────────────
-const S = { card: null, ctab: 'ozet', page: 'ozet', per: 'ytd', from: 0, to: 0, st: 'all', vat: store.get('vat', false), open: new Set(store.get('open', ['genel'])), sort: {}, pg: {}, q: {}, day: null, hm: null, aileDepo: 'all', urunFam: 'all', tf: 'all', mDim: 'depo', mMet: 's', kType: 'all', kDel: 'all', stDepo: 'all', stFam: 'all', sf: 'all', stGrp: 'urun', kd: null, kEsit: store.get('kEsit', true), kBoyut: '', ilkN: '' };
+const S = { card: null, ctab: 'ozet', page: 'ozet', per: 'ytd', from: 0, to: 0, st: 'all', vat: store.get('vat', false), open: new Set(store.get('open', ['genel'])), sort: {}, pg: {}, q: {}, day: null, hm: null, aileDepo: 'all', urunFam: 'all', tf: 'all', mDim: 'depo', mMet: 's', kType: 'all', kDel: 'all', stDepo: 'all', stFam: 'all', sf: 'all', stGrp: 'urun', kd: null, kEsit: store.get('kEsit', true), kBoyut: '', ilkN: '', uk: null, ukMet: 's', ukBoyut: 'store' };
 const V = (r) => (S.vat ? r.g : r.n);
 const vatLbl = () => (S.vat ? 'KDV dahil' : 'KDV hariç');
 function setPeriod(key, a, b) {
@@ -1176,10 +1187,10 @@ function grupChart(labels, ser, o = {}) {
   const max = niceMax(Math.max(...ser.flatMap((s) => s.v.map((x) => x ?? 0)), 0)), n = labels.length, slot = (W - L - R) / n, bw = Math.max(2, Math.min(18, (slot * 0.8) / k));
   const y = (v) => T + (H - T - B) * (1 - v / max);
   let g = '';
-  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tlc(v).replace(' ₺', '')}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(o.ax || ((x) => tlc(x).replace(' ₺', '')))(v)}</text>`; }
   labels.forEach((lb, i) => {
     const x0 = L + slot * i + slot / 2 - (k * (bw + 2)) / 2;
-    ser.forEach((s, j) => { const v = s.v[i]; if (v == null) return; const h = Math.max(v > 0 ? 1.5 : 0, H - B - y(Math.max(0, v))); g += `<rect class="b" x="${x0 + j * (bw + 2)}" y="${H - B - h}" width="${bw}" height="${h}" rx="${Math.min(3, bw / 3)}" fill="${s.renk}" ${s.dim?.[i] ? 'fill-opacity=".45"' : ''} data-tip="${esc(`<b>${s.ad}</b><br>${lb}${s.alt?.[i] ? ` (${s.alt[i]})` : ''}: ${tl(v)}`)}"/>`; });
+    ser.forEach((s, j) => { const v = s.v[i]; if (v == null) return; const h = Math.max(v > 0 ? 1.5 : 0, H - B - y(Math.max(0, v))); g += `<rect class="b" x="${x0 + j * (bw + 2)}" y="${H - B - h}" width="${bw}" height="${h}" rx="${Math.min(3, bw / 3)}" fill="${s.renk}" ${s.dim?.[i] ? 'fill-opacity=".45"' : ''} data-tip="${esc(`<b>${s.ad}</b><br>${lb}${s.alt?.[i] ? ` (${s.alt[i]})` : ''}: ${(o.fmt || tl)(v)}`)}"/>`; });
     g += `<text x="${L + slot * i + slot / 2}" y="${H - B + 16}" text-anchor="middle">${esc(lb)}</text>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:${H + 40}px">${g}</svg>${o.legend || ''}`;
@@ -1526,6 +1537,99 @@ function pUrun() {
   return `
   ${q ? '' : card('En çok ciro yapan 10 ürün', `${S.urunFam === 'all' ? 'bütün aileler' : esc(famN(+S.urunFam))} · ${vatLbl()}`, bars(top.map((x) => ({ name: prodN(x.k), sub: `${nf0.format(x.q)} adet · ${esc(famN(DB.prodFam[x.k]))}`, v: x.s, attr: `data-open="prod:${x.k}"` }))))}
   ${card('Bütün ürünler', `${nf0.format(rows.length)} ürün`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('urun', 'Ürün adı ya da stok no…')}<select class="sel" data-bind="urunFam"><option value="all">Bütün aileler</option>${fams.map((f) => `<option value="${f.k}" ${String(f.k) === S.urunFam ? 'selected' : ''}>${esc(famN(f.k))}</option>`).join('')}</select></div>${tbl('ur', cols, rows, { attr: (x) => `data-open="prod:${x.k}"`, per: 50 })}`, { flush: 1, right: csvBtn('urunler', () => downloadCsv('urunler', ['Stok no', 'Ürün', 'Ürün ailesi', 'Adet', 'Net satış', 'Ort. fiyat', 'Sipariş', 'Mağaza sayısı', 'İade adedi', 'Promosyon adedi', 'Teslim bekleyen'], rows.map((x) => [DB.prod[x.k].code, prodN(x.k), famN(DB.prodFam[x.k]), x.q, x.s, x.unit, x.orders, stc.get(x.k)?.size || 0, x.rq, x.pq, x.pd]))) })}`;
+}
+
+// ───────────── Ürün kıyası ─────────────
+// Seçilen ürünler (en çok 5) tarayıcı belleğinde stok no ile tutulur (uk; veri yenilenince sıra numaraları değişir).
+// Seçim yoksa dönemin en çok satan 3 ürünü gösterilir. Dönem ve mağaza süzgeci geçerlidir.
+function ukKodlar() { if (!Array.isArray(S.uk)) { const k = store.get('uk', null); S.uk = Array.isArray(k) ? k.filter((x) => typeof x === 'string').slice(0, KMAX) : null; } return S.uk; }
+function ukIdx() {
+  const k = ukKodlar(); if (!k) return null;
+  const m = new Map(); DB.prod.forEach((p, i) => { if (!m.has(p.code)) m.set(p.code, i); });
+  return k.map((c) => m.get(c)).filter((i) => i != null);
+}
+function ukAct(v) {
+  const [a, b] = v.split(':'), kod = (i) => DB.prod[+i]?.code;
+  const ix = ukIdx(); let k = ix && (ix.length || !ukKodlar().length) ? ix.map(kod) : ukVarsayilan().map(kod);
+  if (a === 'ekle' || a === 'git') { if (!k.includes(kod(b))) { if (k.length >= KMAX) return toast(`En çok ${KMAX} ürün yan yana konabilir. Önce birini çıkarın.`); k = [...k, kod(b)]; } S.q.uk = ''; }
+  else if (a === 'sil') k = k.filter((c) => c !== kod(b));
+  else if (a === 'ilk') k = b.split(',').map(kod);
+  else if (a === 'temizle') k = [];
+  S.uk = k.filter(Boolean); store.set('uk', S.uk); S.pg = {};
+  if (a === 'git') return go('kiyas');
+  render();
+}
+const ukVarsayilan = () => list(by(F().filter((r) => r.k === 0 && !isFee(r.pr)), (r) => r.pr)).slice(0, 3).map((x) => x.k);
+function pKiyas() {
+  const R = F(), tutar = !NOAMT(), met = (S.ukMet = tutar && S.ukMet !== 'q' ? 's' : 'q');
+  // Bellekteki ürünlerin hiçbiri bu veride yoksa (başka veri, eski seçim) en çok satanlara dönülür
+  const ix = ukIdx(), varsayilan = !ix || (!ix.length && ukKodlar().length > 0), sec = varsayilan ? ukVarsayilan() : ix;
+  const ST = DB.stok, stSo = (dp) => ST?.depoSo.get(dp) ?? -1;
+  // Ürün başına hesap
+  const U = sec.map((p, j) => {
+    const Rp = R.filter((r) => r.pr === p), T = tot(Rp), sat = Rp.filter((r) => r.k === 0);
+    const o = { p, j, renk: KRENK[j % KRENK.length], R: Rp, T, so: new Set(sat.map((r) => r.so)).size, se: new Set(sat.filter((r) => r.se >= 0).map((r) => r.se)).size, bq: Rp.filter(isPend).reduce((a, r) => a + r.q, 0), son: sat.length ? Math.max(...sat.map((r) => r.sd)) : null };
+    const fm = DB.prodFam[p]; o.pay = fm >= 0 ? (() => { const f = tot(R.filter((r) => r.fm === fm)); return f.s > 0 ? T.s / f.s : null; })() : null;
+    if (ST) { o.stq = 0; o.sts = 0; for (const x of ST.rows) if (x.pr === p && (S.st === 'all' || inStoreIdx(stSo(x.dp)))) { o.stq += Math.max(0, x.q); o.sts += Math.max(0, x.sat); } }
+    return o;
+  });
+  // Ürün seçme: arama kutusu + sonuçlar
+  const q = fold(S.q.uk || ''), satMap = by(R.filter((r) => r.k === 0), (r) => r.pr);
+  let bulunan = [];
+  if (q) { for (let i = 0; i < DB.prod.length; i++) if (!sec.includes(i) && fold(DB.prod[i].name + ' ' + DB.prod[i].code).includes(q)) bulunan.push(i); bulunan = bulunan.sort((a, b) => (satMap.get(b)?.s || 0) - (satMap.get(a)?.s || 0)).slice(0, 8); }
+  const sonuc = q ? (bulunan.length ? `<div class="uk-sonuc">${bulunan.map((i) => `<button class="uk-bul" data-ukact="ekle:${i}"><span><b>${esc(prodN(i))}</b><small>${esc(DB.prod[i].code)} · ${esc(famN(DB.prodFam[i]))}</small></span><span class="num muted">${satMap.get(i) ? (tutar ? tlc(satMap.get(i).s) : nf0.format(satMap.get(i).q) + ' adet') : 'bu dönemde satış yok'}</span><span class="uk-plus">+ Ekle</span></button>`).join('')}</div>` : '<div class="note" style="margin-top:8px">Bu aramayla ürün bulunamadı.</div>') : '';
+  const secili = U.map((u) => `<span class="uk-chip" style="--kr:${u.renk}"><i class="dot" style="background:${u.renk}"></i>${esc(prodN(u.p))}<button class="kd-x" data-ukact="sil:${u.p}" aria-label="Çıkar" title="Çıkar">×</button></span>`).join('');
+  const top3 = ukVarsayilan();
+  const ust = `<div class="card"><div class="card-b kd-ust">
+    <div class="kd-cumle">${U.length ? `${U.length > 1 ? `<b>${U.length} ürün</b> yan yana` : `<b>${esc(prodN(U[0].p))}</b>`} · <span class="muted">${esc(periodText())}</span>${U.length < 2 ? '<br><small class="muted">Karşılaştırmak için aşağıdan bir ürün daha ekleyin.</small>' : ''}` : 'Karşılaştırmak istediğiniz ürünleri aşağıdan arayıp ekleyin (en çok 5).'}${varsayilan && U.length ? '<br><small class="muted">Şu an dönemin en çok satan 3 ürünü gösteriliyor; ürün ekleyip çıkararak değiştirebilirsiniz.</small>' : ''}</div>
+    ${U.length ? `<div class="uk-chips">${secili}${U.length > 1 ? '<button class="lnkbtn" data-ukact="temizle">Hepsini çıkar</button>' : ''}</div>` : ''}
+    ${U.length < KMAX ? `<div>${searchBox('uk', 'Eklemek için ürün adı ya da stok no yazın…')}${sonuc}</div>` : `<div class="note">En çok ${KMAX} ürün yan yana konabilir; eklemek için önce birini çıkarın.</div>`}
+    ${!U.length && top3.length ? `<div><button class="btn sm" data-ukact="ilk:${top3.join(',')}">Dönemin en çok satan 3 ürününü ekle</button></div>` : ''}
+  </div></div>`;
+  if (!U.length) return ust;
+
+  // 1) Ölçüler: her satırda en iyi değer işaretlenir
+  const g0 = (v) => nf0.format(v), olcu = [
+    ...(tutar ? [['Net satış', (u) => u.T.s, tl, 1], ['Ortalama satış fiyatı', (u) => (u.T.q ? u.T.unit : null), tl, 0, 'Net satış ÷ satılan adet']] : []),
+    ['Satılan adet', (u) => u.T.q, g0, 1], ['Sipariş (fatura)', (u) => u.T.orders, g0, 1, ORD_HINT],
+    ...(tutar ? [['Ailesindeki payı', (u) => u.pay, (v) => pct(v), 1, 'Ürünün kendi ürün ailesinin net satışı içindeki payı']] : []),
+    ['Satan mağaza', (u) => u.so, g0, 1], ['Satan satıcı', (u) => u.se, g0, 1],
+    ['İade adedi', (u) => u.T.rq, g0, -1], ['İade oranı', (u) => u.T.retRate, (v) => pct(v), -1, 'İade tutarı ÷ (net satış + iade)'],
+    ['Promosyon olarak verilen', (u) => u.T.pq, g0, 0], ['Teslim bekleyen (adet)', (u) => u.bq, g0, 0],
+    ['Ortalama teslim süresi', (u) => u.T.lead, (v) => nf1.format(v) + ' gün', -1, 'Satıştan teslime geçen gün; teslim edilmiş satırlar'],
+    ...(ST ? [['Depodaki stok', (u) => u.stq, g0, 0, 'Logo’dan saatte bir okunur'], ['Satılabilir stok', (u) => u.sts, g0, 0, 'Depodaki stok − teslim bekleyen satışlar']] : []),
+    ['Son satış', (u) => u.son, (v) => fd(v), 0],
+  ];
+  const enIyi = (f, yon) => { if (!yon || U.length < 2) return null; const v = U.map(f).filter((x) => x != null && isFinite(x)); if (v.length < 2) return null; const b = yon > 0 ? Math.max(...v) : Math.min(...v); return v.filter((x) => x === b).length === v.length ? null : b; };
+  const th = U.map((u) => `<th class="r"><i class="dot" style="background:${u.renk}"></i> ${lnk('prod', u.p, prodN(u.p))}<br><small class="muted">${esc(DB.prod[u.p].code)} · ${esc(famN(DB.prodFam[u.p]))}</small></th>`).join('');
+  const olcuTablo = `<div class="tbl-wrap"><table class="uk-tbl"><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, yon, ip]) => { const b = enIyi(f, yon); return `<tr><td>${l}${ip ? hint(ip) : ''}</td>${U.map((u) => { const v = f(u); return `<td class="r num">${v == null || !isFinite(v) ? '<span class="muted">—</span>' : v === b ? `<b class="uk-en" title="En iyi">${fmt(v)}</b>` : fmt(v)}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  const olcuCsv = csvBtn('urun-kiyasi', () => downloadCsv('urun-kiyasi', ['Ölçü', ...U.map((u) => `${prodN(u.p)} (${DB.prod[u.p].code})`)], olcu.map(([l, f, , , ]) => [l, ...U.map((u) => { const v = f(u); return v == null || !isFinite(v) ? '' : l === 'Son satış' ? iso(v) : v; })])));
+  const olcuKart = card('Yan yana', `${vatLbl()} · ${esc(periodText())} · <b class="uk-en">kalın yeşil</b> en iyi değer`, olcuTablo, { flush: 1, right: olcuCsv });
+
+  // 2) Zaman içinde: dönem iki aydan uzunsa ay ay, değilse gün gün
+  const aylik = monthOf(S.to) > monthOf(S.from);
+  const dil = aylik ? (() => { const a = []; for (let m = monthOf(S.from); m <= monthOf(S.to); m++) a.push(m); return a; })() : (() => { const a = []; for (let d = S.from; d <= S.to; d++) a.push(d); return a; })();
+  const anah = aylik ? (r) => monthOf(r.sd) : (r) => r.sd;
+  const deger = (a) => (met === 's' ? a.s : a.q);
+  const ser = U.map((u) => { const m = by(u.R, anah); return { ad: prodN(u.p), renk: u.renk, v: dil.map((k) => (m.get(k) ? deger(m.get(k)) : 0)) }; });
+  const etiket = dil.map((k) => (aylik ? (dil.length > 12 ? `${MON3[k % 12]} ${String(Math.floor(k / 12)).slice(2)}` : MON3[k % 12]) : String(dt(k).getUTCDate())));
+  const fmtM = met === 's' ? { fmt: tl } : { fmt: (v) => nf0.format(v) + ' adet', ax: (v) => nf0.format(v) };
+  const legend = `<div class="legend" style="margin-top:8px">${U.map((u) => `<span><i class="dot" style="background:${u.renk}"></i>${esc(prodN(u.p))}</span>`).join('')}</div>`;
+  const metBtn = tutar ? `<div class="toolbar" style="padding:0 0 8px">${segBtns('ukMet', [['s', 'Net satış'], ['q', 'Adet']])}</div>` : '';
+  const zamanCsv = csvBtn('urun-kiyasi-zaman', () => downloadCsv('urun-kiyasi-zaman', [aylik ? 'Ay' : 'Gün', ...U.map((u) => `${prodN(u.p)} (${DB.prod[u.p].code})`)], dil.map((k, i) => [aylik ? monthLabel(k) : iso(k), ...ser.map((s) => s.v[i])])));
+  const zamanKart = card(aylik ? 'Ay ay' : 'Gün gün', `${met === 's' ? vatLbl() + ' · net satış' : 'satılan adet'}`, metBtn + grupChart(etiket, ser, { legend, ...fmtM }), { right: zamanCsv });
+
+  // 3) Mağaza / satıcı bazında
+  const boyut = (S.ukBoyut = S.ukBoyut === 'seller' && CTX.rol !== 'satici' ? 'seller' : 'store');
+  const key = boyut === 'seller' ? (r) => r.se : (r) => r.so, adTxt = boyut === 'seller' ? sellerN : storeN, adLnk = (k) => (boyut === 'seller' ? lnk('seller', k, sellerN(k)) : lnk('store', k, storeN(k)));
+  const mp = U.map((u) => by(u.R.filter((r) => r.k !== 1), key));
+  const satir = [...new Set(mp.flatMap((m) => [...m.keys()]))].map((k) => ({ k, a: mp.map((m) => m.get(k) || null) })).filter((x) => x.a.some((a) => a && (a.s || a.q)));
+  const hucre = (a) => (!a ? '<span class="muted">—</span>' : met === 's' ? `${tl(a.s)}<br><small class="muted">${nf0.format(a.q)} adet${a.q ? ' · ort. ' + tl(a.unit) : ''}</small>` : `${nf0.format(a.q)}${tutar ? `<br><small class="muted">${tl(a.s)}</small>` : ''}`);
+  const cols = [{ k: 'ad', l: boyut === 'seller' ? 'Satıcı' : 'Mağaza', v: (x) => adTxt(x.k), f: (x) => adLnk(x.k) }, ...U.map((u, j) => ({ k: 'u' + j, l: `<i class="dot" style="background:${u.renk}"></i> ${esc(prodN(u.p))}`, r: 1, def: j === 0, v: (x) => (x.a[j] ? deger(x.a[j]) : 0), f: (x) => hucre(x.a[j]) }))];
+  const boyutCsv = csvBtn('urun-kiyasi-' + boyut, () => downloadCsv('urun-kiyasi-' + boyut, [boyut === 'seller' ? 'Satıcı' : 'Mağaza', ...U.flatMap((u) => [`${prodN(u.p)} adet`, ...(tutar ? [`${prodN(u.p)} net satış`] : [])])], satir.map((x) => [adTxt(x.k), ...x.a.flatMap((a) => [a?.q || 0, ...(tutar ? [a?.s || 0] : [])])])));
+  const boyutKart = card(boyut === 'seller' ? 'Satıcı bazında' : 'Mağaza bazında', `${met === 's' ? vatLbl() + ' · net satış ve adet' : 'satılan adet'} · başlığa tıklayınca sıralanır`, `${CTX.rol !== 'satici' ? `<div class="toolbar" style="padding:0 20px 8px">${segBtns('ukBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı']])}</div>` : ''}${tbl('uk-' + boyut + U.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
+
+  return `${ust}${olcuKart}${zamanKart}${boyutKart}`;
 }
 
 function pPromo() {
@@ -2303,7 +2407,7 @@ function cFacts(t, i, R, keys, idx) {
   const topOf = (key) => list(by(S0, key)).filter((x) => x.k >= 0)[0]?.k ?? -1;
   if (t === 'store') { const dp = list(by(R, (r) => r.dp)).filter((x) => x.k >= 0)[0]; return [fact('magaza', `<b>${esc(DB.store[i].brand)}</b>`), rank, fact('ekip', `<b>${cnt((r) => r.se)}</b> satıcı`), dp ? fact('depo', `Ana depo: ${lnk('depo', dp.k, depoN(dp.k))}`) : '', per].join(''); }
   if (t === 'seller') { const ms = (mainStoreOf(R).get(i) || []).slice(0, 2); return [ms.length ? fact('magaza', ms.map((k) => lnk('store', k, storeN(k))).join(' · ')) : '', isAccount(sellerN(i)) ? fact('bilgi', 'Şirket hesabı') : '', rank, fact('kutu', `<b>${cnt((r) => r.pr)}</b> farklı ürün`), fact('takvim', `<b>${new Set(S0.map((r) => r.sd)).size}</b> gün satış · ${span(R)}`)].join(''); }
-  if (t === 'prod') return [fact('fis', `Stok no <b>${esc(DB.prod[i].code)}</b>`), fact('katman', lnk('fam', DB.prodFam[i], famN(DB.prodFam[i]))), rank, fact('magaza', `<b>${cnt((r) => r.so)}</b> mağazada satıldı`), per].join('');
+  if (t === 'prod') return [fact('fis', `Stok no <b>${esc(DB.prod[i].code)}</b>`), fact('katman', lnk('fam', DB.prodFam[i], famN(DB.prodFam[i]))), rank, fact('magaza', `<b>${cnt((r) => r.so)}</b> mağazada satıldı`), per, canSee('kiyas') ? fact('kiyas', `<span class="lnk" data-ukact="git:${i}">Ürün kıyasına ekle</span>`) : ''].join('');
   if (t === 'fam') return [rank, fact('kutu', `<b>${cnt((r) => r.pr)}</b> ürün`), fact('magaza', `<b>${cnt((r) => r.so)}</b> mağaza`), per].join('');
   if (t === 'depo') return [rank, fact('magaza', `<b>${new Set(R.map((r) => r.so)).size}</b> mağazanın satışı`), fact('kamyon', `<b>${nf0.format(R.filter(isPend).length)}</b> kalem bekliyor`), per].join('');
   if (t === 'ilce') { const s = topOf((r) => r.so); return [fact('pin', `<b>${esc(ilN(DB.icIl[i]))}</b>`), rank, s >= 0 ? fact('magaza', `En çok: ${lnk('store', s, storeN(s))}`) : '', per].join(''); }
@@ -2519,7 +2623,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, promo: pPromo, stok: pStok, teslimat: pTeslimat, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, bolge: pBolge, kalem: pKalem, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, promo: pPromo, stok: pStok, teslimat: pTeslimat, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, bolge: pBolge, kalem: pKalem, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -2588,11 +2692,12 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact]');
+  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if ('back' in d) return back();
   if (d.kact) return kAct(d.kact);
+  if (d.ukact) return ukAct(d.ukact);
   if (d.ctab) { S.ctab = d.ctab; S.pg = {}; render(); return window.scrollTo({ top: 0 }); }
   if (d.gopen) return gOpen(d.gopen);
   if (d.page) return go(d.page);
