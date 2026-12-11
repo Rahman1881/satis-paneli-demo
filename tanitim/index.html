@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zEMJ8UJRuSyg37JIPurvSULeoVxL762PUZxRGpPeZw0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wfbNaUYHwAojUtYMBJNho+O+nmmNbOiVZYtcXMAyef8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -525,6 +525,11 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .ar-f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted-fg); }
 .ar-f .inp, .ar-f .sel { width: 100%; text-align: left; color: var(--fg); font-size: 14px; }
 .sv-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* Sayfa açılışı: yeni sayfaya geçildiği hissedilsin diye kısa bir belirme (2026-12-11) */
+@keyframes sayfaGir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes basGir { from { opacity: 0; } to { opacity: 1; } }
+.view.gir { animation: sayfaGir .26s cubic-bezier(.2,.7,.3,1) both; }
+.phead.gir { animation: basGir .2s ease-out both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
   body.yazdir > *:not(#cikti) { display: none !important; }
@@ -2533,6 +2538,7 @@ function svModalCiz() {
   let h, body;
   if (M.t === 'ata') [h, body] = svAtaHtml();
   else { const s = SV.veri.seferler.find((x) => x.id === M.id); if (!s) { closeDrawer(); return; } [h, body] = svSeferHtml(s); }
+  cekmeceGecmis();
   const dEl = document.getElementById('drawer'), db = document.getElementById('db'), top = dEl.classList.contains('open') && M._ayni ? db.scrollTop : 0;
   document.getElementById('dh').innerHTML = h + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   db.innerHTML = body; db.scrollTop = top; kb(db); M._ayni = true;
@@ -3408,14 +3414,27 @@ function pYukle() {
 }
 
 // ───────────── Çekmece (ayrıntı) ─────────────
+// Açık pencere tarayıcı geçmişinde bir adımdır: geri tuşu önce pencereyi kapatır, sayfadan çıkmaz (2026-12-11)
+let geriYut = false, bekleyenNav = null;
+function cekmeceGecmis() {
+  if (document.getElementById('drawer').classList.contains('open') || history.state?.drawer) return;
+  konumKaydet();
+  try { history.pushState({ ...(history.state || {}), drawer: 1 }, ''); navDepth++; } catch {}
+}
 function openDrawer(head, body) {
+  cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
   const d = document.getElementById('drawer'); d.classList.remove('mdl'); S.svMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
-function closeDrawer() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl'); S.svMdl = null; S.svTasi = false; d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function closeDrawer() {
+  const acik = document.getElementById('drawer').classList.contains('open');
+  drawerKapat();
+  if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
+}
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl'); S.svMdl = null; S.svTasi = false; d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -4079,7 +4098,18 @@ function render() {
 }
 // Adres: #sayfa ya da #k/tür/numara (ör. #k/store/3). Tarayıcının geri düğmesi çalışır.
 let navDepth = 0;
-function nav(h, push = true) {
+// Her geçmiş adımında sayfanın kaydırma yeri, kart sekmesi ve tablo sayfası saklanır; geri gelince oraya dönülür (2026-12-11)
+function konumKaydet() { try { history.replaceState({ ...(history.state || {}), y: Math.round(window.scrollY), ctab: S.ctab, pg: { ...S.pg } }, ''); } catch {} }
+let konumZaman = 0;
+window.addEventListener('scroll', () => { if (konumZaman) return; konumZaman = setTimeout(() => { konumZaman = 0; konumKaydet(); }, 250); }, { passive: true });
+try { history.scrollRestoration = 'manual'; } catch {}
+const curHash = () => (S.page === 'kart' ? `k/${S.card.t}/${S.card.i}` : S.page);
+function sayfaGir() { for (const id of ['view', 'phead']) { const el = document.getElementById(id); el.classList.remove('gir'); void el.offsetWidth; el.classList.add('gir'); } }
+function nav(h, push = true, geri = null) {
+  // Pencere kapatılırken geri adımı sürüyorsa yeni sayfa onun ardından açılır
+  if (geriYut) { bekleyenNav = [h, push]; return; }
+  if (push) konumKaydet();
+  const cekmeceAdim = push && history.state?.drawer;
   let [a, t, v] = String(h || '').split('/'), i = +v, C = CT[t];
   // Satış danışmanının karnesi kendi satıcı kartıdır
   if (a === 'ekip' && CTX.rol === 'satici' && DB.seller.length) { [a, t, i, C] = ['k', 'seller', 0, CT.seller]; h = 'k/seller/0'; }
@@ -4088,8 +4118,10 @@ function nav(h, push = true) {
     S.page = 'kart'; S.card = { t, i };
   } else if (PAGE[a] && canSee(a)) S.page = a;
   else { S.page = homePage(); h = S.page; }
-  closeDrawer(); closeMenu(); render(); window.scrollTo({ top: 0 });
-  if (location.hash !== '#' + h) { try { history[push ? 'pushState' : 'replaceState'](null, '', '#' + h); if (push) navDepth++; } catch {} }
+  if (geri) { if (S.page === 'kart' && geri.ctab) S.ctab = geri.ctab; if (geri.pg) S.pg = { ...geri.pg }; }
+  drawerKapat(); closeMenu(); render(); sayfaGir(); window.scrollTo({ top: geri?.y || 0 });
+  if (cekmeceAdim) { try { history.replaceState(null, '', '#' + h); } catch {} } // pencerenin adımı yeni sayfanın adımı olur
+  else if (location.hash !== '#' + h) { try { history[push ? 'pushState' : 'replaceState'](null, '', '#' + h); if (push) navDepth++; } catch {} }
 }
 const go = (page) => nav(page);
 const openCard = (t, i) => nav(`k/${t}/${i}`);
@@ -4219,7 +4251,18 @@ matchMedia('(max-width: 719px)').addEventListener('change', () => DB && render()
 function closeMenu() { rail.classList.remove('open'); document.getElementById('mscrim').classList.remove('open'); }
 document.getElementById('menuBtn').onclick = () => { rail.classList.add('open'); document.getElementById('mscrim').classList.add('open'); };
 document.getElementById('mscrim').onclick = closeMenu;
-window.addEventListener('popstate', () => { navDepth = Math.max(0, navDepth - 1); nav(location.hash.slice(1) || 'ozet', false); });
+window.addEventListener('popstate', (e) => {
+  navDepth = Math.max(0, navDepth - 1);
+  if (geriYut) {
+    // Pencere kapatıldı (geçmişteki adımı da geri alındı); bekleyen sayfa varsa şimdi açılır
+    geriYut = false;
+    if (bekleyenNav) { const [h, p] = bekleyenNav; bekleyenNav = null; nav(h, p); }
+    return;
+  }
+  const d = document.getElementById('drawer');
+  if (d.classList.contains('open') && !e.state?.drawer && ('#' + (location.hash.slice(1) || 'ozet')) === ('#' + (curHash() || 'ozet'))) { drawerKapat(); return; }
+  nav(location.hash.slice(1) || 'ozet', false, e.state);
+});
 
 // ───────────── Açılış ─────────────
 const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
@@ -4240,7 +4283,11 @@ function start(P, ctx = {}) {
   document.getElementById('sfDate').textContent = 'son veri ' + fd(DB.maxDay);
   veriCip();
   document.getElementById('lock').hidden = true; document.body.classList.remove('locked');
-  syncRail(); nav(location.hash.slice(1) || homePage(), false);
+  syncRail();
+  // Sayfa yenilenince açık pencerenin adımı kalmaz; kaydırma yeri korunur
+  const ilk = history.state || null;
+  if (ilk?.drawer) { try { history.replaceState({ ...ilk, drawer: 0 }, ''); } catch {} }
+  nav(location.hash.slice(1) || homePage(), false, ilk);
 }
 const veriCip = () => { const c = document.getElementById('dataChip'); if (c) c.innerHTML = `<i></i>Son veri: ${fd(DB.maxDay)}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} yükleniyor…` : ''}`; };
 // Önceki yıl parçası (portal): panel açıldıktan sonra arkadan gelir (portal/giris.js). Fatura no ve müşteri listeleri
