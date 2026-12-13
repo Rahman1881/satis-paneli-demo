@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8eYBsBJ0PCwFUNza8ITVZMoyYe+JFoRkfKmxLnDWGh4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EmO/ouryp2jqj3D0mVxlEYigdWOCa+bGqmbj048hZTY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -360,6 +360,14 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .inp { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); padding: 0 10px; text-align: right; font-variant-numeric: tabular-nums; }
 .inp.sm { width: 84px; }
 label.field { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted-fg); font-weight: 500; }
+.hbol { background: var(--muted); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; display: grid; gap: 10px; }
+.hbl { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 16px; }
+.hba { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.kural { margin: 0 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--muted-fg); }
+.kural b { color: var(--fg); }
+.oran th small { font-weight: 400; white-space: normal; }
+.oran .inp { width: 64px; }
+.sel.sm { height: 32px; font-size: 12.5px; max-width: 210px; }
 .rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; height: 36px; cursor: pointer; }
 
@@ -760,7 +768,7 @@ const YAKINDA_EK = {
   arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Yakıt kayıtları ve kilometre başına masraf'],
   teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
-  hedef: ['Mağaza müdürü primi ve %70 eşiği', 'Danışman hedefleri toplamının mağaza hedefinden farkı', 'Hedefin gerisinde kalınca uyarı', 'Mağaza müdürünün hedefini danışmanlarına dağıtması', 'Ay sonu kapanış ve geçmiş ayların arşivi'],
+  hedef: ['Hedefin gerisinde kalınca uyarı', 'Ay sonu kapanış: kesinleşen primlerin kilitlenmesi ve arşivi', 'Primlerin personel kartına yansıması (Personel bölümüyle)'],
   stok: ['Seçim listesi: ürünleri işaretleyip kaydetme, Excel ya da PDF olarak alma, teklife ya da sevk talebine çevirme', 'Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
   teslimat: ['İl il bekleyen dağılımı', 'Emanet satışların ayrı raporu (Emanet raporu)'],
   kalem: ['Firma logolu Excel ve PDF çıktısı'],
@@ -1138,32 +1146,29 @@ const insHtml = (x) => `<div class="ins ${x.tone}"><div class="ii">${icon(x.ic, 
 // (Hedef ve prim sayfasıyla aynı hesap; seçili dönemden bağımsız, mağaza süzgecine uyar)
 function hedefTempo() {
   const m = monthOf(DB.maxDay), G = goalsFor(m), kalanGun = G.dAll - G.dDone, ben = CTX.rol === 'satici';
-  const L = (ben ? [...G.sg.values()].map((x) => ({ ...x, ad: 'Kişisel hedefim', saved: true })) : [...G.g.values()].filter((g) => inStoreIdx(g.i) && (g.done > 0 || g.saved)).map((x) => ({ ...x, ad: x.s.name })));
+  const L = (ben ? [...G.sg.values()].filter((x) => x.target).map((x) => ({ ...x, ad: 'Kişisel hedefim' })) : G.L.filter(grupGorunur).map((x) => ({ ...x })));
   const sag = `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>`, baslik = G.partial ? 'Hedefe ne kaldı?' : 'Hedef sonucu';
   if (!L.length) return card(baslik, monthLabel(m), `<div class="empty">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi.' : 'Bu ay için satış yok'}</div>`, { right: sag });
-  for (const x of L) { x.ort = x.done / G.dDone; x.kalan = Math.max(0, x.target - x.done); }
-  const t = L.reduce((a, x) => ({ done: a.done + x.done, proj: a.proj + x.proj, target: a.target + x.target, kalan: a.kalan + x.kalan, need: a.need + x.need }), { done: 0, proj: 0, target: 0, kalan: 0, need: 0 });
-  const durum = (r) => (r >= 1 ? `<span class="tag good">${G.partial ? 'Hedefe ulaşıyor' : 'Hedef tuttu'}</span>` : r >= 0.9 ? '<span class="tag warn">Sınırda</span>' : '<span class="tag bad">Geride</span>');
-  const bar = (x) => { const mx = Math.max(x.target, x.proj, 1); return `<div class="gbar" style="min-width:150px" data-tip="${esc(`<b>${x.ad}</b><br>Şu an ${tl(x.done)}<br>${G.partial ? `Ay sonu tahmini ${tl(x.proj)}<br>` : ''}Hedef ${tl(x.target)}`)}">${G.partial ? `<div class="proj" style="width:${clamp((x.proj / mx) * 100, 0, 100)}%"></div>` : ''}<div class="done" style="width:${clamp((x.done / mx) * 100, 0, 100)}%${x.s ? `;background:${brandColor(x.s.brand)}` : ''}"></div><div class="mark" style="left:${(x.target / mx) * 100}%"></div></div>`; };
-  const oto = L.some((x) => !x.saved);
+  for (const x of L) { x.ort = x.done / G.dDone; x.kalan = x.target ? Math.max(0, x.target - x.done) : null; }
+  const HL = L.filter((x) => x.target), top = (f, A = L) => A.reduce((a, x) => a + (x[f] || 0), 0), tH = top('target'), eksik = L.length - HL.length, yok = '<span class="muted">—</span>';
   const cols = [
-    { k: 'ad', l: ben ? 'Hedef' : 'Mağaza', v: (x) => x.ad, f: (x) => `<b>${esc(x.ad)}</b>${x.saved ? '' : '<br><small>otomatik hedef</small>'}` },
-    { k: 'bar', l: 'İlerleme', ns: 1, f: bar },
+    { k: 'ad', l: ben ? 'Hedef' : 'Mağaza', v: (x) => x.ad, f: (x) => `<b>${esc(x.ad)}</b>` },
+    { k: 'bar', l: 'İlerleme', ns: 1, f: (x) => `<div style="min-width:150px">${hedefBar(x, G.partial)}</div>` },
     { k: 'done', l: G.partial ? 'Şu an' : 'Gerçekleşen', r: 1, def: 1, f: (x) => tl(x.done) },
-    { k: 'target', l: 'Hedef', r: 1, f: (x) => tl(x.target) },
-    { k: 'kalan', l: 'Hedefe kalan', r: 1, f: (x) => (x.kalan ? tl(x.kalan) : '<span class="tag good">tamam</span>') },
+    { k: 'target', l: 'Hedef', r: 1, f: (x) => (x.target ? tl(x.target) : '<span class="muted">girilmedi</span>') },
+    { k: 'kalan', l: 'Hedefe kalan', r: 1, f: (x) => (x.kalan == null ? yok : x.kalan ? tl(x.kalan) : '<span class="tag good">tamam</span>') },
     ...(G.partial ? [
       { k: 'ort', l: 'Şu an günde', r: 1, f: (x) => tl(x.ort) },
-      { k: 'need', l: 'Günde gereken', r: 1, f: (x) => (x.need ? `<b style="color:var(--${x.need > x.ort ? 'bad' : 'good'})">${tl(x.need)}</b>` : '—') },
+      { k: 'need', l: 'Günde gereken', r: 1, f: (x) => (x.need ? `<b style="color:var(--${x.need > x.ort ? 'bad' : 'good'})">${tl(x.need)}</b>` : yok) },
       { k: 'proj', l: 'Ay sonu tahmini', r: 1, f: (x) => tl(x.proj) },
     ] : []),
-    { k: 'r', l: G.partial ? 'Bu tempoyla' : 'Sonuç', r: 1, f: (x) => `${durum(x.r)} ${pct(x.r, 0)}` },
+    { k: 'r', l: G.partial ? 'Bu tempoyla' : 'Sonuç', r: 1, f: (x) => `${hedefTag(x.r, G.partial)} ${x.r == null ? '' : pct(x.r, 0)}` },
   ];
-  const tr = t.target ? t.proj / t.target : 0;
-  const ozet = G.partial
-    ? `${G.dDone} gün geçti, ${kalanGun} gün kaldı. ${ben ? '' : 'Toplamda '}hedefin ${pct(t.target ? t.done / t.target : 0, 0)} kadarı yapıldı; bu tempoyla ay ${tl(t.proj)} ile, hedefin ${pct(tr, 0)} kadarında biter.`
-    : `Ay tamamlandı: hedefin ${pct(tr, 0)} kadarı yapıldı.`;
-  return card(baslik, `${monthLabel(m)} · ${vatLbl()}`, `<div class="note" style="padding:0 20px 12px">${ozet}${oto ? ' Hedefi girilmemiş mağazalarda son 3 ayın ortalaması hedef sayıldı.' : ''}</div>${tbl('oh', cols, L, { attr: (x) => (ben ? '' : `data-open="store:${x.i}"`), foot: L.length > 1 ? ['Toplam', '', tl(t.done), tl(t.target), tl(t.kalan), ...(G.partial ? [tl(t.done / G.dDone), tl(t.need), tl(t.proj)] : []), `${durum(tr)} ${pct(tr, 0)}`] : null })}`, { flush: 1, right: sag });
+  const tr = tH ? top('proj', HL) / tH : null, kim = ben ? '' : eksik ? 'Hedefi girilmiş mağazalarda ' : 'Toplamda ';
+  const ozet = !tH ? `Bu ay için hedef girilmedi.${canEditGoals() ? ' Hedef ve prim sayfasından girebilirsiniz.' : ' Hedefleri yönetici girer.'}`
+    : G.partial ? `${G.dDone} gün geçti, ${kalanGun} gün kaldı. ${kim}hedefin ${pct(top('done', HL) / tH, 0)} kadarı yapıldı; bu tempoyla ay ${tl(top('proj', HL))} ile, hedefin ${pct(tr, 0)} kadarında biter.`
+      : `Ay tamamlandı: ${kim.toLocaleLowerCase('tr')}hedefin ${pct(tr, 0)} kadarı yapıldı.`;
+  return card(baslik, `${monthLabel(m)} · KDV dahil`, `<div class="note" style="padding:0 20px 12px">${ozet}</div>${tbl('oh', cols, L, { attr: (x) => (ben ? '' : `data-open="store:${x.i}"`), foot: L.length > 1 ? ['Toplam', '', tl(top('done')), tH ? tl(tH) : '—', tl(top('kalan')), ...(G.partial ? [tl(top('done') / G.dDone), tl(top('need')), tl(top('proj'))] : []), tr == null ? '' : `${hedefTag(tr, G.partial)} ${pct(tr, 0)}`] : null })}`, { flush: 1, right: sag });
 }
 function pOzet() {
   const R = F(), T = tot(R), pr = prevRange(), TP = pr ? tot(Fr(pr[0], pr[1])) : null;
@@ -1583,49 +1588,71 @@ function scatter(pts, main, T) {
   return `<svg class="scatter" viewBox="0 0 ${W} ${H}" width="100%" style="max-height:340px;display:block">${g}${dots}</svg><div class="legend" style="margin-top:6px">${BRANDS.map((b) => `<span><i class="dot" style="background:${brandColor(b[0])}"></i>Ağırlıkla ${esc(b[0])}</span>`).join('')}<span>Kesikli çizgiler: ortalama</span></div>`;
 }
 
-const PG = [['y', 'Yatak ve baza', /yatak|baza|başlık/i], ['t', 'Ev tekstili', /tekstil/i], ['m', 'Mobilya ve diğer', /./]];
-const pgOf = (fm) => PG.find((p) => p[2].test(famN(fm)))[0];
-const FCT = [1.04, 1.12, 0.97, 1.08, 1.0, 1.15, 0.93, 1.06];
+const FCT = [1.04, 1.12, 0.97, 1.08, 1.0, 1.15, 0.93, 1.06]; // yalnız tanıtımdaki örnek hedefler
+// "Satıcılara böl": mağaza hedefi ÷ seçilen satıcılar. Aday: o mağazanın bu ay ya da geçen ay satışı ya da hedefi olan satıcıları
+function bolAday(G, x, m) {
+  const O = goalsFor(m - 1), y = new Map(x.sat.map((s) => [s.i, s]));
+  for (const s of O.sg.values()) if (s.g?.k === x.k && !G.sg.has(s.i)) y.set(s.i, { ...s, done: 0, target: null });
+  const L = [...y.values()].sort((a, b) => b.done - a.done), hv = L.some((s) => s.target), ohv = [...O.sg.values()].some((s) => s.target);
+  return { L, sec: new Set(L.filter((s) => (hv ? s.target : ohv ? O.sg.get(s.i)?.target : s.done > 0)).map((s) => s.i)) };
+}
+function bolHtml(G, x, m) {
+  const A = bolAday(G, x, m), sec = S.hSec || A.sec, n = A.L.filter((s) => sec.has(s.i)).length;
+  return `<div class="hbol"><b>${esc(x.ad)} hedefini satıcılara böl</b><div class="note">Hedef verilecek satıcıları işaretleyin (müdürü ve ayrılanları işaretlemeyin). Listede olmayan satıcının mağazasını alttaki tablodan değiştirebilirsiniz.</div>
+  <div class="hbl">${A.L.map((s) => `<label class="chk"><input type="checkbox" data-bolsec="${s.i}" ${sec.has(s.i) ? 'checked' : ''} /> ${esc(sellerN(s.i))} <small class="muted num">${tl(s.done)}</small></label>`).join('') || '<span class="note">Bu mağazada satışı olan satıcı yok</span>'}</div>
+  <div class="hba"><span>${n ? `${n} satıcı · kişi başı <b class="num">${tl(x.target / n)}</b>` : 'Satıcı seçilmedi'}</span><span><button class="btn" data-bol="">Vazgeç</button> <button class="btn pri" data-bolyap="${esc(x.k)}" ${n ? '' : 'disabled'}>Hedefleri kaydet</button></span></div></div>`;
+}
 function pHedef() {
-  const lastFull = monthEnd(monthOf(DB.maxDay)) > DB.maxDay ? monthOf(DB.maxDay) - 1 : monthOf(DB.maxDay);
-  const m = (S.hm = S.hm ?? Math.max(DB.months[0], lastFull));
-  const GF = goalsFor(m), { ms, me, partial, dDone, dAll } = GF;
-  const R = DB.rows.filter((r) => r.sd >= ms && r.sd <= me && inStore(r));
-  const goals = [...GF.g.values()].filter((g) => inStoreIdx(g.i) && (g.done > 0 || g.saved)).sort((a, b) => b.r - a.r);
-  const hit = new Map([...GF.g.values()].map((g) => [g.i, g.r >= 1]));
-  const rate = primRate();
-  const prim = primFor(R, hit, rate);
-  const tag = (g) => (g.r >= 1 ? `<span class="tag good">${partial ? 'Hedefe ulaşıyor' : 'Hedef tuttu'}</span>` : g.r >= 0.9 ? '<span class="tag warn">Sınırda</span>' : '<span class="tag bad">Geride</span>');
-  const sumP = prim.reduce((a, p) => a + p.total, 0);
-  const ro = canEditGoals() ? '' : ' readonly';
-  const not = SHARED() ? (CTX.hedefKaydet ? 'Hedefleri ve oranları siz belirlersiniz; herkes aynısını görür.' : 'Hedefleri ve prim oranlarını yönetici belirler.') : 'Hedefler bu tarayıcıda saklanır.';
-  const need = (g) => (g.need ? ` · kalan ${dAll - dDone} günde günde <b class="num">${tlc(g.need)}</b> gerekli` : '');
-  // Satıcı hedefleri: dönemde satışı olan ya da hedefi girilmiş satıcılar (şirket hesapları hariç)
-  const sm = by(R.filter((r) => r.se >= 0), (r) => r.se), sIds = new Set([...sm.keys(), ...(S.st === 'all' || CTX.rol === 'satici' ? GF.sg.keys() : [])]);
-  const main = mainStoreOf(R);
-  const srows = [...sIds].filter((i) => !isAccount(sellerN(i))).map((i) => { const x = GF.sg.get(i), done = sm.get(i)?.s || 0; return { i, st: (main.get(i) || [-1])[0], done, proj: partial ? (done / dDone) * dAll : done, target: x?.target ?? null, r: x?.target ? (partial ? (done / dDone) * dAll : done) / x.target : null, need: x?.need || 0 }; });
+  const m = (S.hm = S.hm ?? monthOf(DB.maxDay)), G = goalsFor(m), { K, partial, dDone, dAll } = G, ed = canEditGoals(), ben = CTX.rol === 'satici';
+  const L = G.L.filter(grupGorunur).sort((a, b) => (b.r ?? -1) - (a.r ?? -1)), gk = new Set(L.map((x) => x.k));
+  const ss = [...G.sg.values()].filter((s) => (s.done > 0 || s.target) && (ben || S.st === 'all' || (s.g && gk.has(s.g.k))));
+  const tum = CTX.rol !== 'magaza', ayGecti = !partial;
+  const not = SHARED() ? (ed ? 'Hedefleri ve oranları siz belirlersiniz; herkes aynısını görür.' : 'Hedefleri ve oranları yönetici belirler.') : ORNEK() ? 'Örnek hedefler gösteriliyor; değiştirdikleriniz bu tarayıcıda saklanır.' : 'Hedefler bu tarayıcıda saklanır.';
+  const satir = (x) => {
+    const st = x.sat.reduce((a, s) => a + (s.target || 0), 0), sn = x.sat.filter((s) => s.target).length, fark = (x.target || 0) - st;
+    return `<div class="goal"><div><b>${x.ids.map((i) => lnk('store', i, x.ids.length > 1 ? storeN(i) : x.ad)).join(' + ')}</b><div class="note">${x.ids.length > 1 || /\+/.test(x.ad) ? 'ortak hedef' : esc(DB.store[x.i].brand)}</div></div><div>${hedefBar(x, partial)}<div class="gmeta"><span>${partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(x.done)}</b>${partial ? ` · tahmin <b class="num">${tlc(x.proj)}</b>` : ''}${x.need ? ` · kalan ${dAll - dDone} günde günde <b class="num">${tlc(x.need)}</b> gerekli` : ''}</span><span>${hedefTag(x.r, partial)} ${x.r == null ? '' : pct(x.r, 0)}</span></div>${tum && x.target ? `<div class="gmeta"><span>${sn ? `${sn} satıcının hedefi: toplam <b class="num">${tlc(st)}</b>${Math.abs(fark) > sn ? ` · <b style="color:var(--warn)">mağaza hedefinden ${tlc(Math.abs(fark))} ${fark > 0 ? 'eksik' : 'fazla'}</b>` : ' · mağaza hedefiyle aynı'}` : 'Satıcı hedefleri girilmedi'}</span>${ed ? `<button class="btn sm" data-bol="${esc(x.k)}">Satıcılara böl</button>` : ''}</div>` : ''}</div><label class="field">Hedef (₺)${x.target && !x.saved ? ' <small class="muted">örnek</small>' : ''}<input class="inp" data-target="${x.i}" value="${x.target ? nf0.format(x.target) : ''}" placeholder="girilmedi" inputmode="numeric"${ed ? '' : ' readonly'} /></label></div>${ed && S.hBol === x.k && x.target ? bolHtml(G, x, m) : ''}`;
+  };
+  const magSec = ed ? hedefGruplari(K).map((x) => [kodOf('m', x.i), x.ad, x.k]) : [];
+  const kisi = (s, alt) => `<div class="person">${avatar(sellerN(s.i), 28)}<div style="min-width:0"><div class="pn">${lnk('seller', s.i, sellerN(s.i))}</div>${alt ? `<div class="ps">${esc(s.g?.ad || 'Belirtilmemiş')}</div>` : ''}</div></div>`;
   const scols = [
-    { k: 'n', l: 'Satıcı', v: (x) => sellerN(x.i), f: (x) => `<div class="person">${avatar(sellerN(x.i), 28)}<div style="min-width:0"><div class="pn">${lnk('seller', x.i, sellerN(x.i))}</div><div class="ps">${esc(storeN(x.st))}</div></div></div>` },
-    { k: 'done', l: partial ? 'Şu an' : 'Gerçekleşen', r: 1, def: 1, f: (x) => tl(x.done) },
-    ...(partial ? [{ k: 'proj', l: 'Ay sonu tahmini', r: 1, f: (x) => tl(x.proj) }] : []),
-    { k: 'target', l: 'Hedef (₺)', r: 1, v: (x) => x.target ?? -1, f: (x) => (canEditGoals() ? `<input class="inp" style="max-width:130px;text-align:right" data-sgoal="${x.i}" value="${x.target ? nf0.format(x.target) : ''}" placeholder="girilmedi" inputmode="numeric" />` : x.target ? tl(x.target) : '<span class="muted">girilmedi</span>') },
-    { k: 'r', l: 'Gerçekleşme', r: 1, v: (x) => x.r ?? -1, f: (x) => (x.r == null ? '—' : `${tag(x)} ${pct(x.r, 0)}`) },
-    ...(partial ? [{ k: 'need', l: 'Günde gereken', r: 1, f: (x) => (x.need ? tlc(x.need) : '—') }] : []),
+    { k: 'n', l: 'Satıcı', v: (s) => sellerN(s.i), f: (s) => kisi(s, !ed) },
+    ...(ed ? [{ k: 'g', l: 'Mağaza', v: (s) => s.g?.ad || '', f: (s) => `<select class="sel sm" data-syer="${s.i}" aria-label="${esc(sellerN(s.i))} mağazası">${s.g ? '' : '<option value="" selected>—</option>'}${magSec.map(([kod, ad, k]) => `<option value="${esc(kod)}" ${s.g?.k === k ? 'selected' : ''}>${esc(ad)}</option>`).join('')}</select>` }] : []),
+    { k: 'done', l: partial ? 'Şu an' : 'Gerçekleşen', r: 1, def: 1, f: (s) => tl(s.done) },
+    { k: 'target', l: 'Hedef (₺)', r: 1, v: (s) => s.target ?? -1, f: (s) => (ed ? `<input class="inp" style="width:112px" data-sgoal="${s.i}" value="${s.target ? nf0.format(s.target) : ''}" placeholder="girilmedi" inputmode="numeric" aria-label="${esc(sellerN(s.i))} hedefi" />` : s.target ? tl(s.target) : '<span class="muted">girilmedi</span>') },
+    { k: 'rn', l: 'Gerçekleşme', r: 1, v: (s) => s.rn ?? -1, f: (s) => (s.rn == null ? '—' : pct(s.rn, 0)) },
+    ...(partial ? [{ k: 'need', l: 'Günde gereken', r: 1, f: (s) => (s.need ? tlc(s.need) : '—') }] : []),
+    { k: 'oran', l: 'Prim oranı', v: (s) => (s.target ? s.oran : -1), f: (s) => (s.target ? `${s.oran ? `<b>${bindeYaz(s.oran)}</b><br>` : ''}<small>${s.neden}</small>` : '—') },
+    { k: 'prim', l: partial ? 'Şu anki prim' : 'Prim', r: 1, v: (s) => (s.target ? s.prim : -1), f: (s) => (s.target ? `<b>${tl(s.prim)}</b>` : '—') },
+    ...(partial ? [{ k: 'primT', l: 'Ay sonu tahmini prim', r: 1, v: (s) => (s.target ? s.primT : -1), f: (s) => (s.target ? `<span data-tip="${esc(`Ay sonu satış tahmini ${tl(s.proj)}<br>${s.nedenT}${s.oranT ? ` · ${bindeYaz(s.oranT)}` : ''}`)}">${tl(s.primT)}</span>` : '—') }] : []),
   ];
-  const cols = [
-    { k: 'n', l: 'Satıcı', v: (p) => sellerN(p.se), f: (p) => `<div class="person">${avatar(sellerN(p.se), 28)}<div style="min-width:0"><div class="pn">${esc(sellerN(p.se))}${p.acc ? ' <span class="tag neutral">Hesap</span>' : ''}</div><div class="ps">${esc(storeN(p.st))}</div></div></div>` },
-    { k: 'y', l: 'Yatak ve baza', r: 1, f: (p) => tl(p.y) },
-    { k: 't', l: 'Ev tekstili', r: 1, f: (p) => tl(p.t) },
-    { k: 'm', l: 'Mobilya ve diğer', r: 1, f: (p) => tl(p.m) },
-    { k: 'base', l: 'Prim', r: 1, f: (p) => (p.acc ? '—' : tl(p.base)) },
-    { k: 'bonus', l: 'Hedef bonusu', r: 1, f: (p) => (p.bonus ? `<span class="tag good">+${tl(p.bonus)}</span>` : '—') },
-    { k: 'total', l: 'Toplam prim', r: 1, def: 1, f: (p) => `<b>${p.acc ? '—' : tl(p.total)}</b>` },
+  const sp = (x, f) => x.sat.reduce((a, s) => a + (s.target ? s[f] : 0), 0), PL = L.filter((x) => x.target), tp = (f) => PL.reduce((a, x) => a + f(x), 0);
+  const pcols = [
+    { k: 'ad', l: 'Mağaza', v: (x) => x.ad, f: (x) => `<b>${esc(x.ad)}</b>` },
+    { k: 'done', l: 'Ciro', r: 1, f: (x) => tl(x.done) },
+    { k: 'target', l: 'Hedef', r: 1, f: (x) => tl(x.target) },
+    { k: 'rn', l: 'Gerçekleşme', r: 1, f: (x) => pct(x.rn, 0) },
+    { k: 'mo', l: 'Müdür oranı', f: (x) => (x.mo ? `<b>${bindeYaz(x.mo)}</b>` : x.o.m70 || x.o.m100 ? `<small>%${K.esik} altında</small>` : '<small>oran 0</small>') },
+    { k: 'mp', l: 'Müdür primi', r: 1, f: (x) => tl(x.mp) },
+    { k: 'sp', l: 'Satıcı primleri', r: 1, v: (x) => sp(x, 'prim'), f: (x) => tl(sp(x, 'prim')) },
+    { k: 'top', l: 'Toplam', r: 1, def: 1, v: (x) => x.mp + sp(x, 'prim'), f: (x) => `<b>${tl(x.mp + sp(x, 'prim'))}</b>` },
+    ...(partial ? [{ k: 'topT', l: 'Ay sonu tahmini', r: 1, v: (x) => x.mpT + sp(x, 'primT'), f: (x) => tl(x.mpT + sp(x, 'primT')) }] : []),
   ];
+  const gen = ben ? oranOf(K, ss[0]?.g?.k) : K.genel; // danışman kendi mağazasının oranlarını görür
+  const ro = ed ? '' : ' readonly', et = (a) => a.replace('%E', `%${K.esik}`), OR = ben ? ORANLAR.filter((o) => o[0][0] === 's') : ORANLAR;
+  const oranInp = (k, f, v, ph) => `<input class="inp sm" data-oran="${esc(k)}:${f}" value="${v == null ? '' : String(v).replace('.', ',')}" placeholder="${String(ph ?? '').replace('.', ',')}" inputmode="decimal"${ro} />`;
+  const grAll = hedefGruplari(K).filter((x) => !/^merkez/i.test(x.ad) && (tum || gk.has(x.k))), tek = grAll.filter((x) => x.ids.length === 1);
+  const oranT = `<div class="tbl-wrap"><table class="oran"><thead><tr><th>Mağaza</th>${OR.map((o) => `<th class="r">${o[1]}<br><small>${et(o[2])}</small></th>`).join('')}${ed ? '<th>Ortak hedef</th>' : ''}</tr></thead><tbody>
+    <tr><td>${ben ? '<b>Oranlarınız</b>' : '<b>Genel</b><br><small>kendi oranı yazılmamış mağazalar</small>'}</td>${OR.map((o) => `<td class="r">${oranInp('genel', o[0], gen[o[0]])}</td>`).join('')}${ed ? '<td></td>' : ''}</tr>
+    ${(ben ? [] : grAll).map((x) => `<tr><td><b>${esc(x.ad)}</b></td>${OR.map((o) => `<td class="r">${oranInp(x.k, o[0], K.oran[x.k]?.[o[0]], K.genel[o[0]])}</td>`).join('')}${ed ? `<td>${x.ids.length > 1 ? `<button class="btn sm" data-ayir="${esc(x.k)}">Ayır</button>` : `<select class="sel sm" data-ortak="${esc(x.k)}" aria-label="${esc(x.ad)} ortak hedef"><option value="">ayrı hedef</option>${grAll.filter((y) => y.k !== x.k).map((y) => `<option value="${esc(y.k)}">${esc(y.ad)} ile ortak</option>`).join('')}</select>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  const kuralMetni = `<ul class="kural"><li>Satışlar, hedefler ve primler KDV dahil net satıştandır (iadeler düşülür, promosyonlar 0 TL’dir).</li>${ben ? '' : '<li><b>Mağaza müdürü:</b> mağaza hedefinin gerçekleşmesine göre oranını alır; oran mağazanın bütün cirosuyla çarpılır.</li>'}<li><b>Satıcı:</b> kendi hedefinin gerçekleşmesine göre oranını alır; oran kendi bütün satışıyla çarpılır. ${K.kendi ? 'Hem mağaza hedefi hem kendi hedefi tutarsa' : 'Mağaza hedefi tutarsa (kendi hedefi tutmasa da)'} bunların yerine ${ben || !Object.values(K.oran).some((o) => o.s1 != null) ? bindeYaz(gen.s1) : 'tablodaki son oranı'} alır.</li><li>Hedefi girilmemiş mağazada ve satıcıda prim hesaplanmaz.</li></ul>`;
+  const csv = () => downloadCsv(`prim-${ymOf(m)}`, ['Kişi', 'Görev', 'Mağaza', 'Satış (KDV dahil)', 'Hedef', 'Gerçekleşme %', 'Oran (binde)', 'Prim'], [...PL.filter((x) => x.mp > 0).map((x) => ['Mağaza müdürü', 'Müdür', x.ad, x.done, x.target, Math.round(x.rn * 1000) / 10, x.mo, Math.round(x.mp * 100) / 100]), ...ss.filter((s) => s.target).map((s) => [sellerN(s.i), 'Satıcı', s.g?.ad || '', s.done, s.target, Math.round(s.rn * 1000) / 10, s.oran, Math.round(s.prim * 100) / 100])]);
+  const eksikHedef = ss.filter((s) => !s.target && s.done > 0).length;
   return `
   <div class="toolbar"><select class="sel" data-bind="hm">${DB.months.slice().reverse().map((x) => `<option value="${x}" ${x === m ? 'selected' : ''}>${monthLabel(x)}${x === monthOf(DB.maxDay) && monthEnd(x) > DB.maxDay ? ` (${DB.maxDay - monthStart(x) + 1} gün)` : ''}</option>`).join('')}</select><span class="note">${partial ? `${dDone} / ${dAll} gün geçti; çizgili bölüm ay sonu tahmini (bu tempoyla).` : 'Tamamlanmış ay.'} ${not}</span></div>
-  ${CTX.rol === 'satici' ? '' : card('Mağaza hedefleri', `${monthLabel(m)} · ${vatLbl()}`, goals.length ? goals.map((g) => `<div class="goal"><div><b>${lnk('store', g.i, g.s.name)}</b><div class="note">${esc(g.s.brand)}</div></div><div><div class="gbar">${partial ? `<div class="proj" style="width:${Math.min(100, (g.proj / Math.max(g.target, g.proj)) * 100)}%"></div>` : ''}<div class="done" style="width:${Math.min(100, (g.done / Math.max(g.target, g.proj)) * 100)}%;background:${brandColor(g.s.brand)}"></div><div class="mark" style="left:${(g.target / Math.max(g.target, g.proj)) * 100}%"></div></div><div class="gmeta"><span>${partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}${need(g)}</span><span>${tag(g)} ${pct(g.r, 0)}</span></div></div><label class="field">Hedef (₺)${g.saved ? '' : ' <small class="muted">otomatik</small>'}<input class="inp" data-target="${g.i}" value="${nf0.format(g.target)}" inputmode="numeric"${ro} /></label></div>`).join('') : '<div class="empty">Bu ay için satış yok</div>')}
-  ${SHARED() || srows.some((x) => x.target) ? card(CTX.rol === 'satici' ? 'Kişisel hedefim' : 'Satıcı hedefleri', `${monthLabel(m)} · ${vatLbl()}${canEditGoals() ? ' · tutarı yazıp Enter’a basın; boş bırakılan hedef silinir' : ''}`, srows.length ? tbl('sh', scols, srows, { per: 30 }) : '<div class="empty">Bu ay için satış yok</div>', { flush: 1 }) : ''}
-  ${card('Prim hesabı', `${monthLabel(m)} · ${canEditGoals() ? 'oranlar değiştirilebilir' : 'oranları yönetici belirler'}`, `<div class="rates">${PG.map(([k, l]) => `<label class="field">${l} (%)<input class="inp" data-rate="${k}" value="${String(rate[k] ?? 0).replace('.', ',')}" inputmode="decimal"${ro} /></label>`).join('')}<label class="field">Hedef tutan mağazaya bonus (%)<input class="inp" data-rate="bonus" value="${String(rate.bonus ?? 0).replace('.', ',')}" inputmode="decimal"${ro} /></label><label class="chk"><input type="checkbox" data-rate="ret" ${rate.ret ? 'checked' : ''}${ro ? ' disabled' : ''} /> İadeler primden düşülsün</label></div><div style="height:14px"></div><div class="note" style="margin-bottom:10px">Toplam prim: <b class="num" style="color:var(--fg)">${tl(sumP)}</b> · ${prim.filter((p) => !p.acc).length} satıcı. Promosyon (0 TL) ürünleri prime girmez; şirket hesapları hariç tutulur.${CTX.rol === 'satici' ? ' Mağaza hedefi tutarsa hedef bonusu ayrıca eklenir; bu ekranda hesaplanmaz.' : ''}</div>${tbl('pr', cols, prim, { attr: (p) => `data-open="seller:${p.se}"` })}`, { right: csvBtn(`prim-${monthLabel(m)}`, () => downloadCsv(`prim-${iso(ms).slice(0, 7)}`, ['Satıcı', 'Mağaza', 'Yatak ve baza', 'Ev tekstili', 'Mobilya ve diğer', 'Prim', 'Bonus', 'Toplam'], prim.map((p) => [sellerN(p.se), storeN(p.st), p.y, p.t, p.m, p.base, p.bonus, p.total]))) })}`;
+  ${ben ? '' : card('Mağaza hedefleri', `${monthLabel(m)} · KDV dahil${ed ? ' · tutarı yazıp Enter’a basın' : ''}`, L.length ? L.map(satir).join('') : '<div class="empty">Bu ay için satış yok</div>')}
+  ${card(ben ? 'Kişisel hedefim ve primim' : 'Satıcı hedefleri ve primleri', `${monthLabel(m)} · KDV dahil`, `${eksikHedef ? `<div class="note" style="padding:0 20px 12px">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi; prim hedef girilince hesaplanır.' : `${eksikHedef} satıcının hedefi yok; prim yalnız hedefi girilmiş satıcıda hesaplanır${ed ? ' (müdürlerin hedefini boş bırakın)' : ''}.`}</div>` : ''}${ss.length ? tbl('sh', scols, ss, { per: 40, sort: { k: 'target', d: -1 } }) : '<div class="empty">Bu ay için satış yok</div>'}${CTX.rol === 'magaza' && L.some((x) => /\+/.test(x.ad)) ? '<div class="note" style="padding:12px 20px">Ortak hedefteki diğer mağazanın, bu mağazada hiç satışı olmayan satıcıları bu listede görünmez.</div>' : ''}`, { flush: 1, right: csvBtn(`prim-${monthLabel(m)}`, csv) })}
+  ${ben ? '' : card('Mağaza mağaza prim', `${monthLabel(m)} · ${ayGecti ? 'ay sonu' : 'bugüne kadar hak edilen'}`, PL.length ? tbl('pm', pcols, PL, { foot: PL.length > 1 ? ['Toplam', tl(tp((x) => x.done)), tl(tp((x) => x.target)), pct(tp((x) => x.done) / tp((x) => x.target), 0), '', tl(tp((x) => x.mp)), tl(tp((x) => sp(x, 'prim'))), `<b>${tl(tp((x) => x.mp + sp(x, 'prim')))}</b>`, ...(partial ? [tl(tp((x) => x.mpT + sp(x, 'primT')))] : [])] : null }) : '<div class="empty">Bu ay için mağaza hedefi girilmedi</div>', { flush: 1 })}
+  ${card('Prim oranları ve kurallar', `binde olarak (10 = %1)${ed ? ' · boş bırakılan mağaza genel oranı kullanır; primi olmayan müdür için 0 yazın' : ' · yönetici belirler'}`, `${kuralMetni}${oranT}${ed ? `<div class="rates" style="margin-top:14px"><label class="field">Prim başlama eşiği (hedefin %’si)<input class="inp" data-kural="esik" value="${K.esik}" inputmode="numeric" /></label><label class="chk" style="height:auto"><input type="checkbox" data-kural="kendi" ${K.kendi ? 'checked' : ''} /> Mağaza hedefi tutunca verilen oran için satıcının kendi hedefi de tutmalı</label></div>` : ''}`)}`;
 }
 
 function pAile() {
@@ -2263,7 +2290,7 @@ function karneYazdir(ids) {
     const R = B.filter((r) => r.se === i), T = tot(R), S0 = R.filter((r) => r.k === 0), st = ana(i);
     const ekip = kisi.filter((x) => ana(x.k) === st), g1 = kisi.findIndex((x) => x.k === i) + 1, g2 = ekip.findIndex((x) => x.k === i) + 1, ort = ekip.length ? ekip.reduce((a, x) => a + x.s, 0) / ekip.length : 0;
     const P = PRV ? tot(PR.filter((r) => r.se === i)) : null, fark = (a, b) => `${a >= b ? '+' : '−'}${pct(Math.abs(a / b - 1), 0)}`;
-    const ay = monthly(R), hv = ay.some((x) => GS.get(x.k)?.sg.get(i));
+    const ay = monthly(R), hv = ay.some((x) => GS.get(x.k)?.sg.get(i)?.target);
     const K = [['Net satış', tl(T.s), P?.s ? `${PRV[2]} ile ${fark(T.s, P.s)}` : ''], ['Sipariş', nf0.format(T.orders), ''], ['Sepet ortalaması', T.orders ? tl(T.basket) : '—', ''], ['Satılan ürün', `${nf0.format(T.q)} adet`, `sipariş başına ${nf1.format(T.ipo)}`], ['İade', tl(T.rt), `oran ${pct(T.retRate)}`],
       ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—', ''], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ortalamasına göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`, '']];
     const tablo = (bas, satir) => `<table class="ck-tbl"><thead><tr>${bas.map((h, j) => `<th${j ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${satir.map((r) => `<tr>${r.map((c, j) => `<td${j ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}">Satış yok</td></tr>`}</tbody></table>`;
@@ -2271,7 +2298,7 @@ function karneYazdir(ids) {
     return `<div class="ck-karne"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div>${st >= 0 ? esc(storeN(st)) : ''}</div></div><div class="ck-sag"><div class="ck-baslik">SATICI KARNESİ</div><div>${periodText()}</div><div>${vatLbl()}</div></div></div>
     <div class="ck-ad">${esc(sellerN(i))}</div>
     <div class="ck-kutu">${K.map(([l, v, a]) => `<div><span>${l}</span><b>${v}</b><small>${a}</small></div>`).join('')}</div>
-    <h3>Ay ay</h3>${tablo(['Ay', 'Net satış', 'Sipariş', 'Sepet', 'İade', ...(hv ? ['Hedef', 'Hedefin yüzdesi'] : [])], ay.map((x) => { const h = GS.get(x.k)?.sg.get(i); return [monthLabel(x.k), tl(x.s), nf0.format(x.orders), x.orders ? tl(x.basket) : '—', x.rt ? tl(x.rt) : '—', ...(hv ? [h ? tl(h.target) : '—', h?.target ? pct(h.done / h.target, 0) : '—'] : [])]; }))}
+    <h3>Ay ay</h3>${tablo(['Ay', 'Net satış', 'Sipariş', 'Sepet', 'İade', ...(hv ? ['Hedef (KDV dahil)', 'Hedefin yüzdesi'] : [])], ay.map((x) => { const h = GS.get(x.k)?.sg.get(i); return [monthLabel(x.k), tl(x.s), nf0.format(x.orders), x.orders ? tl(x.basket) : '—', x.rt ? tl(x.rt) : '—', ...(hv ? [h?.target ? tl(h.target) : '—', h?.target ? pct(h.done / h.target, 0) : '—'] : [])]; }))}
     <div class="ck-iki"><div><h3>Ürün aileleri</h3>${tablo(['Aile', 'Net satış', 'Pay'], aile.slice(0, 8).map((x) => [esc(famN(x.k)), tl(x.s), pct(x.s / top, 0)]))}</div>
     <div><h3>En çok sattığı ürünler</h3>${tablo(['Ürün', 'Adet', 'Net satış'], list(by(S0, (r) => r.pr)).filter((x) => x.s > 0).slice(0, 8).map((x) => [esc(prodN(x.k)), nf0.format(x.q), tl(x.s)]))}</div></div>
     <div class="ck-alt">Veri: ${fd(DB.maxDay)} tarihine kadar${S.st === 'all' ? '' : ' · yalnız seçili mağaza'}. Promosyon (0 TL) ürünleri satışa katılmaz.</div></div>`;
@@ -3540,43 +3567,38 @@ const badge = (ic, color) => `<div class="logo cbadge" style="background:${color
 const stColor = (k) => (k >= 0 ? brandColor(DB.store[k].brand) : 'var(--merkez)');
 const nonEmpty = (html, msg = 'Bu dönemde kayıt yok') => html || `<div class="empty">${msg}</div>`;
 const span = (R) => { let a = Infinity, b = -Infinity; for (const r of R) { if (r.sd < a) a = r.sd; if (r.sd > b) b = r.sd; } return a <= b ? `${fds(a)} – ${fd(b)}` : '—'; };
-// Hedef ve prim oranları: portalda ortaktır (sunucuda, CTX.hedef; yalnız yönetici değiştirir), GitHub sürümünde bu tarayıcıda saklanır
-const PRIM0 = { y: 1.5, t: 2.5, m: 1, bonus: 0.5, ret: true };
+// Hedef ve prim kuralları (2026-12-11 toplantısı). Portalda ortaktır (sunucuda, CTX.hedef; yalnız yönetici değiştirir),
+// GitHub sürümünde ve tanıtımda bu tarayıcıda saklanır. İkisinde de aynı biçim:
+//   { hedef: { 'YYYY-AA.1': { m: { şube: TL }, s: { çalışan: TL }, y: { çalışan: şube } } }, kural: { esik, kendi, genel, oran: { şube: {…} }, ortak: { şube: anaŞube } } }
+// Hedefler, ciro ve prim her zaman KDV dahildir (müşterinin prim Excel'i gibi; üstteki KDV düğmesinden etkilenmez). Oranlar bindedir.
+const KURAL0 = { esik: 70, kendi: true, genel: { m70: 2, m100: 3, s70: 6, s100: 8, s1: 10 } };
+const ORANLAR = [['m70', 'Müdür', 'mağaza hedefi %E'], ['m100', 'Müdür', 'mağaza hedefi %100'], ['s70', 'Satıcı', 'kendi hedefi %E'], ['s100', 'Satıcı', 'kendi hedefi %100'], ['s1', 'Satıcı', 'mağaza ve kendi hedefi %100']];
 const SHARED = () => !!CTX.hedef;
 const canEditGoals = () => !SHARED() || !!CTX.hedefKaydet;
-const primRate = () => (SHARED() ? { ...PRIM0, ...(CTX.hedef.prim || {}) } : store.get('prim', PRIM0));
+const ORNEK = () => !CTX.hedef && DB.meta?.ornekTeklif === true; // tanıtım: hedefler örnek olsun diye kendiliğinden dolar
+const kdvli = (fn) => { const e = S.vat; S.vat = true; try { return fn(); } finally { S.vat = e; } };
 const ymOf = (m) => iso(monthStart(m)).slice(0, 7);
-const goalKey = (m) => `${ymOf(m)}.${S.vat ? 1 : 0}`;
-// Kaydedilmiş hedefler: { m: { mağazaSırası: TL }, s: { satıcıSırası: TL } }
-function savedGoals(m) {
-  if (!SHARED()) return { m: store.get(`hedef.${m}.${S.vat ? 1 : 0}`, {}), s: store.get(`shedef.${m}.${S.vat ? 1 : 0}`, {}) };
-  const x = CTX.hedef.hedef?.[goalKey(m)] || {}, mm = {}, ss = {};
-  DB.storeKod.forEach((k, i) => { if (k != null && x.m?.[k] != null) mm[i] = x.m[k]; });
-  DB.sellerKod.forEach((k, i) => { if (k != null && x.s?.[k] != null) ss[i] = x.s[k]; });
-  return { m: mm, s: ss };
-}
-async function saveGoal(kind, i, n, m) {
-  if (!SHARED()) {
-    const k = `${kind === 'm' ? 'hedef' : 'shedef'}.${m}.${S.vat ? 1 : 0}`, x = store.get(k, {});
-    if (n > 0) x[i] = n; else delete x[i];
-    store.set(k, x); render(); return toast('Hedef kaydedildi');
-  }
-  if (!CTX.hedefKaydet) return toast('Hedefleri yönetici belirler');
-  const kod = (kind === 'm' ? DB.storeKod : DB.sellerKod)[i];
-  if (!kod) return toast('Bu kaydın Logo kodu yok; hedef kaydedilemedi');
-  const anahtar = goalKey(m);
+const goalKey = (m) => `${ymOf(m)}.1`;
+const hdAnahtar = () => (DB.meta?.ornekTeklif ? 'hedef2.ornek' : 'hedef2');
+const hedefVeri = () => (SHARED() ? CTX.hedef : store.get(hdAnahtar(), {}));
+const kodOf = (tur, i) => (tur === 's' ? DB.sellerKod : DB.storeKod)[i] ?? (SHARED() ? null : String(i));
+const kuralOf = (H = hedefVeri()) => ({ ...KURAL0, ...(H.kural || {}), genel: { ...KURAL0.genel, ...(H.kural?.genel || {}) }, oran: H.kural?.oran || {}, ortak: H.kural?.ortak || {} });
+const bindeYaz = (x) => (!x ? '0' : x % 10 === 0 ? `%${nf0.format(x / 10)}` : `binde ${String(x).replace('.', ',')}`);
+// Kaydet: d = { m: {mağazaSırası: TL}, s: {satıcıSırası: TL|null}, y: {satıcıSırası: şubeKodu}, kural }
+async function hedefKaydet(d, m, mesaj) {
+  if (!canEditGoals()) return toast('Hedefleri ve oranları yönetici belirler');
+  const g = {}, kodla = (tur, x, f) => Object.fromEntries(Object.entries(x || {}).map(([i, v]) => [kodOf(tur, +i), f(v)]));
+  if (d.m || d.s || d.y) Object.assign(g, { anahtar: goalKey(m), m: kodla('m', d.m, (v) => (v > 0 ? Math.round(v) : null)), s: kodla('s', d.s, (v) => (v > 0 ? Math.round(v) : null)), y: kodla('s', d.y, (v) => v || null) });
+  if (['m', 's', 'y'].some((k) => g[k] && 'null' in g[k])) return toast('Bu kaydın Logo kodu yok; kaydedilemedi');
+  if (d.kural) g.kural = d.kural;
   try {
-    await CTX.hedefKaydet({ anahtar, [kind]: { [kod]: n > 0 ? n : null } });
-    const H = (CTX.hedef.hedef ||= {}), x = (H[anahtar] ||= { m: {}, s: {} });
-    x[kind] ||= {}; if (n > 0) x[kind][kod] = n; else delete x[kind][kod];
-    render(); toast('Hedef kaydedildi; herkes aynı hedefi görür');
-  } catch (e) { toast(CTX.hata ? CTX.hata(e) : 'Hedef kaydedilemedi'); render(); }
-}
-async function saveRate(r) {
-  if (!SHARED()) { store.set('prim', r); return render(); }
-  if (!CTX.hedefKaydet) return toast('Prim oranlarını yönetici belirler');
-  try { await CTX.hedefKaydet({ prim: r }); CTX.hedef.prim = r; render(); toast('Prim oranları kaydedildi'); }
-  catch (e) { toast(CTX.hata ? CTX.hata(e) : 'Kaydedilemedi'); render(); }
+    if (SHARED()) await CTX.hedefKaydet(g);
+    const H = hedefVeri();
+    if (g.anahtar) { const x = ((H.hedef ||= {})[g.anahtar] ||= {}); for (const k of ['m', 's', 'y']) { x[k] ||= {}; for (const [kod, v] of Object.entries(g[k])) if (v == null) delete x[k][kod]; else x[k][kod] = v; } }
+    if (g.kural) H.kural = g.kural;
+    if (!SHARED()) store.set(hdAnahtar(), H);
+    render(); toast(mesaj || 'Kaydedildi');
+  } catch (e) { toast(CTX.hata ? CTX.hata(e) : 'Kaydedilemedi'); render(); }
 }
 const lineText = (r) => (r.fx ??= fold([prodN(r.pr), DB.prod[r.pr].code, sellerN(r.se), storeN(r.so), ilceN(r.ic), depoN(r.dp), famN(r.fm), r.fn >= 0 ? DB.fno[r.fn] : '', ...(musOf(r.mu) || []).slice(0, 7)].join(' ')));
 
@@ -3714,61 +3736,84 @@ function blkLines(id, R, hide, file) {
 }
 const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLocaleLowerCase('tr');
 
-// ── Hedef ve prim (Hedef ve prim sayfasıyla aynı hesap)
+// ── Hedef ve prim hesabı (Genel bakış, Hedef ve prim sayfası, kartlar ve karne aynı hesabı kullanır)
+// Hedef grubu: tek mağaza ya da ortak hedefli mağazalar (kural.ortak). Mağaza müdürünün verisinde ortağın satırları yoktur;
+// grubun toplamı ve satıcıların bütün mağazalardaki satışı sunucudan gelir (H.toplam). Satış danışmanına yalnız mağazasının
+// hedefi ne kadar tuttuğu gelir (H.magazaOran).
+function hedefGruplari(K) {
+  const g = new Map();
+  DB.store.forEach((s, i) => { const kod = kodOf('m', i), bas = K.ortak[kod] ?? kod; if (bas == null) return; if (!g.has(bas)) g.set(bas, { k: bas, ids: [] }); const x = g.get(bas); if (kod === bas) x.ids.unshift(i); else x.ids.push(i); });
+  for (const x of g.values()) Object.assign(x, { i: x.ids[0], ad: K.ad?.[x.k]?.split(' + ').map(nice).join(' + ') || x.ids.map(storeN).join(' + '), renk: brandColor(DB.store[x.ids[0]].brand) });
+  return [...g.values()];
+}
+const oranOf = (K, k) => ({ ...K.genel, ...(K.oran[k] || {}) });
+// Satıcının primi: mağaza ve kendi hedefi tuttuysa s1 (toplam oran), kendi hedefi tuttuysa s100, eşiği geçtiyse s70
+function satOran(K, o, r, mr) {
+  if (r == null) return [0, 'hedef girilmedi'];
+  if (mr >= 1 && (r >= 1 || !K.kendi)) return [o.s1, K.kendi ? 'mağaza ve kendi hedefi tuttu' : 'mağaza hedefi tuttu'];
+  if (r >= 1) return [o.s100, 'kendi hedefi tuttu'];
+  if (r >= K.esik / 100) return [o.s70, `kendi hedefi %${K.esik} geçti`];
+  return [0, `%${K.esik} altında`];
+}
+const mudOran = (K, o, r) => (r == null ? 0 : r >= 1 ? o.m100 : r >= K.esik / 100 ? o.m70 : 0);
 function goalsFor(m) {
-  const ms = monthStart(m), me = monthEnd(m), last = Math.min(me, DB.maxDay), partial = last < me, dDone = last - ms + 1, dAll = me - ms + 1;
-  const MR = DB.rows.filter((r) => r.sd >= ms && r.sd <= me), bs = by(MR, (r) => r.so);
-  const PR = DB.rows.filter((r) => r.sd >= Math.max(DB.minDay, monthStart(m - 3)) && r.sd < ms), pb = by(PR, (r) => r.so), pmc = new Set(PR.map((r) => monthOf(r.sd))).size;
-  const SV = savedGoals(m), saved = SV.m, g = new Map();
-  // Kaydedilmiş hedef yoksa otomatik hedef: portalda son 3 ayın ortalaması, tanıtımda ona küçük bir pay eklenir
-  const fct = (i) => (SHARED() ? 1 : FCT[i % FCT.length]);
-  // Satış danışmanının verisinde yalnız kendi satışı var: mağaza hedefi hesaplanmaz
-  if (CTX.rol !== 'satici') DB.store.forEach((s, i) => {
-    const done = bs.get(i)?.s || 0, baseV = pmc && pb.get(i) ? pb.get(i).s / pmc : done;
-    const def = Math.max(50000, Math.round((baseV * fct(i)) / 50000) * 50000), target = saved[i] ?? def, proj = partial ? (done / dDone) * dAll : done;
-    g.set(i, { i, s, done, proj, target, r: target ? proj / target : 0, saved: saved[i] != null, need: partial && target > done ? (target - done) / (dAll - dDone) : 0 });
+  return kdvli(() => {
+    const ms = monthStart(m), me = monthEnd(m), last = Math.min(me, DB.maxDay), partial = last < me, dDone = last - ms + 1, dAll = me - ms + 1;
+    const H = hedefVeri(), K = kuralOf(H), X = H.hedef?.[goalKey(m)] || {}, T = H.toplam?.[ymOf(m)], danisman = CTX.rol === 'satici';
+    const MR = DB.rows.filter((r) => r.sd >= ms && r.sd <= me), bs = by(MR, (r) => r.so), ss = by(MR.filter((r) => r.se >= 0), (r) => r.se), main = mainStoreOf(MR);
+    const olc = (done, target) => { const proj = partial ? (done / dDone) * dAll : done; return { done, proj, target, rn: target ? done / target : null, r: target ? proj / target : null, need: partial && target > done ? (target - done) / (dAll - dDone) : 0 }; };
+    const prim = (done, oran) => (Math.max(0, done) * oran) / 1000;
+    const gr = hedefGruplari(K), grOf = new Map();
+    for (const x of gr) for (const i of x.ids) grOf.set(kodOf('m', i), x);
+    // Tanıtımda hedef girilmemişse örnek hedef: son 3 ayın ortalaması + küçük bir pay
+    const pmc = ORNEK() ? DB.rows.filter((r) => r.sd >= Math.max(DB.minDay, monthStart(m - 3)) && r.sd < ms) : [], pb = by(pmc, (r) => r.so), pn = new Set(pmc.map((r) => monthOf(r.sd))).size || 1;
+    for (const x of gr) {
+      const girilen = x.ids.map((i) => X.m?.[kodOf('m', i)]).filter((v) => v > 0), top = (b) => x.ids.reduce((a, i) => a + (b.get(i)?.s || 0), 0);
+      let target = girilen.length ? girilen.reduce((a, v) => a + v, 0) : null;
+      if (!target && ORNEK() && top(bs) > 0 && !/merkez/i.test(x.ad)) target = Math.max(50000, Math.round(((top(pb) / pn || top(bs)) * FCT[x.i % FCT.length]) / 50000) * 50000);
+      const o = oranOf(K, x.k);
+      Object.assign(x, olc(T?.m ?? top(bs), target), { saved: girilen.length > 0, o, sat: [] });
+      x.mo = mudOran(K, o, x.rn); x.mp = prim(x.done, x.mo); x.moT = mudOran(K, o, x.r); x.mpT = prim(x.proj, x.moT);
+    }
+    // Satıcının mağazası: yöneticinin seçtiği (bu ay ya da daha önceki son seçim); yoksa bu ay en çok sattığı mağaza
+    const yer = {}; for (const k of Object.keys(H.hedef || {}).filter((k) => k.endsWith('.1') && k <= goalKey(m)).sort()) Object.assign(yer, H.hedef[k].y || {});
+    const sg = new Map(), sira = new Map(DB.seller.map((_, i) => [kodOf('s', i), i]));
+    for (const i of new Set([...ss.keys(), ...Object.keys(X.s || {}).map((k) => sira.get(k)).filter((k) => k != null)])) {
+      if (isAccount(sellerN(i))) continue;
+      const kod = kodOf('s', i), x = grOf.get(yer[kod]) || grOf.get(kodOf('m', (main.get(i) || [-1])[0])) || null;
+      const s = { i, g: x, ...olc(T?.s?.[kod] ?? ss.get(i)?.s ?? 0, X.s?.[kod] > 0 ? X.s[kod] : null) };
+      sg.set(i, s); if (x) x.sat.push(s);
+    }
+    if (ORNEK()) for (const x of gr) { const L = x.sat.filter((s) => s.done > 0); if (x.target && !x.sat.some((s) => s.target)) for (const s of L) Object.assign(s, olc(s.done, Math.round(x.target / L.length))); }
+    const mo = H.magazaOran?.[goalKey(m)];
+    for (const s of sg.values()) {
+      const o = s.g?.o || K.genel, rn = danisman ? mo ?? null : s.g?.rn ?? null, rt = danisman && mo != null ? (partial ? (mo / dDone) * dAll : mo) : s.g?.r ?? null;
+      [s.oran, s.neden] = satOran(K, o, s.rn, rn); s.prim = prim(s.done, s.oran);
+      [s.oranT, s.nedenT] = satOran(K, o, s.r, rt); s.primT = prim(s.proj, s.oranT);
+    }
+    // Gösterilecek gruplar: satışı ya da hedefi olanlar (merkez yalnız hedefi girilmişse)
+    const L = danisman ? [] : gr.filter((x) => x.target || (x.done > 0 && !/merkez/i.test(x.ad)));
+    return { K, L, g: new Map(gr.flatMap((x) => x.ids.map((i) => [i, x]))), sg, ms, me, partial, dDone, dAll };
   });
-  // Satıcı hedefleri (yalnız girilmiş olanlar)
-  const ss = by(MR, (r) => r.se), sg = new Map();
-  for (const [k, target] of Object.entries(SV.s)) {
-    const i = +k, done = ss.get(i)?.s || 0, proj = partial ? (done / dDone) * dAll : done;
-    sg.set(i, { i, done, proj, target, r: target ? proj / target : 0, need: partial && target > done ? (target - done) / (dAll - dDone) : 0 });
-  }
-  return { g, sg, ms, me, partial, dDone, dAll };
 }
-function primFor(R, hit, rate) {
-  const main = mainStoreOf(R), ps = new Map();
-  for (const r of R) {
-    if (r.se < 0 || r.k === 1) continue;
-    let x = ps.get(r.se); if (!x) ps.set(r.se, (x = { y: 0, t: 0, m: 0, ret: 0 }));
-    const g = pgOf(r.fm), v = V(r);
-    if (r.k === 2) { if (rate.ret) { x[g] -= v; x.ret += v; } } else x[g] += v;
-  }
-  return [...ps.entries()].map(([se, x]) => {
-    const acc = isAccount(sellerN(se)), st = (main.get(se) || [-1])[0];
-    const base = ['y', 't', 'm'].reduce((a, g) => a + (Math.max(0, x[g]) * (rate[g] || 0)) / 100, 0);
-    const bonus = !acc && hit.get(st) ? ((x.y + x.t + x.m) * (rate.bonus || 0)) / 100 : 0;
-    return { se, st, acc, ...x, net: x.y + x.t + x.m, base: acc ? 0 : base, bonus: Math.max(0, bonus), total: acc ? 0 : base + Math.max(0, bonus) };
-  }).filter((p) => p.net > 0);
-}
+const grupGorunur = (x) => x.ids.some(inStoreIdx);
+const hedefTag = (r, partial) => (r == null ? '<span class="tag neutral">Hedef girilmedi</span>' : r >= 1 ? `<span class="tag good">${partial ? 'Hedefe ulaşıyor' : 'Hedef tuttu'}</span>` : r >= 0.9 ? '<span class="tag warn">Sınırda</span>' : '<span class="tag bad">Geride</span>');
+const hedefBar = (x, partial) => { const mx = Math.max(x.target || 0, x.proj, 1), w = (v) => clamp((v / mx) * 100, 0, 100); return `<div class="gbar" data-tip="${esc(`<b>${x.ad}</b><br>Şu an ${tl(x.done)}<br>${partial ? `Ay sonu tahmini ${tl(x.proj)}<br>` : ''}${x.target ? `Hedef ${tl(x.target)}` : 'Hedef girilmedi'}`)}">${partial ? `<div class="proj" style="width:${w(x.proj)}%"></div>` : ''}<div class="done" style="width:${w(x.done)}%${x.renk ? `;background:${x.renk}` : ''}"></div>${x.target ? `<div class="mark" style="left:${w(x.target)}%"></div>` : ''}</div>`; };
 const periodMonths = () => DB.months.filter((m) => monthEnd(m) >= S.from && monthStart(m) <= S.to);
 function cStoreHedef(i) {
-  const rows = periodMonths().map((m) => { const G = goalsFor(m); return { m, partial: G.partial, dDone: G.dDone, ...G.g.get(i) }; }).reverse();
-  const full = rows.filter((x) => !x.partial), hitN = full.filter((x) => x.r >= 1).length, cur = rows.find((x) => x.partial);
-  const color = stColor(i);
-  const body = rows.map((g) => { const mx = Math.max(g.target, g.proj, 1); return `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} gün geçti` : 'tamamlandı'}${g.saved ? '' : ' · otomatik hedef'}</div></div><div><div class="gbar">${g.partial ? `<div class="proj" style="width:${Math.min(100, (g.proj / mx) * 100)}%"></div>` : ''}<div class="done" style="width:${Math.min(100, (g.done / mx) * 100)}%;background:${color}"></div><div class="mark" style="left:${(g.target / mx) * 100}%"></div></div><div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}</span><span>${g.r >= 1 ? `<span class="tag good">${g.partial ? 'Hedefe ulaşıyor' : 'Hedef tuttu'}</span>` : g.r >= 0.9 ? '<span class="tag warn">Sınırda</span>' : '<span class="tag bad">Geride</span>'} ${pct(g.r, 0)}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${tl(g.target)}</b></div></div>`; }).join('');
-  return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi tutan ay', `${hitN} / ${full.length}`, 'tamamlanmış aylar', { tone: full.length && hitN / full.length >= 0.5 ? 'good' : 'warn' })}${cur ? kpi('saat', `${MONTHS[cur.m % 12]} tahmini`, pct(cur.r, 0), `${tlc(cur.proj)} / hedef ${tlc(cur.target)}`, { tone: cur.r >= 1 ? 'good' : cur.r >= 0.9 ? 'warn' : 'bad' }) : ''}${kpi('ciro', 'Ortalama gerçekleşme', full.length ? pct(full.reduce((a, x) => a + x.r, 0) / full.length, 0) : '—', 'tamamlanmış aylarda')}</div>
-  ${card('Aylık hedefler', `${vatLbl()} · çizgi hedef, çizgili bölüm ay sonu tahmini`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">Hedefleri değiştir${icon('ok2', 15)}</button>` })}`;
+  const rows = periodMonths().map((m) => { const G = goalsFor(m); return { m, partial: G.partial, dDone: G.dDone, ...G.g.get(i) }; }).reverse().filter((x) => x.ids);
+  const full = rows.filter((x) => !x.partial && x.target), hitN = full.filter((x) => x.r >= 1).length, cur = rows.find((x) => x.partial), ortak = rows[0]?.ids.length > 1 || /\+/.test(rows[0]?.ad || '');
+  const body = rows.map((g) => `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} gün geçti` : 'tamamlandı'}</div></div><div>${hedefBar(g, g.partial)}<div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}</span><span>${hedefTag(g.r, g.partial)} ${g.r == null ? '' : pct(g.r, 0)}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${g.target ? tl(g.target) : '—'}</b></div></div>`).join('');
+  return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi tutan ay', `${hitN} / ${full.length}`, 'hedefi girilmiş, tamamlanmış aylar', { tone: full.length && hitN / full.length >= 0.5 ? 'good' : 'warn' })}${cur?.target ? kpi('saat', `${MONTHS[cur.m % 12]} tahmini`, pct(cur.r, 0), `${tlc(cur.proj)} / hedef ${tlc(cur.target)}`, { tone: cur.r >= 1 ? 'good' : cur.r >= 0.9 ? 'warn' : 'bad' }) : ''}${kpi('ciro', 'Ortalama gerçekleşme', full.length ? pct(full.reduce((a, x) => a + x.r, 0) / full.length, 0) : '—', 'hedefi girilmiş, tamamlanmış aylarda')}</div>
+  ${card('Aylık hedefler', `KDV dahil · çizgi hedef, çizgili bölüm ay sonu tahmini${ortak ? ` · ortak hedef: ${esc(rows[0].ad)}` : ''}`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
 }
 function cSellerPrim(i) {
   if (isAccount(sellerN(i))) return `<div class="pnote">${icon('bilgi')}<span>Bu bir şirket hesabı; prim hesaplanmaz.</span></div>`;
-  const rate = primRate(), Z = { y: 0, t: 0, m: 0, ret: 0, base: 0, bonus: 0, total: 0, st: -1, net: 0 };
-  const rows = periodMonths().map((mo) => { const G = goalsFor(mo), hit = new Map([...G.g.values()].map((g) => [g.i, g.r >= 1])); return { mo, partial: G.partial, p: primFor(DB.rows.filter((r) => r.se === i && r.sd >= G.ms && r.sd <= G.me), hit, rate)[0] || Z }; });
-  const sum = rows.reduce((a, x) => a + x.p.total, 0), bonusN = rows.filter((x) => x.p.bonus > 0).length, rs = (v) => String(v ?? 0).replace('.', ',');
-  const tb = rows.slice().reverse().map(({ mo, partial, p }) => `<tr><td><b>${monthLabel(mo)}</b>${partial ? ' <span class="tag neutral">devam ediyor</span>' : ''}</td><td>${p.st >= 0 ? lnk('store', p.st, storeN(p.st)) : '—'}</td><td class="r num">${tl(p.y)}</td><td class="r num">${tl(p.t)}</td><td class="r num">${tl(p.m)}</td><td class="r num">${p.ret ? `<span style="color:var(--bad)">−${tl(p.ret)}</span>` : '—'}</td><td class="r num">${tl(p.base)}</td><td class="r num">${p.bonus ? `<span class="tag good">+${tl(p.bonus)}</span>` : '—'}</td><td class="r num"><b>${tl(p.total)}</b></td></tr>`).join('');
-  return `<div class="grid g-kpi">${kpi('hedef', 'Dönem primi', tl(sum), `${rows.length} ay · ${vatLbl()}`, { tone: 'good' })}${kpi('yildiz', 'Hedef bonusu alınan ay', `${bonusN} / ${rows.length}`, 'ana mağazası hedefi tuttuğunda')}${kpi('ciro', 'Aylık ortalama', tl(rows.length ? sum / rows.length : 0), 'promosyonlar prime girmez')}</div>
-  ${card('Aylık prim', 'toplam prim', colChart(rows.map(({ mo, partial, p }) => ({ label: MON3[mo % 12], v: p.total, dim: partial, tip: `<b>${monthLabel(mo)}</b><br>Prim ${tl(p.base)}${p.bonus ? `<br>Bonus ${tl(p.bonus)}` : ''}` })), { values: 1, color: 'var(--c4)', h: 200 }))}
-  ${card('Ay ay prim', `oranlar: yatak ve baza %${rs(rate.y)} · ev tekstili %${rs(rate.t)} · mobilya ve diğer %${rs(rate.m)} · hedef bonusu %${rs(rate.bonus)}`, `<div class="tbl-wrap"><table><thead><tr><th>Ay</th><th>Ana mağaza</th><th class="r">Yatak ve baza</th><th class="r">Ev tekstili</th><th class="r">Mobilya ve diğer</th><th class="r">İade düşümü</th><th class="r">Prim</th><th class="r">Hedef bonusu</th><th class="r">Toplam</th></tr></thead><tbody>${tb}</tbody></table></div>`, { flush: 1, right: `<button class="btn" data-page="hedef">Oranları değiştir${icon('ok2', 15)}</button>` })}`;
+  const rows = periodMonths().map((mo) => { const G = goalsFor(mo); return { mo, partial: G.partial, s: G.sg.get(i) }; }), H = rows.filter((x) => x.s?.target), tam = H.filter((x) => !x.partial), sum = H.reduce((a, x) => a + x.s.prim, 0), tut = tam.filter((x) => x.s.rn >= 1).length;
+  const tb = rows.slice().reverse().map(({ mo, partial, s }) => `<tr><td><b>${monthLabel(mo)}</b>${partial ? ' <span class="tag neutral">devam ediyor</span>' : ''}</td><td>${s?.g ? esc(s.g.ad) : '—'}</td><td class="r num">${s ? tl(s.done) : '—'}</td><td class="r num">${s?.target ? tl(s.target) : '<span class="muted">girilmedi</span>'}</td><td class="r num">${s?.rn == null ? '—' : pct(s.rn, 0)}</td><td>${s?.target ? `${s.oran ? `<b>${bindeYaz(s.oran)}</b> · ` : ''}<small>${s.neden}</small>` : '—'}</td><td class="r num"><b>${s?.target ? tl(s.prim) : '—'}</b>${partial && s?.target ? `<br><small>ay sonu tahmini ${tl(s.primT)}</small>` : ''}</td></tr>`).join('');
+  return `<div class="grid g-kpi">${kpi('hedef', 'Dönem primi', tl(sum), `hedefi girilmiş ${H.length} ay`, { tone: 'good' })}${kpi('yildiz', 'Kendi hedefini tuttuğu ay', `${tut} / ${tam.length}`, 'hedefi girilmiş, tamamlanmış aylar')}${kpi('ciro', 'Aylık ortalama prim', tl(H.length ? sum / H.length : 0), 'hedefi girilmiş aylarda')}</div>
+  ${H.length > 1 ? card('Aylık prim', 'KDV dahil satıştan', colChart(H.map(({ mo, partial, s }) => ({ label: MON3[mo % 12], v: s.prim, dim: partial, tip: `<b>${monthLabel(mo)}</b><br>Prim ${tl(s.prim)}<br>${s.neden}` })), { values: 1, color: 'var(--c4)', h: 200 })) : ''}
+  ${card('Ay ay prim', 'KDV dahil net satış × oran; hedefi girilmemiş ayda prim hesaplanmaz', `<div class="tbl-wrap"><table><thead><tr><th>Ay</th><th>Mağaza</th><th class="r">Satış</th><th class="r">Hedef</th><th class="r">Gerçekleşme</th><th>Oran</th><th class="r">Prim</th></tr></thead><tbody>${tb}</tbody></table></div>`, { flush: 1, right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
 }
 
 // ── Ürüne özel
@@ -4139,7 +4184,7 @@ function filtersHtml() {
   return `<div class="filters">
     ${usesPer ? `<select class="sel" id="perSel" aria-label="Dönem">${opts.map(([v, l, y]) => `<option value="${v}" ${S.per === v ? 'selected' : ''}${y ? ' disabled' : ''}>${l}</option>`).join('')}</select>${S.per === 'custom' ? `<input class="dinp" type="date" id="cFrom" value="${iso(S.from)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" id="cTo" value="${iso(S.to)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : ''}` : ''}
     ${(S.page === 'kart' && S.card.t === 'store') || DB.store.length < 2 ? '' : `<select class="sel" id="stSel" aria-label="Mağaza"><option value="all">Bütün mağazalar</option>${brands.map((b) => `<option value="b:${b}" ${S.st === 'b:' + b ? 'selected' : ''}>${b} mağazaları</option>`).join('')}${DB.store.map((s, i) => [s, i]).sort((a, b) => a[0].name.localeCompare(b[0].name, 'tr')).map(([s, i]) => `<option value="${i}" ${S.st === String(i) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`}
-    ${!NOAMT() && ['kart', 'ozet', 'gunluk', 'trend', 'donem', 'oneri', 'magaza', 'ekip', 'hedef', 'aile', 'urun', 'depo', 'matris', 'iade', 'odeme', 'bolge', 'kalem', 'promo', 'teslimat', 'fatura'].includes(S.page) ? `<div class="seg" aria-label="KDV">${[['0', 'KDV hariç'], ['1', 'KDV dahil']].map(([v, l]) => `<button class="${(v === '1') === S.vat ? 'on' : ''}" data-vat="${v}">${l}</button>`).join('')}</div>` : ''}
+    ${!NOAMT() && ['kart', 'ozet', 'gunluk', 'trend', 'donem', 'oneri', 'magaza', 'ekip', 'aile', 'urun', 'depo', 'matris', 'iade', 'odeme', 'bolge', 'kalem', 'promo', 'teslimat', 'fatura'].includes(S.page) ? `<div class="seg" aria-label="KDV">${[['0', 'KDV hariç'], ['1', 'KDV dahil']].map(([v, l]) => `<button class="${(v === '1') === S.vat ? 'on' : ''}" data-vat="${v}">${l}</button>`).join('')}</div>` : ''}
   </div>`;
 }
 function render() {
@@ -4211,14 +4256,35 @@ function bindPage() {
   const di = document.getElementById('dayInp'); if (di) di.onchange = () => { if (di.value) { S.day = fromIso(di.value); render(); } };
   const v = document.getElementById('view');
   const tutar = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
-  v.querySelectorAll('[data-target]').forEach((inp) => (inp.onchange = () => { if (!inp.readOnly) saveGoal('m', +inp.dataset.target, tutar(inp.value), S.hm); }));
-  v.querySelectorAll('[data-sgoal]').forEach((inp) => (inp.onchange = () => { if (!inp.readOnly) saveGoal('s', +inp.dataset.sgoal, tutar(inp.value), S.hm); }));
-  v.querySelectorAll('[data-rate]').forEach((inp) => (inp.onchange = () => {
-    if (inp.readOnly || inp.disabled) return;
-    const r = { ...primRate() };
-    r[inp.dataset.rate] = inp.type === 'checkbox' ? inp.checked : Math.max(0, parseFloat(inp.value.replace(',', '.')) || 0);
-    saveRate(r);
+  const tutarOku = (inp) => { const n = tutar(inp.value); return n > 0 ? n : null; };
+  v.querySelectorAll('[data-target]').forEach((inp) => (inp.onchange = () => {
+    if (inp.readOnly) return;
+    // Ortak hedef ana mağazaya yazılır, diğerininki silinir (grubun hedefi üyelerin toplamıdır)
+    const x = goalsFor(S.hm).g.get(+inp.dataset.target), n = tutarOku(inp);
+    hedefKaydet({ m: Object.fromEntries(x.ids.map((i, j) => [i, j ? null : n])) }, S.hm, n ? 'Mağaza hedefi kaydedildi' : 'Mağaza hedefi silindi');
   }));
+  v.querySelectorAll('[data-sgoal]').forEach((inp) => (inp.onchange = () => { if (!inp.readOnly) hedefKaydet({ s: { [inp.dataset.sgoal]: tutarOku(inp) } }, S.hm, 'Satıcı hedefi kaydedildi'); }));
+  v.querySelectorAll('[data-syer]').forEach((x) => (x.onchange = () => { if (x.value) hedefKaydet({ y: { [x.dataset.syer]: x.value } }, S.hm, 'Satıcının mağazası kaydedildi (bu ay ve sonrası)'); }));
+  v.querySelectorAll('[data-bol]').forEach((b) => (b.onclick = () => { S.hBol = S.hBol === b.dataset.bol ? '' : b.dataset.bol; S.hSec = null; render(); }));
+  v.querySelectorAll('[data-bolsec]').forEach((c) => (c.onchange = () => { S.hSec = new Set([...v.querySelectorAll('[data-bolsec]')].filter((y) => y.checked).map((y) => +y.dataset.bolsec)); render(); }));
+  v.querySelectorAll('[data-bolyap]').forEach((b) => (b.onclick = () => {
+    const G = goalsFor(S.hm), x = G.L.find((y) => y.k === b.dataset.bolyap), hep = [...v.querySelectorAll('[data-bolsec]')], sec = hep.filter((y) => y.checked).map((y) => +y.dataset.bolsec);
+    if (!x?.target || !sec.length) return;
+    const pay = Math.floor(x.target / sec.length), s = {}, y = {};
+    for (const c of hep) s[c.dataset.bolsec] = null;
+    sec.forEach((i, j) => { s[i] = j === sec.length - 1 ? Math.round(x.target) - pay * (sec.length - 1) : pay; y[i] = kodOf('m', x.i); });
+    S.hBol = ''; S.hSec = null; hedefKaydet({ s, y }, S.hm, `Hedef ${sec.length} satıcıya bölündü`);
+  }));
+  const kuralYaz = (f, mesaj) => { const K = JSON.parse(JSON.stringify(kuralOf())); delete K.ad; f(K); hedefKaydet({ kural: K }, S.hm, mesaj); };
+  v.querySelectorAll('[data-oran]').forEach((inp) => (inp.onchange = () => {
+    if (inp.readOnly) return;
+    const j = inp.dataset.oran.lastIndexOf(':'), k = inp.dataset.oran.slice(0, j), f = inp.dataset.oran.slice(j + 1), n = parseFloat(inp.value.replace(',', '.')), bos = !inp.value.trim();
+    if (!bos && !(n >= 0 && n <= 100)) { toast('Oran binde 0 ile 100 arasında olmalı'); return render(); }
+    kuralYaz((K) => { if (k === 'genel') K.genel[f] = bos ? KURAL0.genel[f] : n; else { const o = (K.oran[k] ||= {}); if (bos) delete o[f]; else o[f] = n; if (!Object.keys(o).length) delete K.oran[k]; } }, 'Prim oranı kaydedildi');
+  }));
+  v.querySelectorAll('[data-kural]').forEach((inp) => (inp.onchange = () => kuralYaz((K) => { if (inp.type === 'checkbox') K.kendi = inp.checked; else K.esik = clamp(Math.round(parseFloat(inp.value) || KURAL0.esik), 1, 100); }, 'Prim kuralı kaydedildi')));
+  v.querySelectorAll('[data-ortak]').forEach((x) => (x.onchange = () => { if (x.value) kuralYaz((K) => { K.ortak[x.dataset.ortak] = x.value; }, 'Mağazaların hedefi birleştirildi'); }));
+  v.querySelectorAll('[data-ayir]').forEach((b) => (b.onclick = () => kuralYaz((K) => { for (const [a, h] of Object.entries(K.ortak)) if (h === b.dataset.ayir) delete K.ortak[a]; }, 'Mağazaların hedefi ayrıldı')));
   const off = document.getElementById('dropOff');
   if (off) { const say = (e) => { e.preventDefault(); toast("Excel'den yükleme yakında açılacak"); }; off.onclick = say; off.ondrop = say; off.ondragover = (e) => e.preventDefault(); }
   const drop = document.getElementById('drop');
