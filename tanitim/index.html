@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jl+EzmrIZ33UjY5rAZhtul9kRZRE7xUg5PjhLG/FRUg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W/0fkIcW45tpTE7MhnA+OzqaYdupouhLYdww8SMyVaA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -832,7 +832,7 @@ function load(P) {
   // Logo verisinde fatura numarası var (a[14]): sipariş sayısı kesin. Eski raporda yok: aynı gün + mağaza + satıcı + adres tek sipariş.
   D.fno = P.fno || []; D.hasFno = D.fno.length > 0;
   D.storeKod = P.storeKod || []; D.sellerKod = P.sellerKod || [];
-  // Sipariş notu ve açık hesap işareti: 'şube kodu|fatura no' → [not, açık hesap mı]; kesilen teslim faturaları
+  // Sipariş notu: 'şube kodu|fatura no' → [not, notta ödeme bekleniyor mu]; kesilen teslim faturaları
   D.sn = new Map((P.sn || []).map((x) => [x[0] + '|' + x[1], [x[2] || '', !!x[3]]]));
   D.tf = (P.tf || []).map(([sube, fno, tno, gun, kal]) => ({ k: sube + '|' + fno, sube, fno, tno, gun, kal })); D.hasTf = !!P.tf;
   // Müşteri (Logo verisi, a[16] → P.mus): [ad, telefon, telefon2, e-posta, fatura adresi, teslim alacak kişi, teslim adresi, müşteri no]
@@ -2498,7 +2498,7 @@ const svYer = (ic, il) => (ic >= 0 ? `${ilceN(ic)}${il >= 0 ? ' / ' + ilN(il) : 
 // Notlar: faturanın Logo'daki açıklaması (sipariş notu) + panelde müşteriye yazılan notlar (o faturaya ya da aynı müşterinin
 // başka faturasına yazılmış). ak: 'şube kodu|fatura no'.
 const svAcik = (ak) => !!DB.sn.get(ak)?.[1];
-const svAcikTag = (ak) => (svAcik(ak) ? ' <span class="tag warn" data-tip="<b>Açık hesap</b><br>Müşterinin açık hesaplı satışı var; panelde karşılayan tahsilat görünmüyor. Teslimden önce kontrol edin.">Açık hesap · kontrol edin</span>' : '');
+const svAcikTag = (ak) => (svAcik(ak) ? ' <span class="tag warn" data-tip="<b>Ödeme bekleniyor</b><br>Mağaza sipariş notuna alınacak ödeme olduğunu yazmış. Sonradan ödenmiş olabilir; teslimden önce kontrol edin.">Ödeme notu · kontrol edin</span>' : '');
 function svNotlar(ak, mu) {
   const no = musOf(mu)?.[7], out = [], l = DB.sn.get(ak)?.[0];
   if (l) out.push({ logo: true, metin: l });
@@ -2522,7 +2522,7 @@ function svNotHtml(M) {
     <div class="card"><div class="card-b mbilgi">
       <div class="mrow"><span>Satış faturası</span><b class="num">${esc(fno)}${r0 ? ` · ${fdn(r0.sd)} · ${esc(storeN(r0.so))}` : ''}</b></div>
       ${TF.length ? `<div class="mrow"><span>Teslim faturası</span><b class="num">${TF.map((x) => `${esc(x.tno)} · ${fdn(x.gun)}`).join('<br>')}</b></div>` : ''}
-      ${svAcik(M.k) ? `<div class="mrow"><span>Cari</span><b>${svAcikTag(M.k)}</b></div>` : ''}
+      ${svAcik(M.k) ? `<div class="mrow"><span>Ödeme</span><b>${svAcikTag(M.k)}</b></div>` : ''}
     </div></div>
     <div class="card"><div class="card-h"><h2>Sipariş notu</h2><span>mağazanın Logo’da faturaya yazdığı açıklama</span></div><div class="card-b">${DB.sn.get(M.k)?.[0] ? `<b>${esc(DB.sn.get(M.k)[0])}</b>` : '<span class="muted">Bu faturada açıklama yok</span>'}</div></div>
     <div class="card"><div class="card-h"><h2>Müşteri notları</h2><span>bu müşterinin bütün faturalarında görünür; Logo’ya yazılmaz</span></div><div class="card-b" style="display:grid;gap:8px">
@@ -2681,7 +2681,7 @@ function pSevk() {
     <select class="sel" data-bind="svIl" aria-label="İl">${opt('all', 'Bütün iller', S.svIl)}${ilS.map((i) => opt(i, ilN(i), S.svIl)).join('')}</select>
     <select class="sel" data-bind="svIlce" aria-label="İlçe">${opt('all', 'Bütün ilçeler', S.svIlce)}${icS.map((i) => opt(i, ilceN(i) + (S.svIl === 'all' && DB.icIl[i] >= 0 ? ' / ' + ilN(DB.icIl[i]) : ''), S.svIlce)).join('')}</select>
     <select class="sel" data-bind="svDepo" aria-label="Teslim deposu">${opt('all', 'Bütün depolar', S.svDepo)}${dpS.map((i) => opt(i, depoN(i), S.svDepo)).join('')}</select>
-    <select class="sel" data-bind="svStok" aria-label="Stok">${opt('all', 'Stok: hepsi', S.svStok)}${opt('hazir', 'Stoğu hazır olanlar', S.svStok)}${opt('eksik', 'Stoğu eksik olanlar', S.svStok)}${A.some((x) => svAcik(x.ak)) ? opt('acik', 'Açık hesabı olanlar', S.svStok) : ''}</select>
+    <select class="sel" data-bind="svStok" aria-label="Stok">${opt('all', 'Stok: hepsi', S.svStok)}${opt('hazir', 'Stoğu hazır olanlar', S.svStok)}${opt('eksik', 'Stoğu eksik olanlar', S.svStok)}${A.some((x) => svAcik(x.ak)) ? opt('acik', 'Notunda ödeme beklenenler', S.svStok) : ''}</select>
     <span class="sv-ar"><small class="muted">Teslim günü</small><input class="inp" type="date" data-bind="svBas" value="${esc(S.svBas || '')}" aria-label="Planlanan teslim: ilk gün" /><span>–</span><input class="inp" type="date" data-bind="svBit" value="${esc(S.svBit || '')}" aria-label="Planlanan teslim: son gün" /></span>
     ${S.svBas || S.svBit || S.svIl !== 'all' || S.svIlce !== 'all' || S.svDepo !== 'all' || S.svStok !== 'all' || S.svT !== 'all' || q ? '<button class="btn sm" data-sv="suzTemizle">Süzgeçleri temizle</button>' : ''}
   </div>`;
@@ -2712,7 +2712,7 @@ function pSevk() {
     ${kpi('kamyon', 'Bugün ve yarın', nf0.format(T0.filter((x) => x.kova === 'bugun' || (x.fark === 1)).length), 'teslim günü gelen, henüz araca atanmamış', { attr: 'data-sv="filtre:bugun:0"' })}
   </div>`;
   return `${gunBar}${aracKart}${kpis}${sekme}${liste}
-  <div class="pnote">${icon('bilgi')}<span>Sıra: teslim bekleyen fatura önce havuza alınır, havuzdan araca atanır; teslim edilemeyen ya da seferden çıkarılan fatura havuza döner. “Açık hesap” işareti kesin borç değildir: müşterinin açık hesaplı satışı var ve panelde onu karşılayan tahsilat görünmüyor. Plan panelin kendi kaydıdır, Logo’ya yazılmaz. İl ve ilçe faturadaki adrestendir. “Teslim edildi” işareti teslimatçınındır; Logo’da teslim kesilince durakta “Logo’da teslim edildi” görünür ve fatura teslim bekleyenlerden çıkar. ${CTX.sevk ? 'Planı yönetici ve sevkiyat yazar; mağazalar kendi faturalarının durumunu görür.' : 'Bu sürümde plan yalnız bu tarayıcıda saklanır; girişli portalda ortaktır.'}</span></div>`;
+  <div class="pnote">${icon('bilgi')}<span>Sıra: teslim bekleyen fatura önce havuza alınır, havuzdan araca atanır; teslim edilemeyen ya da seferden çıkarılan fatura havuza döner. “Ödeme notu” işareti mağazanın sipariş notundan gelir (açık hesap, ürün gelince ödeyecek gibi); kesin borç bilgisi değildir, sonradan ödenmiş olabilir. Plan panelin kendi kaydıdır, Logo’ya yazılmaz. İl ve ilçe faturadaki adrestendir. “Teslim edildi” işareti teslimatçınındır; Logo’da teslim kesilince durakta “Logo’da teslim edildi” görünür ve fatura teslim bekleyenlerden çıkar. ${CTX.sevk ? 'Planı yönetici ve sevkiyat yazar; mağazalar kendi faturalarının durumunu görür.' : 'Bu sürümde plan yalnız bu tarayıcıda saklanır; girişli portalda ortaktır.'}</span></div>`;
 }
 // Pencere (ortada; telefonda tam ekran): seçim özeti + araca atama ya da sefer ayrıntısı. Çekmece öğesini kullanır.
 function svModalCiz() {
@@ -2748,7 +2748,7 @@ function svAtaHtml() {
       ${kpi('fatura', 'Fatura', nf0.format(X.length), `${nf0.format(kalem)} kalem`)}
       ${kpi('kutu', 'Adet', nf0.format(adet), `${nf0.format(depolar.length)} depodan yüklenecek`)}
       ${kpi('pin', 'Gidilecek yer', nf0.format(ilceler.length), 'ilçe')}
-      ${kpi('uyari', 'Dikkat edilecek', nf0.format(X.filter((x) => !x.hazir || x.kova === 'gec' || svAcik(svAnahtar(x.so, x.fn))).length), [eksik ? `${eksik} faturada stok eksik` : '', gec ? `${gec} gecikmiş` : '', borclu ? `${borclu} borçlu` : '', acikN ? `${acikN} açık hesaplı` : ''].filter(Boolean).join(' · ') || 'sorun yok', { tone: eksik ? 'warn' : '' })}
+      ${kpi('uyari', 'Dikkat edilecek', nf0.format(X.filter((x) => !x.hazir || x.kova === 'gec' || svAcik(svAnahtar(x.so, x.fn))).length), [eksik ? `${eksik} faturada stok eksik` : '', gec ? `${gec} gecikmiş` : '', borclu ? `${borclu} borçlu` : '', acikN ? `${acikN} faturada ödeme notu` : ''].filter(Boolean).join(' · ') || 'sorun yok', { tone: eksik ? 'warn' : '' })}
     </div>
     <div class="card"><div class="card-b" style="display:grid;gap:10px">
       <div><b>Gidilecek yerler</b><div class="fchips" style="margin-top:6px">${ilceler.map(([i, n]) => `<span class="fchip">${esc(i >= 0 ? svYer(i, DB.icIl[i]) : 'Yeri belirsiz')}<b>${nf0.format(n)}</b></span>`).join('')}</div></div>
