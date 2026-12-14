@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hX83OPGKwMhKW6Il8xfsyQ5d2zmFJBufnSmoaMRBCQM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TPqC9CvOEFsmSjyhhG6kpjxLuOduK86WleMVlKEWwmc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -793,7 +793,8 @@ const NAV = [
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['iptal', 'İptaller', 'kapat', 'Teslim edilmeden iptal edilen satışlar, iptal edilen faturalar ve nedenleri'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
-  { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['gider', 'Giderler', 'cuzdan', 'Mağaza mağaza maaş, kira, fatura giderleri ve satışa oranı'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
+  { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
+  { g: 'gider', l: 'Giderler', ic: 'cuzdan', p: [['gider', 'Gider özeti', 'cuzdan', 'Bütün giderler: mağaza, personel, araç, genel; satışa oranı ve ay ay değişimi'], ['gidekle', 'Gider ekle', 'fatura', 'Tek tek giderler ve her ay kendiliğinden gelen düzenli giderler'], ['gidmag', 'Mağaza gideri', 'magaza', 'Kira, elektrik, su, doğalgaz, temizlik, tamirat: mağaza mağaza'], ['gidper', 'Personel gideri', 'ekip', 'Maaş, prim, yemek kendiliğinden; SGK, yol ve diğerleri'], ['gidarac', 'Araç gideri', 'kamyon', 'Araç araç yakıt, bakım, sigorta, muayene, ceza'], ['gidkalem', 'Gider kalemleri', 'liste', 'Gider türlerini tanımlama, adını değiştirme, kaldırma']] },
   { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['y_ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, eğitim ve sözleşmelerin bitiş tarihleri', 1]] },
   { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Firma belgelerinin bitiş tarihleri: sözleşme, ruhsat, izin', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
@@ -809,7 +810,7 @@ const YAKINDA = {
   personel: [['Personel listesi: birim, görev, mağaza, işe giriş, kıdem', 'Ayrılanları pasife alma, değişiklik geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   maas: [['Ay ay maaş ve prim listesi', 'Maaş girişi ve maaş geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   yemek: [['Kime, hangi günler, ne kadar yemek bedeli verileceğinin kuralları', 'Vardiya planından gelinen gün sayısı, ay sonu ödeme listesi ve geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
-  gider: [['Mağaza mağaza maaş, kira, elektrik, su, temizlik ve depo gideri', 'Giderin satışa oranı, ay ay değişimi'], 'Girişli portalda yalnız yöneticiye açıktır; maaş içerdiği için bu sürümde yok.'],
+  gider: [['Mağaza mağaza maaş, kira, elektrik, su, temizlik ve depo gideri', 'Araç araç yakıt, bakım, sigorta; genel giderler', 'Giderin satışa oranı, ay ay değişimi'], 'Girişli portalda yalnız yöneticiye açıktır; maaş içerdiği için bu sürümde yok.'],
   y_indirim: [['Satış satış verilen indirim: oran, tutar, kim verdi', 'Mağaza ve satıcı bazında ortalama indirim', 'Anlaşmalı firma satışları: siparişteki 3. indirim alanı ve açıklamadaki firma adıyla kim, ne, ne kadar aldı'], 'Siparişteki indirim alanlarının ve açıklamanın Logo’dan okunması.'],
   y_koleksiyon: [['Mağaza mağaza koleksiyon (seri) bazında satış ve pay', 'Hangi koleksiyon hangi mağazada satıyor, hangisi durgun'], 'Ürünlerin koleksiyon bilgisinin Logo’nun ürün kartından okunması.'],
   y_emanet: [['İleri teslim (emanet) satışların ayrı raporu: ürün hangi satış için bekliyor, termin tarihi', 'Geçmiş yıllardan kalan, hâlâ teslim edilmemiş emanetler', 'Fabrikadan gelecek ürünlerle eşleştirme', 'Elle tutulan emanet listesiyle karşılaştırma'], 'Geçmiş yılların emanet faturalarının Logo’dan bir kez okunması. Bu yılın bekleyen emanetleri şimdiden “Teslim bekleyenler” sayfasında.'],
@@ -833,7 +834,7 @@ const YAKINDA = {
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
 const YAKINDA_EK = {
   sevk: ['Mağazalar arası sevk talebi ve onayı', 'Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
-  arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Yakıt kayıtları ve kilometre başına masraf'],
+  arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Kilometre başına masraf'],
   teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   serisonu: ['Yeni kampanyanın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
@@ -855,8 +856,9 @@ const ROL_SAYFA = {
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
   const r = CTX.rol;
+  if (/^gid[ekmpa]/.test(k) && k !== 'gider' && !prVar()) return false; // girişsiz sürümde yalnız "Gider özeti" Yakında olarak görünür
   if (!r || r === 'yonetici') return true;
-  if (['personel', 'maas', 'yemek', 'gider'].includes(k)) return false; // maaş içerir
+  if (['personel', 'maas', 'yemek', 'gider'].includes(k) || /^gid/.test(k)) return false; // maaş içerir
   if (r === 'muhasebe') return true;
   if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar', 'y_sirket'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
@@ -962,7 +964,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -2852,7 +2854,7 @@ const svYerel = {
   },
 };
 const svKaynak = () => CTX.sevk || svYerel;
-const svSayfa = () => S.page === 'sevk' || S.page === 'arac';
+const svSayfa = () => S.page === 'sevk' || S.page === 'arac' || giSayfa();
 function svYukle() {
   if (SV.yuk) return SV.yuk;
   SV.hata = '';
@@ -5105,9 +5107,9 @@ function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
   return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'vardiya'];
+const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
 function filtersHtml() {
-  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || PAGE[S.page]?.y) return '';
+  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
@@ -5135,7 +5137,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gider: pGider, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -5404,14 +5406,14 @@ const PR_GOREV = Object.entries({ Depo: ['Depo müdürü', 'Depocu', 'Sevkiyat',
 const PR_SABIT = 'Mağaza müdürü';
 const prGorevler = () => PR.veri?.gorev || PR_GOREV;
 const prGorevBul = (L, ad) => L.find((x) => x.ad.toLocaleLowerCase('tr') === String(ad || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'));
-const GI_TUR = [['kira', 'Kira'], ['elektrik', 'Elektrik'], ['su', 'Su'], ['dogalgaz', 'Doğalgaz'], ['temizlik', 'Temizlik'], ['depo', 'Depo gideri'], ['sgk', 'SGK ve vergi'], ['diger', 'Diğer']];
+const giSayfa = () => /^gid/.test(S.page);
 const prVar = () => (CTX.rol ? !!CTX.ik : DB?.meta?.ornekTeklif === true);
-const prSayfa = () => ['personel', 'maas', 'yemek', 'gider', 'hedef'].includes(S.page) || (S.page === 'kart' && S.card.t === 'store');
+const prSayfa = () => ['personel', 'maas', 'yemek', 'gider', 'hedef'].includes(S.page) || giSayfa() || (S.page === 'kart' && S.card.t === 'store');
 const kdvsiz = (fn) => { const e = S.vat; S.vat = false; try { return fn(); } finally { S.vat = e; } };
 const prSube = (k) => { const i = k ? DB.storeKod.indexOf(k) : -1; return i >= 0 ? storeN(i) : k || ''; };
 const prYerel = {
   oku() { return store.get('ik.ornek', null); },
-  async yukle() { let v = this.oku(); if (!v?.personel) { v = prOrnek(); store.set('ik.ornek', v); } v.gorev ||= PR_GOREV.map((x) => ({ ...x })); if (!v.yemek) yeOrnek(v); store.set('ik.ornek', v); return v; },
+  async yukle() { let v = this.oku(); if (!v?.personel) { v = prOrnek(); store.set('ik.ornek', v); } v.gorev ||= PR_GOREV.map((x) => ({ ...x })); if (!v.yemek) yeOrnek(v); if (!v.giderAyar) giOrnek(v); store.set('ik.ornek', v); return v; },
   async islem(d) {
     const v = this.oku(), t = new Date().toISOString(), L = v.personel, bul = (id) => L.find((x) => x.id === id), iz = (p, metin) => { p.gecmis = [...(p.gecmis || []), { zaman: t, kim: 'Yönetici', metin }]; };
     const yeniId = () => 'p' + Math.random().toString(36).slice(2, 9), bos = { aktif: true, ayrilis: '', maas: [], gecmis: [] };
@@ -5433,6 +5435,7 @@ const prYerel = {
       else { if (prGorevBul(v.gorev.filter((y) => d.islem === 'gorevEkle' || y !== g), x.ad)) throw new Error(`“${x.ad}” listede zaten var.`); if (d.islem === 'gorevEkle') v.gorev.push(x); else { v.gorev[v.gorev.indexOf(g)] = x; if (x.ad !== g.ad) for (const p of olan) { iz(p, `Görev: ${g.ad} → ${x.ad} (görevin adı değişti)`); p.gorev = x.ad; } } }
       out = { gorev: v.gorev, personel: olan };
     }
+    else if (/^gider(Duzenli|Tur)/.test(d.islem)) out = giYerel(v, d, t);
     else if (/^(yemek|giderEkle|giderKalemSil)/.test(d.islem)) out = yeYerel(v, d, t);
     else if (d.islem === 'haric') { (v.haric ||= []).push(d.kod); out = { haric: d.kod }; }
     else { const g = (v.gider[d.ay] ||= {}); for (const [y, D] of Object.entries(d.degerler)) for (const [k, n] of Object.entries(D)) { g[y] ||= {}; if (n == null) delete g[y][k]; else g[y][k] = n; } out = { ay: d.ay, gider: g }; }
@@ -5476,6 +5479,7 @@ async function prIslem(d, basari) {
     if (r.gorev) V0.gorev = r.gorev;
     if (r.ay) V0.gider[r.ay] = r.gider;
     if (r.kalem) V0.kalem = { ...V0.kalem, ...r.kalem };
+    if (r.giderAyar) V0.giderAyar = r.giderAyar;
     if (r.yemek) Object.assign(V0.yemek, r.yemek);
     if (r.yemekAy) Object.assign(V0.yemek.ay, r.yemekAy);
     if (r.haric) V0.haric = [...(V0.haric || []), r.haric];
@@ -5650,70 +5654,316 @@ function pPersonelDetay(p) {
   ${yeKisiBlk(p)}
   ${card('Değişiklik geçmişi', 'kim, ne zaman', (p.gecmis || []).length ? `<div class="tbl-wrap"><table><tbody>${p.gecmis.slice().reverse().map((x) => `<tr><td style="white-space:nowrap"><small>${new Date(x.zaman).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></td><td>${esc(x.metin)}</td><td class="muted">${esc(x.kim)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Kayıt yok</div>', { flush: 1 })}`;
 }
-// Bir ayın mağaza mağaza gideri. Satış KDV hariç; bitmemiş ayda oran ay sonu satış tahminine göre (maaş ve kira ayın tamamı).
+// ───────────── Giderler (2026-12-14; kullanıcının isteğiyle ayrı menü) ─────────────
+// Yalnız yönetici. Her gider bir kez girilir, burada toplanır (giSatirlar): maaş, prim ve yemek Personel'den, araç bakımı Araçlar'dan;
+// düzenli giderler (giderAyar.duzenli) her ay kendiliğinden; mağazanın aylık faturaları (gider[ay]); tek tek girilenler (kalem[ay]).
+// kime: 'm' mağaza (yer: şube kodu) · 'p' personel (yer: personel no ya da 's:<şube>' bütün personel) · 'a' araç (araç no) · 'g' genel.
+// Araç ve genel gider hiçbir mağazaya yüklenmez. Kurallar sunucuda firebase/functions/gider.js.
+const GI_KIME = [['m', 'Mağaza', 'magaza', 'gidmag'], ['p', 'Personel', 'ekip', 'gidper'], ['a', 'Araç', 'kamyon', 'gidarac'], ['g', 'Genel', 'sirket', '']];
+const GI_RENK = { m: 'var(--c1)', p: '#2e9d53', a: '#e09a00', g: '#7c5cc4' };
+// Hazır kalemler: portalda sunucudan gelir (PR.veri.giderAyar.tur; gider.js TUR0 ile aynı); buradaki yalnız tanıtım içindir
+const GI_TUR0 = Object.entries({
+  m: { kira: 'Kira', elektrik: 'Elektrik', su: 'Su', dogalgaz: 'Doğalgaz', internet: 'İnternet ve telefon', temizlik: 'Temizlik', tamirat: 'Tamirat ve bakım', guvenlik: 'Güvenlik', depo: 'Depo gideri', sgk: 'SGK ve vergi', diger: 'Diğer' },
+  p: { p_sgk: 'SGK ve vergi', p_yol: 'Yol', p_mesai: 'Fazla mesai', p_tazminat: 'Tazminat', p_egitim: 'Eğitim', p_kiyafet: 'İş kıyafeti', p_diger: 'Diğer' },
+  a: { a_yakit: 'Yakıt', a_sigorta: 'Sigorta ve kasko', a_muayene: 'Muayene', a_hgs: 'HGS ve köprü', a_ceza: 'Trafik cezası', a_yikama: 'Yıkama', a_kira: 'Araç kirası', a_vergi: 'Motorlu taşıtlar vergisi', a_diger: 'Diğer' },
+  g: { g_musavir: 'Mali müşavir', g_yazilim: 'Yazılım ve abonelik', g_reklam: 'Reklam', g_banka: 'Banka masrafı', g_vergi: 'Vergi ve harç', g_diger: 'Diğer' },
+}).flatMap(([kime, L]) => Object.entries(L).map(([k, ad]) => ({ k, kime, ad, kapali: k === 'sgk' })));
+const GI_OTO = { maas: 'Maaş', prim: 'Prim', yemek: 'Yemek bedeli', a_bakim: 'Bakım ve onarım' }; // başka sayfalardan kendiliğinden gelenler
+const GI_HAZIR = [['Cam silme', 'temizlik'], ['Genel temizlik', 'temizlik'], ['Halı yıkama', 'temizlik'], ['Temizlik malzemesi', 'temizlik'], ['Çay, kahve, ikram', 'diger'], ['Kırtasiye', 'diger'], ['Kargo', 'diger'], ['Tamir ve bakım', 'tamirat']];
+const giAyar = () => PR.veri.giderAyar || { tur: GI_TUR0, duzenli: [], gecmis: [] };
+const giTurler = (kime, hepsi) => giAyar().tur.filter((x) => x.kime === kime && (hepsi || !x.kapali));
+const giTurAd = (k) => GI_OTO[k] || giAyar().tur.find((x) => x.k === k)?.ad || k, giFold = (s) => s.trim().toLocaleLowerCase('tr');
+const giTurSira = (k) => { const i = Object.keys(GI_OTO).indexOf(k); return i >= 0 ? i - 10 : giAyar().tur.findIndex((x) => x.k === k); };
+const giKimeAd = (k) => GI_KIME.find((x) => x[0] === k)?.[1] || '';
+const giKalem = (ay) => PR.veri.kalem?.[ay] || [];
+const giAraclar = () => SV.veri?.araclar || [];
+const giYer = (yer) => { if (S.st === 'all') return true; const i = DB.storeKod.indexOf(yer); return i >= 0 && inStoreIdx(i); };
+const giPerSube = (yer) => (yer.startsWith('s:') ? yer.slice(2) : PR.veri.personel.find((p) => p.id === yer)?.sube || '');
+const giSube = (x) => ((x.kime || 'm') === 'm' ? x.yer : x.kime === 'p' ? x.sube ?? giPerSube(x.yer) : null); // null: hiçbir mağazanın değil
+const giSuz = (L) => (S.st === 'all' ? L : L.filter((x) => { const s = giSube(x); return s != null && giYer(s); }));
+function giYerAd(x) {
+  const k = x.kime || 'm';
+  if (k === 'm') return prSube(x.yer) || '—';
+  if (k === 'g') return 'Genel';
+  if (k === 'a') return giAraclar().find((a) => a.id === x.yer)?.plaka || x.yerAd || 'Silinmiş araç';
+  return x.yer.startsWith('s:') ? `${prSube(x.yer.slice(2))} · bütün personel` : PR.veri.personel.find((p) => p.id === x.yer)?.ad || x.yerAd || 'Silinmiş personel';
+}
+const giTop = (L) => L.reduce((t, x) => t + x.tutar, 0);
+const giGrup = (L, f) => { const M = new Map(); for (const x of L) { const k = f(x); M.set(k, (M.get(k) || 0) + x.tutar); } return M; };
+const giDuzAktif = (d, ay) => d.bas <= ay && (!d.bit || d.bit >= ay);
+// Bir ayın bütün giderleri, tek liste. kay: 'ay' aylık fatura girişi · 'duz' düzenli · 'tek' tek tek · 'arac' Araçlar · 'oto' Personel
+function giSatirlar(m) {
+  const ay = ymOf(m), W = PR.veri, sabit = W.gider[ay] || {}, L = [], ekle = (x) => { if (x.tutar > 0) L.push(x); };
+  for (const [yer, G] of Object.entries(sabit)) for (const [tur, tutar] of Object.entries(G)) ekle({ kime: 'm', yer, tur, tutar, kay: 'ay' });
+  for (const d of giAyar().duzenli) {
+    if (!giDuzAktif(d, ay) || (d.kime === 'm' && sabit[d.yer]?.[d.tur] != null)) continue; // o ay ayrıca yazılmışsa (0 da olabilir) yazılan geçer
+    if (d.kime === 'p' && !d.yer.startsWith('s:')) { const p = W.personel.find((x) => x.id === d.yer); if (!p || !(prPay(p, m) > 0)) continue; } // ayrılan kişiye sayılmaz
+    ekle({ kime: d.kime, yer: d.yer, yerAd: d.yerAd, tur: d.tur, ad: d.ad, tutar: d.tutar, kay: 'duz', id: d.id });
+  }
+  for (const x of giKalem(ay)) ekle({ ...x, kime: x.kime || 'm', kay: 'tek' });
+  for (const a of giAraclar()) for (const b of a.bakim || []) if ((b.tarih || '').slice(0, 7) === ay) ekle({ kime: 'a', yer: a.id, tur: 'a_bakim', ad: b.tur, gun: b.tarih, tutar: +b.tutar || 0, kay: 'arac' });
+  for (const p of W.personel) { const o = { kime: 'p', yer: p.id, sube: p.sube || '', kay: 'oto' }; ekle({ ...o, tur: 'maas', tutar: (prMaas(p, m) || 0) * prPay(p, m) }); ekle({ ...o, tur: 'prim', tutar: prPrim(p, m) }); }
+  for (const y of yeHesap(m).hepsi) ekle({ kime: 'p', yer: y.id, yerAd: y.ad, sube: y.sube || '', tur: 'yemek', tutar: y.tutar, kay: 'oto' });
+  return L;
+}
+// Ayın toplamı ve mağaza mağaza dökümü. Satış KDV hariç; bitmemiş ayda oran ay sonu satış tahminine göre (maaş ve kira ayın tamamı).
 function giHesap(m) {
   const ms = monthStart(m), me = monthEnd(m), last = Math.min(me, DB.maxDay), partial = last < me, kat = partial ? (me - ms + 1) / Math.max(1, last - ms + 1) : 1;
-  const sat = kdvsiz(() => by(DB.rows.filter((r) => r.sd >= ms && r.sd <= me), (r) => r.so)), G = giTutar(ymOf(m)), sabit = PR.veri.gider[ymOf(m)] || {}, YE = yeHesap(m).hepsi;
+  const sat = kdvsiz(() => by(DB.rows.filter((r) => r.sd >= ms && r.sd <= me), (r) => r.so)), R = giSuz(giSatirlar(m)), per = PR.veri.personel.filter((p) => prPay(p, m) > 0);
   const satir = (kod, i) => {
-    const P = PR.veri.personel.filter((p) => (p.sube || '') === kod && prPay(p, m) > 0), g = G[kod] || {}, satis = sat.get(i)?.s || 0;
-    const maas = P.reduce((t, p) => t + (prMaas(p, m) || 0) * prPay(p, m), 0), prim = P.reduce((t, p) => t + prPrim(p, m), 0), diger = GI_TUR.reduce((t, [k]) => t + (g[k] || 0), 0), yemek = YE.reduce((t, x) => t + ((x.sube || '') === kod ? x.tutar : 0), 0);
-    return { i, kod, ad: i >= 0 ? storeN(i) : 'Mağazası seçilmemiş personel', merkez: i >= 0 && /merkez/i.test(storeN(i)), satis, tahmin: satis * kat, kisi: P.length, maasYok: P.filter((p) => prMaas(p, m) == null).length, maas, prim, g, girildi: Object.keys(sabit[kod] || {}).length, diger, yemek, top: maas + prim + yemek + diger };
+    const X = R.filter((x) => giSube(x) === kod), K = giGrup(X, (x) => x.kime), P = per.filter((p) => (p.sube || '') === kod), satis = i >= 0 ? sat.get(i)?.s || 0 : 0, ad = i >= 0 ? storeN(i) : 'Mağazası seçilmemiş personel';
+    return { i, kod, ad, R: X, merkez: i >= 0 && /merkez/i.test(ad), satis, tahmin: satis * kat, kisi: P.length, maasYok: P.filter((p) => prMaas(p, m) == null).length, mag: K.get('m') || 0, per: K.get('p') || 0, top: giTop(X) };
   };
   const L = DB.store.map((_, i) => (DB.storeKod[i] && inStoreIdx(i) ? satir(DB.storeKod[i], i) : null)).filter((x) => x && (x.satis > 0 || x.top > 0 || x.kisi));
-  if (S.st === 'all') { const x = satir('', -1); if (x.kisi) L.push(x); }
-  const T = L.reduce((t, x) => { for (const k of ['satis', 'tahmin', 'kisi', 'maasYok', 'maas', 'prim', 'yemek', 'diger', 'top']) t[k] += x[k]; for (const [k] of GI_TUR) t.g[k] = (t.g[k] || 0) + (x.g[k] || 0); return t; }, { satis: 0, tahmin: 0, kisi: 0, maasYok: 0, maas: 0, prim: 0, yemek: 0, diger: 0, top: 0, g: {} });
-  return { m, L, T, partial };
+  if (S.st === 'all') { const x = satir('', -1); if (x.kisi || x.top) L.push(x); }
+  const G = giGrup(R, (x) => x.kime), T = { satis: 0, tahmin: 0, kisi: 0, maasYok: 0 };
+  for (const x of L) for (const k in T) T[k] += x[k];
+  for (const [k] of GI_KIME) T[k] = G.get(k) || 0;
+  T.top = giTop(R);
+  return { m, R, L, T, partial };
 }
 const giAylar = () => [monthOf(DB.minDay), Math.max(prBuAy(), monthOf(DB.maxDay))];
-const giOran = (x, T) => (x.merkez || x.i < 0 ? (T.tahmin > 0 ? x.top / T.tahmin : null) : x.tahmin > 0 ? x.top / x.tahmin : null);
+const giOran = (x, T) => (!x.top ? null : x.merkez || x.i < 0 ? (T.tahmin > 0 ? x.top / T.tahmin : null) : x.tahmin > 0 ? x.top / x.tahmin : null);
+// Bakılan ay: bütün gider sayfalarında ortak; "Gider ekle" içinde bulunulan ayla açılır
+const giAyK = () => (S.page === 'gidekle' ? 'giKM' : 'giM');
+function giAy() {
+  const [ilk, enson] = giAylar(), son = monthOf(DB.maxDay), k = giAyK();
+  return (S[k] = clamp(S[k] ?? (k === 'giKM' ? enson : monthEnd(son) > DB.maxDay ? son - 1 : son), ilk, enson));
+}
+function giBas(m, anahtar, tabs) {
+  const [ilk, enson] = giAylar();
+  return `<div class="toolbar">${tabs ? `<div class="seg">${tabs.map(([k, l]) => `<button class="${S[anahtar] === k ? 'on' : ''}" data-pr="giTab:${anahtar}=${k}">${l}</button>`).join('')}</div>` : ''}${m == null ? '' : `<span class="sv-suz"><button class="btn" data-pr="giAy:-1" ${m <= ilk ? 'disabled' : ''} aria-label="Önceki ay">${icon('sol', 15)}</button><select class="sel" data-prf="giM" aria-label="Ay">${Array.from({ length: Math.min(36, enson - ilk + 1) }, (_, i) => enson - i).map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select><button class="btn" data-pr="giAy:1" ${m >= enson ? 'disabled' : ''} aria-label="Sonraki ay">${icon('sag', 15)}</button></span>`}${S.page === 'gidekle' || S.page === 'gidkalem' ? '' : '<button class="btn pri" data-page="gidekle">Gider ekle</button>'}</div>`;
+}
+// Personel ve araç bilgisi gelmeden toplam gösterilmez (eksik toplam yanıltır)
+const giBekle = () => (!prVar() ? pYakinda() : !PR.veri ? prYukleniyor() : !SV.veri && DB.hasFno ? svYukleniyor() : '');
+const giSekme = (k, L) => (S[k] = L.some((x) => x[0] === S[k]) ? S[k] : L[0][0]);
+const giTl = (v) => (v ? tl(v) : '—');
+// Gider kalemi sütunları: yalnız o ay tutarı olanlar
+const giSutun = (R) => [...giGrup(R, (x) => x.tur)].sort((a, b) => giTurSira(a[0]) - giTurSira(b[0]));
+const giKaynak = { ay: () => 'Aylık fatura girişi', duz: () => 'Düzenli gider', tek: (x) => `${fdn(fromIso(x.gun))} günü girildi`, arac: (x) => `Araçlar · ${fdn(fromIso(x.gun))}`, oto: (x) => ({ maas: 'Maaş ve prim', prim: 'Hedef ve prim', yemek: 'Yemek bedeli' })[x.tur] };
+// Seçilen mağazanın, kişinin ya da aracın o ayki giderleri kalem kalem
+function giDokum(ad, m, R, link = '') {
+  return card(esc(ad), `${monthLabel(m)} · kalem kalem`, tbl('gidd', [
+    { k: 'tur', l: 'Kalem', v: (x) => giTurAd(x.tur), f: (x) => `<b>${esc(giTurAd(x.tur))}</b>${x.ad && giFold(x.ad) !== giFold(giTurAd(x.tur)) ? `<br><small>${esc(x.ad)}</small>` : ''}`, cls: 'pc' },
+    { k: 'kim', l: 'Kime ait', v: (x) => giYerAd(x), f: (x) => esc(giYerAd(x)) }, { k: 'kay', l: 'Nereden geliyor', v: (x) => giKaynak[x.kay](x), f: (x) => `<small>${esc(giKaynak[x.kay](x))}</small>` },
+    { k: 'tutar', l: 'Tutar', r: 1, def: 1, f: (x) => `<b>${tl(x.tutar)}</b>` },
+  ], R, { per: 50, foot: ['Toplam', '', `${nf0.format(R.length)} kalem`, `<b>${tl(giTop(R))}</b>`] }), { flush: 1, right: `${link}<button class="btn" data-pr="giSec:">Kapat</button>` });
+}
+const giSecAttr = (k, yer) => `data-pr="giSec:${esc(k)}|${esc(yer)}"`;
+const giSecili = (k) => (S.giSec?.startsWith(k + '|') ? S.giSec.slice(2) : null);
+
+// ── Gider özeti ──
 function pGider() {
-  if (!prVar()) return pYakinda();
-  if (!PR.veri) return prYukleniyor();
-  const [ilk, enson] = giAylar(), sonAy = monthOf(DB.maxDay), m = (S.giM = clamp(S.giM ?? (monthEnd(sonAy) > DB.maxDay ? sonAy - 1 : sonAy), ilk, enson)), tab = ['ozet', 'kalem', 'giris', 'aylar'].includes(S.giTab) ? S.giTab : 'ozet', H = giHesap(m), { L, T, partial } = H;
-  const bas = `<div class="toolbar"><div class="seg">${[['ozet', 'Özet'], ['kalem', 'Gider ekle'], ['giris', 'Aylık sabit giderler'], ['aylar', 'Ay ay']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-pr="giTab:${k}">${l}</button>`).join('')}</div><span class="sv-suz"><button class="btn" data-pr="giAy:-1" ${m <= ilk ? 'disabled' : ''} aria-label="Önceki ay">${icon('sol', 15)}</button><select class="sel" data-prf="giM" aria-label="Ay">${Array.from({ length: Math.min(36, enson - ilk + 1) }, (_, i) => enson - i).map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select><button class="btn" data-pr="giAy:1" ${m >= enson ? 'disabled' : ''} aria-label="Sonraki ay">${icon('sag', 15)}</button></span></div>`;
-  if (tab === 'kalem') return bas + giKalemHtml(m);
-  if (tab === 'giris') return bas + giGiris(m);
+  const b = giBekle(); if (b) return b;
+  const m = giAy(), tab = giSekme('giTab', [['ozet', 'Özet'], ['aylar', 'Ay ay']]), bas = giBas(m, 'giTab', [['ozet', 'Özet'], ['aylar', 'Ay ay']]), [ilk] = giAylar();
   if (tab === 'aylar') return bas + giAyAy(m, ilk);
-  const per = T.maas + T.prim + T.yemek, eksik = L.filter((x) => x.i >= 0 && !x.girildi), gor = GI_TUR.filter(([k]) => T.g[k]);
+  const { R, L, T, partial } = giHesap(m), once = m > ilk ? giHesap(m - 1).T.top : 0, eksik = L.filter((x) => x.i >= 0 && !x.mag), tum = S.st === 'all', gen = R.filter((x) => x.kime === 'g');
+  const D = [...L, ...(tum && T.a ? [{ i: -2, ad: 'Araçlar', sayfa: 'gidarac', top: T.a }] : []), ...(tum && T.g ? [{ i: -2, ad: 'Genel giderler', top: T.g }] : [])];
   const cols = [
-    { k: 'ad', l: 'Mağaza', v: (x) => x.ad, f: (x) => `${x.i >= 0 ? lnk('store', x.i, x.ad) : esc(x.ad)}${x.i >= 0 && !x.girildi ? '<br><span class="tag warn">gider girilmemiş</span>' : ''}`, cls: 'pc' },
+    { k: 'ad', l: 'Yer', v: (x) => x.ad, f: (x) => `${x.i >= 0 ? lnk('store', x.i, x.ad) : x.sayfa ? `<span class="lnk" data-page="${x.sayfa}">${esc(x.ad)}</span>` : esc(x.ad)}${x.i >= 0 && !x.mag ? '<br><span class="tag warn">mağaza gideri girilmemiş</span>' : ''}`, cls: 'pc' },
     { k: 'satis', l: 'Net satış', r: 1, f: (x) => (x.satis ? `${tl(x.satis)}${partial ? `<br><small>tahmin ${tl(x.tahmin)}</small>` : ''}` : '—') },
-    { k: 'top', l: 'Toplam', r: 1, def: 1, f: (x) => `<b>${tl(x.top)}</b>` },
+    { k: 'mag', l: 'Mağaza gideri', r: 1, f: (x) => giTl(x.mag) },
+    { k: 'per', l: 'Personel gideri', r: 1, f: (x) => `${giTl(x.per)}${x.kisi ? `<br><small>${nf0.format(x.kisi)} kişi${x.maasYok ? ` · ${nf0.format(x.maasYok)} maaş eksik` : ''}</small>` : ''}` },
+    { k: 'top', l: 'Toplam', r: 1, def: 1, f: (x) => (x.top ? `<b>${tl(x.top)}</b>` : '—') },
     { k: 'oran', l: 'Satışa oranı', r: 1, v: (x) => giOran(x, T) ?? -1, f: (x) => { const o = giOran(x, T); return o == null ? '—' : `<b>${pct(o)}</b>${x.merkez || x.i < 0 ? '<br><small>bütün satışa göre</small>' : ''}`; } },
-    { k: 'maas', l: 'Maaş', r: 1, f: (x) => `${x.maas ? tl(x.maas) : '—'}<br><small>${nf0.format(x.kisi)} kişi${x.maasYok ? ` · ${nf0.format(x.maasYok)} eksik` : ''}</small>` },
-    { k: 'prim', l: 'Prim', r: 1, f: (x) => (x.prim ? tl(x.prim) : '—') },
-    ...(T.yemek ? [{ k: 'yemek', l: 'Yemek', r: 1, f: (x) => (x.yemek ? tl(x.yemek) : '—') }] : []),
-    ...gor.map(([k, l]) => ({ k, l, r: 1, v: (x) => x.g[k] || 0, f: (x) => (x.g[k] ? tl(x.g[k]) : '—') })),
   ];
-  const csv = csvBtn('giderler', () => downloadCsv(`giderler-${ymOf(m)}`, ['Mağaza', 'Net satış (KDV hariç)', 'Kişi', 'Maaş', 'Prim', 'Yemek', ...GI_TUR.map((x) => x[1]), 'Toplam', 'Satışa oranı %'], L.map((x) => [x.ad, Math.round(x.satis), x.kisi, Math.round(x.maas), Math.round(x.prim), Math.round(x.yemek), ...GI_TUR.map(([k]) => x.g[k] || 0), Math.round(x.top), giOran(x, T) == null ? '' : Math.round(giOran(x, T) * 1000) / 10])));
-  const pay = [['Maaş', T.maas], ['Prim', T.prim], ['Yemek bedeli', T.yemek], ...GI_TUR.map(([k, l]) => [l, T.g[k] || 0])].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const csv = csvBtn('gider-ozeti', () => downloadCsv(`gider-ozeti-${ymOf(m)}`, ['Yer', 'Net satış (KDV hariç)', 'Kişi', 'Mağaza gideri', 'Personel gideri', 'Toplam', 'Satışa oranı %'], D.map((x) => [x.ad, Math.round(x.satis || 0), x.kisi || '', Math.round(x.mag || 0), Math.round(x.per || 0), Math.round(x.top), giOran(x, T) == null ? '' : Math.round(giOran(x, T) * 1000) / 10])));
+  const csv2 = csvBtn('gider-kalemleri', () => downloadCsv(`gider-dokumu-${ymOf(m)}`, ['Bölüm', 'Kime ait', 'Kalem', 'Açıklama', 'Nereden geliyor', 'Tutar'], R.map((x) => [giKimeAd(x.kime), giYerAd(x), giTurAd(x.tur), x.ad || '', giKaynak[x.kay](x), Math.round(x.tutar)])));
+  const kalem = [...giGrup(R, (x) => x.kime + '|' + x.tur)].sort((a, b) => b[1] - a[1]);
   return `${bas}
   <div class="grid g-kpi">
-    ${kpi('cuzdan', 'Toplam gider', tl(T.top), monthLabel(m))}
+    ${kpi('cuzdan', 'Toplam gider', tl(T.top), once ? `${monthLabel(m - 1)}: ${tl(once)}` : monthLabel(m))}
     ${kpi('yuzde', 'Satışa oranı', T.tahmin > 0 ? pct(T.top / T.tahmin) : '—', partial ? `ay sonu satış tahmini ${tl(T.tahmin)}` : `net satış ${tl(T.satis)}`)}
-    ${kpi('ekip', 'Personel gideri', tl(per), `${T.top ? pct(per / T.top, 0) : '%0'} payı var · ${nf0.format(T.kisi)} kişi`, { attr: 'data-page="personel"' })}
-    ${kpi('ciro', 'Kişi başı satış', T.kisi ? tl(T.tahmin / T.kisi) : '—', partial ? 'ay sonu tahmini · KDV hariç' : 'KDV hariç')}
+    ${kpi('trend', 'Önceki aya göre', once ? `${T.top >= once ? '+' : '−'}${tl(Math.abs(T.top - once))}` : '—', once ? `${T.top >= once ? 'arttı' : 'azaldı'} · ${pct(Math.abs(T.top / once - 1))}` : 'önceki ayın gideri yok')}
+    ${kpi('ekip', 'Kişi başı satış', T.kisi ? tl(T.tahmin / T.kisi) : '—', partial ? 'ay sonu tahmini · KDV hariç' : 'KDV hariç')}
   </div>
-  ${eksik.length || T.maasYok ? `<div class="pnote">${icon('uyari')}<span>Bu ayın gideri eksik: ${[eksik.length ? `${nf0.format(eksik.length)} mağazanın kira ve faturaları girilmemiş` : '', T.maasYok ? `${nf0.format(T.maasYok)} kişinin maaşı girilmemiş` : ''].filter(Boolean).join(', ')}. Oranlar girilenlere göredir.</span></div>` : ''}
-  ${card('Mağaza mağaza gider', `${monthLabel(m)} · satış KDV hariç`, tbl('gil', cols, L, { foot: ['Toplam', tl(T.satis), `<b>${tl(T.top)}</b>`, T.tahmin > 0 ? `<b>${pct(T.top / T.tahmin)}</b>` : '—', tl(T.maas), T.prim ? tl(T.prim) : '—', ...(T.yemek ? [tl(T.yemek)] : []), ...gor.map(([k]) => tl(T.g[k]))] }), { flush: 1, right: csv })}
-  ${pay.length ? card('Giderin dağılımı', monthLabel(m), bars(pay.map(([name, v]) => ({ name, v })))) : ''}
-  <div class="pnote">${icon('bilgi')}<span>Maaşlar Personel sayfasından, yemek bedeli Yemek bedeli sayfasından gelir; tek tek girilen giderler kendi türüne eklenir; ay içinde başlayan ya da ayrılan kişinin maaşı gün oranında sayılır. Prim, Hedef ve prim sayfasındaki hesaptır${partial ? ' (bitmemiş ayda ay sonu tahmini)' : ''}. Satış KDV hariçtir; giderleri de KDV hariç yazarsanız oran doğru çıkar. Merkezin oranı ${S.st === 'all' ? 'bütün mağazaların' : 'seçili mağazaların'} satışına göredir.</span></div>`;
+  ${eksik.length || T.maasYok ? `<div class="pnote">${icon('uyari')}<span>Bu ayın gideri eksik görünüyor: ${[eksik.length ? `${nf0.format(eksik.length)} mağazanın kira ve faturaları girilmemiş` : '', T.maasYok ? `${nf0.format(T.maasYok)} kişinin maaşı girilmemiş` : ''].filter(Boolean).join(', ')}. Oranlar girilenlere göredir.</span></div>` : ''}
+  <div class="grid g-2e">${card('Nereye gitti', monthLabel(m), T.top ? donutBlock(GI_KIME.filter(([k]) => T[k] > 0).map(([k, l, , sayfa]) => ({ label: l, v: T[k], color: GI_RENK[k], attr: sayfa ? `data-page="${sayfa}"` : '' })), tl) : '<div class="empty">Bu ay gider yok</div>')}
+  ${card('En büyük kalemler', monthLabel(m), bars(kalem.slice(0, 8).map(([k, v]) => ({ name: giTurAd(k.slice(2)), sub: giKimeAd(k[0]), v, color: GI_RENK[k[0]] }))), { right: csv2 })}</div>
+  ${card('Mağaza mağaza gider', `${monthLabel(m)} · satış KDV hariç`, tbl('gil', cols, D, { foot: ['Toplam', tl(T.satis), tl(T.m), tl(T.p), `<b>${tl(T.top)}</b>`, T.tahmin > 0 ? `<b>${pct(T.top / T.tahmin)}</b>` : '—'] }), { flush: 1, right: csv })}
+  ${gen.length ? giGenel(gen, m) : ''}
+  <div class="pnote">${icon('bilgi')}<span>Araç ve genel giderler hiçbir mağazaya yüklenmez, ayrı satırda durur${tum ? '' : '; mağaza seçiliyken toplama girmez'}. Maaş, prim${partial ? ' (bitmemiş ayda ay sonu tahmini)' : ''} ve yemek bedeli Personel menüsünden, araç bakımı Araçlar sayfasından kendiliğinden gelir. Satış KDV hariçtir; giderleri de KDV hariç yazarsanız oran doğru çıkar.</span></div>`;
+}
+const giGenel = (R, m) => card('Genel giderler', `${monthLabel(m)} · hiçbir mağazaya ait olmayanlar`, tbl('gig', [
+  { k: 'tur', l: 'Kalem', v: (x) => giTurAd(x.tur), f: (x) => `<b>${esc(giTurAd(x.tur))}</b>${x.ad && giFold(x.ad) !== giFold(giTurAd(x.tur)) ? `<br><small>${esc(x.ad)}</small>` : ''}`, cls: 'pc' }, { k: 'kay', l: 'Nereden geliyor', v: (x) => giKaynak[x.kay](x), f: (x) => `<small>${esc(giKaynak[x.kay](x))}</small>` }, { k: 'tutar', l: 'Tutar', r: 1, def: 1, f: (x) => `<b>${tl(x.tutar)}</b>` },
+], R, { foot: ['Toplam', '', `<b>${tl(giTop(R))}</b>`] }), { flush: 1 });
+function giAyAy(m, ilk) {
+  const A = []; for (let k = Math.max(ilk, m - 11); k <= m; k++) { const { T, partial } = giHesap(k); A.push({ ...T, ay: k, partial, oran: T.tahmin > 0 && T.top ? T.top / T.tahmin : null }); }
+  const mx = Math.max(0.05, ...A.map((x) => x.oran || 0)) * 1.15, top = (k) => A.reduce((t, x) => t + x[k], 0);
+  const csv = csvBtn('giderler-ay-ay', () => downloadCsv('giderler-ay-ay', ['Ay', 'Net satış (KDV hariç)', ...GI_KIME.map((x) => x[1]), 'Toplam', 'Satışa oranı %'], A.map((x) => [monthLabel(x.ay), Math.round(x.satis), ...GI_KIME.map(([k]) => Math.round(x[k])), Math.round(x.top), x.oran == null ? '' : Math.round(x.oran * 1000) / 10])));
+  return card('Ay ay gider', 'çubuk: toplam gider · çizgi: satışa oranı', A.some((x) => x.top) ? colChart(A.map((x) => ({ label: MON3[x.ay % 12], v: x.top, line: x.oran == null ? null : x.oran / mx, dim: x.partial, tip: `<b>${monthLabel(x.ay)}</b><br>${tl(x.top)}${x.oran == null ? '' : `<br>satışın ${pct(x.oran)} kadarı`}` })), { values: 1, lineLbl: (v) => pct(v * mx, 0) }) : '<div class="empty">Bu aylarda gider girilmemiş</div>')
+    + card('Aylar', `${A.length} ay`, tbl('gia', [
+      { k: 'ay', l: 'Ay', def: 1, f: (x) => `${esc(monthLabel(x.ay))}${x.partial ? ' <span class="tag neutral">sürüyor</span>' : ''}` }, { k: 'satis', l: 'Net satış', r: 1, f: (x) => tl(x.satis) },
+      ...GI_KIME.map(([k, l]) => ({ k, l, r: 1, f: (x) => giTl(x[k]) })), { k: 'top', l: 'Toplam', r: 1, f: (x) => (x.top ? `<b>${tl(x.top)}</b>` : '—') }, { k: 'oran', l: 'Satışa oranı', r: 1, v: (x) => x.oran ?? -1, f: (x) => (x.oran == null ? '—' : pct(x.oran)) },
+    ], A, { foot: ['Toplam', tl(top('satis')), ...GI_KIME.map(([k]) => giTl(top(k))), `<b>${tl(top('top'))}</b>`, ''] }), { flush: 1, right: csv });
+}
+// Kalem kalem tablo (mağaza, personel ve araç sayfalarının ortak düzeni): D satırları { kime, yer, ad, alt, R }
+function giTablo(id, ilkSutun, D, m, dosya, ekSutun = []) {
+  const X = giSutun(D.flatMap((x) => x.R)), al = (x, k) => x.R.reduce((t, y) => t + (y.tur === k ? y.tutar : 0), 0), cols = [
+    { k: 'ad', l: ilkSutun, v: (x) => x.ad, f: (x) => `<b>${esc(x.ad)}</b>${x.alt ? `<br><small>${esc(x.alt)}</small>` : ''}`, cls: 'pc' },
+    { k: 'top', l: 'Toplam', r: 1, def: 1, f: (x) => (x.top ? `<b>${tl(x.top)}</b>` : '—') }, ...ekSutun,
+    ...X.map(([k]) => ({ k, l: esc(giTurAd(k)), r: 1, v: (x) => al(x, k), f: (x) => giTl(al(x, k)) })),
+  ];
+  CSVS_GI[id] = () => downloadCsv(`${dosya}-${ymOf(m)}`, [ilkSutun, 'Bilgi', ...X.map(([k]) => giTurAd(k)), 'Toplam'], D.map((x) => [x.ad, x.alt || '', ...X.map(([k]) => Math.round(al(x, k))), Math.round(x.top)]));
+  return tbl(id, cols, D, { per: 60, attr: (x) => giSecAttr(x.kime, x.yer), empty: 'Bu ay gider yok', foot: ['Toplam', `<b>${tl(D.reduce((t, x) => t + x.top, 0))}</b>`, ...ekSutun.map((c) => c.foot?.(D) || ''), ...X.map(([, v]) => tl(v))] });
+}
+const CSVS_GI = {};
+
+// ── Mağaza giderleri ──
+function pGidMag() {
+  const b = giBekle(); if (b) return b;
+  const tabs = [['tablo', 'Kalem kalem'], ['giris', 'Aylık fatura girişi']], m = giAy(), tab = giSekme('giMTab', tabs), bas = giBas(m, 'giMTab', tabs);
+  if (tab === 'giris') return bas + giGiris(m);
+  const H = giHesap(m), R = H.R.filter((x) => x.kime === 'm'), D = DB.store.map((_, i) => i).filter((i) => DB.storeKod[i] && inStoreIdx(i)).map((i) => { const kod = DB.storeKod[i], X = R.filter((x) => x.yer === kod), h = H.L.find((x) => x.i === i); return { kime: 'm', yer: kod, ad: storeN(i), R: X, top: giTop(X), tahmin: h?.tahmin || 0 }; }), sec = giSecili('m'), s = D.find((x) => x.yer === sec), top = giTop(R);
+  const duz = giTop(R.filter((x) => x.kay === 'duz')), bos = D.filter((x) => !x.top);
+  return `${bas}<div class="grid g-kpi">
+    ${kpi('magaza', 'Mağaza giderleri', tl(top), `${monthLabel(m)}${H.T.tahmin ? ` · satışın ${pct(top / H.T.tahmin)} kadarı` : ''}`)}
+    ${kpi('takvim', 'Kendiliğinden gelen', tl(duz), 'düzenli giderler (kira gibi)', { attr: 'data-pr="giDuzAc"' })}
+    ${kpi('uyari', 'Gideri girilmemiş', nf0.format(bos.length), bos.length ? esc(bos.slice(0, 3).map((x) => x.ad).join(', ')) + (bos.length > 3 ? '…' : '') : 'bütün mağazalar girilmiş', { tone: bos.length ? 'warn' : 'good' })}
+  </div>
+  ${s ? giDokum(s.ad, m, s.R, `<button class="btn" data-open="store:${DB.storeKod.indexOf(s.yer)}">Mağaza kartı</button>`) : ''}
+  ${card('Mağaza × kalem', `${monthLabel(m)} · ayrıntı için mağazaya basın`, giTablo('gimt', 'Mağaza', D, m, 'magaza-giderleri', [{ k: 'oran', l: 'Satışa oranı', r: 1, v: (x) => (x.tahmin ? x.top / x.tahmin : -1), f: (x) => (x.tahmin && x.top ? pct(x.top / x.tahmin) : '—') }]), { flush: 1, right: csvBtn('magaza-giderleri', () => CSVS_GI.gimt()) })}
+  <div class="pnote">${icon('bilgi')}<span>Kira gibi her ay aynı olanı bir kez <b>Düzenli giderler</b>'e yazın. Elektrik, su gibi her ay değişen faturaları <b>Aylık fatura girişi</b>'ne, cam silme gibi ara sıra yapılanları <b>Gider ekle</b>'ye yazın. Personel giderleri ayrı sayfadadır; burada yoktur.</span></div>`;
 }
 function giGiris(m) {
-  const K = PR.veri.gider[ymOf(m)] || {}, once = PR.veri.gider[ymOf(m - 1)] || {}, E = S.giE?.m === m ? S.giE.d : {}, M = DB.store.map((_, i) => i).filter((i) => DB.storeKod[i] && inStoreIdx(i)), n = Object.keys(E).length;
-  return card('Aylık sabit giderler', `${monthLabel(m)} · aylık tutar, TL`, `<div class="toolbar" style="padding:0 20px 12px"><span class="sv-suz"><button class="btn pri" data-pr="giKaydet">Giderleri kaydet</button><button class="btn" data-pr="giKopya" ${Object.keys(once).length ? '' : 'disabled'}>Boşları önceki aydan doldur</button>${n ? '<button class="btn" data-pr="giVazgec">Vazgeç</button>' : ''}</span></div>
-  <div class="tbl-wrap"><table><thead><tr><th>Mağaza</th>${GI_TUR.map(([, l]) => `<th class="r">${l}</th>`).join('')}</tr></thead><tbody>${M.map((i) => { const kod = DB.storeKod[i]; return `<tr><td class="pc"><b>${esc(storeN(i))}</b></td>${GI_TUR.map(([k, l]) => { const a = `${kod}|${k}`, v = E[a] ?? (K[kod]?.[k] != null ? nf0.format(K[kod][k]) : ''); return `<td class="r"><input class="inp" style="width:104px" data-prf="gi:${esc(a)}" value="${esc(v)}" inputmode="numeric" placeholder="${once[kod]?.[k] != null ? nf0.format(once[kod][k]) : '—'}" aria-label="${esc(storeN(i))} ${l}" /></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
-  <div class="card-b"><div class="pnote">${icon('bilgi')}<span>Kutudaki soluk rakam önceki ayın tutarıdır; kaydedilmiş sayılmaz. Maaş, prim ve yemek bedeli buraya yazılmaz, kendiliğinden eklenir. Cam silme gibi aydan aya değişen giderleri <b>Gider ekle</b>'den tek tek girin; o tutarlar bunların üstüne eklenir. Merkez satırına merkezin ve ortak deponun giderini yazın.</span></div></div>`, { flush: 1 });
+  const ay = ymOf(m), K = PR.veri.gider[ay] || {}, once = PR.veri.gider[ymOf(m - 1)] || {}, E = S.giE?.m === m ? S.giE.d : {}, M = DB.store.map((_, i) => i).filter((i) => DB.storeKod[i] && inStoreIdx(i)), n = Object.keys(E).length;
+  const duz = new Map(); for (const d of giAyar().duzenli) if (d.kime === 'm' && giDuzAktif(d, ay)) duz.set(`${d.yer}|${d.tur}`, (duz.get(`${d.yer}|${d.tur}`) || 0) + d.tutar);
+  const T = giTurler('m', 1).filter((t) => !t.kapali || M.some((i) => K[DB.storeKod[i]]?.[t.k] != null));
+  return card('Aylık fatura girişi', `${monthLabel(m)} · aylık tutar, TL`, `<div class="toolbar" style="padding:0 20px 12px"><span class="sv-suz"><button class="btn pri" data-pr="giKaydet">Giderleri kaydet</button><button class="btn" data-pr="giKopya" ${Object.keys(once).length ? '' : 'disabled'}>Boşları önceki aydan doldur</button>${n ? '<button class="btn" data-pr="giVazgec">Vazgeç</button>' : ''}</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Mağaza</th>${T.map((t) => `<th class="r">${esc(t.ad)}</th>`).join('')}</tr></thead><tbody>${M.map((i) => { const kod = DB.storeKod[i]; return `<tr><td class="pc"><b>${esc(storeN(i))}</b></td>${T.map(({ k, ad }) => { const a = `${kod}|${k}`, d = duz.get(a), v = E[a] ?? (K[kod]?.[k] != null ? nf0.format(K[kod][k]) : ''); return `<td class="r"><input class="inp" style="width:104px${d ? ';border-style:dashed' : ''}" data-prf="gi:${esc(a)}" value="${esc(v)}" inputmode="numeric" placeholder="${d ? nf0.format(d) : once[kod]?.[k] != null ? nf0.format(once[kod][k]) : '—'}" ${d ? `data-tip="${esc(`Düzenli gider: ${tl(d)}. Boş bırakırsanız bu tutar sayılır.`)}"` : ''} aria-label="${esc(storeN(i))} ${esc(ad)}" /></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+  <div class="card-b"><div class="pnote">${icon('bilgi')}<span><b>Kesikli çizgili kutular</b> düzenli giderdir: boş bırakın, soluk yazan tutar kendiliğinden sayılır; o ay farklı geldiyse yazın, yazdığınız geçer (ödenmediyse 0). Diğer kutulardaki soluk rakam önceki ayın tutarıdır, kaydedilmiş sayılmaz. Merkez satırına merkezin ve ortak deponun giderini yazın.</span></div></div>`, { flush: 1 });
 }
-function giAyAy(m, ilk) {
-  const A = []; for (let k = Math.max(ilk, m - 11); k <= m; k++) { const { T, partial } = giHesap(k); A.push({ k, ...T, partial, oran: T.tahmin > 0 && T.top ? T.top / T.tahmin : null }); }
-  const mx = Math.max(0.05, ...A.map((x) => x.oran || 0)) * 1.15;
-  const csv = csvBtn('giderler-ay-ay', () => downloadCsv('giderler-ay-ay', ['Ay', 'Net satış (KDV hariç)', 'Maaş', 'Prim', 'Yemek', 'Diğer giderler', 'Toplam', 'Satışa oranı %'], A.map((x) => [monthLabel(x.k), Math.round(x.satis), Math.round(x.maas), Math.round(x.prim), Math.round(x.yemek), x.diger, Math.round(x.top), x.oran == null ? '' : Math.round(x.oran * 1000) / 10])));
-  return card('Ay ay gider', 'çubuk: toplam gider · çizgi: satışa oranı', A.some((x) => x.top) ? colChart(A.map((x) => ({ label: MON3[x.k % 12], v: x.top, line: x.oran == null ? null : x.oran / mx, dim: x.partial, tip: `<b>${monthLabel(x.k)}</b><br>${tl(x.top)}${x.oran == null ? '' : `<br>satışın ${pct(x.oran)} kadarı`}` })), { values: 1, lineLbl: (v) => pct(v * mx, 0) }) : '<div class="empty">Bu aylarda gider girilmemiş</div>')
-    + card('Aylar', `${A.length} ay`, tbl('gia', [
-      { k: 'k', l: 'Ay', def: 1, f: (x) => `${esc(monthLabel(x.k))}${x.partial ? ' <span class="tag neutral">sürüyor</span>' : ''}` }, { k: 'satis', l: 'Net satış', r: 1, f: (x) => tl(x.satis) }, { k: 'maas', l: 'Maaş', r: 1, f: (x) => (x.maas ? tl(x.maas) : '—') }, { k: 'prim', l: 'Prim', r: 1, f: (x) => (x.prim ? tl(x.prim) : '—') },
-      { k: 'yemek', l: 'Yemek', r: 1, f: (x) => (x.yemek ? tl(x.yemek) : '—') }, { k: 'diger', l: 'Diğer giderler', r: 1, f: (x) => (x.diger ? tl(x.diger) : '—') }, { k: 'top', l: 'Toplam', r: 1, f: (x) => (x.top ? `<b>${tl(x.top)}</b>` : '—') }, { k: 'oran', l: 'Satışa oranı', r: 1, v: (x) => x.oran ?? -1, f: (x) => (x.oran == null ? '—' : pct(x.oran)) },
-    ], A), { flush: 1, right: csv });
+
+// ── Personel giderleri ──
+function pGidPer() {
+  const b = giBekle(); if (b) return b;
+  const m = giAy(), H = giHesap(m), R = H.R.filter((x) => x.kime === 'p'), G = new Map();
+  for (const x of R) { if (!G.has(x.yer)) G.set(x.yer, []); G.get(x.yer).push(x); }
+  const D = [...G].map(([yer, X]) => { const p = PR.veri.personel.find((q) => q.id === yer); return { kime: 'p', yer, ad: giYerAd(X[0]), alt: p ? [p.gorev || p.birim, prSube(p.sube)].filter(Boolean).join(' · ') : '', R: X, top: giTop(X), p }; });
+  const top = giTop(R), t = (k) => R.reduce((a, x) => a + (x.tur === k ? x.tutar : 0), 0), maas = t('maas'), s = D.find((x) => x.yer === giSecili('p')), MG = H.L.filter((x) => x.per).sort((a, c) => c.per - a.per);
+  return `${giBas(m)}<div class="grid g-kpi">
+    ${kpi('ekip', 'Personel giderleri', tl(top), `${monthLabel(m)}${H.T.tahmin ? ` · satışın ${pct(top / H.T.tahmin)} kadarı` : ''}`)}
+    ${kpi('cuzdan', 'Maaş', tl(maas), `${nf0.format(H.T.kisi)} kişi${H.T.maasYok ? ` · ${nf0.format(H.T.maasYok)} maaş eksik` : ''}`, { attr: 'data-page="maas"', tone: H.T.maasYok ? 'warn' : '' })}
+    ${kpi('hedef', 'Prim', tl(t('prim')), H.partial ? 'ay sonu tahmini' : pkKapali(m) ? 'kesinleşti' : 'henüz kapatılmadı', { attr: 'data-page="hedef"' })}
+    ${kpi('cuzdan', 'Yemek ve diğer', tl(top - maas - t('prim')), `yemek ${tl(t('yemek'))}`, { attr: 'data-page="yemek"' })}
+  </div>
+  ${s ? giDokum(s.ad, m, s.R, s.p ? `<button class="btn" data-pr="kisi:${esc(s.yer)}">Personel kaydı</button>` : '') : ''}
+  ${MG.length > 1 ? card('Mağaza mağaza', monthLabel(m), bars(MG.map((x) => ({ name: x.ad, sub: `${nf0.format(x.kisi)} kişi`, v: x.per, color: GI_RENK.p })))) : ''}
+  ${card('Kişi kişi', `${monthLabel(m)} · ayrıntı için kişiye basın`, giTablo('gipt', 'Personel', D, m, 'personel-giderleri'), { flush: 1, right: csvBtn('personel-giderleri', () => CSVS_GI.gipt()) })}
+  <div class="pnote">${icon('bilgi')}<span>Maaş, prim ve yemek bedeli buraya yazılmaz; Personel menüsünden ve Hedef ve prim'den kendiliğinden gelir. SGK, yol, fazla mesai gibi kalemleri <b>Gider ekle</b>'den kişiye ya da mağazanın bütün personeline yazın. Avans ayrıca gider yazılmaz: maaşın önceden ödenen parçasıdır, yazılırsa iki kez sayılır.</span></div>`;
+}
+
+// ── Araç giderleri ──
+function pGidArac() {
+  const b = giBekle(); if (b) return b;
+  const m = giAy(), [ilk] = giAylar(), AY = []; for (let k = Math.max(ilk, m - 11); k <= m; k++) AY.push([k, giAracR(k)]);
+  const R = AY.at(-1)[1], y0 = Math.floor(m / 12) * 12, YIL = AY.filter(([k]) => k >= y0).flatMap((x) => x[1]), ids = [...new Set([...giAraclar().filter((a) => a.aktif !== false).map((a) => a.id), ...R.map((x) => x.yer), ...YIL.map((x) => x.yer)])];
+  const D = ids.map((yer) => { const a = giAraclar().find((x) => x.id === yer), X = R.filter((x) => x.yer === yer); return { kime: 'a', yer, ad: giYerAd({ kime: 'a', yer, yerAd: (X[0] || YIL.find((x) => x.yer === yer && x.yerAd))?.yerAd }), alt: a ? [a.ad, a.sofor].filter(Boolean).join(' · ') : '', R: X, top: giTop(X), yil: giTop(YIL.filter((x) => x.yer === yer)) }; }), s = D.find((x) => x.yer === giSecili('a'));
+  const top = giTop(R), t = (k) => R.reduce((q, x) => q + (x.tur === k ? x.tutar : 0), 0);
+  if (!ids.length) return `${giBas(m)}<div class="card"><div class="card-b"><div class="empty">Araç listesi boş. Önce Araçlar sayfasından araç ekleyin.</div><div style="text-align:center"><button class="btn" data-page="arac">Araçlar</button></div></div></div>`;
+  return `${giBas(m)}<div class="grid g-kpi">
+    ${kpi('kamyon', 'Araç giderleri', tl(top), monthLabel(m))}
+    ${kpi('cuzdan', 'Yakıt', tl(t('a_yakit')), monthLabel(m))}
+    ${kpi('saat', 'Bakım ve onarım', tl(t('a_bakim')), 'Araçlar sayfasından gelir', { attr: 'data-page="arac"' })}
+    ${kpi('ciro', 'Yılbaşından beri', tl(giTop(YIL)), `${monthLabel(y0)} – ${monthLabel(m)}`)}
+  </div>
+  ${s ? giDokum(s.ad, m, s.R, giAraclar().some((a) => a.id === s.yer) ? `<button class="btn" data-pr="giAracAc:${esc(s.yer)}">Aracın sayfası</button>` : '') : ''}
+  ${card('Araç araç', `${monthLabel(m)} · ayrıntı için araca basın`, giTablo('giat', 'Araç', D, m, 'arac-giderleri', [{ k: 'yil', l: 'Yılbaşından beri', r: 1, f: (x) => giTl(x.yil), foot: (L) => tl(L.reduce((q, x) => q + x.yil, 0)) }]), { flush: 1, right: csvBtn('arac-giderleri', () => CSVS_GI.giat()) })}
+  ${AY.some((x) => x[1].length) ? card('Ay ay araç gideri', 'son 12 ay', colChart(AY.map(([k, L]) => ({ label: MON3[k % 12], v: giTop(L), tip: `<b>${monthLabel(k)}</b><br>${tl(giTop(L))}` })), { values: 1 })) : ''}
+  <div class="pnote">${icon('bilgi')}<span>Bakım, lastik ve onarım tutarları Araçlar sayfasındaki bakım kayıtlarından gelir; buraya ayrıca yazmayın, iki kez sayılır. Yakıt, sigorta, HGS, ceza gibi giderleri <b>Gider ekle</b>'den araca yazın; aylık yakıt kartı ya da araç kirası gibi sabit olanları Düzenli giderler'e.</span></div>`;
+}
+const giAracR = (m) => giSatirlar(m).filter((x) => x.kime === 'a');
+
+// ── Gider ekle: tek tek ve düzenli ──
+const GI_ETAB = [['tek', 'Tek gider'], ['duz', 'Düzenli giderler']];
+const giTekMagaza = () => (typeof S.st === 'string' && /^\d+$/.test(S.st) ? DB.storeKod[+S.st] : '') || '';
+const giBosK = (kime = 'm') => ({ kime, gun: iso(svBugun()), yer: kime === 'm' ? S.giYerSon || giTekMagaza() : '', ad: '', tur: giTurler(kime).find((x) => x.k === 'temizlik')?.k || giTurler(kime)[0]?.k || '', tutar: '' });
+const giBosD = (kime = 'm') => ({ kime, yer: kime === 'm' ? giTekMagaza() : '', tur: giTurler(kime)[0]?.k || '', ad: '', tutar: '', bas: ymOf(prBuAy()), bit: '' });
+const giYerSec = (kime, yer) => {
+  const L = kime === 'm' ? prMagazalar().slice(1) : kime === 'a' ? giAraclar().filter((a) => a.aktif !== false || a.id === yer).map((a) => [a.id, [a.plaka, a.ad].filter(Boolean).join(' · ')]) : [...prMagazalar().slice(1).map(([k, l]) => ['s:' + k, `${l} · bütün personel`]), ...PR.veri.personel.filter((p) => p.aktif || p.id === yer).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => [p.id, p.ad])];
+  return [['', L.length ? 'Seçin' : 'Önce araç ekleyin'], ...L];
+};
+const giKimeSec = (f, v) => `<div class="seg" role="group" aria-label="Gider kime ait">${GI_KIME.map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-pr="${f}Kime:${k}">${l}</button>`).join('')}</div>`;
+const giTurSec = (f, K) => prSel(`${f}:tur`, K.tur, giTurler(K.kime, 1).filter((x) => !x.kapali || x.k === K.tur).map((x) => [x.k, x.ad]), 'Gider kalemi');
+const giYerAlan = (f, K) => (K.kime === 'g' ? '' : prSel(`${f}:yer`, K.yer, giYerSec(K.kime, K.yer), { m: 'Mağaza', a: 'Araç', p: 'Personel' }[K.kime]));
+// Yazılan adların hazır listesi: en çok kullanılanlar, sonra hazır olanlar
+function giAdlar(kime) {
+  const M = new Map(), ekle = (ad, tur) => { if (!M.has(giFold(ad))) M.set(giFold(ad), { ad, tur, n: 0 }); };
+  for (const L of Object.values(PR.veri.kalem || {})) for (const x of L) if ((x.kime || 'm') === kime) { const k = giFold(x.ad), y = M.get(k) || { ad: x.ad, tur: x.tur, n: 0 }; y.n++; M.set(k, y); }
+  const T = giTurler(kime); if (kime === 'm') for (const [ad, tur] of GI_HAZIR) if (T.some((x) => x.k === tur)) ekle(ad, tur);
+  if (kime !== 'm') for (const x of T) if (giFold(x.ad) !== 'diğer') ekle(x.ad, x.k);
+  return [...M.values()].sort((a, b) => b.n - a.n);
+}
+function pGidEkle() {
+  const b = giBekle(); if (b) return b;
+  const tab = giSekme('giETab', GI_ETAB);
+  return tab === 'duz' ? giBas(null, 'giETab', GI_ETAB) + giDuzHtml() : giKalemHtml(giAy());
+}
+function giKalemHtml(m) {
+  const K = (S.giK ||= giBosK()), adlar = giAdlar(K.kime), y0 = Math.floor(m / 12) * 12, ay = ymOf(m), Y0 = [];
+  for (let k = y0; k <= m; k++) for (const x of giSuz(giKalem(ymOf(k)))) Y0.push({ ...x, kime: x.kime || 'm', ay: ymOf(k) });
+  S.giAr = S.giAr === 'yil' ? 'yil' : 'ay'; S.giKi = GI_KIME.some((x) => x[0] === S.giKi) ? S.giKi : 'all'; S.giTur ??= 'all';
+  const YK = Y0.filter((x) => S.giKi === 'all' || x.kime === S.giKi); if (S.giTur !== 'all' && !YK.some((x) => x.tur === S.giTur)) S.giTur = 'all';
+  const q = fold(S.q.gider || ''), Y = YK.filter((x) => (S.giTur === 'all' || x.tur === S.giTur) && (!q || fold([x.ad, giYerAd(x), giTurAd(x.tur), x.kim].join(' ')).includes(q))).sort((a, b) => a.gun.localeCompare(b.gun) || a.zaman.localeCompare(b.zaman));
+  const B = Y.filter((x) => x.ay === ay), V = S.giAr === 'yil' ? Y : B, suzuk = S.giTur !== 'all' ? giTurAd(S.giTur) : S.giKi !== 'all' ? giKimeAd(S.giKi) : '';
+  let bir = 0; V.forEach((x, i) => { x.bir = bir += x.tutar; x.sira = i; });
+  const N = new Map(); for (const x of Y) { const k = x.kime + giFold(x.ad), n = N.get(k) || { ad: x.ad, tur: x.tur, kime: x.kime, n: 0, buAy: 0, yil: 0 }; n.ad = x.ad; n.n++; n.yil += x.tutar; if (x.ay === ay) n.buAy += x.tutar; N.set(k, n); }
+  const AY = []; let t0 = 0; for (let k = y0; k <= m; k++) { const L = Y.filter((x) => x.ay === ymOf(k)), t = giTop(L); t0 += t; if (t0) AY.push({ k, n: L.length, top: t, bir: t0 }); }
+  const aralik = S.giAr === 'yil' ? `${monthLabel(y0)} – ${monthLabel(m)}` : monthLabel(m), turler = [...new Set(YK.map((x) => x.tur))].sort((a, b) => giTurSira(a) - giTurSira(b));
+  const form = `${giKimeSec('gk', K.kime)}<div class="ar-form" style="margin-top:12px">
+    ${giYerAlan('gk', K)}
+    <label class="ar-f"><span>Ne için</span><input class="inp" data-prf="gk:ad" list="giAdL" value="${esc(K.ad)}" maxlength="80" placeholder="${{ m: 'ör. Cam silme', a: 'ör. Yakıt', p: 'ör. Yol', g: 'ör. Reklam' }[K.kime]}" autocomplete="off" /><datalist id="giAdL">${adlar.slice(0, 60).map((x) => `<option value="${esc(x.ad)}"></option>`).join('')}</datalist></label>
+    ${prInp('gk:tutar', K.tutar, 'Tutar (₺)', { inputmode: 'numeric', ph: 'ör. 750' })}${prInp('gk:gun', K.gun, 'Gün', { type: 'date' })}${giTurSec('gk', K)}
+  </div><div class="fchips" style="margin-top:10px">${adlar.slice(0, 10).map((x) => `<button class="fchip ${giFold(K.ad) === giFold(x.ad) ? 'on' : ''}" data-pr="gkAd:${esc(x.ad)}">${esc(x.ad)}</button>`).join('')}</div>
+  <div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="gkKaydet">${K.id ? 'Değişikliği kaydet' : 'Gideri ekle'}</button>${K.id ? '<button class="btn" data-pr="gkVazgec">Vazgeç</button>' : ''}</div>`;
+  return `${giBas(null, 'giETab', GI_ETAB)}${card(K.id ? 'Gideri değiştir' : 'Gider ekle', 'önce kime ait olduğunu seçin; yapıldığı gün tek tek girin', form)}
+  ${giBas(m)}
+  <div class="grid g-kpi">
+    ${kpi('cuzdan', 'Bu ay girilen', tl(giTop(B)), `${monthLabel(m)} · ${nf0.format(B.length)} kayıt${suzuk ? ' · ' + esc(suzuk) : ''}`)}
+    ${kpi('ciro', 'Yılbaşından beri', tl(giTop(Y)), `${nf0.format(Y.length)} kayıt${suzuk ? ' · ' + esc(suzuk) : ''}`)}
+    ${kpi('trend', 'Önceki ay', m > y0 ? tl(giTop(Y.filter((x) => x.ay === ymOf(m - 1)))) : '—', m > y0 ? monthLabel(m - 1) : 'yılın ilk ayı')}
+  </div>
+  ${card('Gider kayıtları', aralik, `<div class="toolbar" style="padding:0 20px 8px">${segBtns('giAr', [['ay', 'Bu ay'], ['yil', 'Yılbaşından beri']])}${searchBox('gider', 'Gider, mağaza, araç, kişi ara…')}${chips('giKi', [['all', 'Hepsi', Y0.length], ...GI_KIME.map(([k, l]) => [k, l, Y0.filter((x) => x.kime === k).length]).filter((x) => x[2])])}</div>${turler.length > 1 ? `<div style="padding:0 20px 12px">${chips('giTur', [['all', 'Bütün kalemler'], ...turler.map((k) => [k, esc(S.giKi === 'all' && /^(diğer|sgk)/i.test(giTurAd(k)) ? `${giTurAd(k)} (${giKimeAd(giAyar().tur.find((t) => t.k === k)?.kime).toLocaleLowerCase('tr')})` : giTurAd(k)), YK.filter((x) => x.tur === k).length])])}</div>` : ''}${tbl('gik', [
+    { k: 'sira', l: 'Gün', def: 1, f: (x) => fdn(fromIso(x.gun)) }, { k: 'ad', l: 'Ne için', f: (x) => `<b>${esc(x.ad)}</b>${giFold(x.ad) === giFold(giTurAd(x.tur)) ? '' : `<br><small>${esc(giTurAd(x.tur))}</small>`}`, cls: 'pc' }, { k: 'yer', l: 'Kime ait', v: (x) => giYerAd(x), f: (x) => `${esc(giYerAd(x))}<br><small>${giKimeAd(x.kime)}</small>` },
+    { k: 'tutar', l: 'Tutar', r: 1, f: (x) => `<b>${tl(x.tutar)}</b>` }, { k: 'bir', l: 'Birikimli toplam', r: 1, hint: 'İlk kayıttan o güne kadar, seçtiğiniz aralık ve süzgeçle.', f: (x) => tl(x.bir) }, { k: 'kim', l: 'Giren', f: (x) => `<small class="muted">${esc(x.degisti ? `${x.kim} · düzelten ${x.degisti.kim}` : x.kim)}</small>` },
+    { k: 'd', l: '', ns: 1, r: 1, f: (x) => `<span class="sv-suz" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn" data-pr="gkDuz:${esc(x.ay)}|${esc(x.id)}">Değiştir</button><button class="btn" data-pr="gkSil:${esc(x.ay)}|${esc(x.id)}">Sil</button></span>` },
+  ], V, { per: 100, empty: 'Bu aralıkta tek tek girilmiş gider yok', foot: ['Toplam', `${nf0.format(V.length)} kayıt`, '', `<b>${tl(giTop(V))}</b>`, '', '', ''] })}`, { flush: 1, right: csvBtn('gider-kayitlari', () => downloadCsv(`gider-kayitlari-${ay}`, ['Gün', 'Bölüm', 'Kime ait', 'Ne için', 'Kalem', 'Tutar', 'Birikimli toplam', 'Giren'], V.map((x) => [fdn(fromIso(x.gun)), giKimeAd(x.kime), giYerAd(x), x.ad, giTurAd(x.tur), x.tutar, x.bir, x.kim]))) })}
+  <div class="grid g-2e">${card('Neye ne kadar gitti', `yılbaşından ${monthLabel(m)} sonuna${suzuk ? ' · ' + esc(suzuk) : ''}`, tbl('gin', [
+    { k: 'ad', l: 'Gider', f: (x) => `<b>${esc(x.ad)}</b><br><small>${giKimeAd(x.kime)} · ${esc(giTurAd(x.tur))}</small>`, cls: 'pc' }, { k: 'n', l: 'Kaç kez', r: 1, f: (x) => nf0.format(x.n) }, { k: 'buAy', l: MON3[m % 12], r: 1, f: (x) => giTl(x.buAy) }, { k: 'yil', l: 'Birikimli', r: 1, def: 1, f: (x) => `<b>${tl(x.yil)}</b>` },
+  ], [...N.values()], { per: 15, empty: 'Kayıt yok', foot: ['Toplam', nf0.format(Y.length), tl(giTop(B)), `<b>${tl(giTop(Y))}</b>`] }), { flush: 1 })}
+  ${card('Ay ay ve birikimli', `${Math.floor(m / 12)} yılı${suzuk ? ' · ' + esc(suzuk) : ' · tek tek girilenler'}`, tbl('gib', [
+    { k: 'k', l: 'Ay', def: 1, f: (x) => esc(monthLabel(x.k)) }, { k: 'n', l: 'Kayıt', r: 1, f: (x) => nf0.format(x.n) }, { k: 'top', l: 'Toplam', r: 1, f: (x) => tl(x.top) }, { k: 'bir', l: 'Birikimli', r: 1, f: (x) => `<b>${tl(x.bir)}</b>` },
+  ], AY, { empty: 'Kayıt yok' }), { flush: 1 })}</div>
+  <div class="pnote">${icon('bilgi')}<span>Buraya girilenler ilgili sayfada ve özette kendiliğinden toplanır. Yukarıdaki süzgeç (ör. yalnız Temizlik) birikimli toplamları da süzer. Aynı gideri iki yere yazmayın, iki kez sayılır.</span></div>`;
+}
+function giDuzHtml() {
+  const D = (S.giD ||= giBosD()), bu = ymOf(prBuAy()), [ilk, enson] = giAylar(), ayL = Array.from({ length: Math.min(60, enson + 12 - ilk + 1) }, (_, i) => ymOf(enson + 12 - i)), W = giSuz(giAyar().duzenli), durum = (x) => (x.bas > bu ? 1 : giDuzAktif(x, bu) ? 0 : 2), A = W.filter((x) => durum(x) === 0);
+  const ayS = (v) => [...new Set([v, ...ayL])].filter(Boolean).sort().reverse().map((a) => [a, monthLabel(yeAyNo(a))]);
+  const form = `${giKimeSec('gd', D.kime)}<div class="ar-form" style="margin-top:12px">${giYerAlan('gd', D)}${giTurSec('gd', D)}${prInp('gd:tutar', D.tutar, 'Aylık tutar (₺)', { inputmode: 'numeric', ph: 'ör. 85.000' })}${prSel('gd:bas', D.bas, ayS(D.bas), 'Hangi aydan itibaren')}${prSel('gd:bit', D.bit, [['', 'Süresiz'], ...ayS(D.bit)], 'Son ay')}${prInp('gd:ad', D.ad, 'Açıklama (isteğe bağlı)', { max: 80, ph: 'ör. Depo kirası' })}</div>
+  ${D.id ? `<div class="pnote" style="margin-top:10px">${icon('bilgi')}<span>Tutar değiştiyse “Hangi aydan itibaren” kutusunda yeni tutarın başladığı ayı seçin: önceki aylar eski tutarda kalır.</span></div>` : ''}
+  <div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="gdKaydet">${D.id ? 'Değişikliği kaydet' : 'Düzenli gideri ekle'}</button>${D.id ? '<button class="btn" data-pr="gdVazgec">Vazgeç</button>' : ''}</div>`;
+  const gec = giAyar().gecmis || [];
+  return `${card(D.id ? 'Düzenli gideri değiştir' : 'Düzenli gider ekle', 'bir kez yazın, her ay kendiliğinden sayılır: kira, abonelik, sigorta taksiti…', form)}
+  <div class="grid g-kpi">${kpi('takvim', 'Her ay kendiliğinden', tl(giTop(A)), `${nf0.format(A.length)} düzenli gider · ${monthLabel(prBuAy())}`)}${GI_KIME.filter(([k]) => A.some((x) => x.kime === k)).map(([k, l, ic]) => kpi(ic, l, tl(giTop(A.filter((x) => x.kime === k))), `${nf0.format(A.filter((x) => x.kime === k).length)} kayıt`)).join('')}</div>
+  ${card('Düzenli giderler', 'sürenler önce', tbl('gidz', [
+    { k: 'kime', l: 'Kime ait', v: (x) => `${durum(x)}${giYerAd(x)}`, f: (x) => `<b>${esc(giYerAd(x))}</b><br><small>${giKimeAd(x.kime)}</small>`, cls: 'pc' }, { k: 'tur', l: 'Kalem', v: (x) => giTurAd(x.tur), f: (x) => `${esc(giTurAd(x.tur))}${x.ad ? `<br><small>${esc(x.ad)}</small>` : ''}` },
+    { k: 'tutar', l: 'Aylık tutar', r: 1, f: (x) => `<b>${tl(x.tutar)}</b>` }, { k: 'bas', l: 'Geçerli aylar', f: (x) => `${yeAyKisa(x.bas)} – ${x.bit ? yeAyKisa(x.bit) : 'süresiz'}<br>${['<span class="tag good">sürüyor</span>', '<span class="tag warn">başlayacak</span>', '<span class="tag neutral">bitti</span>'][durum(x)]}` },
+    { k: 'd', l: '', ns: 1, r: 1, f: (x) => `<span class="sv-suz" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn" data-pr="gdDuz:${esc(x.id)}">Değiştir</button>${durum(x) === 0 ? `<button class="btn" data-pr="gdBitir:${esc(x.id)}">Bitir</button>` : ''}<button class="btn" data-pr="gdSil:${esc(x.id)}">Sil</button></span>` },
+  ], W, { per: 60, sort: { k: 'kime', d: 1 }, empty: 'Düzenli gider yok. Kira gibi her ay aynı olanları yukarıdan ekleyin.' }), { flush: 1 })}
+  ${gec.length ? card('Değişiklik geçmişi', 'düzenli giderler ve kalemler', `<div class="tbl-wrap"><table><tbody>${gec.slice(-30).reverse().map((x) => `<tr><td style="white-space:nowrap"><small>${new Date(x.zaman).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></td><td>${esc(x.metin)}</td><td class="muted">${esc(x.kim)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 }) : ''}
+  <div class="pnote">${icon('bilgi')}<span><b>Bitir</b>: gider bu aydan sonra sayılmaz, geçmiş aylar durur. <b>Sil</b>: yanlış girilen içindir, geçmiş aylardan da çıkar. Mağazada o ayın tutarı farklı geldiyse Mağaza giderleri → Aylık fatura girişi'ne yazın; yazdığınız düzenli tutarın yerine geçer.</span></div>`;
+}
+
+// ── Gider kalemleri ──
+function pGidKalem() {
+  const b = giBekle(); if (b) return b;
+  const K = (S.giT ||= { kime: 'm', ad: '' }), say = new Map(), art = (k) => say.set(k, (say.get(k) || 0) + 1);
+  for (const L of Object.values(PR.veri.kalem || {})) for (const x of L) art(x.tur); for (const d of giAyar().duzenli) art(d.tur); for (const A of Object.values(PR.veri.gider)) for (const G of Object.values(A)) for (const k of Object.keys(G)) art(k);
+  const oto = { p: ['Maaş', 'Prim', 'Yemek bedeli'], a: ['Bakım ve onarım'] };
+  const kart = ([kime, l]) => { const T = giTurler(kime), X = giTurler(kime, 1).filter((x) => x.kapali); return card(`${l} kalemleri`, `${T.length} kalem`, `<div class="tbl-wrap"><table><tbody>${(oto[kime] || []).map((ad) => `<tr><td class="pc"><b>${ad}</b><br><small>kendiliğinden gelir</small></td><td></td></tr>`).join('')}${T.map((x) => `<tr><td class="pc"><b>${esc(x.ad)}</b><br><small>${say.get(x.k) ? `${nf0.format(say.get(x.k))} kayıtta kullanılıyor` : 'henüz kullanılmadı'}</small></td><td class="r"><span class="sv-suz" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn" data-pr="gtDuz:${esc(x.k)}">Adını değiştir</button><button class="btn" data-pr="gtKapat:${esc(x.k)}">Kaldır</button></span></td></tr>`).join('')}${X.map((x) => `<tr><td class="pc muted">${esc(x.ad)}<br><small>kaldırıldı${say.get(x.k) ? `; eski ${nf0.format(say.get(x.k))} kayıt durur` : ''}</small></td><td class="r"><button class="btn" data-pr="gtAc:${esc(x.k)}">Geri al</button></td></tr>`).join('')}</tbody></table></div>`, { flush: 1 }); };
+  return `${giBas(null)}${card(K.k ? 'Kalemin adını değiştir' : 'Yeni kalem tanımla', K.k ? '' : 'listede olmayan bir gider türü için', `${K.k ? '' : giKimeSec('gt', K.kime)}<div class="ar-form" style="margin-top:12px">${prInp('gt:ad', K.ad, 'Kalemin adı', { max: 40, ph: { m: 'ör. Tabela', p: 'ör. Servis', a: 'ör. Otopark', g: 'ör. Danışmanlık' }[K.kime] })}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="gtKaydet">${K.k ? 'Adı kaydet' : 'Kalemi ekle'}</button>${K.k ? '<button class="btn" data-pr="gtVazgec">Vazgeç</button>' : ''}</div>`)}
+  <div class="grid g-2e">${GI_KIME.slice(0, 2).map(kart).join('')}</div><div class="grid g-2e">${GI_KIME.slice(2).map(kart).join('')}</div>
+  <div class="pnote">${icon('bilgi')}<span>Kaldırılan kalem yeni girişte seçilemez; o kalemle yazılmış eski giderler silinmez, toplamlarda kalır. Ad değişince eski kayıtlarda da yeni ad görünür.</span></div>`;
 }
 // Mağaza kartında kısa özet (yalnız yönetici)
 function blkGider(i) {
@@ -5722,16 +5972,104 @@ function blkGider(i) {
   const sonAy = monthOf(DB.maxDay), m = monthEnd(sonAy) > DB.maxDay ? sonAy - 1 : sonAy, e = S.st; S.st = 'all';
   try {
     const H = giHesap(m), x = H.L.find((y) => y.i === i); if (!x || !x.top) return '';
-    const o = giOran(x, H.T), pay = [['Maaş', x.maas], ['Prim', x.prim], ['Yemek bedeli', x.yemek], ...GI_TUR.map(([k, l]) => [l, x.g[k] || 0])].filter((y) => y[1] > 0).sort((a, b) => b[1] - a[1]);
-    return card('Mağazanın gideri', `${monthLabel(m)} · toplam ${tl(x.top)}${o == null ? '' : ` · satışın ${pct(o)} kadarı`}`, bars(pay.map(([name, v]) => ({ name, v }))), { right: '<button class="btn" data-page="gider">Giderler</button>' });
+    const o = giOran(x, H.T);
+    return card('Mağazanın gideri', `${monthLabel(m)} · toplam ${tl(x.top)}${o == null ? '' : ` · satışın ${pct(o)} kadarı`}`, bars([...giGrup(x.R, (y) => y.kime + '|' + y.tur)].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ name: giTurAd(k.slice(2)), sub: giKimeAd(k[0]), v, color: GI_RENK[k[0]] }))), { right: '<button class="btn" data-page="gider">Gider özeti</button>' });
   } finally { S.st = e; }
+}
+const giDolu = () => (S.page === 'gidmag' && S.giE) || (S.page === 'gidekle' && ((S.giK && (S.giK.id || S.giK.ad || S.giK.tutar)) || (S.giD && (S.giD.id || S.giD.tutar || S.giD.ad)))) || (S.page === 'gidkalem' && S.giT && (S.giT.k || S.giT.ad));
+const giTerk = () => !S.giE || confirm('Kaydetmediğiniz giderler var. Vazgeçilsin mi?');
+async function giTikla(a, b) {
+  const [ay, id] = b.split('|'), odak = (s) => document.querySelector(`[data-prf="${s}"]`)?.focus(), ust = () => { render(); window.scrollTo({ top: 0 }); };
+  if (a === 'giTab') { const [k, v] = b.split('='); if (!giTerk()) return; S.giE = null; S[k] = v; S.giSec = null; return render(); }
+  if (a === 'giAy') { if (!giTerk()) return; S.giE = null; S[giAyK()] += +b; return yerindeCiz(); }
+  if (a === 'giSec') { S.giSec = b && b !== S.giSec ? b : null; yerindeCiz(); if (S.giSec) document.querySelector('[data-pr="giSec:"]')?.closest('.card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (a === 'giDuzAc') { S.giETab = 'duz'; return nav('gidekle'); }
+  if (a === 'giAracAc') { S.arSec = b; S.arTab = 'bakim'; return nav('arac'); }
+  if (a === 'giVazgec') { S.giE = null; return render(); }
+  if (a === 'giKopya') {
+    const K = PR.veri.gider[ymOf(S.giM)] || {}, O = PR.veri.gider[ymOf(S.giM - 1)] || {}, d = (S.giE ||= { m: S.giM, d: {} }).d, duz = (kod, k) => giAyar().duzenli.some((x) => x.kime === 'm' && x.yer === kod && x.tur === k && giDuzAktif(x, ymOf(S.giM)));
+    DB.store.forEach((_, i) => { const kod = DB.storeKod[i]; if (kod && inStoreIdx(i)) for (const { k } of giTurler('m')) if (O[kod]?.[k] != null && K[kod]?.[k] == null && !duz(kod, k) && !String(d[`${kod}|${k}`] ?? '').trim()) d[`${kod}|${k}`] = nf0.format(O[kod][k]); });
+    render(); return toast('Önceki ayın tutarları yazıldı; kontrol edip kaydedin');
+  }
+  if (a === 'giKaydet') {
+    const K = PR.veri.gider[ymOf(S.giM)] || {}, D = {}; let n = 0;
+    for (const [x, t] of Object.entries(S.giE?.d || {})) { const [kod, k] = x.split('|'), s = prTutar(t); if (Number.isNaN(s)) return toast(`${prSube(kod)}: tutarı rakamla yazın`); if ((K[kod]?.[k] ?? null) !== s) { (D[kod] ||= {})[k] = s; n++; } }
+    if (!n) { S.giE = null; render(); return toast('Değişen bir şey yok'); }
+    if (await prIslem({ islem: 'gider', ay: ymOf(S.giM), degerler: D }, 'Giderler kaydedildi')) S.giE = null; return render();
+  }
+  // Tek gider
+  const x = /^gk(Duz|Sil)$/.test(a) ? giKalem(ay).find((y) => y.id === id) : null;
+  if (a === 'gkKime') { const E = S.giK; S.giK = { ...giBosK(b), gun: E.gun, tutar: E.tutar, ...(E.id ? { id: E.id, eskiAy: E.eskiAy } : {}) }; return yerindeCiz(); }
+  if (a === 'gkAd') { S.giK.ad = b; S.giK.tur = giAdlar(S.giK.kime).find((y) => y.ad === b)?.tur || S.giK.tur; yerindeCiz(); return odak('gk:tutar'); }
+  if (a === 'gkDuz' && x) { S.giK = { id, eskiAy: ay, kime: x.kime || 'm', gun: x.gun, yer: x.yer, ad: x.ad, tur: x.tur, tutar: nf0.format(x.tutar) }; return ust(); }
+  if (a === 'gkVazgec') { S.giK = null; return yerindeCiz(); }
+  if (a === 'gkSil' && x) { if (!confirm(`${fdn(fromIso(x.gun))} · ${x.ad} · ${tl(x.tutar)} silinsin mi?`)) return; if (await prIslem({ islem: 'giderKalemSil', eskiAy: ay, id }, 'Gider silindi') && S.giK?.id === id) S.giK = null; return yerindeCiz(); }
+  const yerSor = (K) => (K.kime !== 'g' && !K.yer ? toast({ m: 'Mağazayı seçin', a: 'Aracı seçin', p: 'Personeli seçin' }[K.kime]) || true : false);
+  if (a === 'gkKaydet') {
+    const K = S.giK, n = prTutar(K.tutar); if (yerSor(K)) return; if (!K.ad.trim()) return toast('Giderin ne olduğunu yazın'); if (!(n > 0)) return toast('Tutarı rakamla yazın'); if (!GUN_RE.test(K.gun)) return toast('Günü seçin'); if (K.gun > iso(svBugun())) return toast('Gün bugünden sonra olamaz');
+    if (!(await prIslem({ islem: 'giderEkle', id: K.id || '', eskiAy: K.eskiAy || '', kayit: { kime: K.kime, gun: K.gun, yer: K.yer, ad: K.ad, tur: K.tur, tutar: n } }, K.id ? 'Gider değişti' : `${K.ad.trim()} · ${tl(n)} eklendi`))) return;
+    if (K.kime === 'm') S.giYerSon = K.yer; S.giKM = yeAyNo(K.gun.slice(0, 7)); S.giK = { ...giBosK(K.kime), yer: K.yer, gun: K.gun }; yerindeCiz(); return odak('gk:ad'); // art arda giriş: yer ve gün durur
+  }
+  // Düzenli gider
+  const z = /^gd(Duz|Sil|Bitir)$/.test(a) ? giAyar().duzenli.find((y) => y.id === b) : null;
+  if (a === 'gdKime') { const E = S.giD; S.giD = { ...giBosD(b), tutar: E.tutar, bas: E.bas, bit: E.bit, ...(E.id ? { id: E.id } : {}) }; return yerindeCiz(); }
+  if (a === 'gdVazgec') { S.giD = null; return yerindeCiz(); }
+  if (a === 'gdDuz' && z) { S.giD = { id: z.id, kime: z.kime, yer: z.yer, tur: z.tur, ad: z.ad, tutar: nf0.format(z.tutar), bas: z.bas, bit: z.bit }; return ust(); }
+  if (a === 'gdBitir' && z) { if (!confirm(`${giYerAd(z)} · ${giTurAd(z.tur)} bu aydan (${monthLabel(prBuAy())}) sonra sayılmasın mı? Bu ay ve geçmiş aylar durur.`)) return; await prIslem({ islem: 'giderDuzenli', id: z.id, kayit: { ...z, bit: ymOf(prBuAy()) } }, 'Düzenli gider bu ay bitecek'); return yerindeCiz(); }
+  if (a === 'gdSil' && z) { if (!confirm(`${giYerAd(z)} · ${giTurAd(z.tur)} · ayda ${tl(z.tutar)} silinsin mi? Geçmiş aylardan da çıkar. Yalnız bundan sonrası için “Bitir”i kullanın.`)) return; if (await prIslem({ islem: 'giderDuzenliSil', id: z.id }, 'Düzenli gider silindi') && S.giD?.id === z.id) S.giD = null; return yerindeCiz(); }
+  if (a === 'gdKaydet') {
+    const D = S.giD, n = prTutar(D.tutar); if (yerSor(D)) return; if (!D.tur) return toast('Gider kalemini seçin'); if (!(n > 0)) return toast('Aylık tutarı rakamla yazın'); if (D.bit && D.bit < D.bas) return toast('Son ay başlangıçtan önce olamaz');
+    const ayni = giAyar().duzenli.find((y) => y.id !== D.id && y.kime === D.kime && y.yer === D.yer && y.tur === D.tur && (!y.bit || y.bit >= D.bas) && (!D.bit || D.bit >= y.bas));
+    if (ayni && !confirm(`${giYerAd(ayni)} için ${giTurAd(ayni.tur)} zaten düzenli yazılmış (ayda ${tl(ayni.tutar)}). İkisi de sayılır. Yine de kaydedilsin mi?`)) return;
+    if (await prIslem({ islem: 'giderDuzenli', id: D.id || '', kayit: { kime: D.kime, yer: D.yer, tur: D.tur, ad: D.ad, tutar: n, bas: D.bas, bit: D.bit } }, D.id ? 'Düzenli gider değişti' : `${giTurAd(D.tur)} · ayda ${tl(n)} eklendi`)) S.giD = D.id ? null : { ...giBosD(D.kime), tur: D.tur, bas: D.bas }; return yerindeCiz();
+  }
+  // Gider kalemleri
+  const t = giAyar().tur.find((y) => y.k === b);
+  if (a === 'gtKime') { S.giT.kime = b; yerindeCiz(); return odak('gt:ad'); }
+  if (a === 'gtDuz' && t) { S.giT = { k: t.k, kime: t.kime, ad: t.ad }; ust(); return odak('gt:ad'); }
+  if (a === 'gtVazgec') { S.giT = null; return yerindeCiz(); }
+  if ((a === 'gtKapat' || a === 'gtAc') && t) { await prIslem({ islem: 'giderTurDurum', k: t.k, kapali: a === 'gtKapat' }, a === 'gtKapat' ? `${t.ad} kaldırıldı` : `${t.ad} geri alındı`); return yerindeCiz(); }
+  if (a === 'gtKaydet') { const K = S.giT; if (!K.ad.trim()) return toast('Kalemin adını yazın'); if (await prIslem({ islem: 'giderTur', ...(K.k ? { k: K.k } : {}), kime: K.kime, ad: K.ad }, K.k ? 'Kalemin adı değişti' : 'Kalem eklendi')) S.giT = { kime: K.kime, ad: '' }; return yerindeCiz(); }
+}
+function giAlan(a, b, el) {
+  if (a === 'giM') { if (!giTerk()) return render(); S.giE = null; S[giAyK()] = +el.value; return yerindeCiz(); }
+  if (a === 'gi') { ((S.giE ||= { m: S.giM, d: {} }).d)[b] = el.value; return; }
+  const K = { gk: S.giK, gd: S.giD, gt: S.giT }[a]; K[b] = el.value;
+  if (a === 'gk' && b === 'ad') { const x = giAdlar(K.kime).find((y) => giFold(y.ad) === giFold(el.value)); if (x && x.tur !== K.tur) { K.tur = x.tur; const s = document.querySelector('[data-prf="gk:tur"]'); if (s) s.value = x.tur; } }
+}
+// Tanıtım (uydurma) ve tarayıcıdaki kayıt: sunucudaki gider.js'in yaptığı
+function giOrnek(v) {
+  const son = monthOf(DB.maxDay), b0 = ymOf(Math.max(monthOf(DB.minDay), son - 11)), t = iso(DB.maxDay) + 'T09:00:00.000Z', d = (o) => ({ id: 'd' + (n++), yer: '', yerAd: '', ad: '', bas: b0, bit: '', ...o }), M = DB.storeKod.map((kod, i) => [kod, /merkez/i.test(storeN(i))]); let n = 0;
+  for (const A of Object.values(v.gider)) for (const G of Object.values(A)) { delete G.kira; delete G.sgk; }
+  const duzenli = [...M.map(([yer, mer], j) => d({ kime: 'm', yer, tur: 'kira', tutar: mer ? 110000 : 85000 + j * 12000 })), ...M.map(([yer, mer], j) => d({ kime: 'p', yer: 's:' + yer, tur: 'p_sgk', tutar: mer ? 120000 : 96000 + j * 4000 })),
+    d({ kime: 'a', yer: 'a1', yerAd: '16 ABC 101', tur: 'a_sigorta', ad: 'Sigorta taksidi', tutar: 6400 }), d({ kime: 'a', yer: 'a3', yerAd: '16 GHI 303', tur: 'a_kira', tutar: 32000 }), d({ kime: 'g', tur: 'g_musavir', tutar: 24000 }), d({ kime: 'g', tur: 'g_yazilim', ad: 'Bulut yedekleme', tutar: 3800 })];
+  for (let m = son - 5; m <= son; m++) {
+    const L = (v.kalem[ymOf(m)] ||= []), ek = (g, o) => { const gun = monthStart(m) + g; if (gun <= DB.maxDay) L.push({ id: `x${m}-${L.length}`, gun: iso(gun), kim: 'Yönetici', zaman: iso(gun) + 'T10:00:00.000Z', yerAd: '', ...o }); };
+    [['a1', '16 ABC 101', 14200], ['a2', '16 DEF 202', 9800], ['a3', '16 GHI 303', 7600]].forEach(([yer, yerAd, x], i) => { for (const g of [4, 18]) ek(g + i, { kime: 'a', yer, yerAd, tur: 'a_yakit', ad: 'Yakıt', tutar: x + ((m * 37 + g * 11 + i * 53) % 24) * 100 }); if ((m + i) % 2) ek(22, { kime: 'a', yer, yerAd, tur: 'a_hgs', ad: 'HGS ve köprü', tutar: 900 + i * 150 }); });
+    if (m % 2) ek(12, { kime: 'g', yer: '', tur: 'g_reklam', ad: 'Sosyal medya reklamı', tutar: 18500 }); ek(9, { kime: 'p', yer: v.personel[0].id, yerAd: v.personel[0].ad, tur: 'p_yol', ad: 'Yol', tutar: 2400 });
+  }
+  v.giderAyar = { tur: GI_TUR0.map((x) => ({ ...x })), duzenli, gecmis: [{ zaman: t, kim: 'Yönetici', metin: 'Örnek düzenli giderler eklendi' }] };
+}
+function giYerel(v, d, t) {
+  const A = v.giderAyar, no = () => 't_' + Math.random().toString(36).slice(2, 9), yaz = (x) => `${giYerAd(x)}, ${giTurAd(x.tur)}: ayda ${tl(x.tutar)}`; let metin;
+  if (d.islem === 'giderDuzenliSil') { const e = A.duzenli.find((x) => x.id === d.id); A.duzenli = A.duzenli.filter((x) => x !== e); metin = `Silindi: ${yaz(e)}`; }
+  else if (d.islem === 'giderDuzenli') {
+    const x = { yerAd: '', ad: '', bit: '', ...d.kayit }, e = A.duzenli.find((y) => y.id === d.id); delete x.id; if (x.kime !== 'm' && x.kime !== 'g' && !x.yer.startsWith('s:')) x.yerAd = giYerAd(x);
+    if (!e) A.duzenli.push({ ...x, id: no() }); else if (x.bas > e.bas) { const s = ymOf(yeAyNo(x.bas) - 1); if (!e.bit || e.bit > s) e.bit = s; A.duzenli.push({ ...x, id: no() }); } else Object.assign(e, x);
+    metin = `${e ? 'Değişti' : 'Eklendi'}: ${yaz(x)}`;
+  } else {
+    const e = A.tur.find((x) => x.k === d.k);
+    if (d.islem === 'giderTurDurum') { if (d.kapali && A.tur.filter((x) => x.kime === e.kime && !x.kapali).length < 2) throw new Error('Her bölümde en az bir kalem kalmalı.'); e.kapali = d.kapali; metin = `${d.kapali ? 'Kalem kaldırıldı' : 'Kalem geri alındı'}: ${e.ad}`; }
+    else { const ad = d.ad.trim(), kime = e?.kime || d.kime; if (A.tur.some((x) => x !== e && x.kime === kime && giFold(x.ad) === giFold(ad))) throw new Error(`“${ad}” listede zaten var.`); metin = e ? `Kalemin adı değişti: ${e.ad} → ${ad}` : `Kalem eklendi: ${ad} (${giKimeAd(kime)})`; if (e) e.ad = ad; else A.tur.push({ k: no(), kime, ad, kapali: false }); }
+  }
+  A.gecmis = [...(A.gecmis || []), { zaman: t, kim: 'Yönetici', metin }]; return { giderAyar: A };
 }
 async function prTikla(v) {
   const j = v.indexOf(':'), a = j < 0 ? v : v.slice(0, j), b = j < 0 ? '' : v.slice(j + 1), p = PR.veri?.personel.find((x) => x.id === S.prSec), bas = () => window.scrollTo({ top: 0 });
   if (a === 'yenile') { PR.hata = ''; return render(); }
   if (a === 'yeAyGit') { S.yeTab = 'ay'; S.yeM = +b; return nav('yemek'); }
   if (/^ye[A-Z]/.test(a)) return yeTikla(a, b);
-  if (/^gk[A-Z]/.test(a)) return gkTikla(a, b);
+  if (/^g[ikdt][A-Z]/.test(a)) return giTikla(a, b);
   if (a === 'tab') { S.prTab = b; return render(); }
   if (a === 'prAy') { S.prAy += +b; return render(); }
   if (a === 'kisi') { S.prSec = b; S.prE = S.prP = S.prMs = null; return nav('personel'); }
@@ -5769,21 +6107,6 @@ async function prTikla(v) {
     if (!L.length) return toast('Önce maaşları yazın'); const y = L.find((x) => Number.isNaN(x.tutar)); if (y) return toast(`${PR.veri.personel.find((x) => x.id === y.id)?.ad}: maaşı rakamla yazın`);
     if (await prIslem({ islem: 'maas', bas: S.prBas, liste: L }, `${L.length} kişinin maaşı kaydedildi`)) S.prM = {}; return render();
   }
-  const giTerk = () => !S.giE || confirm('Kaydetmediğiniz giderler var. Vazgeçilsin mi?');
-  if (a === 'giTab') { if (b !== 'giris') { if (!giTerk()) return; S.giE = null; } if (b === 'kalem' && S.giTab !== 'kalem') S.giM = prBuAy(); S.giTab = b; return render(); }
-  if (a === 'giAy') { if (!giTerk()) return; S.giE = null; S.giM += +b; return render(); }
-  if (a === 'giVazgec') { S.giE = null; return render(); }
-  if (a === 'giKopya') {
-    const K = PR.veri.gider[ymOf(S.giM)] || {}, O = PR.veri.gider[ymOf(S.giM - 1)] || {}, d = (S.giE ||= { m: S.giM, d: {} }).d;
-    DB.store.forEach((_, i) => { const kod = DB.storeKod[i]; if (kod && inStoreIdx(i)) for (const [k] of GI_TUR) if (O[kod]?.[k] != null && K[kod]?.[k] == null && !String(d[`${kod}|${k}`] ?? '').trim()) d[`${kod}|${k}`] = nf0.format(O[kod][k]); });
-    render(); return toast('Önceki ayın tutarları yazıldı; kontrol edip kaydedin');
-  }
-  if (a === 'giKaydet') {
-    const K = PR.veri.gider[ymOf(S.giM)] || {}, D = {}; let n = 0;
-    for (const [x, t] of Object.entries(S.giE?.d || {})) { const [kod, k] = x.split('|'), s = prTutar(t); if (Number.isNaN(s)) return toast(`${prSube(kod)}: tutarı rakamla yazın`); if ((K[kod]?.[k] ?? null) !== s) { (D[kod] ||= {})[k] = s; n++; } }
-    if (!n) { S.giE = null; render(); return toast('Değişen bir şey yok'); }
-    if (await prIslem({ islem: 'gider', ay: ymOf(S.giM), degerler: D }, 'Giderler kaydedildi')) S.giE = null; return render();
-  }
 }
 function prAlan(el) {
   const k = el.dataset.prf, j = k.indexOf(':'), a = j < 0 ? k : k.slice(0, j), b = k.slice(j + 1);
@@ -5795,11 +6118,9 @@ function prAlan(el) {
   if (a === 'ms') { (S.prMs ||= {})[b] = el.value; return; }
   if (a === 'mm') { (S.prM ||= {})[b] = el.value; if (!el.value.trim()) delete S.prM[b]; return; }
   if (/^(ye|yd|yg|yeM)$/.test(a)) return yeAlan(a, b, el);
-  if (a === 'gk') { const K = S.giK; K[b] = el.value; if (b === 'ad') { const x = giAdlar().find((y) => giFold(y.ad) === giFold(el.value)); if (x && x.tur !== K.tur) { K.tur = x.tur; const s = document.querySelector('[data-prf="gk:tur"]'); if (s) s.value = x.tur; } } return; }
+  if (/^(gk|gd|gt|gi|giM)$/.test(a)) return giAlan(a, b, el);
   if (a === 'bas') { S.prBas = el.value; return render(); }
   if (a === 'prAy') { S.prAy = +el.value; return render(); }
-  if (a === 'gi') { ((S.giE ||= { m: S.giM, d: {} }).d)[b] = el.value; return; }
-  if (a === 'giM') { if (S.giE && !confirm('Kaydetmediğiniz giderler var. Vazgeçilsin mi?')) return render(); S.giE = null; S.giM = +el.value; return render(); }
 }
 // ───────────── Yemek bedeli (2026-12-14) ─────────────
 // Yalnız yönetici. Kurallar (PR.veri.yemek.kural) + vardiya planı + onaylı izin → kişi kişi aylık ödeme. Özel kural geneli ezer:
@@ -5977,74 +6298,6 @@ function yeKisiBlk(p) {
     { k: 'gelmedi', l: 'Gelmediği gün', r: 1, f: (x) => (x.tur === 'aylik' ? '—' : nf0.format(x.gelmedi)) }, { k: 'gun', l: 'Ödenen gün', r: 1, f: (x) => (x.tur === 'aylik' ? '—' : nf0.format(x.gun)) }, { k: 'bedel', l: 'Bedel', r: 1, f: (x) => tl(x.bedel) }, { k: 'tutar', l: 'Tutar', r: 1, f: (x) => `<b>${tl(x.tutar)}</b>` },
   ], L, { attr: (x) => `data-pr="yeAyGit:${x.m}"` }), { flush: 1 }) : '';
 }
-// ───────────── Tek tek girilen giderler (2026-12-14) ─────────────
-// "Cam silme, 750 ₺": yapıldığı gün girilir, aylık sabit tutarların üstüne eklenir; liste birikimli toplamla biter.
-const GI_HAZIR = [['Cam silme', 'temizlik'], ['Genel temizlik', 'temizlik'], ['Halı yıkama', 'temizlik'], ['Temizlik malzemesi', 'temizlik'], ['Çay, kahve, ikram', 'diger'], ['Kırtasiye', 'diger'], ['Kargo', 'diger'], ['Tamir ve bakım', 'diger']];
-const giTurAd = (k) => GI_TUR.find((x) => x[0] === k)?.[1] || k, giFold = (s) => s.trim().toLocaleLowerCase('tr');
-const giKalem = (ay) => PR.veri.kalem?.[ay] || [];
-const giYer = (yer) => { if (S.st === 'all') return true; const i = DB.storeKod.indexOf(yer); return i >= 0 && inStoreIdx(i); };
-// Bir ayın mağaza → tür tutarı: aylık sabit tutar + tek tek girilenler
-function giTutar(ay) {
-  const G = JSON.parse(JSON.stringify(PR.veri.gider[ay] || {}));
-  for (const x of giKalem(ay)) { const g = (G[x.yer] ||= {}); g[x.tur] = (g[x.tur] || 0) + x.tutar; }
-  return G;
-}
-// Yazılan adların hazır listesi: en çok kullanılanlar, sonra hazır olanlar
-function giAdlar() {
-  const M = new Map(); for (const L of Object.values(PR.veri.kalem || {})) for (const x of L) { const k = giFold(x.ad), y = M.get(k) || { ad: x.ad, tur: x.tur, n: 0 }; y.n++; M.set(k, y); }
-  for (const [ad, tur] of GI_HAZIR) if (!M.has(giFold(ad))) M.set(giFold(ad), { ad, tur, n: 0 });
-  return [...M.values()].sort((a, b) => b.n - a.n);
-}
-const giBosK = () => ({ gun: iso(svBugun()), yer: S.giYerSon || (typeof S.st === 'string' && /^\d+$/.test(S.st) ? DB.storeKod[+S.st] : '') || '', ad: '', tur: 'temizlik', tutar: '' });
-function giKalemHtml(m) {
-  const K = (S.giK ||= giBosK()), adlar = giAdlar(), y0 = Math.floor(m / 12) * 12, ay = ymOf(m);
-  const Y = []; for (let k = y0; k <= m; k++) for (const x of giKalem(ymOf(k))) if (giYer(x.yer)) Y.push({ ...x, ay: ymOf(k) });
-  Y.sort((a, b) => a.gun.localeCompare(b.gun) || a.zaman.localeCompare(b.zaman));
-  const topla = (L) => L.reduce((t, x) => t + x.tutar, 0), B = Y.filter((x) => x.ay === ay), tem = (L) => topla(L.filter((x) => x.tur === 'temizlik'));
-  S.giAr = S.giAr === 'yil' ? 'yil' : 'ay'; S.giTur ??= 'all';
-  const q = fold(S.q.gider || ''), R = S.giAr === 'yil' ? Y : B, V = R.filter((x) => (S.giTur === 'all' || x.tur === S.giTur) && (!q || fold([x.ad, prSube(x.yer), giTurAd(x.tur), x.kim].join(' ')).includes(q)));
-  let bir = 0; for (const x of V) x.bir = bir += x.tutar;
-  V.forEach((x, i) => { x.sira = i; });
-  const N = new Map(); for (const x of Y) { const k = giFold(x.ad), n = N.get(k) || { ad: x.ad, tur: x.tur, n: 0, buAy: 0, yil: 0, son: '' }; n.ad = x.ad; n.n++; n.yil += x.tutar; if (x.ay === ay) n.buAy += x.tutar; n.son = x.gun; N.set(k, n); }
-  const AY = []; let t0 = 0; for (let k = y0; k <= m; k++) { const L = Y.filter((x) => x.ay === ymOf(k)), t = topla(L); t0 += t; if (t0) AY.push({ k, n: L.length, tem: tem(L), diger: t - tem(L), top: t, bir: t0 }); }
-  const aralik = S.giAr === 'yil' ? `${monthLabel(y0)} – ${monthLabel(m)}` : monthLabel(m);
-  const form = `<div class="ar-form">
-    <label class="ar-f"><span>Ne için</span><input class="inp" data-prf="gk:ad" list="giAdL" value="${esc(K.ad)}" maxlength="80" placeholder="ör. Cam silme" autocomplete="off" /><datalist id="giAdL">${adlar.slice(0, 60).map((x) => `<option value="${esc(x.ad)}"></option>`).join('')}</datalist></label>
-    ${prInp('gk:tutar', K.tutar, 'Tutar (₺)', { inputmode: 'numeric', ph: 'ör. 750' })}${prSel('gk:yer', K.yer, [['', 'Seçin'], ...prMagazalar().slice(1)], 'Mağaza')}${prInp('gk:gun', K.gun, 'Gün', { type: 'date' })}${prSel('gk:tur', K.tur, GI_TUR, 'Türü')}
-  </div><div class="fchips" style="margin-top:10px">${adlar.slice(0, 10).map((x) => `<button class="fchip ${giFold(K.ad) === giFold(x.ad) ? 'on' : ''}" data-pr="gkAd:${esc(x.ad)}">${esc(x.ad)}</button>`).join('')}</div>
-  <div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="gkKaydet">${K.id ? 'Değişikliği kaydet' : 'Gideri ekle'}</button>${K.id ? '<button class="btn" data-pr="gkVazgec">Vazgeç</button>' : ''}</div>`;
-  return `${card(K.id ? 'Gideri değiştir' : 'Gider ekle', 'yapıldığı gün tek tek girin: cam silme, halı yıkama, kargo…', form)}
-  <div class="grid g-kpi">
-    ${kpi('cuzdan', 'Bu ay girilen', tl(topla(B)), `${monthLabel(m)} · ${nf0.format(B.length)} kayıt`)}
-    ${kpi('ciro', 'Yılbaşından beri', tl(topla(Y)), `${nf0.format(Y.length)} kayıt`)}
-    ${kpi('magaza', 'Temizlik, bu ay', tl(tem(B)), m > y0 ? `önceki ay ${tl(tem(Y.filter((x) => x.ay === ymOf(m - 1))))}` : monthLabel(m))}
-    ${kpi('yuzde', 'Temizlik, yılbaşından beri', tl(tem(Y)), topla(Y) ? `girilenlerin ${pct(tem(Y) / topla(Y), 0)} kadarı` : '—')}
-  </div>
-  ${card('Gider kayıtları', aralik, `<div class="toolbar" style="padding:0 20px 12px">${segBtns('giAr', [['ay', 'Bu ay'], ['yil', 'Yılbaşından beri']])}${searchBox('gider', 'Gider, mağaza ara…')}${chips('giTur', [['all', 'Hepsi', R.length], ...GI_TUR.filter(([k]) => R.some((x) => x.tur === k)).map(([k, l]) => [k, l, R.filter((x) => x.tur === k).length])])}</div>${tbl('gik', [
-    { k: 'sira', l: 'Gün', def: 1, f: (x) => fdn(fromIso(x.gun)) }, { k: 'ad', l: 'Ne için', f: (x) => `<b>${esc(x.ad)}</b><br><small>${esc(giTurAd(x.tur))}</small>`, cls: 'pc' }, { k: 'yer', l: 'Mağaza', v: (x) => prSube(x.yer), f: (x) => esc(prSube(x.yer)) },
-    { k: 'tutar', l: 'Tutar', r: 1, f: (x) => `<b>${tl(x.tutar)}</b>` }, { k: 'bir', l: 'Birikimli toplam', r: 1, hint: 'İlk kayıttan o güne kadar, seçtiğiniz aralık ve süzgeçle.', f: (x) => tl(x.bir) }, { k: 'kim', l: 'Giren', f: (x) => `<small class="muted">${esc(x.degisti ? `${x.kim} · düzelten ${x.degisti.kim}` : x.kim)}</small>` },
-    { k: 'd', l: '', ns: 1, r: 1, f: (x) => `<span class="sv-suz" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn" data-pr="gkDuz:${esc(x.ay)}|${esc(x.id)}">Değiştir</button><button class="btn" data-pr="gkSil:${esc(x.ay)}|${esc(x.id)}">Sil</button></span>` },
-  ], V, { per: 100, empty: 'Bu aralıkta tek tek girilmiş gider yok', foot: ['Toplam', `${nf0.format(V.length)} kayıt`, '', `<b>${tl(topla(V))}</b>`, '', '', ''] })}`, { flush: 1, right: csvBtn('gider-kayitlari', () => downloadCsv(`gider-kayitlari-${ay}`, ['Gün', 'Ne için', 'Türü', 'Mağaza', 'Tutar', 'Birikimli toplam', 'Giren'], V.map((x) => [fdn(fromIso(x.gun)), x.ad, giTurAd(x.tur), prSube(x.yer), x.tutar, x.bir, x.kim]))) })}
-  <div class="grid g-2e">${card('Neye ne kadar gitti', `yılbaşından ${monthLabel(m)} sonuna`, tbl('gin', [
-    { k: 'ad', l: 'Gider', f: (x) => `<b>${esc(x.ad)}</b><br><small>${esc(giTurAd(x.tur))}</small>`, cls: 'pc' }, { k: 'n', l: 'Kaç kez', r: 1, f: (x) => nf0.format(x.n) }, { k: 'buAy', l: MON3[m % 12], r: 1, f: (x) => (x.buAy ? tl(x.buAy) : '—') }, { k: 'yil', l: 'Birikimli', r: 1, def: 1, f: (x) => `<b>${tl(x.yil)}</b>` },
-  ], [...N.values()], { per: 15, empty: 'Kayıt yok', foot: ['Toplam', nf0.format(Y.length), tl(topla(B)), `<b>${tl(topla(Y))}</b>`] }), { flush: 1 })}
-  ${card('Ay ay ve birikimli', `${Math.floor(m / 12)} yılı · tek tek girilenler`, tbl('gib', [
-    { k: 'k', l: 'Ay', def: 1, f: (x) => esc(monthLabel(x.k)) }, { k: 'tem', l: 'Temizlik', r: 1, f: (x) => (x.tem ? tl(x.tem) : '—') }, { k: 'diger', l: 'Diğer', r: 1, f: (x) => (x.diger ? tl(x.diger) : '—') }, { k: 'top', l: 'Toplam', r: 1, f: (x) => tl(x.top) }, { k: 'bir', l: 'Birikimli', r: 1, f: (x) => `<b>${tl(x.bir)}</b>` },
-  ], AY, { empty: 'Kayıt yok' }), { flush: 1 })}</div>
-  <div class="pnote">${icon('bilgi')}<span>Buraya girilenler Özet'te mağazanın giderine kendiliğinden eklenir. Kira, elektrik gibi her ay tek tutar olanları <b>Aylık sabit giderler</b>'e yazın; aynı gideri iki yere yazmayın, iki kez sayılır.</span></div>`;
-}
-async function gkTikla(a, b) {
-  const [ay, id] = b.split('|'), x = /^gk(Duz|Sil)$/.test(a) ? giKalem(ay).find((y) => y.id === id) : null;
-  if (a === 'gkAd') { S.giK.ad = b; S.giK.tur = giAdlar().find((y) => y.ad === b)?.tur || S.giK.tur; yerindeCiz(); return document.querySelector('[data-prf="gk:tutar"]')?.focus(); }
-  if (a === 'gkDuz' && x) { S.giK = { id, eskiAy: ay, gun: x.gun, yer: x.yer, ad: x.ad, tur: x.tur, tutar: nf0.format(x.tutar) }; render(); return window.scrollTo({ top: 0 }); }
-  if (a === 'gkVazgec') { S.giK = null; return yerindeCiz(); }
-  if (a === 'gkSil' && x) { if (!confirm(`${fdn(fromIso(x.gun))} · ${x.ad} · ${tl(x.tutar)} silinsin mi?`)) return; if (await prIslem({ islem: 'giderKalemSil', eskiAy: ay, id }, 'Gider silindi') && S.giK?.id === id) S.giK = null; return yerindeCiz(); }
-  if (a === 'gkKaydet') {
-    const K = S.giK, n = prTutar(K.tutar); if (!K.ad.trim()) return toast('Giderin ne olduğunu yazın'); if (!(n > 0)) return toast('Tutarı rakamla yazın'); if (!K.yer) return toast('Mağazayı seçin'); if (!GUN_RE.test(K.gun)) return toast('Günü seçin'); if (K.gun > iso(svBugun())) return toast('Gün bugünden sonra olamaz');
-    if (!(await prIslem({ islem: 'giderEkle', id: K.id || '', eskiAy: K.eskiAy || '', kayit: { gun: K.gun, yer: K.yer, ad: K.ad, tur: K.tur, tutar: n } }, K.id ? 'Gider değişti' : `${K.ad.trim()} · ${tl(n)} eklendi`))) return;
-    S.giYerSon = K.yer; S.giM = yeAyNo(K.gun.slice(0, 7)); S.giK = { ...giBosK(), gun: K.gun }; yerindeCiz(); return document.querySelector('[data-prf="gk:ad"]')?.focus(); // art arda giriş: mağaza ve gün durur
-  }
-}
 // Tanıtım: yemek bedeli ve tek tek giderler (uydurma)
 function yeOrnek(v) {
   const bu = prBuAy(), P = v.personel, M = DB.storeKod.filter((_, i) => !/merkez/i.test(storeN(i))), plan = {}, t = iso(DB.maxDay) + 'T09:00:00.000Z', kalem = {}, ay = {};
@@ -6062,7 +6315,7 @@ function yeYerel(v, d, t) {
   const Y = v.yemek, no = () => 'y' + Math.random().toString(36).slice(2, 9), iz = (o, metin) => [...(o.gecmis || []), { zaman: t, kim: 'Yönetici', metin }];
   if (d.islem === 'giderEkle' || d.islem === 'giderKalemSil') {
     const K = {}, e = d.id ? (v.kalem[d.eskiAy] || []).find((x) => x.id === d.id) : null; if (d.id) K[d.eskiAy] = v.kalem[d.eskiAy] = v.kalem[d.eskiAy].filter((x) => x !== e);
-    if (d.islem === 'giderEkle') { const a = d.kayit.gun.slice(0, 7); (v.kalem[a] ||= []).push({ kim: 'Yönetici', zaman: t, ...e, ...d.kayit, ad: d.kayit.ad.trim(), id: e?.id || no() }); K[a] = v.kalem[a]; }
+    if (d.islem === 'giderEkle') { const a = d.kayit.gun.slice(0, 7); (v.kalem[a] ||= []).push({ kim: 'Yönetici', zaman: t, ...e, ...d.kayit, yerAd: /^[ap]$/.test(d.kayit.kime) && !d.kayit.yer.startsWith('s:') ? giYerAd(d.kayit) : '', ad: d.kayit.ad.trim(), id: e?.id || no() }); K[a] = v.kalem[a]; }
     return { kalem: K };
   }
   if (d.islem === 'yemekKural') {
@@ -6444,7 +6697,7 @@ function vdExcel() {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && (S.giE || (S.giTab === 'kalem' && S.giK && (S.giK.id || S.giK.ad || S.giK.tutar)))) || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
