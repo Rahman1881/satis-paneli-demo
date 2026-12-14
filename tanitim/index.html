@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kgBrnFn0ZXZGtFVnnUko3p1+HFqyOC7vhic+N6NaZZ8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SY2l3P+c49ZE5q87KS22TsM5geMyPqDqIIEM++1CzdA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5162,6 +5162,11 @@ function parcaEkle(Q) {
 // yazılacağını da belirler. Satıcı, Logo çalışan koduyla bağlanır: satışı, primi ve kartı oradan gelir.
 const PR = { veri: null, yuk: null, hata: '', G: null };
 const PR_BIRIM = ['Depo', 'Muhasebe', 'Yönetim', 'Satış', 'Diğer'];
+// Görev listesi: portalda sunucudan gelir (PR.veri.gorev; firebase/functions/ik.js GOREV ile aynı); buradaki yalnız tanıtım içindir
+const PR_GOREV = Object.entries({ Depo: ['Depo müdürü', 'Depocu', 'Sevkiyat', 'Şoför', 'Montajcı', 'Ofis'], Muhasebe: ['Finans ve muhasebe', 'Muhasebe'], 'Yönetim': ['İşyeri sahibi', 'Genel koordinatör', 'Satış müdürü', 'İnsan kaynakları'], 'Satış': ['Mağaza müdürü', 'Mağaza müdür yardımcısı', 'Kıdemli satış', 'Satış danışmanı', 'Plasiyer', 'Kasiyer', 'Satış sonrası destek'], 'Diğer': ['Temizlik görevlisi', 'Güvenlik görevlisi', 'Bilgi işlem', 'Stajyer'] }).flatMap(([birim, L]) => L.map((ad) => ({ ad, birim })));
+const PR_SABIT = 'Mağaza müdürü';
+const prGorevler = () => PR.veri?.gorev || PR_GOREV;
+const prGorevBul = (L, ad) => L.find((x) => x.ad.toLocaleLowerCase('tr') === String(ad || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'));
 const GI_TUR = [['kira', 'Kira'], ['elektrik', 'Elektrik'], ['su', 'Su'], ['dogalgaz', 'Doğalgaz'], ['temizlik', 'Temizlik'], ['depo', 'Depo gideri'], ['sgk', 'SGK ve vergi'], ['diger', 'Diğer']];
 const prVar = () => (CTX.rol ? !!CTX.ik : DB?.meta?.ornekTeklif === true);
 const prSayfa = () => ['personel', 'maas', 'gider', 'hedef'].includes(S.page) || (S.page === 'kart' && S.card.t === 'store');
@@ -5169,20 +5174,28 @@ const kdvsiz = (fn) => { const e = S.vat; S.vat = false; try { return fn(); } fi
 const prSube = (k) => { const i = k ? DB.storeKod.indexOf(k) : -1; return i >= 0 ? storeN(i) : k || ''; };
 const prYerel = {
   oku() { return store.get('ik.ornek', null); },
-  async yukle() { let v = this.oku(); if (!v?.personel) { v = prOrnek(); store.set('ik.ornek', v); } return v; },
+  async yukle() { let v = this.oku(); if (!v?.personel) { v = prOrnek(); store.set('ik.ornek', v); } v.gorev ||= PR_GOREV.map((x) => ({ ...x })); store.set('ik.ornek', v); return v; },
   async islem(d) {
     const v = this.oku(), t = new Date().toISOString(), L = v.personel, bul = (id) => L.find((x) => x.id === id), iz = (p, metin) => { p.gecmis = [...(p.gecmis || []), { zaman: t, kim: 'Yönetici', metin }]; };
     const yeniId = () => 'p' + Math.random().toString(36).slice(2, 9), bos = { aktif: true, ayrilis: '', maas: [], gecmis: [] };
     let out;
     if (d.islem === 'kaydet') {
-      const y = d.personel, c = L.find((x) => x.id !== y.id && (x.calisan || []).some((k) => y.calisan.includes(k)));
+      const { yeniGorev, ...y } = d.personel;
+      if (yeniGorev && y.gorev && !prGorevBul(v.gorev, y.gorev)) v.gorev.push({ ad: y.gorev.trim(), birim: y.birim });
+      const c = L.find((x) => x.id !== y.id && (x.calisan || []).some((k) => y.calisan.includes(k)));
       if (c) throw new Error(`Bu satıcı ${c.ad} adlı personele bağlı.`);
       let p = bul(y.id); if (p) { Object.assign(p, y); iz(p, 'Bilgiler güncellendi'); } else { L.push((p = { ...bos, ...y, id: yeniId() })); iz(p, 'Kayıt açıldı'); }
-      out = { personel: [p] };
+      out = { personel: [p], gorev: v.gorev };
     } else if (d.islem === 'ekle') { const Y = d.liste.map((y) => ({ ...bos, ...y, id: yeniId(), gecmis: [{ zaman: t, kim: 'Yönetici', metin: 'Kayıt açıldı (satıcı listesinden)' }] })); L.push(...Y); out = { personel: Y }; }
     else if (d.islem === 'maas') { out = { personel: d.liste.map((x) => { const p = bul(x.id); p.maas = [...p.maas.filter((m) => m.bas !== d.bas), ...(x.tutar == null ? [] : [{ bas: d.bas, tutar: x.tutar }])].sort((a, b) => a.bas.localeCompare(b.bas)); iz(p, x.tutar == null ? 'Maaş kaydı silindi' : `Maaş ${d.bas.slice(5)}.${d.bas.slice(0, 4)} itibarıyla ${tl(x.tutar)}`); return p; }) }; }
     else if (d.islem === 'durum') { const p = bul(d.id); p.aktif = !!d.aktif; p.ayrilis = d.aktif ? '' : d.tarih; iz(p, d.aktif ? 'Yeniden etkinleştirildi' : `Pasife alındı (ayrılış ${fdn(fromIso(d.tarih))})`); out = { personel: [p] }; }
     else if (d.islem === 'sil') { L.splice(L.findIndex((x) => x.id === d.id), 1); out = { silinen: d.id }; }
+    else if (/^gorev/.test(d.islem)) {
+      const g = prGorevBul(v.gorev, d.eski || d.ad), x = { ad: d.ad.trim(), birim: d.birim }, olan = g ? L.filter((p) => p.gorev === g.ad) : [];
+      if (d.islem === 'gorevSil') { if (olan.length) throw new Error(`Bu görevde ${olan.length} kişi var.`); v.gorev = v.gorev.filter((y) => y !== g); }
+      else { if (prGorevBul(v.gorev.filter((y) => d.islem === 'gorevEkle' || y !== g), x.ad)) throw new Error(`“${x.ad}” listede zaten var.`); if (d.islem === 'gorevEkle') v.gorev.push(x); else { v.gorev[v.gorev.indexOf(g)] = x; if (x.ad !== g.ad) for (const p of olan) { iz(p, `Görev: ${g.ad} → ${x.ad} (görevin adı değişti)`); p.gorev = x.ad; } } }
+      out = { gorev: v.gorev, personel: olan };
+    }
     else if (d.islem === 'haric') { (v.haric ||= []).push(d.kod); out = { haric: d.kod }; }
     else { const g = (v.gider[d.ay] ||= {}); for (const [y, D] of Object.entries(d.degerler)) for (const [k, n] of Object.entries(D)) { g[y] ||= {}; if (n == null) delete g[y][k]; else g[y][k] = n; } out = { ay: d.ay, gider: g }; }
     store.set('ik.ornek', v);
@@ -5222,6 +5235,7 @@ async function prIslem(d, basari) {
     const r = await prKaynak().islem(d), V0 = PR.veri;
     for (const p of r.personel || []) { const i = V0.personel.findIndex((x) => x.id === p.id); if (i >= 0) V0.personel[i] = { hesap: V0.personel[i].hesap, ...p }; else V0.personel.push(p); }
     if (r.silinen) V0.personel = V0.personel.filter((x) => x.id !== r.silinen);
+    if (r.gorev) V0.gorev = r.gorev;
     if (r.ay) V0.gider[r.ay] = r.gider;
     if (r.haric) V0.haric = [...(V0.haric || []), r.haric];
     if (basari) toast(basari);
@@ -5247,7 +5261,7 @@ function prPay(p, m) {
   const ms = monthStart(m), me = monthEnd(m), a = p.giris ? Math.max(ms, fromIso(p.giris)) : ms, b = !p.aktif && p.ayrilis ? Math.min(me, fromIso(p.ayrilis)) : me;
   return b < a ? 0 : (b - a + 1) / (me - ms + 1);
 }
-const prMudur = (p) => /mağaza müdür/i.test(p.gorev || '');
+const prMudur = (p) => /^\s*mağaza müdürü?\s*$/i.test(p.gorev || ''); // müdür yardımcısı müdür primi almaz
 const prIdx = (p) => (p.calisan || []).map((k) => DB.sellerKod.indexOf(k)).filter((i) => i >= 0);
 // Prim (Hedef ve prim sayfasıyla aynı hesap); bitmemiş ayda ay sonu tahmini
 function prPrim(p, m) {
@@ -5274,11 +5288,22 @@ const prMagazalar = () => [['', 'Seçilmedi'], ...DB.store.map((_, i) => [DB.sto
 const prAylar = (deger) => { const b = prBuAy(), ilk = Math.floor(b / 12) * 12 - 12, L = []; for (let m = b + 3; m >= ilk; m--) L.push([ymOf(m), monthLabel(m)]); if (deger && !L.some((x) => x[0] === deger)) L.push([deger, deger]); return L; };
 const prTutar = (s) => { const t = String(s ?? '').replace(/[₺\s.]/g, '').replace(',', '.'); if (!t) return null; const n = Math.round(+t); return Number.isFinite(n) && n >= 0 ? n : NaN; };
 const prTag = (p) => (p.aktif ? '<span class="tag good">Aktif</span>' : `<span class="tag neutral">Pasif</span>${p.ayrilis ? `<br><small>${fdn(fromIso(p.ayrilis))}</small>` : ''}`);
+// Görev açılır kutusu: önce kişinin biriminin görevleri, sonra diğerleri; en sonda yeni görev tanımlama
+function prGorevSec(E) {
+  const G = prGorevler(), grup = (b) => { const L = G.filter((x) => x.birim === b); return L.length ? `<optgroup label="${esc(b)}">${L.map((x) => `<option value="${esc(x.ad)}" ${!E.yeniGorev && x.ad === E.gorev ? 'selected' : ''}>${esc(x.ad)}</option>`).join('')}</optgroup>` : ''; };
+  return `<label class="ar-f"><span>Görevi</span><select class="sel" data-prf="pe:gorevSec"><option value="">Seçin</option>${E.gorev && !E.yeniGorev && !G.some((x) => x.ad === E.gorev) ? `<option selected>${esc(E.gorev)}</option>` : ''}${[E.birim, ...PR_BIRIM.filter((b) => b !== E.birim)].filter(Boolean).map(grup).join('')}<option value="+" ${E.yeniGorev ? 'selected' : ''}>+ Yeni görev tanımla…</option></select></label>${E.yeniGorev ? prInp('pe:gorev', E.gorev, 'Yeni görevin adı', { max: 60, ph: 'ör. Depo sorumlusu' }) : ''}`;
+}
+// Görev listesi (yönetici): tanımlama, adını değiştirme, kullanılmayanı silme
+function prGorevHtml() {
+  const V = S.prGv, G = prGorevler(), say = (ad) => PR.veri.personel.filter((p) => p.gorev === ad).length, birim = (v) => prSel('gv:birim', v, [['', 'Seçin'], ...PR_BIRIM.map((x) => [x, x])], 'Birim');
+  const form = `<div class="ar-form">${prInp('gv:ad', V.ad, V.eski ? `“${esc(V.eski)}” yerine yeni ad` : 'Yeni görevin adı', { max: 60, ph: 'ör. Depo sorumlusu' })}${birim(V.birim)}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="gvKaydet">${V.eski ? 'Değiştir' : 'Görevi ekle'}</button>${V.eski ? '<button class="btn" data-pr="gvYeni">Vazgeç</button>' : ''}</div>${V.eski && say(V.eski) ? `<div class="note" style="margin-top:10px">Bu görevdeki ${nf0.format(say(V.eski))} kişinin kaydında da görevin adı değişir.</div>` : ''}`;
+  return card('Görevler', `${nf0.format(G.length)} görev · personel formundaki liste`, `${form}<div class="hbl" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:18px;align-items:start">${PR_BIRIM.map((b) => { const L = G.filter((x) => x.birim === b); return L.length ? `<div><b>${esc(b)}</b>${L.map((x) => { const n = say(x.ad); return `<div class="sv-suz" style="justify-content:space-between;flex-wrap:nowrap;padding:5px 0;min-height:42px"><span>${esc(x.ad)}${n ? ` <small class="muted">${nf0.format(n)} kişi</small>` : ''}</span>${x.ad === PR_SABIT ? '<small class="muted" data-tip="Müdür primi ve izin onayı bu göreve bakar">değiştirilemez</small>' : `<span class="sv-suz" style="flex-wrap:nowrap"><button class="btn" data-pr="gvDuz:${esc(x.ad)}">Değiştir</button>${n ? '' : `<button class="btn" data-pr="gvSil:${esc(x.ad)}">Sil</button>`}</span>`}</div>`; }).join('')}</div>` : ''; }).join('')}</div>`, { right: '<button class="btn" data-pr="gvKapat">Kapat</button>' });
+}
 function prForm(E) {
   const bagli = new Set(PR.veri.personel.filter((p) => p.id !== E.id).flatMap((p) => p.calisan || [])), main = mainStoreOf(DB.rows);
   const sat = DB.seller.map((_, i) => i).filter((i) => DB.sellerKod[i] && !bagli.has(DB.sellerKod[i]) && !E.calisan.includes(DB.sellerKod[i]) && !isAccount(sellerN(i))).sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr'));
   return card(E.id ? `${esc(E.ad || 'Personel')} · bilgileri düzenle` : 'Yeni personel', 'ad ve birim zorunlu', `<div class="ar-form">
-    ${prInp('pe:ad', E.ad, 'Adı soyadı', { max: 80 })}${prSel('pe:birim', E.birim, [['', 'Seçin'], ...PR_BIRIM.map((x) => [x, x])], 'Birim')}${prInp('pe:gorev', E.gorev, 'Görevi', { max: 60, ph: 'ör. Depocu, Mağaza müdürü' })}
+    ${prInp('pe:ad', E.ad, 'Adı soyadı', { max: 80 })}${prSel('pe:birim', E.birim, [['', 'Seçin'], ...PR_BIRIM.map((x) => [x, x])], 'Birim')}${prGorevSec(E)}
     ${prSel('pe:sube', E.sube, prMagazalar(), 'Mağaza (maaşı buranın gideri)')}${prInp('pe:giris', E.giris, 'İşe giriş', { type: 'date' })}${prInp('pe:tel', E.tel, 'Telefon', { type: 'tel', max: 30 })}
     ${prSel('pe:satici', '', [['', E.calisan.length ? 'Başka kayıt ekle…' : 'Satıcı değil'], ...sat.map((i) => { const s = (main.get(i) || [-1])[0]; return [DB.sellerKod[i], `${sellerN(i)}${s >= 0 ? ' · ' + storeN(s) : ''}`]; })], 'Logo’daki satıcı kaydı')}
     <label class="ar-f" style="grid-column:1/-1"><span>Not</span><input class="inp" data-prf="pe:not" value="${esc(E.not || '')}" maxlength="500" /></label>
@@ -5300,7 +5325,8 @@ function pPersonel() {
     ${kpi('saat', 'Ortalama kıdem', kd.length ? `${ortK.toFixed(1).replace('.', ',')} yıl` : '—', girisYok.length ? `${nf0.format(girisYok.length)} kişinin işe girişi yok` : 'aktif personel', { tone: girisYok.length ? 'warn' : '' })}
     ${kpi('magaza', 'Satış ekibi', nf0.format(akt.filter((p) => p.birim === 'Satış').length), `depo ${nf0.format(akt.filter((p) => p.birim === 'Depo').length)} · diğer ${nf0.format(akt.filter((p) => !['Satış', 'Depo'].includes(p.birim)).length)}`)}
   </div>
-  <div class="toolbar"><button class="btn pri" data-pr="yeni">Personel ekle</button></div>
+  <div class="toolbar"><button class="btn pri" data-pr="yeni">Personel ekle</button><button class="btn" data-pr="${S.prGv ? 'gvKapat' : 'gvAc'}">Görevler</button></div>
+  ${S.prGv ? prGorevHtml() : ''}
   ${S.prE && !S.prE.id ? prForm(S.prE) : ''}`;
   S.prBirim ??= 'all'; S.prDurum ??= 'aktif';
   const q = fold(S.q.personel || ''), D = A.filter((p) => S.prDurum === 'all' || p.aktif === (S.prDurum === 'aktif')), L = D.filter((p) => (S.prBirim === 'all' || p.birim === S.prBirim) && (!q || fold([p.ad, p.gorev, p.birim, prSube(p.sube), p.tel].join(' ')).includes(q)));
@@ -5462,12 +5488,20 @@ async function prTikla(v) {
   if (a === 'prAy') { S.prAy += +b; return render(); }
   if (a === 'kisi') { S.prSec = b; S.prE = S.prP = S.prMs = null; return nav('personel'); }
   if (a === 'ac' || a === 'geri') { S.prSec = a === 'ac' ? b : null; S.prE = S.prP = S.prMs = null; render(); return bas(); }
-  if (a === 'yeni') { S.prSec = null; S.prE = { ad: '', birim: '', gorev: '', sube: '', giris: '', tel: '', not: '', calisan: [] }; return render(); }
+  if (a === 'yeni') { S.prSec = S.prGv = null; S.prE = { ad: '', birim: '', gorev: '', sube: '', giris: '', tel: '', not: '', calisan: [] }; return render(); }
   if (a === 'duz' && p) { S.prP = null; S.prE = { id: p.id, ad: p.ad, birim: p.birim, gorev: p.gorev || '', sube: p.sube || '', giris: p.giris || '', tel: p.tel || '', not: p.not || '', calisan: [...(p.calisan || [])] }; return render(); }
   if (a === 'vazgec') { S.prE = null; return render(); }
+  if (a === 'gvAc' || a === 'gvYeni') { S.prE = null; S.prGv = { ad: '', birim: '' }; return yerindeCiz(); }
+  if (a === 'gvKapat') { S.prGv = null; return yerindeCiz(); }
+  if (a === 'gvDuz') { const g = prGorevler().find((x) => x.ad === b); S.prGv = { eski: g.ad, ad: g.ad, birim: g.birim }; render(); return document.querySelector('[data-prf="gv:ad"]')?.focus(); }
+  if (a === 'gvSil') { if (!confirm(`“${b}” görevi listeden silinsin mi?`)) return; await prIslem({ islem: 'gorevSil', ad: b }, 'Görev silindi'); return yerindeCiz(); }
+  if (a === 'gvKaydet') {
+    const V = S.prGv; if (!V.ad.trim()) return toast('Görevin adını yazın'); if (!V.birim) return toast('Görevin birimini seçin');
+    if (await prIslem(V.eski ? { islem: 'gorevAd', eski: V.eski, ad: V.ad, birim: V.birim } : { islem: 'gorevEkle', ad: V.ad, birim: V.birim }, V.eski ? 'Görev değişti' : 'Görev eklendi')) S.prGv = { ad: '', birim: V.eski ? '' : V.birim }; return yerindeCiz();
+  }
   if (a === 'satCikar') { S.prE.calisan = S.prE.calisan.filter((k) => k !== b); return render(); }
   if (a === 'kaydet') {
-    const E = S.prE; if (!E.ad.trim()) return toast('Adı soyadı yazın'); if (!E.birim) return toast('Birimi seçin');
+    const E = S.prE; if (!E.ad.trim()) return toast('Adı soyadı yazın'); if (!E.birim) return toast('Birimi seçin'); if (E.yeniGorev && !E.gorev.trim()) return toast('Yeni görevin adını yazın');
     const r = await prIslem({ islem: 'kaydet', personel: E }, E.id ? 'Personel kaydedildi' : 'Personel eklendi'); if (r) { S.prE = null; S.prSec = r.personel[0].id; } return r && render();
   }
   if (a === 'satEkle' || a === 'satHepsi') { const L = prEksik().filter((x) => (a === 'satHepsi' ? S.st === 'all' || inStoreIdx(x.so) : x.i === +b)); if (L.length) { await prIslem({ islem: 'ekle', liste: L.map(prYeniSatici) }, L.length > 1 ? `${L.length} satıcı eklendi` : `${sellerN(L[0].i)} eklendi`); render(); } return; }
@@ -5505,7 +5539,10 @@ async function prTikla(v) {
 }
 function prAlan(el) {
   const k = el.dataset.prf, j = k.indexOf(':'), a = j < 0 ? k : k.slice(0, j), b = k.slice(j + 1);
-  if (a === 'pe') { if (b === 'satici') { if (el.value) { S.prE.calisan.push(el.value); render(); } return; } S.prE[b] = el.value; return; }
+  if (a === 'pe') { if (b === 'satici') { if (el.value) { S.prE.calisan.push(el.value); render(); } return; }
+    if (b === 'gorevSec') { const E = S.prE; E.yeniGorev = el.value === '+'; E.gorev = E.yeniGorev ? '' : el.value; E.birim ||= prGorevler().find((x) => x.ad === E.gorev)?.birim || ''; yerindeCiz(); if (E.yeniGorev) document.querySelector('[data-prf="pe:gorev"]')?.focus(); return; }
+    S.prE[b] = el.value; if (b === 'birim') yerindeCiz(); return; }
+  if (a === 'gv') { S.prGv[b] = el.value; return; }
   if (a === 'pp') { S.prP[b] = el.value; return; }
   if (a === 'ms') { (S.prMs ||= {})[b] = el.value; return; }
   if (a === 'mm') { (S.prM ||= {})[b] = el.value; if (!el.value.trim()) delete S.prM[b]; return; }
@@ -5858,7 +5895,7 @@ function vdExcel() {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && S.giE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && S.giE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
