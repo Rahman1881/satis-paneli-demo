@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vJR2zc3jMqhPUQ0M21NXz3N99iq3TEL7G7DqlTX05JI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6aZK3BkvEKyJsghY+0nZ/4CdzwlSRiCCJNtttsmJDjQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -329,6 +329,26 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .tk-chip:hover, .tk-chip.on, .uk-bul.on { border-color: var(--primary); background: var(--accent); }
 .tk-oner { display: grid; gap: 4px; }
 #cikti { display: none; }
+/* Vardiya planı: renkler müşterinin Excel'indeki anlamla */
+.vd-tbl { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; font-size: 12px; }
+.vd-tbl th, .vd-tbl td { text-align: center; padding: 8px 3px; white-space: nowrap; }
+.vd-tbl th small { display: block; font-weight: 400; }
+.vd-tbl .vd-ilk { border-left: 1px solid var(--border); }
+.vd-tbl .vd-ad { text-align: left; padding-left: 16px; position: sticky; left: 0; z-index: 2; background: var(--card); min-width: 168px; }
+.vd-tbl .vd-ad > div { display: flex; align-items: center; gap: 8px; } .vd-tbl .vd-ad small { display: block; color: var(--muted-fg); }
+.vd-tbl tfoot .vd-ad, .vd-tbl thead .vd-ad { background: var(--muted); }
+.vd-tbl .vd-top { font-weight: 700; padding: 8px 12px; } .vd-tbl .vd-bu { color: var(--primary); } .vd-tbl .vd-ben .vd-ad { box-shadow: inset 4px 0 0 var(--primary); }
+.vd-g { background: color-mix(in srgb, #7fe3a5 26%, var(--card)); } .vd-a { background: color-mix(in srgb, #00b0f0 24%, var(--card)); } .vd-u { background: color-mix(in srgb, #00b050 42%, var(--card)); }
+.vd-b { background: color-mix(in srgb, #ff3b3b 15%, var(--card)); } .vd-i { background: color-mix(in srgb, #ffc933 32%, var(--card)); } .vd-h { background: var(--bad-bg); outline: 1px solid var(--bad); outline-offset: -1px; }
+.vd-tbl td.vd-b, .vd-tbl td.vd-i { font-size: 11.5px; } .vd-tbl .vd-s { font-weight: 600; } .vd-tbl td[colspan='3'] { min-width: 92px; }
+.vd-tbl input { width: 44px; height: 28px; text-align: center; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; padding: 0; }
+.vd-tbl input:hover { border-color: var(--border); } .vd-tbl input:focus { border-color: var(--primary); background: var(--card); outline: none; }
+.vd-tbl .vd-boya { padding: 0; } .vd-boya button { width: 100%; min-width: 92px; height: 42px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; } .vd-boya button:hover { box-shadow: inset 0 0 0 2px var(--primary); }
+.vd-x { border: 0; background: transparent; color: var(--muted-fg); cursor: pointer; padding: 4px; line-height: 0; border-radius: 5px; } .vd-x:hover { color: var(--bad); background: var(--bad-bg); }
+.btn.vd-tum { margin-left: auto; height: 26px; padding: 0 8px; font-size: 11px; }
+.vd-acik { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted-fg); } .vd-acik span { display: inline-flex; align-items: center; gap: 6px; } .vd-acik i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
+@media (max-width: 700px) { .vd-tbl .vd-ad { min-width: 118px; max-width: 130px; padding-left: 10px; white-space: normal; } .seg.vd-seg button { padding: 0 9px; font-size: 12px; } }
+.fchip.on[class*=' vd-'] { outline: 2px solid var(--primary); outline-offset: 1px; }
 .uk-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .uk-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-left: 4px solid var(--kr); border-radius: 8px; padding: 3px 4px 3px 9px; font-size: 13px; font-weight: 600; max-width: 100%; }
 .uk-sonuc { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-width: 720px; }
@@ -596,6 +616,12 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .ck-kutu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #cikti .ck-kutu > div { border: 1px solid #bbb; border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; }
   #cikti .ck-kutu span { font-size: 8.5pt; color: #555; } #cikti .ck-kutu b { font-size: 11.5pt; } #cikti .ck-kutu small { font-size: 7.5pt; color: #555; }
   #cikti .ck-iki { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+  #cikti .ck-vd { page: yatay; font-size: 8pt; } @page yatay { size: A4 landscape; margin: 0; }
+  body.yazdir #cikti:has(.ck-vd) { padding: 9mm 8mm; }
+  #cikti .ck-vd table { border-collapse: collapse; width: 100%; } #cikti .ck-vd td, #cikti .ck-vd th { border: 1px solid #000; padding: 3px 2px; text-align: center; vertical-align: middle; }
+  #cikti .ck-vdu { margin-bottom: 8px; } #cikti .ck-vdu td:not([rowspan]) { text-align: left; white-space: nowrap; padding: 2px 5px; } #cikti .ck-vdu td[rowspan] { white-space: normal; } #cikti .ck-vdb { font-size: 10pt; width: 52%; }
+  #cikti .ck-vdt th { background: #8db4e2 !important; color: #000 !important; position: static; font-size: 8pt; } #cikti .ck-vdt td { height: 24px; white-space: nowrap; font-variant-numeric: tabular-nums; } #cikti .ck-vdt .ck-vda { background: #8db4e2 !important; font-weight: 700; white-space: normal; }
+  #cikti .ck-vd .ck-vds { width: auto; margin-top: 14px; break-inside: avoid; } #cikti .ck-vds td { height: 18px; padding: 2px 10px; } #cikti .ck-vds td:first-child { text-align: left; }
   #cikti .ck-imza { display: flex; justify-content: space-between; margin-top: 48px; } #cikti .ck-imza > div { width: 40%; border-top: 1px solid #000; padding-top: 4px; text-align: center; }
   .rail, .top, .drawer, .scrim, .tabs, .filters { display: none !important; }
   .app { grid-template-columns: 1fr; }
@@ -764,7 +790,7 @@ const NAV = [
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['gider', 'Giderler', 'cuzdan', 'Mağaza mağaza maaş, kira, fatura giderleri ve satışa oranı'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
-  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, eğitim ve sözleşmelerin bitiş tarihleri', 1]] },
+  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['y_ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, eğitim ve sözleşmelerin bitiş tarihleri', 1]] },
   { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Firma belgelerinin bitiş tarihleri: sözleşme, ruhsat, izin', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
@@ -788,7 +814,7 @@ const YAKINDA = {
   y_kar: [['Ürün, aile, mağaza ve satıcı bazında brüt kâr', 'İndirimin kâra etkisi'], 'Logo web servisi maliyet vermiyor; maliyetin kaynağına karar verilmeli.'],
   y_gorev: [['Kişiye ya da birime görev atama', 'Cevap ve fotoğraf zorunlu tutulabilir', 'Tamamlanma takibi'], 'Panelin kendi veritabanı.'],
   y_duyuru: [['Merkezden mağazalara duyuru', 'Kişiden kişiye ve birime mesaj', 'Kimin okuduğu bilgisi'], 'Panelin kendi veritabanı.'],
-  y_vardiya: [['Mağaza mağaza haftalık çalışma planı: kim hangi gün, kaçtan kaça', 'Haftalık toplam saat; kişinin borç ve alacak saati', 'İzin isteği ve onayı'], 'Panelin kendi veritabanı.'],
+  vardiya: [['Mağaza mağaza haftalık çalışma planı: kim hangi gün, kaçtan kaça', 'Haftalık toplam saat; kişinin borç ve alacak saati', 'İzin isteği ve onayı'], 'Girişli portalda açıktır.'],
   y_ozluk: [['Personel belgelerinin bitiş tarihleri (sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşme)', 'Süresi yaklaşanlar için hatırlatma'], 'Panelin kendi veritabanı.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
   y_belge: [['Firma belgelerinin bitiş tarihleri (kira ve bakım sözleşmeleri, ruhsatlar, izinler)', 'Süresi yaklaşanlar için hatırlatma', 'Araç belgeleri Araçlar sayfasında, personel belgeleri Personel menüsünde'], 'Panelin kendi veritabanı.'],
@@ -817,8 +843,8 @@ const YAKINDA_EK = {
 // Asıl kısıtlama veridedir: her rol yalnız kendi verisini indirir (sunucu keser). Bu liste menüyü sadeleştirir.
 let CTX = {};
 const ROL_SAYFA = {
-  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil'],
-  satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'serisonu', 'stok', 'teslimat', 'sevk', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura'],
+  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'vardiya', 'y_mobil'],
+  satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'serisonu', 'stok', 'teslimat', 'sevk', 'y_emanet', 'y_gorev', 'y_duyuru', 'vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
@@ -923,7 +949,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'gider'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'gider'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -4843,11 +4869,11 @@ const kidsOf = (g) => g.p.filter(([k]) => canSee(k));
 const pageTarget = (k) => (k === 'ekip' && CTX.rol === 'satici' && DB.seller.length ? `data-open="seller:0"` : `data-page="${k}"`);
 function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
-  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}</button>`).join('')}</div></div>`).join('');
+  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'gider'];
+const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'gider', 'vardiya'];
 function filtersHtml() {
-  if (S.page === 'yukle' || S.page === 'serisonu' || PAGE[S.page]?.y) return '';
+  if (S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const opts = [['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().map((m) => ['m:' + m, monthLabel(m) + (m === monthOf(DB.maxDay) && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : '')]), ['custom', 'Özel aralık…']];
@@ -4874,7 +4900,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, gider: pGider, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, vardiya: pVardiya, gider: pGider, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -4977,7 +5003,7 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr]');
+  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if ('back' in d) return back();
@@ -4993,6 +5019,7 @@ document.addEventListener('click', (e) => {
   if (d.grp) { if (S.open.has(d.grp)) S.open.delete(d.grp); else S.open.add(d.grp); store.set('open', [...S.open]); document.getElementById('nav').innerHTML = navHtml(); return; }
   if (d.open) return openKey(d.open);
   if (d.pr) return prTikla(d.pr);
+  if (d.vd != null) return vdTikla(d.vd);
   if (d.sort) { const [id, k] = d.sort.split(':'), cur = S.sort[id]; S.sort[id] = { k, d: cur && cur.k === k ? -cur.d : -1 }; S.pg[id] = 0; return render(); }
   if (d.pg) { const [id, n] = d.pg.split(':'); S.pg[id] = (S.pg[id] || 0) + +n; render(); const el = document.querySelector(`[data-pg="${id}:1"]`)?.closest('.card'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (d.set) { const [k, v] = d.set.split('='); S[k] = v; if (d.gsgun) S.gsGun = +d.gsgun; S.pg = {}; return render(); }
@@ -5010,6 +5037,7 @@ document.addEventListener('change', (e) => {
   if ('tkesik' in (e.target.dataset || {})) return tkAyarDegisti(e.target);
   if (e.target.dataset?.svf) return svAlan(e.target);
   if (e.target.dataset?.prf) return prAlan(e.target);
+  if (e.target.dataset?.vdf) return vdAlan(e.target);
   const k = e.target.dataset?.bind; if (!k) return;
   S[k] = k === 'hm' ? +e.target.value : e.target.value; S.pg = {}; render();
 });
@@ -5085,7 +5113,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
-  SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null;
+  SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod('ytd');
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
@@ -5099,6 +5127,7 @@ function start(P, ctx = {}) {
   if (ilk?.drawer) { try { history.replaceState({ ...ilk, drawer: 0 }, ''); } catch {} }
   nav(location.hash.slice(1) || homePage(), false, ilk);
   ssYukle(true);
+  if (CTX.rol === 'yonetici' || CTX.rol === 'magaza') vdYukle(); // menüde karar bekleyen izin sayısı
 }
 function veriCip() {
   const c = document.getElementById('dataChip'); if (!c) return;
@@ -5485,13 +5514,349 @@ function prAlan(el) {
   if (a === 'gi') { ((S.giE ||= { m: S.giM, d: {} }).d)[b] = el.value; return; }
   if (a === 'giM') { if (S.giE && !confirm('Kaydetmediğiniz giderler var. Vazgeçilsin mi?')) return render(); S.giE = null; S.giM = +el.value; return render(); }
 }
+// ───────────── Vardiya ve izin (2026-12-14) ─────────────
+// Düzen müşterinin "Personel haftalık çalışma planı" Excel'inden: her gün başlangıç, bitiş, saat; haftalık toplam; altta borç ve
+// alacak saat; renkler de oradan (yeşil uzun gün, mavi akşam, açık yeşil gündüz, kırmızı çalışmıyor). Mola düşülmez.
+// Portalda sunucuda (CTX.vardiya; kimin neyi göreceğini sunucu belirler), tanıtımda tarayıcının belleğinde, GitHub sürümünde Yakında.
+const VD = { veri: null, yuk: null, hata: '', is: false, yok: new Set() };
+const VD_GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], VD_G = [0, 1, 2, 3, 4, 5, 6];
+const VD_HAZIR = ['10:00-19:00', '12:00-21:00', '10:00-21:00'];
+const VD_IZIN = { yillik: 'Yıllık izin', rapor: 'Rapor', mazeret: 'Mazeret izni', ucretsiz: 'Ücretsiz izin', dogum: 'Doğum / babalık izni', diger: 'Diğer izin', izin: 'İzinli' };
+const vdVar = () => (CTX.rol ? !!CTX.vardiya : DB?.meta?.ornekTeklif === true);
+const vdPzt = (g) => g - ((dt(g).getUTCDay() + 6) % 7);
+const vdHaftaNo = (p) => { const per = p + 3, y = dt(per).getUTCFullYear(); return 1 + Math.floor((per - vdPzt(fromIso(`${y}-01-04`)) - 3) / 7); };
+const vdDk = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+const vdSure = (v) => (v ? vdDk(v.slice(6)) - vdDk(v.slice(0, 5)) : 0);
+const vdYaz = (dk) => `${String(Math.floor(Math.abs(dk) / 60)).padStart(2, '0')}:${String(Math.abs(dk) % 60).padStart(2, '0')}`;
+const vdTop = (x) => VD_G.reduce((t, g) => t + vdSure(x['g' + g]), 0);
+const vdRenk = (v) => (!v ? 'b' : vdSure(v) >= 600 ? 'u' : v.slice(0, 5) >= '11:30' ? 'a' : 'g');
+const vdAralik = (p) => `${fd(p).replace(/ \d{4}$/, '')} – ${fd(p + 6)}`;
+const vdSubeAd = (k) => (DB.storeKod.includes(k) ? prSube(k) : VD.veri?.subeler.find((s) => s.kod === k)?.ad || k);
+const vdKisi = (id) => VD.veri?.kisiler.find((p) => p.id === id);
+const vdPlan = (sube, p) => VD.veri?.plan.find((x) => x.sube === sube && x.hafta === iso(p));
+// Yazılan saat: 10 · 10:30 · 10.30 · 1030; boş ya da 0 = çalışmıyor; anlaşılmazsa null
+function vdSaat(t) {
+  t = String(t ?? '').trim(); if (!t || /^0{1,2}([:.]?00)?$/.test(t)) return '';
+  const m = /^(\d{1,2})(?:[:.]?([0-5]\d))?$/.exec(t); if (!m || +m[1] > 24 || (+m[1] === 24 && +(m[2] || 0))) return null;
+  return `${m[1].padStart(2, '0')}:${m[2] || '00'}`;
+}
+const vdIzinGun = (id, g) => VD.veri.izin.find((x) => x.kisi === id && x.durum === 'onay' && x.bas <= iso(g) && x.bit >= iso(g));
+const vdBekleyen = () => (VD.veri?.izin || []).filter((x) => x.durum === 'bekliyor' && vdKisi(x.kisi)?.karar);
+// Tanıtım: uydurma plan, izin ve saatler (kişiler Personel sayfasının uydurma kişileridir)
+const vdYerel = {
+  oku() { return store.get('vd.ornek', null); },
+  async yukle() {
+    const K = (await prYerel.yukle()).personel; let v = this.oku();
+    if (!v?.plan) { v = vdOrnek(K); store.set('vd.ornek', v); }
+    return { ...v, bas: '2000-01-01', bit: '2100-01-01', yazar: true, ben: '', subeler: DB.storeKod.map((kod, i) => ({ kod, ad: storeN(i) })), kisiler: K.map((p) => ({ id: p.id, ad: p.ad, birim: p.birim, gorev: p.gorev, sube: p.sube, aktif: p.aktif, ayrilis: p.ayrilis, karar: true })) };
+  },
+  async islem(d) {
+    const v = this.oku(), t = new Date().toISOString(), no = () => 'i' + Math.random().toString(36).slice(2, 9), kim = 'Yönetici', ad = vdKisi(d.kisi)?.ad; let out;
+    if (d.islem === 'plan') { const i = v.plan.findIndex((x) => x.sube === d.sube && x.hafta === d.hafta), p = { sube: d.sube, hafta: d.hafta, satir: d.satir, not: d.not, surum: (+d.surum || 0) + 1, guncelleme: t, kim }; if (i >= 0) v.plan[i] = p; else v.plan.push(p); out = { plan: p }; }
+    else if (d.islem === 'planSil') { v.plan = v.plan.filter((x) => !(x.sube === d.sube && x.hafta === d.hafta)); out = { planSilinen: { sube: d.sube, hafta: d.hafta } }; }
+    else if (d.islem === 'izin') { if (v.izin.some((x) => x.kisi === d.kisi && x.durum !== 'red' && x.bas <= d.bit && x.bit >= d.bas)) throw new Error(`${ad} için bu günlerde zaten izin kaydı var.`); const x = { id: no(), kisi: d.kisi, ad, sube: vdKisi(d.kisi).sube, tur: d.tur, bas: d.bas, bit: d.bit, not: d.not, durum: 'onay', isteyenAd: kim, zaman: t, karar: { kim, zaman: t } }; v.izin.push(x); out = { izin: x }; }
+    else if (d.islem === 'izinKarar') { const x = v.izin.find((y) => y.id === d.id); x.durum = d.onay ? 'onay' : 'red'; x.karar = { kim, zaman: t }; out = { izin: x }; }
+    else if (d.islem === 'izinSil') { v.izin = v.izin.filter((x) => x.id !== d.id); out = { izinSilinen: d.id }; }
+    else if (d.islem === 'baslik') { v.baslik = d.baslik; out = { baslik: d.baslik }; }
+    else { const L = v.saat[d.kisi] || []; v.saat[d.kisi] = d.islem === 'saat' ? [...L, { id: no(), gun: d.gun, dk: d.dk, not: d.not, kim, zaman: t }] : L.filter((x) => x.id !== d.id); out = { saat: { [d.kisi]: v.saat[d.kisi] } }; }
+    store.set('vd.ornek', v); return JSON.parse(JSON.stringify(out));
+  },
+};
+function vdOrnek(K) {
+  const bu = vdPzt(svBugun()), plan = [], izin = [], saat = {}, A = VD_HAZIR, t = new Date(DB.maxDay * 864e5).toISOString();
+  DB.storeKod.forEach((kod, si) => {
+    const L = K.filter((p) => p.sube === kod && p.aktif && p.birim !== 'Yönetim'); if (!L.length) return;
+    for (const h of [-7, 0]) {
+      if (h === 0 && si === 2) continue; // bir mağazanın bu haftaki planı yapılmamış görünsün
+      plan.push({ sube: kod, hafta: iso(bu + h), not: '', surum: 1, guncelleme: t, kim: 'Örnek', satir: L.map((p, i) => { const x = { id: p.id, ad: p.ad }, bos = (i * 2 + (h ? 1 : 0)) % 5; for (const g of VD_G) x['g' + g] = g === bos ? '' : /müdür/i.test(p.gorev) && g < 5 ? A[2] : A[(i + g + (h ? 1 : 0)) % 2]; return x; }) });
+    }
+    if (L[1]) izin.push({ id: 'o' + si, kisi: L[1].id, ad: L[1].ad, sube: kod, tur: si % 2 ? 'mazeret' : 'yillik', bas: iso(bu + 3 + si), bit: iso(bu + 4 + si + (si % 3)), not: '', durum: si % 3 === 1 ? 'bekliyor' : 'onay', isteyenAd: L[1].ad, zaman: t });
+    if (L[2]) saat[L[2].id] = [{ id: 's' + si, gun: iso(bu - 4), dk: si % 2 ? -120 : 240, not: si % 2 ? 'Erken ayrıldı' : 'Sayım için fazla çalıştı', kim: 'Örnek', zaman: t }];
+  });
+  return { plan, izin, saat, baslik: {} };
+}
+const vdKaynak = () => CTX.vardiya || vdYerel;
+function vdYukle(h) {
+  if (!vdVar() || VD.yuk) return VD.yuk;
+  VD.hata = '';
+  VD.yuk = vdKaynak().yukle(h ? { hafta: iso(h) } : S.vdH ? { hafta: iso(S.vdH) } : {}).then((v) => { VD.veri = v; }).catch((e) => { console.error(e); VD.hata = tkHata(e); })
+    .finally(() => { VD.yuk = null; if (!DB) return; if (S.page === 'vardiya' && !formAcik()) render(); else document.getElementById('nav').innerHTML = navHtml(); });
+  return VD.yuk;
+}
+async function vdIslem(d, basari) {
+  if (VD.is) return null;
+  VD.is = true;
+  try {
+    const r = await vdKaynak().islem(d), v = VD.veri;
+    if (r.plan || r.planSilinen) { const p = r.plan || r.planSilinen; v.plan = v.plan.filter((x) => !(x.sube === p.sube && x.hafta === p.hafta)); if (r.plan) v.plan.push(r.plan); }
+    if (r.izin) { const i = v.izin.findIndex((x) => x.id === r.izin.id); if (i >= 0) v.izin[i] = r.izin; else v.izin.push(r.izin); }
+    if (r.izinSilinen) v.izin = v.izin.filter((x) => x.id !== r.izinSilinen);
+    if (r.saat) Object.assign(v.saat, r.saat);
+    if (r.baslik) v.baslik = r.baslik;
+    if (basari) toast(basari);
+    return r;
+  } catch (e) { console.error(e); toast(tkHata(e)); return null; }
+  finally { VD.is = false; }
+}
+function pVardiya() {
+  if (!vdVar()) return pYakinda();
+  const v = VD.veri;
+  if (!v) {
+    if (!VD.hata && !VD.yuk) vdYukle();
+    return `<div class="card"><div class="card-b">${VD.hata ? `<div class="pnote">${icon('uyari')}<span>Vardiya bilgisi alınamadı: ${esc(VD.hata)}</span></div><button class="btn" data-vd="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`;
+  }
+  const saatVar = v.yazar || CTX.rol === 'muhasebe' || !!v.ben, tab = ['plan', 'izin', 'saat'].includes(S.vdTab) && (S.vdTab !== 'saat' || saatVar) ? S.vdTab : 'plan', b = vdBekleyen().length;
+  return `<div class="toolbar"><div class="seg vd-seg">${[['plan', 'Haftalık plan'], ['izin', `İzinler${b ? ` (${b})` : ''}`], ...(saatVar ? [['saat', 'Borç / alacak saat']] : [])].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-vd="tab:${k}">${l}</button>`).join('')}</div></div>${tab === 'izin' ? vdIzinHtml() : tab === 'saat' ? vdSaatHtml() : vdPlanHtml()}`;
+}
+// Açılışta kişi kendi mağazasını, yönetici personeli ve satışı olan ilk mağazayı görür
+function vdSubeSec() {
+  const v = VD.veri, L = v.subeler.map((s) => s.kod);
+  if (!L.includes(S.vdSube)) S.vdSube = [CTX.ben?.sube, vdKisi(v.ben)?.sube].find((k) => k && L.includes(k)) || L.find((k) => vdPlan(k, S.vdH)) || L.find((k) => v.kisiler.some((p) => p.aktif && p.sube === k)) || L[0];
+  return S.vdSube;
+}
+function vdPlanHtml() {
+  const v = VD.veri, bu = vdPzt(svBugun()), h = (S.vdH ??= bu);
+  if (iso(h) < v.bas || iso(h) > v.bit) { if (!VD.yuk && !VD.hata) vdYukle(h); return '<div class="card"><div class="card-b"><div class="empty">Yükleniyor…</div></div></div>'; }
+  const sube = vdSubeSec(), P = vdPlan(sube, h), E = S.vdE, kisiVar = v.kisiler.filter((p) => p.aktif && p.sube === sube).length, once = [1, 2, 3, 4, 5].map((k) => vdPlan(sube, h - 7 * k)).find(Boolean);
+  const bas = `<div class="toolbar"><button class="btn" data-vd="hafta:-7" aria-label="Önceki hafta">${icon('sol', 15)}</button><b style="min-width:210px;text-align:center">${vdHaftaNo(h)}. hafta · ${vdAralik(h)}</b><button class="btn" data-vd="hafta:7" aria-label="Sonraki hafta">${icon('sag', 15)}</button>${h !== bu ? '<button class="btn" data-vd="bugun">Bu hafta</button>' : '<span class="tag good">Bu hafta</span>'}</div>
+  ${v.subeler.length > 1 ? `<div class="fchips" style="margin-bottom:14px">${v.subeler.map((s) => `<button class="fchip ${s.kod === sube ? 'on' : ''}" data-vd="sube:${esc(s.kod)}">${esc(vdSubeAd(s.kod))}<b>${vdPlan(s.kod, h) ? '✓' : 'plan yok'}</b></button>`).join('')}</div>` : ''}`;
+  if (E) return bas + vdFormHtml(E);
+  if (!P) return bas + card(`${esc(vdSubeAd(sube))}`, `${vdHaftaNo(h)}. hafta`, `<div class="empty">Bu haftanın planı henüz yapılmadı.</div>${v.yazar ? `<div class="sv-suz" style="justify-content:center">${once ? `<button class="btn pri" data-vd="kopya">${vdHaftaNo(fromIso(once.hafta))}. haftanın planından başla</button>` : ''}<button class="btn ${once ? '' : 'pri'}" data-vd="bos">${kisiVar ? `Boş planla başla (${kisiVar} kişi)` : 'Boş planla başla'}</button></div>` : ''}`);
+  const sag = `<span class="sv-suz">${v.yazar ? '<button class="btn pri" data-vd="duz">Düzenle</button>' : ''}<button class="btn" data-vd="yazdir">${icon('fatura', 15)}Yazdır / PDF</button><button class="btn" data-vd="excel">${icon('indir', 15)}Excel</button></span>`;
+  const sonraki = v.yazar && !vdPlan(sube, h + 7) ? `<button class="btn" data-vd="ileri">Bu planı sonraki haftaya taşı</button>` : '';
+  return `${bas}${card(`${esc(vdSubeAd(sube))} · haftalık çalışma planı`, `${nf0.format(P.satir.length)} kişi`, vdTabloHtml(P.satir, h, null), { flush: 1, right: sag })}
+  ${P.not ? `<div class="pnote">${icon('bilgi')}<span><b>Not:</b> ${esc(P.not)}</span></div>` : ''}
+  ${vdBakiyeHtml(P, h)}
+  <div class="toolbar">${sonraki}${v.yazar ? '<button class="btn" data-vd="sil">Planı sil</button>' : ''}${CTX.rol === 'yonetici' || !CTX.rol ? '<button class="btn" data-vd="baslik">Çıktı başlığı</button>' : ''}</div>
+  ${S.vdK ? vdBaslikHtml() : ''}
+  <div class="pnote">${icon('bilgi')}<span>Son kaydeden: ${esc(P.kim || '—')}, ${new Date(P.guncelleme).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Saatler başlangıç ve bitiş arasıdır; mola düşülmez. Onaylanan izinler plana kendiliğinden işlenir.${CTX.rol ? '' : ' Bu sürümde kişiler uydurmadır; değişiklikler yalnız bu tarayıcıda saklanır.'}</span></div>`;
+}
+const VD_ACIK = `<div class="vd-acik"><span><i class="vd-g"></i>Gündüz (10:00–19:00)</span><span><i class="vd-a"></i>Akşam (12:00–21:00)</span><span><i class="vd-u"></i>Uzun gün (10:00–21:00)</span><span><i class="vd-b"></i>Çalışmıyor</span><span><i class="vd-i"></i>İzinli</span></div>`;
+// E: düzenlenen plan (yoksa yalnız gösterir). Boyama seçiliyse gün tek düğmedir, değilse saatler Excel'deki gibi elle yazılır.
+function vdTabloHtml(R, h, E) {
+  const bu = svBugun(), ben = VD.veri.ben, F = E && S.vdF != null;
+  const hucre = (x, i, g) => {
+    const v = x['g' + g], z = vdIzinGun(x.id, h + g);
+    if (z) return `<td colspan="3" class="vd-i vd-ilk">${esc(VD_IZIN[z.tur] || 'İzinli')}</td>`;
+    const c = vdRenk(v);
+    if (F) return `<td colspan="3" class="vd-${c} vd-ilk vd-boya"><button data-vd="boya:${i}:${g}" aria-label="${esc(x.ad)}, ${VD_GUN[g]}">${v ? v.replace('-', '–') : '—'}</button></td>`;
+    if (E) { const [a, b] = x['e' + g] || (v ? v.split('-') : ['', '']); return `<td class="vd-${c} vd-ilk" id="vd-a-${i}-${g}"><input data-vdf="b:${i}:${g}" value="${esc(a)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} başlangıç" /></td><td class="vd-${c}" id="vd-b-${i}-${g}"><input data-vdf="s:${i}:${g}" value="${esc(b)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} bitiş" /></td><td class="vd-${c} vd-s" id="vd-s-${i}-${g}">${vdYaz(vdSure(v))}</td>`; }
+    return v ? `<td class="vd-${c} vd-ilk">${v.slice(0, 5)}</td><td class="vd-${c}">${v.slice(6)}</td><td class="vd-${c} vd-s">${vdYaz(vdSure(v))}</td>` : `<td colspan="3" class="vd-b vd-ilk">çalışmıyor</td>`;
+  };
+  return `<div class="tbl-wrap"><table class="vd-tbl"><thead><tr><th class="vd-ad">Personel</th>${VD_GUN.map((g, i) => `<th colspan="3" class="vd-ilk ${h + i === bu ? 'vd-bu' : ''}">${g}<small>${fd(h + i).replace(/ \d{4}$/, '')}</small></th>`).join('')}<th class="vd-ilk">Toplam</th></tr></thead>
+  <tbody>${R.map((x, i) => `<tr class="${x.id === ben ? 'vd-ben' : ''}"><td class="vd-ad"><div>${E ? `<button class="vd-x" data-vd="cikar:${i}" title="Plandan çıkar" aria-label="${esc(x.ad)} plandan çıkar">${icon('kapat', 13)}</button>` : ''}<span><b>${esc(x.ad)}</b>${vdKisi(x.id)?.gorev ? `<small>${esc(vdKisi(x.id).gorev)}</small>` : ''}</span>${F ? `<button class="btn vd-tum" data-vd="boya:${i}:h" title="Bütün haftayı boya">Hafta</button>` : ''}</div></td>${VD_G.map((g) => hucre(x, i, g)).join('')}<td class="vd-top vd-ilk" id="vd-t-${i}">${vdYaz(vdTopI(x, h))}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td class="vd-ad">Çalışan kişi</td>${VD_G.map((g) => `<td colspan="3" class="vd-ilk" id="vd-k-${g}">${vdSayi(R, h, g)}</td>`).join('')}<td class="vd-ilk" id="vd-tt">${vdYaz(R.reduce((t, x) => t + vdTopI(x, h), 0))}</td></tr></tfoot></table></div><div class="card-b" style="padding-top:10px">${VD_ACIK}</div>`;
+}
+// İzinli gün çalışılmış sayılmaz
+const vdTopI = (x, h) => VD_G.reduce((t, g) => t + (vdIzinGun(x.id, h + g) ? 0 : vdSure(x['g' + g])), 0);
+const vdSayi = (R, h, g) => { const n = R.filter((x) => x['g' + g] && !vdIzinGun(x.id, h + g)).length; return n ? nf0.format(n) : '<span class="tag bad">kimse yok</span>'; };
+function vdFormHtml(E) {
+  const v = VD.veri, h = fromIso(E.hafta), ek = new Set(E.satir.map((x) => x.id)), aday = v.kisiler.filter((p) => p.aktif && !ek.has(p.id)).sort((a, b) => (b.sube === E.sube) - (a.sube === E.sube) || a.ad.localeCompare(b.ad, 'tr'));
+  const F = [...new Set([...VD_HAZIR, ...E.satir.flatMap((x) => VD_G.map((g) => x['g' + g])).filter(Boolean)])].slice(0, 8);
+  return `${card(`${esc(vdSubeAd(E.sube))} · planı düzenle`, `${vdHaftaNo(h)}. hafta`, `<div class="toolbar" style="padding:0 20px 6px"><span class="note">Boyama:</span><div class="fchips"><button class="fchip ${S.vdF == null ? 'on' : ''}" data-vd="firca:elle">Saati elle yaz</button>${F.map((x) => `<button class="fchip vd-${vdRenk(x)} ${S.vdF === x ? 'on' : ''}" data-vd="firca:${x}">${x.replace('-', '–')}</button>`).join('')}<button class="fchip vd-b ${S.vdF === '' ? 'on' : ''}" data-vd="firca:">Çalışmıyor</button></div></div>
+    <div class="note" style="padding:0 20px 12px">${S.vdF == null ? 'Saatleri Excel’deki gibi kutulara yazın (10, 10:30 ya da 1030 olur; boş bırakılan gün çalışmıyor demektir). Daha hızlısı: yukarıdan bir vardiya seçip günlere basın.' : 'Seçtiğiniz vardiyayı yazmak için günlere basın; adın yanındaki “Hafta” bütün haftayı doldurur.'}</div>
+    ${vdTabloHtml(E.satir, h, E)}`, { flush: 1, right: '<span class="sv-suz"><button class="btn pri" data-vd="kaydet">Planı kaydet</button><button class="btn" data-vd="vazgec">Vazgeç</button></span>' })}
+  <div class="card"><div class="card-b"><div class="ar-form">
+    <label class="ar-f"><span>Plana kişi ekle</span><select class="sel" data-vdf="ekle"><option value="">Personel seçin…</option>${aday.map((p) => `<option value="${esc(p.id)}">${esc(p.ad)}${p.sube === E.sube ? '' : ` · ${esc(vdSubeAd(p.sube) || 'mağazası yok')}`}</option>`).join('')}</select></label>
+    <label class="ar-f"><span>Listede olmayan kişi (adı)</span><span class="sv-suz" style="flex-wrap:nowrap"><input class="inp" id="vdSerbest" maxlength="80" placeholder="ör. geçici eleman" /><button class="btn" data-vd="serbest">Ekle</button></span></label>
+    <label class="ar-f" style="grid-column:1/-1"><span>Not (planda ve çıktıda görünür)</span><input class="inp" data-vdf="not" value="${esc(E.not || '')}" maxlength="500" /></label>
+  </div></div></div>`;
+}
+// Borç / alacak saat: Excel'deki gibi planın altında
+const vdBakiye = (id, son = '9999') => (VD.veri.saat[id] || []).reduce((t, x) => t + (x.gun <= son ? x.dk : 0), 0);
+const vdBakiyeL = (P, h) => { const k = new Set(P.satir.map((x) => x.id)); return [...P.satir.map((x) => [x.id, x.ad]), ...VD.veri.kisiler.filter((p) => p.sube === P.sube && !k.has(p.id)).map((p) => [p.id, p.ad])].map(([id, ad]) => ({ id, ad, dk: vdBakiye(id, iso(h + 6)) })).filter((x) => x.dk); };
+function vdBakiyeHtml(P, h) {
+  const L = vdBakiyeL(P, h); if (!L.length) return '';
+  return card('Borç / alacak saat', 'bu haftanın sonu itibarıyla', `<div class="tbl-wrap"><table><thead><tr><th>Personel</th><th class="r">Borç saat</th><th class="r">Alacak saat</th></tr></thead><tbody>${L.map((x) => `<tr><td>${esc(x.ad)}</td><td class="r num">${x.dk < 0 ? vdYaz(x.dk) : ''}</td><td class="r num">${x.dk > 0 ? vdYaz(x.dk) : ''}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1, right: '<button class="btn" data-vd="tab:saat">Kayıtlar</button>' });
+}
+const vdInp = (k, v, l, o = {}) => `<label class="ar-f"><span>${l}</span><input class="inp" ${o.type ? `type="${o.type}"` : ''} data-vdf="${k}" value="${esc(v ?? '')}" maxlength="${o.max || 60}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} /></label>`;
+const vdSel = (k, v, L, l) => `<label class="ar-f"><span>${l}</span><select class="sel" data-vdf="${k}">${L.map(([a, b]) => `<option value="${esc(a)}" ${a === (v || '') ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
+const vdBaslikHtml = () => card('Çıktı başlığı', 'yazdırılan ve Excel’e aktarılan planın üst kısmı', `<div class="ar-form">${vdInp('k:program', S.vdK.program, 'Program adı', { ph: 'ör. Yaz saati programı' })}${vdInp('k:dokuman', S.vdK.dokuman, 'Doküman no', { max: 40 })}${vdInp('k:revizyon', S.vdK.revizyon, 'Revizyon tarihi / no', { max: 40 })}${vdInp('k:yayin', S.vdK.yayin, 'Yayın tarihi', { max: 40 })}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-vd="baslikKaydet">Kaydet</button><button class="btn" data-vd="baslikVazgec">Vazgeç</button></div>`);
+const vdKisiler = (f) => VD.veri.kisiler.filter((p) => p.aktif && f(p)).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => [p.id, `${p.ad}${VD.veri.subeler.length > 1 && p.sube ? ' · ' + vdSubeAd(p.sube) : ''}`]);
+const vdGunSay = (x) => fromIso(x.bit) - fromIso(x.bas) + 1;
+function vdIzinHtml() {
+  const v = VD.veri, I = S.vdI, yaz = v.yazar, bek = vdBekleyen(), bugun = iso(svBugun()), yil = bugun.slice(0, 4), ben = v.ben;
+  S.vdDur ??= 'all';
+  const hepsi = v.izin.filter((x) => x.tur !== 'izin' || x.kisi !== ben), N = (k) => hepsi.filter((x) => x.durum === k).length, L = hepsi.filter((x) => S.vdDur === 'all' || x.durum === S.vdDur);
+  const tag = (x) => (x.durum === 'bekliyor' ? '<span class="tag warn">Onay bekliyor</span>' : x.durum === 'red' ? '<span class="tag bad">Reddedildi</span>' : x.bas <= bugun && x.bit >= bugun ? '<span class="tag good">Şu an izinli</span>' : '<span class="tag good">Onaylandı</span>');
+  const dugme = (x) => { const k = vdKisi(x.kisi)?.karar, o = []; if (k && x.durum !== 'onay') o.push(`<button class="btn" data-vd="onay:${esc(x.id)}">Onayla</button>`); if (k && x.durum === 'bekliyor') o.push(`<button class="btn" data-vd="red:${esc(x.id)}">Reddet</button>`); if (k || (x.kisi === ben && x.durum === 'bekliyor')) o.push(`<button class="btn" data-vd="izinSil:${esc(x.id)}">${k ? 'Sil' : 'Geri al'}</button>`); return o.length ? `<span class="sv-suz">${o.join('')}</span>` : ''; };
+  const yillik = v.kisiler.map((p) => ({ p, n: v.izin.filter((x) => x.kisi === p.id && x.tur === 'yillik' && x.durum === 'onay').reduce((t, x) => t + Math.max(0, Math.min(fromIso(x.bit), fromIso(yil + '-12-31')) - Math.max(fromIso(x.bas), fromIso(yil + '-01-01')) + 1), 0) })).filter((x) => x.n);
+  return `<div class="toolbar">${yaz || ben ? `<button class="btn pri" data-vd="izinYeni">${yaz ? 'İzin ekle' : 'İzin iste'}</button>` : ''}</div>
+  ${I ? card(yaz ? 'Yeni izin' : 'İzin isteği', yaz ? '' : 'mağaza müdürünüzün onayına gider', `<div class="ar-form">${yaz ? vdSel('i:kisi', I.kisi, [['', 'Seçin'], ...vdKisiler(() => true)], 'Personel') : ''}${vdSel('i:tur', I.tur, [['', 'Seçin'], ...Object.entries(VD_IZIN).filter(([k]) => k !== 'izin')], 'İzin türü')}${vdInp('i:bas', I.bas, 'İlk gün', { type: 'date' })}${vdInp('i:bit', I.bit, 'Son gün', { type: 'date' })}${vdInp('i:not', I.not, 'Not (hastalık ayrıntısı yazmayın)', { max: 300 })}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-vd="izinKaydet">${yaz ? 'Kaydet' : 'İsteği gönder'}</button><button class="btn" data-vd="izinVazgec">Vazgeç</button></div>`) : ''}
+  ${bek.length ? `<div class="pnote">${icon('uyari')}<span><b>${nf0.format(bek.length)} izin isteği</b> kararınızı bekliyor: ${bek.slice(0, 5).map((x) => esc(x.ad)).join(', ')}${bek.length > 5 ? '…' : ''}</span></div>` : ''}
+  ${card('İzinler', `${nf0.format(L.length)} kayıt · gün sayısı takvim günüdür`, `${yaz || CTX.rol === 'muhasebe' ? `<div class="toolbar" style="padding:0 20px 12px">${chips('vdDur', [['all', 'Hepsi', hepsi.length], ['bekliyor', 'Onay bekleyen', N('bekliyor')], ['onay', 'Onaylanan', N('onay')], ['red', 'Reddedilen', N('red')]])}</div>` : ''}${tbl('vdi', [
+    { k: 'ad', l: 'Personel', v: (x) => x.ad, f: (x) => `<b>${esc(x.ad)}</b>${vdKisi(x.kisi)?.sube ? `<br><small>${esc(vdSubeAd(vdKisi(x.kisi).sube))}</small>` : ''}` },
+    { k: 't', l: 'Tür', v: (x) => x.tur, f: (x) => `${esc(VD_IZIN[x.tur] || 'İzinli')}${x.not ? `<br><small>${esc(x.not)}</small>` : ''}`, cls: 'pc' },
+    { k: 'b', l: 'İlk gün', v: (x) => x.bas, f: (x) => fdn(fromIso(x.bas)), def: 1 }, { k: 's', l: 'Son gün', v: (x) => x.bit, f: (x) => fdn(fromIso(x.bit)) },
+    { k: 'g', l: 'Gün', r: 1, v: vdGunSay, f: (x) => nf0.format(vdGunSay(x)) }, { k: 'd', l: 'Durum', v: (x) => x.durum, f: (x) => `${tag(x)}${x.karar?.kim ? `<br><small>${esc(x.karar.kim)}</small>` : ''}` }, { k: 'x', l: '', ns: 1, f: dugme },
+  ], L, { per: 50, empty: 'İzin kaydı yok' })}`, { flush: 1, right: yaz || CTX.rol === 'muhasebe' ? csvBtn('izinler', () => downloadCsv('izinler', ['Personel', 'Mağaza', 'Tür', 'İlk gün', 'Son gün', 'Gün', 'Durum', 'Not'], L.map((x) => [x.ad, vdSubeAd(vdKisi(x.kisi)?.sube || ''), VD_IZIN[x.tur], fdn(fromIso(x.bas)), fdn(fromIso(x.bit)), vdGunSay(x), { bekliyor: 'Onay bekliyor', onay: 'Onaylandı', red: 'Reddedildi' }[x.durum], x.not || '']))) : '' })}
+  ${yillik.length ? card(`${yil} yılında kullanılan yıllık izin`, 'onaylananlar, takvim günü', tbl('vdy', [{ k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => esc(x.p.ad) }, { k: 'n', l: 'Gün', r: 1, def: 1, f: (x) => nf0.format(x.n) }], yillik), { flush: 1 }) : ''}
+  ${!yaz && !ben && CTX.rol !== 'muhasebe' ? `<div class="pnote">${icon('bilgi')}<span>İzin isteyebilmeniz için personel kaydınızın panel hesabınızla eşleşmesi gerekir. Yöneticiniz Personel sayfasında cep telefonunuzu ya da satıcı kaydınızı yazınca açılır.</span></div>` : ''}`;
+}
+function vdSaatHtml() {
+  const v = VD.veri, B = S.vdB, yaz = v.yazar, K = v.kisiler.map((p) => ({ p, dk: vdBakiye(p.id), n: (v.saat[p.id] || []).length })).filter((x) => x.n), H = K.flatMap(({ p }) => v.saat[p.id].map((x) => ({ ...x, p })));
+  const sec = vdKisiler((p) => p.karar);
+  return `${yaz ? '<div class="toolbar"><button class="btn pri" data-vd="saatYeni">Saat ekle</button></div>' : ''}
+  ${B ? card('Borç ya da alacak saat', '', `<div class="ar-form">${vdSel('h:kisi', B.kisi, [['', 'Seçin'], ...sec], 'Personel')}${vdSel('h:tur', B.tur, [['alacak', 'Alacak (fazla çalıştı)'], ['borc', 'Borç (eksik çalıştı ya da alacağını kullandı)']], 'Tür')}${vdInp('h:saat', B.saat, 'Saat', { max: 6, ph: 'ör. 4 ya da 4:30' })}${vdInp('h:gun', B.gun, 'Gün', { type: 'date' })}${vdInp('h:not', B.not, 'Açıklama', { max: 200 })}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-vd="saatKaydet">Kaydet</button><button class="btn" data-vd="saatVazgec">Vazgeç</button></div>`) : ''}
+  ${card('Borç / alacak durumu', 'bugüne kadarki kayıtların toplamı', tbl('vdb', [{ k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => `<b>${esc(x.p.ad)}</b>${x.p.sube ? `<br><small>${esc(vdSubeAd(x.p.sube))}</small>` : ''}` }, { k: 'b', l: 'Borç saat', r: 1, v: (x) => -x.dk, f: (x) => (x.dk < 0 ? vdYaz(x.dk) : '') }, { k: 'c', l: 'Alacak saat', r: 1, def: 1, v: (x) => x.dk, f: (x) => (x.dk > 0 ? vdYaz(x.dk) : x.dk ? '' : 'denk') }], K, { empty: 'Borç ya da alacak saat kaydı yok' }), { flush: 1 })}
+  ${H.length ? card('Kayıtlar', `${nf0.format(H.length)} kayıt`, tbl('vdh', [{ k: 'g', l: 'Gün', v: (x) => x.gun, f: (x) => fdn(fromIso(x.gun)), def: 1 }, { k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => esc(x.p.ad) }, { k: 'd', l: 'Saat', r: 1, v: (x) => x.dk, f: (x) => `<span class="tag ${x.dk > 0 ? 'good' : 'warn'}">${x.dk > 0 ? 'alacak' : 'borç'}</span> ${vdYaz(x.dk)}` }, { k: 'n', l: 'Açıklama', v: (x) => x.not, f: (x) => esc(x.not || '—'), cls: 'pc' }, { k: 'k', l: 'Yazan', v: (x) => x.kim, f: (x) => esc(x.kim) }, { k: 'x', l: '', ns: 1, f: (x) => (x.p.karar ? `<button class="btn" data-vd="saatSil:${esc(x.p.id)}:${esc(x.id)}">Sil</button>` : '') }], H, { per: 50 }), { flush: 1 }) : ''}
+  <div class="pnote">${icon('bilgi')}<span>Alacak: personelin fazla çalışıp henüz kullanmadığı saat. Borç: eksik çalıştığı saat. Plandan kendiliğinden hesaplanmaz; elle yazılır ve planın altında, çıktıda görünür.</span></div>`;
+}
+const vdTerk = () => !S.vdE?.degisti || confirm('Plandaki değişiklikler kaydedilmedi. Vazgeçilsin mi?');
+const vdBosSatir = (id, ad) => ({ id, ad, ...Object.fromEntries(VD_G.map((g) => ['g' + g, ''])) });
+function vdAc(sube, h, kaynak) {
+  const P = vdPlan(sube, h), K = VD.veri.kisiler, satir = kaynak ? kaynak.satir.filter((x) => P === kaynak || !vdKisi(x.id) || vdKisi(x.id).aktif).map((x) => ({ ...x })) : K.filter((p) => p.aktif && p.sube === sube).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => vdBosSatir(p.id, p.ad));
+  S.vdH = h; S.vdSube = sube; S.vdK = null; S.vdE = { sube, hafta: iso(h), satir, not: P?.not || '', surum: P?.surum || 0, degisti: kaynak !== P };
+  if (!P) S.vdE.degisti = true;
+  render();
+}
+async function vdTikla(s) {
+  const j = s.indexOf(':'), a = j < 0 ? s : s.slice(0, j), b = j < 0 ? '' : s.slice(j + 1), E = S.vdE, v = VD.veri;
+  if (a === 'yenile') { VD.hata = ''; return render(); }
+  if (['tab', 'hafta', 'bugun', 'sube'].includes(a)) {
+    if (!vdTerk()) return; S.vdE = S.vdK = S.vdI = S.vdB = null; VD.hata = '';
+    if (a === 'tab') S.vdTab = b; else if (a === 'sube') S.vdSube = b; else S.vdH = a === 'bugun' ? vdPzt(svBugun()) : S.vdH + +b;
+    return render();
+  }
+  if (a === 'duz') return vdAc(S.vdSube, S.vdH, vdPlan(S.vdSube, S.vdH));
+  if (a === 'bos') return vdAc(S.vdSube, S.vdH, null);
+  if (a === 'kopya') return vdAc(S.vdSube, S.vdH, [1, 2, 3, 4, 5].map((k) => vdPlan(S.vdSube, S.vdH - 7 * k)).find(Boolean));
+  if (a === 'ileri') return vdAc(S.vdSube, S.vdH + 7, vdPlan(S.vdSube, S.vdH));
+  if (a === 'vazgec') { if (!vdTerk()) return; S.vdE = null; return render(); }
+  if (a === 'firca') { if (!vdElleDenet()) return; S.vdF = b === 'elle' ? null : b; return yerindeCiz(); }
+  if (a === 'boya') { const [i, g] = b.split(':'), x = E.satir[+i]; for (const k of g === 'h' ? VD_G : [+g]) x['g' + k] = S.vdF; E.degisti = true; return yerindeCiz(); }
+  if (a === 'cikar') { const [x] = E.satir.splice(+b, 1); E.degisti = true; yerindeCiz(); return toast(`${x.ad} plandan çıkarıldı`); }
+  if (a === 'serbest') { const ad = document.getElementById('vdSerbest').value.trim(); if (!ad) return toast('Kişinin adını yazın'); E.satir.push(vdBosSatir('x' + Math.random().toString(36).slice(2, 10), ad)); E.degisti = true; return yerindeCiz(); }
+  if (a === 'kaydet') {
+    if (!vdElleDenet()) return; if (!E.satir.length) return toast('Plana en az bir kişi ekleyin');
+    const satir = E.satir.map((x) => ({ id: x.id, ad: x.ad, ...Object.fromEntries(VD_G.map((g) => ['g' + g, x['g' + g] || ''])) }));
+    if (await vdIslem({ islem: 'plan', sube: E.sube, hafta: E.hafta, satir, not: E.not, surum: E.surum }, 'Plan kaydedildi')) S.vdE = null; return yerindeCiz();
+  }
+  if (a === 'sil') { const P = vdPlan(S.vdSube, S.vdH); if (!confirm(`${vdSubeAd(P.sube)} mağazasının ${vdHaftaNo(S.vdH)}. hafta planı silinsin mi? Geri alınamaz.`)) return; await vdIslem({ islem: 'planSil', sube: P.sube, hafta: P.hafta, surum: P.surum }, 'Plan silindi'); return render(); }
+  if (a === 'yazdir') return vdYazdir();
+  if (a === 'excel') return vdExcel();
+  if (a === 'baslik') { S.vdK = { program: '', dokuman: '', revizyon: '', yayin: '', ...v.baslik }; return yerindeCiz(); }
+  if (a === 'baslikVazgec') { S.vdK = null; return yerindeCiz(); }
+  if (a === 'baslikKaydet') { if (await vdIslem({ islem: 'baslik', baslik: S.vdK }, 'Çıktı başlığı kaydedildi')) S.vdK = null; return yerindeCiz(); }
+  if (a === 'izinYeni') { S.vdI = { kisi: v.yazar ? '' : v.ben, tur: '', bas: '', bit: '', not: '' }; return render(); }
+  if (a === 'izinVazgec') { S.vdI = null; return render(); }
+  if (a === 'izinKaydet') {
+    const I = S.vdI; if (!I.kisi) return toast('Personeli seçin'); if (!I.tur) return toast('İzin türünü seçin'); if (!GUN_RE.test(I.bas)) return toast('İlk günü seçin');
+    const x = { ...I, bit: I.bit || I.bas }; if (x.bit < x.bas) return toast('Son gün ilk günden önce olamaz');
+    const r = await vdIslem({ islem: 'izin', ...x }); if (r) { S.vdI = null; toast(r.izin.durum === 'onay' ? 'İzin kaydedildi, plana işlendi' : 'İzin isteği gönderildi, onay bekliyor'); } return render();
+  }
+  if (a === 'onay' || a === 'red') { await vdIslem({ islem: 'izinKarar', id: b, onay: a === 'onay' }, a === 'onay' ? 'İzin onaylandı, plana işlendi' : 'İzin reddedildi'); return yerindeCiz(); }
+  if (a === 'izinSil') { if (!confirm('Bu izin kaydı silinsin mi?')) return; await vdIslem({ islem: 'izinSil', id: b }, 'İzin kaydı silindi'); return yerindeCiz(); }
+  if (a === 'saatYeni') { S.vdB = { kisi: '', tur: 'alacak', saat: '', gun: iso(svBugun()), not: '' }; return render(); }
+  if (a === 'saatVazgec') { S.vdB = null; return render(); }
+  if (a === 'saatKaydet') {
+    const B = S.vdB, m = /^(\d{1,3})(?:[:.]([0-5]\d))?$/.exec(B.saat.trim()), dk = m ? +m[1] * 60 + +(m[2] || 0) : 0; if (!B.kisi) return toast('Personeli seçin'); if (!dk) return toast('Saati yazın (ör. 4 ya da 4:30)'); if (!GUN_RE.test(B.gun)) return toast('Günü seçin');
+    if (await vdIslem({ islem: 'saat', kisi: B.kisi, gun: B.gun, dk: B.tur === 'borc' ? -dk : dk, not: B.not }, 'Saat kaydedildi')) S.vdB = null; return render();
+  }
+  if (a === 'saatSil') { const [k, id] = b.split(':'); if (!confirm('Bu saat kaydı silinsin mi?')) return; await vdIslem({ islem: 'saatSil', kisi: k, id }, 'Saat kaydı silindi'); return yerindeCiz(); }
+}
+// Elle yazılıp anlaşılmayan ya da yarım kalan saat varsa söyler
+function vdElleDenet() {
+  for (const x of S.vdE?.satir || []) for (const g of VD_G) if (x['e' + g]) { toast(`${x.ad}, ${VD_GUN[g]}: başlangıç ve bitiş saatini kontrol edin`); const i = S.vdE.satir.indexOf(x); document.querySelector(`[data-vdf="b:${i}:${g}"]`)?.focus(); return false; }
+  return true;
+}
+function vdAlan(el) {
+  const k = el.dataset.vdf, p = k.split(':'), E = S.vdE;
+  if (p[0] === 'b' || p[0] === 's') {
+    const i = +p[1], g = +p[2], x = E.satir[i], h = fromIso(E.hafta), al = (y) => document.querySelector(`[data-vdf="${y}:${i}:${g}"]`), B = al('b'), T = al('s');
+    const b = vdSaat(B.value), s = vdSaat(T.value), bos = b === '' && s === '', ok = bos || (b && s && b < s);
+    if (b) B.value = b; if (s) T.value = s; if (bos) B.value = T.value = '';
+    x['g' + g] = ok && !bos ? `${b}-${s}` : ''; if (ok) delete x['e' + g]; else x['e' + g] = [B.value, T.value];
+    E.degisti = true;
+    // Sayfa yeniden çizilmez (sıradaki kutuya geçiş bozulmasın); yalnız değişen yerler
+    const c = ok ? 'vd-' + vdRenk(x['g' + g]) : 'vd-h';
+    for (const y of ['a', 'b', 's']) { const td = document.getElementById(`vd-${y}-${i}-${g}`); td.className = `${c}${y === 'a' ? ' vd-ilk' : ''}${y === 's' ? ' vd-s' : ''}`; }
+    document.getElementById(`vd-s-${i}-${g}`).textContent = ok ? vdYaz(vdSure(x['g' + g])) : '?';
+    document.getElementById('vd-t-' + i).textContent = vdYaz(vdTopI(x, h));
+    document.getElementById('vd-k-' + g).innerHTML = vdSayi(E.satir, h, g);
+    document.getElementById('vd-tt').textContent = vdYaz(E.satir.reduce((t, y) => t + vdTopI(y, h), 0));
+    return;
+  }
+  if (k === 'ekle') { const q = vdKisi(el.value); if (q) { E.satir.push(vdBosSatir(q.id, q.ad)); E.degisti = true; yerindeCiz(); } return; }
+  if (k === 'not') { E.not = el.value; E.degisti = true; return; }
+  const O = { k: S.vdK, i: S.vdI, h: S.vdB }[p[0]]; if (O) O[p[1]] = el.value;
+}
+// ── Çıktı: müşterinin Excel'iyle aynı düzen ve renkler (yazdırma ve .xlsx) ──
+const VD_CR = { u: '00B050', a: '00B0F0', g: 'B0F6CB', b: 'FF0000', i: 'FFE699' };
+const vdBaslikYazi = (P, h) => `${vdHaftaNo(h)}. HAFTA (${vdSubeAd(P.sube).toLocaleUpperCase('tr')}) PERSONEL HAFTALIK ÇALIŞMA PLANI (${fd(h).replace(/ \d{4}$/, '').toLocaleUpperCase('tr')} - ${fd(h + 6).toLocaleUpperCase('tr')})`;
+const vdDosya = (P, h) => `${vdHaftaNo(h)}. hafta ${vdSubeAd(P.sube)} çalışma planı`.replace(/[\\/:*?"<>|]+/g, ' ');
+function vdYazdir() {
+  const h = S.vdH, P = vdPlan(S.vdSube, h), K = VD.veri.baslik || {}, L = vdBakiyeL(P, h);
+  let el = document.getElementById('cikti');
+  if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
+  const ust = [['Doküman No', K.dokuman], ['Revizyon Tarihi/No', K.revizyon], ['Yayın Tarihi', K.yayin], ['Sayfa No', '1']], bg = (c) => `style="background:#${VD_CR[c]} !important"`;
+  el.innerHTML = `<div class="ck-vd"><table class="ck-vdu"><tr><td rowspan="4"><b>${esc(DB.meta.company || '')}</b>${K.program ? `<br><b>${esc(K.program)}</b>` : ''}</td><td rowspan="4" class="ck-vdb"><b>${esc(vdBaslikYazi(P, h))}</b></td><td>${ust[0][0]}</td><td>${esc(ust[0][1] || '')}</td></tr>${ust.slice(1).map(([a, b]) => `<tr><td>${a}</td><td>${esc(b || '')}</td></tr>`).join('')}</table>
+  <table class="ck-vdt"><thead><tr><th>PERSONEL AD-SOYAD</th>${VD_GUN.map((g) => `<th colspan="3">${g.toLocaleUpperCase('tr')}</th>`).join('')}<th>TOPLAM</th></tr></thead><tbody>${P.satir.map((x) => `<tr><td class="ck-vda">${esc(x.ad)}</td>${VD_G.map((g) => { if (vdIzinGun(x.id, h + g)) return `<td colspan="3" ${bg('i')}>İZİN</td>`; const v = x['g' + g], c = vdRenk(v); return `<td ${bg(c)}>${v ? v.slice(0, 5) : '00:00'}</td><td ${bg(c)}>${v ? v.slice(6) : '00:00'}</td><td ${bg(c)}>${vdYaz(vdSure(v))}</td>`; }).join('')}<td style="background:#ff0 !important"><b>${vdYaz(vdTopI(x, h))}</b></td></tr>`).join('')}</tbody></table>
+  ${L.length ? `<table class="ck-vdt ck-vds"><thead><tr><th></th><th>BORÇ SAAT</th><th>ALACAK SAAT</th></tr></thead><tbody>${L.map((x) => `<tr><td>${esc(x.ad)}</td><td>${x.dk < 0 ? vdYaz(x.dk) : ''}</td><td>${x.dk > 0 ? vdYaz(x.dk) : ''}</td></tr>`).join('')}</tbody></table>` : ''}${P.not ? `<p>Not: ${esc(P.not)}</p>` : ''}</div>`;
+  document.body.classList.add('yazdir');
+  tkBaslik = document.title; document.title = vdDosya(P, h);
+  setTimeout(() => { window.print(); }, 50);
+}
+// .xlsx yazıcı (dış kitaplık yok): sıkıştırmasız zip + en az XML
+function zipYap(dosyalar) {
+  const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), enc = new TextEncoder(), parca = [], dizin = []; let yer = 0;
+  for (const [ad, icerik] of dosyalar) {
+    const a = enc.encode(ad), b = enc.encode(icerik); let c = ~0; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); c = ~c >>> 0;
+    const ortak = (v) => { v.setUint16(0, 20, true); v.setUint16(2, 0x800, true); v.setUint16(4, 0, true); v.setUint16(6, 0, true); v.setUint16(8, 0x21, true); v.setUint32(10, c, true); v.setUint32(14, b.length, true); v.setUint32(18, b.length, true); v.setUint16(22, a.length, true); };
+    const y = new Uint8Array(30); new DataView(y.buffer).setUint32(0, 0x04034b50, true); ortak(new DataView(y.buffer, 4));
+    const m = new Uint8Array(46), mv = new DataView(m.buffer); mv.setUint32(0, 0x02014b50, true); mv.setUint16(4, 20, true); ortak(new DataView(m.buffer, 6)); mv.setUint32(42, yer, true);
+    parca.push(y, a, b); dizin.push(m, a); yer += 30 + a.length + b.length;
+  }
+  const boy = dizin.reduce((t, x) => t + x.length, 0), s = new Uint8Array(22), sv = new DataView(s.buffer);
+  sv.setUint32(0, 0x06054b50, true); sv.setUint16(8, dosyalar.length, true); sv.setUint16(10, dosyalar.length, true); sv.setUint32(12, boy, true); sv.setUint32(16, yer, true);
+  return new Blob([...parca, ...dizin, s], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function vdXlsx(P, h) {
+  const x = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const sut = (n) => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26)), K = VD.veri.baslik || {}, M = [], R = [];
+  // Biçimler: 0 düz, 1 başlık, 2 üst bilgi, 3 sütun başlığı, 4 gün başlığı, 5 ad, 6 toplam, 7 saat (düz), 8 yazı (kenarlıklı), sonra her renk için [saat]
+  const renk = ['u', 'a', 'g', 'b', 'i'], stil = (c) => 9 + renk.indexOf(c), dolgu = ['8DB4E2', 'FFFF00', ...renk.map((c) => VD_CR[c])];
+  const hizala = (o = '') => `<alignment horizontal="center" vertical="center"${o}/>`, xf = (num, font, fill, kenar, al) => `<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${kenar}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`;
+  const styles = `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="165" formatCode="[hh]:mm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="${dolgu.length + 2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${dolgu.map((c) => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${9 + renk.length}">${[xf(0, 0, 0, 0, ''), xf(0, 2, 0, 1, hizala(' wrapText="1"')), xf(0, 0, 0, 1, '<alignment horizontal="left" vertical="center"/>'), xf(0, 1, 0, 1, hizala(' wrapText="1"')), xf(0, 1, 2, 1, hizala()), xf(0, 1, 2, 1, hizala(' wrapText="1"')), xf(165, 1, 3, 1, hizala()), xf(20, 0, 0, 1, hizala()), xf(0, 0, 0, 1, '<alignment vertical="center"/>'), ...renk.map((_, i) => xf(20, 0, 4 + i, 1, hizala()))].join('')}</cellXfs></styleSheet>`;
+  const yaz = (r, c, v, s) => { const ref = sut(c) + r; return v == null || v === '' ? `<c r="${ref}" s="${s}"/>` : typeof v === 'number' ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : v.f ? `<c r="${ref}" s="${s}"><f>${v.f}</f><v>${v.v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
+  const satir = (r, boy, hucre) => R.push(`<row r="${r}" ht="${boy}" customHeight="1">${hucre.sort((a, b) => a[0] - b[0]).map(([c, v, s]) => yaz(r, c, v, s)).join('')}</row>`);
+  const blok = (a, b, v, s) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, i ? null : v, s]);
+  [['Doküman No', K.dokuman], ['Revizyon Tarihi/No', K.revizyon], ['Yayın Tarihi', K.yayin], ['Sayfa No', '1']].forEach(([a, b], i) => { satir(i + 1, 17, [...blok(1, 6, i ? null : [DB.meta.company, K.program].filter(Boolean).join('\n'), 1), ...blok(7, 17, i ? null : vdBaslikYazi(P, h), 1), ...blok(18, 27, a, 2), ...blok(28, 29, b || '', 2)]); M.push(`R${i + 1}:AA${i + 1}`, `AB${i + 1}:AC${i + 1}`); });
+  M.push('A1:F4', 'G1:Q4');
+  satir(6, 27.75, [...blok(2, 5, 'PERSONEL AD-SOYAD', 3), ...VD_G.flatMap((g) => blok(6 + g * 3, 8 + g * 3, VD_GUN[g].toLocaleUpperCase('tr'), 4)), ...blok(27, 29, 'TOPLAM', 3)]);
+  M.push('B6:E6', 'AA6:AC6', ...VD_G.map((g) => `${sut(6 + g * 3)}6:${sut(8 + g * 3)}6`));
+  P.satir.forEach((p, i) => {
+    const r = 7 + i, H = [...blok(2, 5, p.ad, 5), ...blok(27, 29, { f: [6, 5, 4, 3, 2, 1, 0].map((g) => sut(8 + g * 3) + r).join('+'), v: vdTopI(p, h) / 1440 }, 6)]; M.push(`B${r}:E${r}`, `AA${r}:AC${r}`);
+    for (const g of VD_G) {
+      const c = 6 + g * 3, v = p['g' + g];
+      if (vdIzinGun(p.id, h + g)) { H.push(...blok(c, c + 2, 'İZİN', stil('i'))); M.push(`${sut(c)}${r}:${sut(c + 2)}${r}`); continue; }
+      const s = stil(vdRenk(v)); H.push([c, v ? vdDk(v) / 1440 : 0, s], [c + 1, v ? vdDk(v.slice(6)) / 1440 : 0, s], [c + 2, { f: `${sut(c + 1)}${r}-${sut(c)}${r}`, v: vdSure(v) / 1440 }, s]);
+    }
+    satir(r, 32, H);
+  });
+  let r = 8 + P.satir.length; const L = vdBakiyeL(P, h);
+  if (L.length) { r++; satir(r, 30, [[6, 'BORÇ SAAT', 3], [7, 'ALACAK SAAT', 3]]); for (const y of L) { r++; satir(r, 16, [...blok(2, 5, y.ad, 8), [6, y.dk < 0 ? -y.dk / 1440 : null, 6 + 1], [7, y.dk > 0 ? y.dk / 1440 : null, 7]]); M.push(`B${r}:E${r}`); } }
+  if (P.not) { r += 2; satir(r, 16, [[2, 'Not: ' + P.not, 0]]); }
+  const gen = [3, 8, 7, 8.5, 6.5, ...Array(21).fill(7.2), 6.5, 4, 10], NS = 'http://schemas.openxmlformats.org/', kafa = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const sheet = `<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols>${gen.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${R.join('')}</sheetData><mergeCells count="${M.length}">${M.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  return zipYap([['[Content_Types].xml', `${kafa}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${kafa}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${kafa}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="${vdHaftaNo(h)}. hafta" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${kafa}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', kafa + styles], ['xl/worksheets/sheet1.xml', kafa + sheet]]);
+}
+function vdExcel() {
+  const h = S.vdH, P = vdPlan(S.vdSube, h), a = document.createElement('a'), ad = vdDosya(P, h) + '.xlsx';
+  a.href = URL.createObjectURL(vdXlsx(P, h)); a.download = ad; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast(`${ad} indirildi`);
+}
 // ── Kendiliğinden yenileme (portal, 2026-12-14) ──
 // portal/giris.js dakikada bir sorar; yeni veri gelince yeniVeri(), başkası ortak bilgiyi (sevkiyat, teklif, kampanya, hedef)
 // değiştirince ortakDegisti() çağrılır. Sayfa yenilenmez; sayfa, dönem, süzgeç, seçim ve kaydırma yeri kalır.
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && S.giE);
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && S.giE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
@@ -5552,6 +5917,7 @@ async function yenileBak() {
     if (T.includes('teklif') && TK.veri) await tkYukle();
     if (T.includes('kampanya')) await ssYukle(true);
     if (T.includes('ik') && PR.veri) await prYukle();
+    if (T.some((x) => x === 'vardiya' || x === 'ik') && VD.veri) await vdYukle();
     if (T.includes('hedef') && CTX.hedefYukle) { const h = await CTX.hedefYukle(); if (h) { CTX.hedef = h; if (sayfaBos()) yerindeCiz(); else YENI.ortak.add('hedef'); } }
   } catch (e) { console.error('yenileme', e); } finally { YENI.is = false; }
 }
