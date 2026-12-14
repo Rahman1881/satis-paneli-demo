@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6aZK3BkvEKyJsghY+0nZ/4CdzwlSRiCCJNtttsmJDjQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kgBrnFn0ZXZGtFVnnUko3p1+HFqyOC7vhic+N6NaZZ8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -340,8 +340,8 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .vd-tbl .vd-top { font-weight: 700; padding: 8px 12px; } .vd-tbl .vd-bu { color: var(--primary); } .vd-tbl .vd-ben .vd-ad { box-shadow: inset 4px 0 0 var(--primary); }
 .vd-g { background: color-mix(in srgb, #7fe3a5 26%, var(--card)); } .vd-a { background: color-mix(in srgb, #00b0f0 24%, var(--card)); } .vd-u { background: color-mix(in srgb, #00b050 42%, var(--card)); }
 .vd-b { background: color-mix(in srgb, #ff3b3b 15%, var(--card)); } .vd-i { background: color-mix(in srgb, #ffc933 32%, var(--card)); } .vd-h { background: var(--bad-bg); outline: 1px solid var(--bad); outline-offset: -1px; }
-.vd-tbl td.vd-b, .vd-tbl td.vd-i { font-size: 11.5px; } .vd-tbl .vd-s { font-weight: 600; } .vd-tbl td[colspan='3'] { min-width: 92px; }
-.vd-tbl input { width: 44px; height: 28px; text-align: center; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; padding: 0; }
+.vd-tbl td.vd-b, .vd-tbl td.vd-i { font-size: 11.5px; } .vd-tbl .vd-s { font-weight: 600; font-size: 11px; } .vd-tbl td[colspan='3'] { min-width: 92px; }
+.vd-tbl input { width: 37px; height: 28px; text-align: center; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; padding: 0; }
 .vd-tbl input:hover { border-color: var(--border); } .vd-tbl input:focus { border-color: var(--primary); background: var(--card); outline: none; }
 .vd-tbl .vd-boya { padding: 0; } .vd-boya button { width: 100%; min-width: 92px; height: 42px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; } .vd-boya button:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 .vd-x { border: 0; background: transparent; color: var(--muted-fg); cursor: pointer; padding: 4px; line-height: 0; border-radius: 5px; } .vd-x:hover { color: var(--bad); background: var(--bad-bg); }
@@ -5528,6 +5528,8 @@ const vdHaftaNo = (p) => { const per = p + 3, y = dt(per).getUTCFullYear(); retu
 const vdDk = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5);
 const vdSure = (v) => (v ? vdDk(v.slice(6)) - vdDk(v.slice(0, 5)) : 0);
 const vdYaz = (dk) => `${String(Math.floor(Math.abs(dk) / 60)).padStart(2, '0')}:${String(Math.abs(dk) % 60).padStart(2, '0')}`;
+// Ekranda süre saat sanılmasın diye birimiyle yazılır ("11 saat"); çıktılarda müşterinin Excel'indeki gibi "11:00" kalır (kullanıcının isteği, 2026-12-14)
+const vdSureYaz = (dk) => { const a = Math.abs(dk), s = Math.floor(a / 60), m = a % 60; return !a ? '—' : !m ? `${s} saat` : s ? `${s} sa ${m} dk` : `${m} dk`; };
 const vdTop = (x) => VD_G.reduce((t, g) => t + vdSure(x['g' + g]), 0);
 const vdRenk = (v) => (!v ? 'b' : vdSure(v) >= 600 ? 'u' : v.slice(0, 5) >= '11:30' ? 'a' : 'g');
 const vdAralik = (p) => `${fd(p).replace(/ \d{4}$/, '')} – ${fd(p + 6)}`;
@@ -5640,12 +5642,12 @@ function vdTabloHtml(R, h, E) {
     if (z) return `<td colspan="3" class="vd-i vd-ilk">${esc(VD_IZIN[z.tur] || 'İzinli')}</td>`;
     const c = vdRenk(v);
     if (F) return `<td colspan="3" class="vd-${c} vd-ilk vd-boya"><button data-vd="boya:${i}:${g}" aria-label="${esc(x.ad)}, ${VD_GUN[g]}">${v ? v.replace('-', '–') : '—'}</button></td>`;
-    if (E) { const [a, b] = x['e' + g] || (v ? v.split('-') : ['', '']); return `<td class="vd-${c} vd-ilk" id="vd-a-${i}-${g}"><input data-vdf="b:${i}:${g}" value="${esc(a)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} başlangıç" /></td><td class="vd-${c}" id="vd-b-${i}-${g}"><input data-vdf="s:${i}:${g}" value="${esc(b)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} bitiş" /></td><td class="vd-${c} vd-s" id="vd-s-${i}-${g}">${vdYaz(vdSure(v))}</td>`; }
-    return v ? `<td class="vd-${c} vd-ilk">${v.slice(0, 5)}</td><td class="vd-${c}">${v.slice(6)}</td><td class="vd-${c} vd-s">${vdYaz(vdSure(v))}</td>` : `<td colspan="3" class="vd-b vd-ilk">çalışmıyor</td>`;
+    if (E) { const [a, b] = x['e' + g] || (v ? v.split('-') : ['', '']); return `<td class="vd-${c} vd-ilk" id="vd-a-${i}-${g}"><input data-vdf="b:${i}:${g}" value="${esc(a)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} başlangıç" /></td><td class="vd-${c}" id="vd-b-${i}-${g}"><input data-vdf="s:${i}:${g}" value="${esc(b)}" inputmode="decimal" maxlength="5" aria-label="${esc(x.ad)}, ${VD_GUN[g]} bitiş" /></td><td class="vd-${c} vd-s" id="vd-s-${i}-${g}">${vdSureYaz(vdSure(v))}</td>`; }
+    return v ? `<td class="vd-${c} vd-ilk">${v.slice(0, 5)}</td><td class="vd-${c}">${v.slice(6)}</td><td class="vd-${c} vd-s">${vdSureYaz(vdSure(v))}</td>` : `<td colspan="3" class="vd-b vd-ilk">çalışmıyor</td>`;
   };
   return `<div class="tbl-wrap"><table class="vd-tbl"><thead><tr><th class="vd-ad">Personel</th>${VD_GUN.map((g, i) => `<th colspan="3" class="vd-ilk ${h + i === bu ? 'vd-bu' : ''}">${g}<small>${fd(h + i).replace(/ \d{4}$/, '')}</small></th>`).join('')}<th class="vd-ilk">Toplam</th></tr></thead>
-  <tbody>${R.map((x, i) => `<tr class="${x.id === ben ? 'vd-ben' : ''}"><td class="vd-ad"><div>${E ? `<button class="vd-x" data-vd="cikar:${i}" title="Plandan çıkar" aria-label="${esc(x.ad)} plandan çıkar">${icon('kapat', 13)}</button>` : ''}<span><b>${esc(x.ad)}</b>${vdKisi(x.id)?.gorev ? `<small>${esc(vdKisi(x.id).gorev)}</small>` : ''}</span>${F ? `<button class="btn vd-tum" data-vd="boya:${i}:h" title="Bütün haftayı boya">Hafta</button>` : ''}</div></td>${VD_G.map((g) => hucre(x, i, g)).join('')}<td class="vd-top vd-ilk" id="vd-t-${i}">${vdYaz(vdTopI(x, h))}</td></tr>`).join('')}</tbody>
-  <tfoot><tr><td class="vd-ad">Çalışan kişi</td>${VD_G.map((g) => `<td colspan="3" class="vd-ilk" id="vd-k-${g}">${vdSayi(R, h, g)}</td>`).join('')}<td class="vd-ilk" id="vd-tt">${vdYaz(R.reduce((t, x) => t + vdTopI(x, h), 0))}</td></tr></tfoot></table></div><div class="card-b" style="padding-top:10px">${VD_ACIK}</div>`;
+  <tbody>${R.map((x, i) => `<tr class="${x.id === ben ? 'vd-ben' : ''}"><td class="vd-ad"><div>${E ? `<button class="vd-x" data-vd="cikar:${i}" title="Plandan çıkar" aria-label="${esc(x.ad)} plandan çıkar">${icon('kapat', 13)}</button>` : ''}<span><b>${esc(x.ad)}</b>${vdKisi(x.id)?.gorev ? `<small>${esc(vdKisi(x.id).gorev)}</small>` : ''}</span>${F ? `<button class="btn vd-tum" data-vd="boya:${i}:h" title="Bütün haftayı boya">Hafta</button>` : ''}</div></td>${VD_G.map((g) => hucre(x, i, g)).join('')}<td class="vd-top vd-ilk" id="vd-t-${i}">${vdSureYaz(vdTopI(x, h))}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td class="vd-ad">Çalışan kişi</td>${VD_G.map((g) => `<td colspan="3" class="vd-ilk" id="vd-k-${g}">${vdSayi(R, h, g)}</td>`).join('')}<td class="vd-ilk" id="vd-tt">${vdSureYaz(R.reduce((t, x) => t + vdTopI(x, h), 0))}</td></tr></tfoot></table></div><div class="card-b" style="padding-top:10px">${VD_ACIK}</div>`;
 }
 // İzinli gün çalışılmış sayılmaz
 const vdTopI = (x, h) => VD_G.reduce((t, g) => t + (vdIzinGun(x.id, h + g) ? 0 : vdSure(x['g' + g])), 0);
@@ -5667,7 +5669,7 @@ const vdBakiye = (id, son = '9999') => (VD.veri.saat[id] || []).reduce((t, x) =>
 const vdBakiyeL = (P, h) => { const k = new Set(P.satir.map((x) => x.id)); return [...P.satir.map((x) => [x.id, x.ad]), ...VD.veri.kisiler.filter((p) => p.sube === P.sube && !k.has(p.id)).map((p) => [p.id, p.ad])].map(([id, ad]) => ({ id, ad, dk: vdBakiye(id, iso(h + 6)) })).filter((x) => x.dk); };
 function vdBakiyeHtml(P, h) {
   const L = vdBakiyeL(P, h); if (!L.length) return '';
-  return card('Borç / alacak saat', 'bu haftanın sonu itibarıyla', `<div class="tbl-wrap"><table><thead><tr><th>Personel</th><th class="r">Borç saat</th><th class="r">Alacak saat</th></tr></thead><tbody>${L.map((x) => `<tr><td>${esc(x.ad)}</td><td class="r num">${x.dk < 0 ? vdYaz(x.dk) : ''}</td><td class="r num">${x.dk > 0 ? vdYaz(x.dk) : ''}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1, right: '<button class="btn" data-vd="tab:saat">Kayıtlar</button>' });
+  return card('Borç / alacak saat', 'bu haftanın sonu itibarıyla', `<div class="tbl-wrap"><table><thead><tr><th>Personel</th><th class="r">Borç saat</th><th class="r">Alacak saat</th></tr></thead><tbody>${L.map((x) => `<tr><td>${esc(x.ad)}</td><td class="r num">${x.dk < 0 ? vdSureYaz(x.dk) : ''}</td><td class="r num">${x.dk > 0 ? vdSureYaz(x.dk) : ''}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1, right: '<button class="btn" data-vd="tab:saat">Kayıtlar</button>' });
 }
 const vdInp = (k, v, l, o = {}) => `<label class="ar-f"><span>${l}</span><input class="inp" ${o.type ? `type="${o.type}"` : ''} data-vdf="${k}" value="${esc(v ?? '')}" maxlength="${o.max || 60}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} /></label>`;
 const vdSel = (k, v, L, l) => `<label class="ar-f"><span>${l}</span><select class="sel" data-vdf="${k}">${L.map(([a, b]) => `<option value="${esc(a)}" ${a === (v || '') ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
@@ -5698,8 +5700,8 @@ function vdSaatHtml() {
   const sec = vdKisiler((p) => p.karar);
   return `${yaz ? '<div class="toolbar"><button class="btn pri" data-vd="saatYeni">Saat ekle</button></div>' : ''}
   ${B ? card('Borç ya da alacak saat', '', `<div class="ar-form">${vdSel('h:kisi', B.kisi, [['', 'Seçin'], ...sec], 'Personel')}${vdSel('h:tur', B.tur, [['alacak', 'Alacak (fazla çalıştı)'], ['borc', 'Borç (eksik çalıştı ya da alacağını kullandı)']], 'Tür')}${vdInp('h:saat', B.saat, 'Saat', { max: 6, ph: 'ör. 4 ya da 4:30' })}${vdInp('h:gun', B.gun, 'Gün', { type: 'date' })}${vdInp('h:not', B.not, 'Açıklama', { max: 200 })}</div><div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-vd="saatKaydet">Kaydet</button><button class="btn" data-vd="saatVazgec">Vazgeç</button></div>`) : ''}
-  ${card('Borç / alacak durumu', 'bugüne kadarki kayıtların toplamı', tbl('vdb', [{ k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => `<b>${esc(x.p.ad)}</b>${x.p.sube ? `<br><small>${esc(vdSubeAd(x.p.sube))}</small>` : ''}` }, { k: 'b', l: 'Borç saat', r: 1, v: (x) => -x.dk, f: (x) => (x.dk < 0 ? vdYaz(x.dk) : '') }, { k: 'c', l: 'Alacak saat', r: 1, def: 1, v: (x) => x.dk, f: (x) => (x.dk > 0 ? vdYaz(x.dk) : x.dk ? '' : 'denk') }], K, { empty: 'Borç ya da alacak saat kaydı yok' }), { flush: 1 })}
-  ${H.length ? card('Kayıtlar', `${nf0.format(H.length)} kayıt`, tbl('vdh', [{ k: 'g', l: 'Gün', v: (x) => x.gun, f: (x) => fdn(fromIso(x.gun)), def: 1 }, { k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => esc(x.p.ad) }, { k: 'd', l: 'Saat', r: 1, v: (x) => x.dk, f: (x) => `<span class="tag ${x.dk > 0 ? 'good' : 'warn'}">${x.dk > 0 ? 'alacak' : 'borç'}</span> ${vdYaz(x.dk)}` }, { k: 'n', l: 'Açıklama', v: (x) => x.not, f: (x) => esc(x.not || '—'), cls: 'pc' }, { k: 'k', l: 'Yazan', v: (x) => x.kim, f: (x) => esc(x.kim) }, { k: 'x', l: '', ns: 1, f: (x) => (x.p.karar ? `<button class="btn" data-vd="saatSil:${esc(x.p.id)}:${esc(x.id)}">Sil</button>` : '') }], H, { per: 50 }), { flush: 1 }) : ''}
+  ${card('Borç / alacak durumu', 'bugüne kadarki kayıtların toplamı', tbl('vdb', [{ k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => `<b>${esc(x.p.ad)}</b>${x.p.sube ? `<br><small>${esc(vdSubeAd(x.p.sube))}</small>` : ''}` }, { k: 'b', l: 'Borç saat', r: 1, v: (x) => -x.dk, f: (x) => (x.dk < 0 ? vdSureYaz(x.dk) : '') }, { k: 'c', l: 'Alacak saat', r: 1, def: 1, v: (x) => x.dk, f: (x) => (x.dk > 0 ? vdSureYaz(x.dk) : x.dk ? '' : 'denk') }], K, { empty: 'Borç ya da alacak saat kaydı yok' }), { flush: 1 })}
+  ${H.length ? card('Kayıtlar', `${nf0.format(H.length)} kayıt`, tbl('vdh', [{ k: 'g', l: 'Gün', v: (x) => x.gun, f: (x) => fdn(fromIso(x.gun)), def: 1 }, { k: 'a', l: 'Personel', v: (x) => x.p.ad, f: (x) => esc(x.p.ad) }, { k: 'd', l: 'Saat', r: 1, v: (x) => x.dk, f: (x) => `<span class="tag ${x.dk > 0 ? 'good' : 'warn'}">${x.dk > 0 ? 'alacak' : 'borç'}</span> ${vdSureYaz(x.dk)}` }, { k: 'n', l: 'Açıklama', v: (x) => x.not, f: (x) => esc(x.not || '—'), cls: 'pc' }, { k: 'k', l: 'Yazan', v: (x) => x.kim, f: (x) => esc(x.kim) }, { k: 'x', l: '', ns: 1, f: (x) => (x.p.karar ? `<button class="btn" data-vd="saatSil:${esc(x.p.id)}:${esc(x.id)}">Sil</button>` : '') }], H, { per: 50 }), { flush: 1 }) : ''}
   <div class="pnote">${icon('bilgi')}<span>Alacak: personelin fazla çalışıp henüz kullanmadığı saat. Borç: eksik çalıştığı saat. Plandan kendiliğinden hesaplanmaz; elle yazılır ve planın altında, çıktıda görünür.</span></div>`;
 }
 const vdTerk = () => !S.vdE?.degisti || confirm('Plandaki değişiklikler kaydedilmedi. Vazgeçilsin mi?');
@@ -5771,10 +5773,10 @@ function vdAlan(el) {
     // Sayfa yeniden çizilmez (sıradaki kutuya geçiş bozulmasın); yalnız değişen yerler
     const c = ok ? 'vd-' + vdRenk(x['g' + g]) : 'vd-h';
     for (const y of ['a', 'b', 's']) { const td = document.getElementById(`vd-${y}-${i}-${g}`); td.className = `${c}${y === 'a' ? ' vd-ilk' : ''}${y === 's' ? ' vd-s' : ''}`; }
-    document.getElementById(`vd-s-${i}-${g}`).textContent = ok ? vdYaz(vdSure(x['g' + g])) : '?';
-    document.getElementById('vd-t-' + i).textContent = vdYaz(vdTopI(x, h));
+    document.getElementById(`vd-s-${i}-${g}`).textContent = ok ? vdSureYaz(vdSure(x['g' + g])) : '?';
+    document.getElementById('vd-t-' + i).textContent = vdSureYaz(vdTopI(x, h));
     document.getElementById('vd-k-' + g).innerHTML = vdSayi(E.satir, h, g);
-    document.getElementById('vd-tt').textContent = vdYaz(E.satir.reduce((t, y) => t + vdTopI(y, h), 0));
+    document.getElementById('vd-tt').textContent = vdSureYaz(E.satir.reduce((t, y) => t + vdTopI(y, h), 0));
     return;
   }
   if (k === 'ekle') { const q = vdKisi(el.value); if (q) { E.satir.push(vdBosSatir(q.id, q.ad)); E.degisti = true; yerindeCiz(); } return; }
