@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/hNoN+aT/ztzZOhm2lDfxVo5tjoWr1NRmYO63nqXMag='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C6CIIkR0WUZDo1dcuWIv4uDnhBT6ai9GfzJ0tfZetYA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1400,7 +1400,7 @@ function pDonem() {
   if (!S.kd?.length) { S.kd = kVarsayilan().map((p) => ({ ...p })); if (!yukleniyor) store.set('kd', S.kd); }
   const liste = S.kd, Ymax = dt(DB.maxDay).getUTCFullYear();
 
-  // Dönemlerin gerçek aralığı. Bitmemiş bir dönem varsa (ör. bu ay) ve "aynı gün sayısı" açıksa öbür dönemler de
+  // Dönemlerin gerçek aralığı. Bitmemiş bir dönem varsa (ör. bu ay) ve "aynı gün sayısı" açıksa diğer dönemler de
   // o gün sayısıyla kesilir: Aralık 2026'nın 9 günü ↔ Aralık 2025'in ilk 9 günü.
   const D0 = liste.map((p, i) => { const r = kAralik(p); return { p, i, ...r, renk: KRENK[i % KRENK.length], yok: r.b < DB.minDay || r.a > DB.maxDay, basEksik: r.a < DB.minDay && r.b >= DB.minDay, surer: r.b > DB.maxDay && r.a <= DB.maxDay }; });
   const sureler = D0.filter((d) => d.surer).map((d) => DB.maxDay - d.a + 1), kesGun = S.kEsit && sureler.length ? Math.min(...sureler) : null;
@@ -1429,8 +1429,8 @@ function pDonem() {
   else if (!K.length) cumle = `Şu an yalnız <b>${esc(A.ad)}</b> seçili. Karşılaştırmak için aşağıdan bir dönem ekleyin ya da hazır seçimlerden birine tıklayın.`;
   else cumle = `${adAralik(A)}, ${K.map(adAralik).join(', ')} ile karşılaştırılıyor.`;
   const kesNot = surenD && K.length ? (S.kEsit && Dn.some((d) => d.kes)
-    ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmediği için (${surenD.gun} gün geçti) öbür dönemlerin de <b>ilk ${kesGun} günü</b> alındı; böylece eşit günler karşılaştırılıyor. <button class="lnkbtn" data-kact="esit">Öbür dönemlerin tamamını al</button></div>`
-    : !S.kEsit ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmedi (${surenD.gun} / ${surenD.tamGun} gün); öbür dönemler tam alındı, bu yüzden rakamlar eşit gün sayısını göstermiyor. <button class="lnkbtn" data-kact="esit">Eşit gün sayısıyla karşılaştır</button></div>` : '') : '';
+    ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmediği için (${surenD.gun} gün geçti) diğer dönemlerin de <b>ilk ${kesGun} günü</b> alındı; böylece eşit günler karşılaştırılıyor. <button class="lnkbtn" data-kact="esit">Diğer dönemlerin tamamını al</button></div>`
+    : !S.kEsit ? `<div class="kd-not">${esc(surenD.ad)} henüz bitmedi (${surenD.gun} / ${surenD.tamGun} gün); diğer dönemler tam alındı, bu yüzden rakamlar eşit gün sayısını göstermiyor. <button class="lnkbtn" data-kact="esit">Eşit gün sayısıyla karşılaştır</button></div>` : '') : '';
   const hazir = kHazir().map(([k, l, d]) => `<button class="kd-hz${JSON.stringify(d) === JSON.stringify(liste) ? ' on' : ''}" data-kact="hazir:${k}"><b>${esc(l)}</b><small>${esc(d.map((p) => kAralik(p).ad).join(' ↔ '))}</small></button>`).join('');
   const ust = `<div class="card"><div class="card-b kd-ust">
     <div class="kd-cumle">${cumle}</div>${kesNot}
@@ -2865,7 +2865,7 @@ const svNotSatir = (ak, mu) => svNotlar(ak, mu).map((n) => `<div class="sv-nt"><
 function svNotHtml(M) {
   const rows = svIndeks().get(M.k) || [], r0 = rows[0], mu = r0 ? r0.mu : -1, m = musOf(mu), [, fno] = M.k.split('|'), no = m?.[7];
   const L = svNotlar(M.k, mu).filter((n) => !n.logo), ben = CTX.ben;
-  // Müşterinin öbür faturalarındaki sipariş notları (yeniden eskiye)
+  // Müşterinin diğer faturalarındaki sipariş notları (yeniden eskiye)
   const oteki = no ? [...new Map(DB.rows.filter((r) => r.fn >= 0 && r.so >= 0 && r.k !== 2 && musOf(r.mu)?.[7] === no).map((r) => [svAnahtar(r.so, r.fn), r])).entries()].filter(([k]) => k !== M.k && DB.sn.get(k)?.[0]).sort((p, q) => q[1].sd - p[1].sd) : [];
   const TF = DB.tf.filter((x) => x.k === M.k), satir = (ust, metin, sag = '') => `<div class="sv-durak"><div class="sv-dh"><div class="grow"><small class="muted">${ust}</small><div style="white-space:pre-wrap">${esc(metin)}</div></div>${sag}</div></div>`;
   const zam = (z) => (z ? new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
@@ -2881,7 +2881,7 @@ function svNotHtml(M) {
       <textarea class="inp sv-ta" data-svf="notY" maxlength="500" rows="3" placeholder="Örn. gelmeden aranacak, hafta sonu teslim" aria-label="Yeni not">${esc(S.svNotY || '')}</textarea>
       <div><button class="btn pri" data-sv="notEkle">Not ekle</button></div>
     </div></div>
-    ${oteki.length ? `<div class="card"><div class="card-h"><h2>Müşterinin öbür siparişleri</h2><span>sipariş notları</span></div><div class="card-b" style="display:grid;gap:8px">${oteki.slice(0, 20).map(([k, r]) => satir(`Fatura ${esc(DB.fno[r.fn])} · ${fdn(r.sd)} · ${esc(storeN(r.so))}`, DB.sn.get(k)[0])).join('')}</div></div>` : ''}`;
+    ${oteki.length ? `<div class="card"><div class="card-h"><h2>Müşterinin diğer siparişleri</h2><span>sipariş notları</span></div><div class="card-b" style="display:grid;gap:8px">${oteki.slice(0, 20).map(([k, r]) => satir(`Fatura ${esc(DB.fno[r.fn])} · ${fdn(r.sd)} · ${esc(storeN(r.so))}`, DB.sn.get(k)[0])).join('')}</div></div>` : ''}`;
   return [dHead('fatura', m?.[0] || `Fatura ${fno}`, 'Sipariş ve müşteri notları'), body];
 }
 // Logo'da teslim faturası kesilen satışlar (son 60 gün): satış faturasının no'su ile teslim faturasının no'su farklıdır
@@ -3000,7 +3000,7 @@ function svStkAcik(r) {
   if (s.depoda != null) L.push(`${esc(depoN(r.dp))}: depoda <b>${n(s.depoda)}</b>, bu müşteriye ayrılan <b>${n(s.ayr)}</b>, gereken <b>${n(s.k)}</b>`);
   else L.push(r.dp >= 0 ? `${esc(depoN(r.dp))}: stoğu okunmuyor` : 'Teslim deposu belli değil');
   if (s.tur === 'baska') {
-    L.push(s.kime.length ? `${s.kime.some((x) => x.kalmaz) ? `<b style="color:var(--bad)">Bu faturaya giderse ürün kalmayacak müşteri:</b><br>${s.kime.filter((x) => x.kalmaz).slice(0, 5).map((x) => '• ' + svKimSatir(x)).join('<br>')}<br>` : ''}${s.kime.some((x) => !x.kalmaz) ? `Aynı üründen ayrılan öbür satışlar:<br>${s.kime.filter((x) => !x.kalmaz).slice(0, 5).map((x) => '• ' + svKimSatir(x)).join('<br>')}` : ''}${s.kime.filter((x) => !x.kalmaz).length > 5 ? `<br>• ve ${n(s.kime.filter((x) => !x.kalmaz).length - 5)} satış daha` : ''}` : `Depodaki ürün, daha önce alan müşterilere ayrılı (${n(r.sa[3])} adet bekleniyor)`);
+    L.push(s.kime.length ? `${s.kime.some((x) => x.kalmaz) ? `<b style="color:var(--bad)">Bu faturaya giderse ürün kalmayacak müşteri:</b><br>${s.kime.filter((x) => x.kalmaz).slice(0, 5).map((x) => '• ' + svKimSatir(x)).join('<br>')}<br>` : ''}${s.kime.some((x) => !x.kalmaz) ? `Aynı üründen ayrılan diğer satışlar:<br>${s.kime.filter((x) => !x.kalmaz).slice(0, 5).map((x) => '• ' + svKimSatir(x)).join('<br>')}` : ''}${s.kime.filter((x) => !x.kalmaz).length > 5 ? `<br>• ve ${n(s.kime.filter((x) => !x.kalmaz).length - 5)} satış daha` : ''}` : `Depodaki ürün, daha önce alan müşterilere ayrılı (${n(r.sa[3])} adet bekleniyor)`);
   }
   if (s.eksik) { const B = svBaskaDepo(r); if (B.length) L.push(`Başka depoda boşta: ${B.map((x) => `${esc(depoN(x.dp))} <b>${n(x.sat)}</b>`).join(', ')}`); }
   return L.map((x) => `<small>${x}</small>`).join('<br>');
@@ -3084,7 +3084,7 @@ function svUyariHtml(M) {
   const body = `<div class="pnote">${icon('uyari')}<span>Seçtiğiniz ${n(X.length)} faturanın <b>${n(L.length)}</b> tanesinde stok sorunu var${bsk ? `; <b>${n(bsk)}</b> tanesinde depodaki ürün <b>başka müşteriye ayrılı</b>. Gönderirseniz o müşteriye ürün kalmayabilir` : ''}. Devam ederseniz işlem adınızla kayda geçer.</span></div>
     ${L.map((x) => `<div class="sv-durak"><div class="sv-dh"><div class="grow"><b>${esc(DB.hasMus ? musOf(x.mu)?.[0] || '—' : storeN(x.so))}</b><br><small>Fatura <b class="num">${esc(DB.fno[x.fn])}</b> · ${esc(storeN(x.so))} · satış ${fdn(x.sd)}</small></div>${svStokTag(x)}</div>
       ${so.get(x.k).map(({ r }) => `<div><div class="sv-kl"><b>${n(svKal(r))} × ${esc(prodN(r.pr))}</b> ${svKalemTag(r)}</div>${svStkAcik(r)}</div>`).join('')}</div>`).join('')}
-    <label style="display:grid;gap:4px"><small class="muted">Neden yine de gönderiliyor? (isteğe bağlı, kayda yazılır)</small><input class="inp" data-svf="neden" value="${esc(S.svNeden || '')}" maxlength="300" style="width:100%;text-align:left" placeholder="Örn. öbür müşteri teslimi ileri tarihe aldı" /></label>
+    <label style="display:grid;gap:4px"><small class="muted">Neden yine de gönderiliyor? (isteğe bağlı, kayda yazılır)</small><input class="inp" data-svf="neden" value="${esc(S.svNeden || '')}" maxlength="300" style="width:100%;text-align:left" placeholder="Örn. diğer müşteri teslimi ileri tarihe aldı" /></label>
     <div class="sv-secbar" style="border-radius:12px"><button class="btn" data-sv="uyarVazgec">Vazgeç</button><div class="grow"></div>${temiz ? `<button class="btn" data-sv="uyarDevam:temiz">Yalnız sorunsuz ${n(temiz)} faturayı ${fiil}</button>` : ''}<button class="btn pri" data-sv="uyarDevam:hepsi">Yine de ${X.length > 1 ? 'hepsini ' : ''}${fiil}</button></div>`;
   return [dHead('uyari', 'Stok uyarısı', M.is === 'ata' ? 'araca atamadan önce' : 'havuza almadan önce'), body];
 }
