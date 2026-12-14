@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g1X1ngQsTh+FCvqxvv/X9lOJ8AlfsM8vp3o6aIg8Rwc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vJR2zc3jMqhPUQ0M21NXz3N99iq3TEL7G7DqlTX05JI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -764,7 +764,8 @@ const NAV = [
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['gider', 'Giderler', 'cuzdan', 'Mağaza mağaza maaş, kira, fatura giderleri ve satışa oranı'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
-  { g: 'iletisim', l: 'Ekip ve iletişim', ic: 'mesaj', p: [['personel', 'Personel', 'ekip', 'Birim, görev, işe giriş, maaş ve prim; ayrılanlar pasif'], ['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Araç, personel ve iş belgelerinin bitiş tarihleri', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
+  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['y_vardiya', 'Vardiya ve izin', 'saat', 'Mağaza vardiya planı, izin isteği ve onayı', 1], ['y_ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, eğitim ve sözleşmelerin bitiş tarihleri', 1]] },
+  { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['y_gorev', 'Görevler', 'gorev', 'Kişiye ya da birime görev; cevap zorunlu', 1], ['y_duyuru', 'Duyuru ve mesaj', 'mesaj', 'Merkezden duyuru, kişiden kişiye mesaj, okundu bilgisi', 1], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Firma belgelerinin bitiş tarihleri: sözleşme, ruhsat, izin', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
 const PAGE = {};
@@ -775,7 +776,8 @@ const YAKINDA = {
   // Borçlu müşteriler ve kasa: veriye göre açılır (load: Logo'dan bakiye ve kasa bilgisi gelince). Gelmezse bu yazı görünür.
   kasa: [['Mağaza mağaza günün satış tahsilatı (nakit, kart, havale, açık hesap), iade ödemesi, cari tahsilat ve kasa hareketleri', 'Gün gün kasa özeti'], 'Logo’dan tahsilat ve kasa hareketleri gelince açılır (portalda Logo bağlantısıyla).'],
   cari: [['Açık hesap borcu olan müşteriler: borç, ödenen, kalan, son ödeme', 'Borçlu ve teslim bekleyen ürünü olanlar: teslimden önce tahsilat; teslime hazır faturalarda borçlu / borçsuz ayrımı'], 'Logo’nun web servisi müşteri bakiyesini doğru vermiyor: bakiye sorguları ya hesap numarasız ya da eksik dönüyor; faturalar ve tahsilatlardan hesaplanan bakiye de Logo’nun kendi cari raporunu tutturamıyor (kapanmış eski hesaplar borçlu görünüyor). Logo’dan çalışan bir cari bakiye sorgusu istendi.'],
-  personel: [['Personel listesi: birim, görev, mağaza, işe giriş, kıdem', 'Maaş ve değişiklik geçmişi; satıcının aylık primi', 'Ayrılanları pasife alma'], 'Girişli portalda yalnız yöneticiye açıktır; maaş içerdiği için bu sürümde yok.'],
+  personel: [['Personel listesi: birim, görev, mağaza, işe giriş, kıdem', 'Ayrılanları pasife alma, değişiklik geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
+  maas: [['Ay ay maaş ve prim listesi', 'Maaş girişi ve maaş geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   gider: [['Mağaza mağaza maaş, kira, elektrik, su, temizlik ve depo gideri', 'Giderin satışa oranı, ay ay değişimi'], 'Girişli portalda yalnız yöneticiye açıktır; maaş içerdiği için bu sürümde yok.'],
   y_indirim: [['Satış satış verilen indirim: oran, tutar, kim verdi', 'Mağaza ve satıcı bazında ortalama indirim', 'Anlaşmalı firma satışları: siparişteki 3. indirim alanı ve açıklamadaki firma adıyla kim, ne, ne kadar aldı'], 'Siparişteki indirim alanlarının ve açıklamanın Logo’dan okunması.'],
   y_koleksiyon: [['Mağaza mağaza koleksiyon (seri) bazında satış ve pay', 'Hangi koleksiyon hangi mağazada satıyor, hangisi durgun'], 'Ürünlerin koleksiyon bilgisinin Logo’nun ürün kartından okunması.'],
@@ -786,9 +788,10 @@ const YAKINDA = {
   y_kar: [['Ürün, aile, mağaza ve satıcı bazında brüt kâr', 'İndirimin kâra etkisi'], 'Logo web servisi maliyet vermiyor; maliyetin kaynağına karar verilmeli.'],
   y_gorev: [['Kişiye ya da birime görev atama', 'Cevap ve fotoğraf zorunlu tutulabilir', 'Tamamlanma takibi'], 'Panelin kendi veritabanı.'],
   y_duyuru: [['Merkezden mağazalara duyuru', 'Kişiden kişiye ve birime mesaj', 'Kimin okuduğu bilgisi'], 'Panelin kendi veritabanı.'],
-  y_vardiya: [['Mağaza vardiya planı', 'İzin isteği ve onayı'], 'Panelin kendi veritabanı.'],
+  y_vardiya: [['Mağaza mağaza haftalık çalışma planı: kim hangi gün, kaçtan kaça', 'Haftalık toplam saat; kişinin borç ve alacak saati', 'İzin isteği ve onayı'], 'Panelin kendi veritabanı.'],
+  y_ozluk: [['Personel belgelerinin bitiş tarihleri (sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşme)', 'Süresi yaklaşanlar için hatırlatma'], 'Panelin kendi veritabanı.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
-  y_belge: [['Personel ve iş belgelerinin bitiş tarihleri (sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşmeler)', 'Süresi yaklaşanlar için hatırlatma', 'Araç belgeleri (muayene, sigorta, kasko) Araçlar sayfasında'], 'Panelin kendi veritabanı.'],
+  y_belge: [['Firma belgelerinin bitiş tarihleri (kira ve bakım sözleşmeleri, ruhsatlar, izinler)', 'Süresi yaklaşanlar için hatırlatma', 'Araç belgeleri Araçlar sayfasında, personel belgeleri Personel menüsünde'], 'Panelin kendi veritabanı.'],
   y_mobil: [['Telefona ve bilgisayara kurulan uygulama', 'Bildirimler: hedef uyarısı, teslimat, görev ve duyuru (telefona ve e-postaya)', 'Panel şimdiden telefonda tarayıcıdan açılır'], 'Bildirimler için panelin kendi veritabanı; uygulama mağazaları için Apple ve Google geliştirici hesapları.'],
   serisonu: [['Satılabilir stoktan seçilen ürünlere yüzde indirim', 'Güncel liste fiyatı, kampanya fiyatı ve ürünün hangi depoda olduğu', 'Mağazalara bildirim; stoğu biten ürün için uyarı', 'PDF ve geçmiş'], 'Depo stoğu Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda stok yok.'],
   fatura: [['Fatura fatura liste: mağaza, satıcı, müşteri, tarih, tutar, kalem sayısı', 'Faturanın içeriği ve teslim durumu'], 'Fatura numarası Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda fatura numarası yok.'],
@@ -801,9 +804,8 @@ const YAKINDA_EK = {
   arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Yakıt kayıtları ve kilometre başına masraf'],
   teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   serisonu: ['Yeni kampanyanın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
-  personel: ['Vardiya planı ve izinler (Vardiya ve izin ile)', 'Personel belgelerinin bitiş tarihleri (Belge takibi ile)'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
-  hedef: ['Hedefin gerisinde kalınca uyarı', 'Ay sonu kapanış: kesinleşen primlerin kilitlenmesi ve arşivi', 'Maaş ve primin tek bordro listesinde toplanması'],
+  hedef: ['Hedefin gerisinde kalınca uyarı', 'Ay sonu kapanış: kesinleşen primlerin kilitlenmesi ve arşivi', 'Kesinleşen primin maaş listesinde sabitlenmesi'],
   stok: ['Seçilen ürünleri teklife ya da sevk talebine çevirme', 'Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
   teslimat: ['İl il bekleyen dağılımı', 'Emanet satışların ayrı raporu (Emanet raporu)'],
   kalem: ['Firma logolu Excel ve PDF çıktısı'],
@@ -815,14 +817,14 @@ const YAKINDA_EK = {
 // Asıl kısıtlama veridedir: her rol yalnız kendi verisini indirir (sunucu keser). Bu liste menüyü sadeleştirir.
 let CTX = {};
 const ROL_SAYFA = {
-  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_belge', 'y_mobil'],
+  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'y_emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil'],
   satici: ['ozet', 'gunluk', 'trend', 'donem', 'ekip', 'hedef', 'iade', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'serisonu', 'stok', 'teslimat', 'sevk', 'y_emanet', 'y_gorev', 'y_duyuru', 'y_vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
   const r = CTX.rol;
   if (!r || r === 'yonetici') return true;
-  if (k === 'personel' || k === 'gider') return false; // maaş içerir
+  if (['personel', 'maas', 'gider'].includes(k)) return false; // maaş içerir
   if (r === 'muhasebe') return true;
   if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar', 'y_sirket'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
@@ -921,7 +923,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'gider'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'gider'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -3482,7 +3484,7 @@ function svAlan(el) {
   (S.svForm ||= {})[k] = el.value;
 }
 // Araçlar: araç listesi ve her aracın ayrıntısı (bilgiler, şoför, belgeler, bakım, seferler). Araç belgeleri (muayene,
-// sigorta, kasko …) burada izlenir; personel ve iş belgeleri Belge takibi'nde (Yakında). Bir türün en son bitecek belgesi
+// sigorta, kasko …) burada izlenir; personel belgeleri Personel menüsünde, firma belgeleri Belge takibi'nde (Yakında). Bir türün en son bitecek belgesi
 // "güncel" sayılır; eski belgeler uyarı vermez. Mağaza ve danışman araçtan yalnız plaka, tür ve şoför adını görür (sunucu keser).
 const AR_BELGE = ['Muayene', 'Trafik sigortası', 'Kasko', 'Egzoz emisyon', 'Ruhsat', 'Takograf', 'K belgesi', 'Diğer'];
 const AR_BAKIM = ['Periyodik bakım', 'Yağ değişimi', 'Lastik', 'Fren', 'Onarım', 'Hasar', 'Diğer'];
@@ -3550,7 +3552,7 @@ function pArac() {
   ${yaz && S.arE && !S.arE.id ? arForm(S.arE) : ''}
   ${gec.length || yak.length ? card('Belge bitişleri', 'süresi geçmiş ya da 30 gün içinde bitecek · basınca aracın belgeleri', belgeTablo, { flush: 1 }) : ''}
   ${card('Araçlar', `${nf0.format(A.length)} araç · basınca ayrıntı`, A.length ? tbl('arl', cols, A, { attr: (a) => `data-sv="arAc:${esc(a.id)}"` }) : `<div class="empty">Henüz araç yok.${yaz ? ' “Araç ekle” ile plakayı ve şoförü yazın; sevkiyat planında faturalar bu araçlara atanır.' : ''}</div>`, { flush: 1 })}
-  <div class="pnote">${icon('bilgi')}<span>Bir belge türünün en son biten kaydı geçerli sayılır; yenilenen belgenin eskisi uyarı vermez. Personel ve iş belgeleri Belge takibi’nde olacak. Araçların anlık konumu ve şoföre bildirim mobil uygulamayla gelecek. ${CTX.sevk ? 'Araçları yönetici ve sevkiyat düzenler; mağazalar yalnız plaka ve şoför adını görür.' : 'Bu sürümde araç bilgileri yalnız bu tarayıcıda saklanır.'}</span></div>`;
+  <div class="pnote">${icon('bilgi')}<span>Bir belge türünün en son biten kaydı geçerli sayılır; yenilenen belgenin eskisi uyarı vermez. Personel belgeleri Personel menüsünde, firma belgeleri Belge takibi’nde olacak. Araçların anlık konumu ve şoföre bildirim mobil uygulamayla gelecek. ${CTX.sevk ? 'Araçları yönetici ve sevkiyat düzenler; mağazalar yalnız plaka ve şoför adını görür.' : 'Bu sürümde araç bilgileri yalnız bu tarayıcıda saklanır.'}</span></div>`;
 }
 function pAracDetay(a, V, yaz) {
   const b = svBugun(), tab = ['genel', 'belge', 'bakim', 'sefer'].includes(S.arTab) ? S.arTab : (S.arTab = 'genel');
@@ -4843,7 +4845,7 @@ function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
   return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'gider'];
+const NOPER = ['gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'gider'];
 function filtersHtml() {
   if (S.page === 'yukle' || S.page === 'serisonu' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
@@ -4872,7 +4874,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, gider: pGider, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, gider: pGider, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -4904,7 +4906,7 @@ function nav(h, push = true, geri = null) {
   if (cekmeceAdim) { try { history.replaceState(null, '', '#' + h); } catch {} } // pencerenin adımı yeni sayfanın adımı olur
   else if (location.hash !== '#' + h) { try { history[push ? 'pushState' : 'replaceState'](null, '', '#' + h); if (push) navDepth++; } catch {} }
 }
-const go = (page) => nav(page);
+const go = (page) => { if (page === 'personel' && !formAcik()) S.prSec = null; nav(page); }; // menüden: açık kişi değil, liste
 const openCard = (t, i) => nav(`k/${t}/${i}`);
 function back() { if (navDepth > 0) { navDepth--; history.back(); } else nav(CT[S.card.t].parent === 'ekip' && CTX.rol === 'satici' ? homePage() : CT[S.card.t].parent); }
 function openKey(o) {
@@ -5133,7 +5135,7 @@ const PR = { veri: null, yuk: null, hata: '', G: null };
 const PR_BIRIM = ['Depo', 'Muhasebe', 'Yönetim', 'Satış', 'Diğer'];
 const GI_TUR = [['kira', 'Kira'], ['elektrik', 'Elektrik'], ['su', 'Su'], ['dogalgaz', 'Doğalgaz'], ['temizlik', 'Temizlik'], ['depo', 'Depo gideri'], ['sgk', 'SGK ve vergi'], ['diger', 'Diğer']];
 const prVar = () => (CTX.rol ? !!CTX.ik : DB?.meta?.ornekTeklif === true);
-const prSayfa = () => ['personel', 'gider', 'hedef'].includes(S.page) || (S.page === 'kart' && S.card.t === 'store');
+const prSayfa = () => ['personel', 'maas', 'gider', 'hedef'].includes(S.page) || (S.page === 'kart' && S.card.t === 'store');
 const kdvsiz = (fn) => { const e = S.vat; S.vat = false; try { return fn(); } finally { S.vat = e; } };
 const prSube = (k) => { const i = k ? DB.storeKod.indexOf(k) : -1; return i >= 0 ? storeN(i) : k || ''; };
 const prYerel = {
@@ -5259,19 +5261,18 @@ function pPersonel() {
   if (!PR.veri) return prYukleniyor();
   const hepsi = PR.veri.personel;
   if (S.prSec) { const p = hepsi.find((x) => x.id === S.prSec); if (p) return pPersonelDetay(p); S.prSec = null; }
-  const tab = S.prTab === 'maas' ? 'maas' : 'liste', m = prBuAy(), pm = Math.min(m, monthOf(DB.maxDay));
+  const m = prBuAy(), pm = Math.min(m, monthOf(DB.maxDay));
   const stUy = (p) => { if (S.st === 'all') return true; const i = DB.storeKod.indexOf(p.sube); return i >= 0 && inStoreIdx(i); };
   const A = hepsi.filter(stUy), akt = A.filter((p) => p.aktif), mt = akt.reduce((t, p) => t + (prMaas(p, m) || 0), 0), maasYok = akt.filter((p) => prMaas(p, m) == null), girisYok = akt.filter((p) => !p.giris), yerYok = hepsi.filter((p) => p.aktif && !p.sube), acikPasif = A.filter((p) => !p.aktif && p.hesap);
   const kd = akt.filter((p) => p.giris).map((p) => svBugun() - fromIso(p.giris)), ortK = kd.length ? kd.reduce((a, b) => a + b, 0) / kd.length / 365.25 : 0, eks = prEksik().filter((x) => S.st === 'all' || inStoreIdx(x.so));
   const bas = `<div class="grid g-kpi">
     ${kpi('ekip', 'Aktif personel', nf0.format(akt.length), `${nf0.format(A.length - akt.length)} pasif`)}
-    ${kpi('ciro', 'Aylık maaş toplamı', tl(mt), maasYok.length ? `${nf0.format(maasYok.length)} kişinin maaşı girilmemiş` : monthLabel(m), { tone: maasYok.length ? 'warn' : '', attr: 'data-pr="tab:maas"' })}
+    ${kpi('ciro', 'Aylık maaş toplamı', tl(mt), maasYok.length ? `${nf0.format(maasYok.length)} kişinin maaşı girilmemiş` : monthLabel(m), { tone: maasYok.length ? 'warn' : '', attr: 'data-page="maas"' })}
     ${kpi('saat', 'Ortalama kıdem', kd.length ? `${ortK.toFixed(1).replace('.', ',')} yıl` : '—', girisYok.length ? `${nf0.format(girisYok.length)} kişinin işe girişi yok` : 'aktif personel', { tone: girisYok.length ? 'warn' : '' })}
     ${kpi('magaza', 'Satış ekibi', nf0.format(akt.filter((p) => p.birim === 'Satış').length), `depo ${nf0.format(akt.filter((p) => p.birim === 'Depo').length)} · diğer ${nf0.format(akt.filter((p) => !['Satış', 'Depo'].includes(p.birim)).length)}`)}
   </div>
-  <div class="toolbar"><div class="seg"><button class="${tab === 'liste' ? 'on' : ''}" data-pr="tab:liste">Personel listesi</button><button class="${tab === 'maas' ? 'on' : ''}" data-pr="tab:maas">Maaş girişi</button></div><button class="btn pri" data-pr="yeni">Personel ekle</button></div>
+  <div class="toolbar"><button class="btn pri" data-pr="yeni">Personel ekle</button></div>
   ${S.prE && !S.prE.id ? prForm(S.prE) : ''}`;
-  if (tab === 'maas') return bas + prMaasHtml(akt, m);
   S.prBirim ??= 'all'; S.prDurum ??= 'aktif';
   const q = fold(S.q.personel || ''), D = A.filter((p) => S.prDurum === 'all' || p.aktif === (S.prDurum === 'aktif')), L = D.filter((p) => (S.prBirim === 'all' || p.birim === S.prBirim) && (!q || fold([p.ad, p.gorev, p.birim, prSube(p.sube), p.tel].join(' ')).includes(q)));
   const P = new Map(L.map((p) => [p.id, prPrim(p, pm)])), primVar = [...P.values()].some((x) => x > 0), bitmemis = monthEnd(pm) > DB.maxDay;
@@ -5290,6 +5291,35 @@ function pPersonel() {
   ${eks.length ? card('Satışı olup personel listesinde olmayanlar', 'son 60 gün · Logo satıcı kayıtları', `<div class="hbl" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))">${eks.map((x) => `<div class="sv-suz" style="justify-content:space-between;padding:6px 0"><span><b>${esc(sellerN(x.i))}</b><br><small class="muted">${esc(storeN(x.so))} · ${tl(x.s)}</small></span><span class="sv-suz"><button class="btn" data-pr="satEkle:${x.i}">Ekle</button><button class="btn" data-pr="satHaric:${x.i}" title="Mağaza ya da şirket hesabı; bir daha sorulmaz">Personel değil</button></span></div>`).join('')}</div>`, { right: eks.length > 1 ? `<button class="btn" data-pr="satHepsi">Hepsini ekle (${eks.length})</button>` : '' }) : ''}
   ${card('Personel', `${nf0.format(L.length)} kişi · basınca ayrıntı`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('personel', 'Ad, görev, mağaza ara…')}${chips('prDurum', [['aktif', 'Aktif', A.filter((p) => p.aktif).length], ['pasif', 'Pasif', A.filter((p) => !p.aktif).length], ['all', 'Hepsi', A.length]])}${chips('prBirim', [['all', 'Bütün birimler'], ...PR_BIRIM.filter((b) => D.some((p) => p.birim === b)).map((b) => [b, b, D.filter((p) => p.birim === b).length])])}</div>${tbl('prl', cols, L, { sort: { k: 'b', d: 1 }, per: 50, attr: (p) => `data-pr="ac:${esc(p.id)}"`, empty: 'Bu seçimde personel yok' })}`, { flush: 1, right: csv })}
   <div class="pnote">${icon('bilgi')}<span>Personel ve maaş bilgilerini yalnız yönetici görür.${yerYok.length ? ` ${nf0.format(yerYok.length)} kişinin mağazası seçilmemiş; maaşları hiçbir mağazanın giderine yazılmaz.` : ''} İşten ayrılanı silmeyin, pasife alın: geçmiş ayların gideri ve satışları doğru kalır.${CTX.ik ? '' : ' Bu sürümde kişiler ve tutarlar uydurmadır; değişiklikler yalnız bu tarayıcıda saklanır.'}</span></div>`;
+}
+// Maaş ve prim: bir ayın kişi kişi maaş + prim listesi ve toplu maaş girişi
+function pMaas() {
+  if (!prVar()) return pYakinda();
+  if (!PR.veri) return prYukleniyor();
+  const bu = prBuAy(), son = monthOf(DB.maxDay), ilk = monthOf(DB.minDay), hic = !PR.veri.personel.some((p) => (p.maas || []).length);
+  const tab = ['liste', 'giris'].includes(S.prTab) ? S.prTab : hic ? 'giris' : 'liste', m = (S.prAy = clamp(S.prAy ?? Math.min(bu, son), ilk, Math.max(bu, son))), tahmin = m === son && monthEnd(m) > DB.maxDay;
+  const stUy = (p) => { if (S.st === 'all') return true; const i = DB.storeKod.indexOf(p.sube); return i >= 0 && inStoreIdx(i); };
+  const A = PR.veri.personel.filter(stUy), bas = `<div class="toolbar"><div class="seg"><button class="${tab === 'liste' ? 'on' : ''}" data-pr="tab:liste">Aylık liste</button><button class="${tab === 'giris' ? 'on' : ''}" data-pr="tab:giris">Maaş girişi</button></div>${tab === 'liste' ? `<button class="btn" data-pr="prAy:-1" ${m <= ilk ? 'disabled' : ''} aria-label="Önceki ay">${icon('sol', 15)}</button><select class="sel" data-prf="prAy" aria-label="Ay">${Array.from({ length: Math.max(bu, son) - ilk + 1 }, (_, k) => Math.max(bu, son) - k).map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select><button class="btn" data-pr="prAy:1" ${m >= Math.max(bu, son) ? 'disabled' : ''} aria-label="Sonraki ay">${icon('sag', 15)}</button>` : ''}</div>`;
+  if (tab === 'giris') return bas + prMaasHtml(A.filter((p) => p.aktif), bu);
+  const L = A.map((p) => { const pay = prPay(p, m), ms = prMaas(p, m), maas = (ms || 0) * pay, prim = prPrim(p, m); return { p, pay, ms, maas, prim, top: maas + prim }; }).filter((x) => x.pay > 0);
+  const top = (k) => L.reduce((t, x) => t + x[k], 0), T = { maas: top('maas'), prim: top('prim'), top: top('top') }, yok = L.filter((x) => x.ms == null).length;
+  const cols = [
+    { k: 'ad', l: 'Personel', v: (x) => x.p.ad, f: (x) => `<div class="person">${avatar(x.p.ad, 30)}<div style="min-width:0"><div class="pn">${esc(x.p.ad)}</div><div class="ps">${esc(x.p.gorev || '—')}${x.p.aktif ? '' : ' · pasif'}</div></div></div>` },
+    { k: 'b', l: 'Birim', v: (x) => PR_BIRIM.indexOf(x.p.birim) + x.p.ad, f: (x) => esc(x.p.birim) },
+    { k: 's', l: 'Mağaza', v: (x) => prSube(x.p.sube), f: (x) => (x.p.sube ? esc(prSube(x.p.sube)) : '<span class="tag warn">seçilmedi</span>') },
+    { k: 'maas', l: 'Maaş', r: 1, f: (x) => (x.ms == null ? '<span class="muted">girilmedi</span>' : `${tl(x.maas)}${x.pay < 1 ? `<br><small>ayın ${pct(x.pay, 0)} kadarı</small>` : ''}`) },
+    { k: 'prim', l: `Prim${tahmin ? ' (tahmin)' : ''}`, r: 1, f: (x) => (x.prim ? tl(x.prim) : '—') },
+    { k: 'top', l: 'Toplam', r: 1, f: (x) => (x.top ? `<b>${tl(x.top)}</b>` : '—') },
+  ];
+  const csv = csvBtn('maas', () => downloadCsv(`maas-prim-${ymOf(m)}`, ['Adı soyadı', 'Birim', 'Görevi', 'Mağaza', 'Maaş', `Prim${tahmin ? ' (tahmin)' : ''}`, 'Toplam'], L.map((x) => [x.p.ad, x.p.birim, x.p.gorev, prSube(x.p.sube), x.ms == null ? '' : Math.round(x.maas), Math.round(x.prim), Math.round(x.top)])));
+  return `${bas}<div class="grid g-kpi">
+    ${kpi('cuzdan', 'Maaş ve prim toplamı', tl(T.top), monthLabel(m))}
+    ${kpi('ciro', 'Maaş', tl(T.maas), yok ? `${nf0.format(yok)} kişinin maaşı girilmemiş` : `${nf0.format(L.length)} kişi`, { tone: yok ? 'warn' : '', ...(yok ? { attr: 'data-pr="tab:giris"' } : {}) })}
+    ${kpi('hedef', 'Prim', T.prim ? tl(T.prim) : '—', m > son ? 'bu ayın satışı henüz yok' : T.prim ? (tahmin ? 'ay sonu tahmini' : `${nf0.format(L.filter((x) => x.prim).length)} kişi`) : 'hedef girilmemiş ya da tutmamış', { attr: 'data-page="hedef"' })}
+    ${kpi('ekip', 'Çalışan', nf0.format(L.length), 'bu ay çalışan personel')}
+  </div>
+  ${card('Maaş ve prim', `${monthLabel(m)} · ${nf0.format(L.length)} kişi · basınca ayrıntı`, tbl('prm', cols, L, { sort: { k: 'b', d: 1 }, per: 100, attr: (x) => `data-pr="kisi:${esc(x.p.id)}"`, empty: 'Bu ay çalışan personel yok', foot: ['Toplam', '', '', tl(T.maas), T.prim ? tl(T.prim) : '—', `<b>${tl(T.top)}</b>`] }), { flush: 1, right: csv })}
+  <div class="pnote">${icon('bilgi')}<span>Bu liste resmî bordro değildir; SGK ve vergi kesintileri içermez. Ay içinde işe başlayan ya da ayrılanın maaşı gün oranında sayılır. Primler Hedef ve prim sayfasındaki hesaptan gelir${tahmin ? '; ay bitmediği için ay sonu tahminidir' : ''}.${CTX.ik ? '' : ' Bu sürümde kişiler ve tutarlar uydurmadır.'}</span></div>`;
 }
 function prMaasHtml(A, m) {
   const tamam = PR.veri.personel.every((p) => !p.aktif || (p.maas || []).length); // herkesin ilk maaşı yılın başından
@@ -5400,6 +5430,8 @@ async function prTikla(v) {
   const j = v.indexOf(':'), a = j < 0 ? v : v.slice(0, j), b = j < 0 ? '' : v.slice(j + 1), p = PR.veri?.personel.find((x) => x.id === S.prSec), bas = () => window.scrollTo({ top: 0 });
   if (a === 'yenile') { PR.hata = ''; return render(); }
   if (a === 'tab') { S.prTab = b; return render(); }
+  if (a === 'prAy') { S.prAy += +b; return render(); }
+  if (a === 'kisi') { S.prSec = b; S.prE = S.prP = S.prMs = null; return nav('personel'); }
   if (a === 'ac' || a === 'geri') { S.prSec = a === 'ac' ? b : null; S.prE = S.prP = S.prMs = null; render(); return bas(); }
   if (a === 'yeni') { S.prSec = null; S.prE = { ad: '', birim: '', gorev: '', sube: '', giris: '', tel: '', not: '', calisan: [] }; return render(); }
   if (a === 'duz' && p) { S.prP = null; S.prE = { id: p.id, ad: p.ad, birim: p.birim, gorev: p.gorev || '', sube: p.sube || '', giris: p.giris || '', tel: p.tel || '', not: p.not || '', calisan: [...(p.calisan || [])] }; return render(); }
@@ -5449,6 +5481,7 @@ function prAlan(el) {
   if (a === 'ms') { (S.prMs ||= {})[b] = el.value; return; }
   if (a === 'mm') { (S.prM ||= {})[b] = el.value; if (!el.value.trim()) delete S.prM[b]; return; }
   if (a === 'bas') { S.prBas = el.value; return render(); }
+  if (a === 'prAy') { S.prAy = +el.value; return render(); }
   if (a === 'gi') { ((S.giE ||= { m: S.giM, d: {} }).d)[b] = el.value; return; }
   if (a === 'giM') { if (S.giE && !confirm('Kaydetmediğiniz giderler var. Vazgeçilsin mi?')) return render(); S.giE = null; S.giM = +el.value; return render(); }
 }
@@ -5458,7 +5491,7 @@ function prAlan(el) {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || S.prP || S.prMs?.tutar || Object.keys(S.prM || {}).length)) || (S.page === 'gider' && S.giE);
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol) || (S.page === 'personel' && (S.prE || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || (S.page === 'gider' && S.giE);
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
