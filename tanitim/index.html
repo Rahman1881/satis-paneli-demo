@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rDp77q+7khDLWb/pLLcMVHaLou2I8cARDvuOzY0d94E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F9/oAM+fUCEVMOXq/QIYn4PrQpZdMer4jdPjjtSr1ak='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -345,6 +345,7 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .vd-tbl input:hover { border-color: var(--border); } .vd-tbl input:focus { border-color: var(--primary); background: var(--card); outline: none; }
 .vd-tbl .vd-boya { padding: 0; } .vd-boya button { width: 100%; min-width: 92px; height: 42px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; } .vd-boya button:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 .vd-x { border: 0; background: transparent; color: var(--muted-fg); cursor: pointer; padding: 4px; line-height: 0; border-radius: 5px; } .vd-x:hover { color: var(--bad); background: var(--bad-bg); }
+.vd-alt { display: block; color: var(--muted-fg); } .vd-ozet td { vertical-align: top; } .vd-dik { white-space: normal; min-width: 190px; font-size: 12.5px; } .vd-ozet .lnkbtn { text-align: left; }
 .btn.vd-tum { margin-left: auto; height: 26px; padding: 0 8px; font-size: 11px; }
 .vd-acik { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted-fg); } .vd-acik span { display: inline-flex; align-items: center; gap: 6px; } .vd-acik i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
 @media (max-width: 700px) { .vd-tbl .vd-ad { min-width: 118px; max-width: 130px; padding-left: 10px; white-space: normal; } .seg.vd-seg button { padding: 0 9px; font-size: 12px; } }
@@ -5644,8 +5645,30 @@ function pVardiya() {
     if (!VD.hata && !VD.yuk) vdYukle();
     return `<div class="card"><div class="card-b">${VD.hata ? `<div class="pnote">${icon('uyari')}<span>Vardiya bilgisi alınamadı: ${esc(VD.hata)}</span></div><button class="btn" data-vd="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`;
   }
-  const saatVar = v.yazar || CTX.rol === 'muhasebe' || !!v.ben, tab = ['plan', 'izin', 'saat'].includes(S.vdTab) && (S.vdTab !== 'saat' || saatVar) ? S.vdTab : 'plan', b = vdBekleyen().length;
-  return `<div class="toolbar"><div class="seg vd-seg">${[['plan', 'Haftalık plan'], ['izin', `İzinler${b ? ` (${b})` : ''}`], ...(saatVar ? [['saat', 'Borç / alacak saat']] : [])].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-vd="tab:${k}">${l}</button>`).join('')}</div></div>${tab === 'izin' ? vdIzinHtml() : tab === 'saat' ? vdSaatHtml() : vdPlanHtml()}`;
+  const saatVar = v.yazar || CTX.rol === 'muhasebe' || !!v.ben, den = vdDenet(), tab = ['plan', 'izin', 'saat', 'ozet'].includes(S.vdTab) && (S.vdTab !== 'saat' || saatVar) && (S.vdTab !== 'ozet' || den) ? S.vdTab : den ? 'ozet' : 'plan', b = vdBekleyen().length;
+  return `<div class="toolbar"><div class="seg vd-seg">${[...(den ? [['ozet', 'Kontrol']] : []), ['plan', 'Haftalık plan'], ['izin', `İzinler${b ? ` (${b})` : ''}`], ...(saatVar ? [['saat', 'Borç / alacak saat']] : [])].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-vd="tab:${k}">${l}</button>`).join('')}</div></div>${tab === 'izin' ? vdIzinHtml() : tab === 'saat' ? vdSaatHtml() : tab === 'ozet' ? vdOzetHtml() : vdPlanHtml()}`;
+}
+// Planı mağaza müdürleri yapar; yönetici ve muhasebe bütün mağazaları kontrol eder (2026-12-14). Yönetici gerekirse yine düzeltir.
+const vdDenet = () => (!CTX.rol || ['yonetici', 'muhasebe', 'merkez'].includes(CTX.rol)) && VD.veri.subeler.length > 1;
+const vdHaftaBar = (h, bu) => `<div class="toolbar"><button class="btn" data-vd="hafta:-7" aria-label="Önceki hafta">${icon('sol', 15)}</button><b style="min-width:210px;text-align:center">${vdHaftaNo(h)}. hafta · ${vdAralik(h)}</b><button class="btn" data-vd="hafta:7" aria-label="Sonraki hafta">${icon('sag', 15)}</button>${h !== bu ? '<button class="btn" data-vd="bugun">Bu hafta</button>' : '<span class="tag good">Bu hafta</span>'}</div>`;
+const vdZaman = (z) => new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+function vdOzetHtml() {
+  const v = VD.veri, bu = vdPzt(svBugun()), h = (S.vdH ??= bu), adlar = (L) => L.slice(0, 3).map((x) => esc(x.ad)).join(', ') + (L.length > 3 ? ` ve ${L.length - 3} kişi daha` : '');
+  if (iso(h) < v.bas || iso(h) > v.bit) { if (!VD.yuk && !VD.hata) vdYukle(h); return '<div class="card"><div class="card-b"><div class="empty">Yükleniyor…</div></div></div>'; }
+  const R = v.subeler.map((s) => {
+    const P = vdPlan(s.kod, h), K = v.kisiler.filter((p) => p.aktif && p.sube === s.kod), mud = K.filter((p) => prMudur(p)), ids = new Set(P?.satir.map((x) => x.id));
+    const bos = P ? VD_G.filter((g) => !P.satir.some((x) => x['g' + g] && !vdIzinGun(x.id, h + g))) : [], eksik = P ? K.filter((p) => !ids.has(p.id) && !VD_G.every((g) => vdIzinGun(p.id, h + g))) : [];
+    const yedi = P ? P.satir.filter((x) => VD_G.every((g) => x['g' + g] && !vdIzinGun(x.id, h + g))) : [];
+    return { kod: s.kod, P, K, mud, bos, eksik, yedi, bek: v.izin.filter((x) => x.durum === 'bekliyor' && vdKisi(x.kisi)?.sube === s.kod).length };
+  }).filter((r) => r.P || r.K.length), yok = R.filter((r) => !r.P);
+  const satir = (r) => `<tr><td><button class="lnkbtn" data-vd="gor:${esc(r.kod)}"><b>${esc(vdSubeAd(r.kod))}</b></button><small class="vd-alt">${r.mud.length ? `Müdür: ${adlar(r.mud)}` : 'Personelde müdürü seçilmemiş'}</small></td>
+    <td>${r.P ? '<span class="tag good">Hazır</span>' : '<span class="tag bad">Plan yok</span>'}</td>
+    <td>${r.P ? `${esc(r.P.kim || '—')}<small class="vd-alt">${vdZaman(r.P.guncelleme)}</small>` : '—'}</td>
+    <td class="r num">${r.P ? nf0.format(r.P.satir.length) : '—'}</td><td class="r num">${r.P ? vdSureYaz(r.P.satir.reduce((t, x) => t + vdTopI(x, h), 0)) : '—'}</td>
+    <td class="vd-dik">${!r.P ? '' : [...(r.bos.length ? [`<span class="tag bad">${r.bos.map((g) => VD_GUN[g]).join(', ')}: kimse yok</span>`] : []), ...(r.eksik.length ? [`Planda yok: ${adlar(r.eksik)}`] : []), ...(r.yedi.length ? [`7 gün çalışıyor: ${adlar(r.yedi)}`] : [])].join('<br>') || '<span class="note">Sorun yok</span>'}</td>
+    <td class="r">${r.bek ? `<button class="btn" data-vd="bekleyen">${nf0.format(r.bek)} istek</button>` : '—'}</td><td class="r"><button class="btn" data-vd="gor:${esc(r.kod)}">Plana bak</button></td></tr>`;
+  return `${vdHaftaBar(h, bu)}${card('Mağazaların planları', `${nf0.format(R.length)} yerden ${nf0.format(R.length - yok.length)} tanesinin planı hazır`, R.length ? `<div class="tbl-wrap"><table class="vd-ozet"><thead><tr><th>Mağaza</th><th>Plan</th><th>Son kaydeden</th><th class="r">Kişi</th><th class="r">Toplam</th><th>Dikkat</th><th class="r">İzin</th><th></th></tr></thead><tbody>${R.map(satir).join('')}</tbody></table></div>` : '<div class="empty">Aktif personel yok.</div>', { flush: 1 })}
+  <div class="pnote">${icon('bilgi')}<span>Haftalık planı mağaza müdürleri yapar; burada bütün mağazaları bir arada kontrol edersiniz.${v.yazar ? ' Gerekirse “Plana bak” deyip planı siz de düzeltebilirsiniz.' : ''}${CTX.rol ? '' : ' Bu sürümde kişiler uydurmadır.'}</span></div>`;
 }
 // Açılışta kişi kendi mağazasını, yönetici personeli ve satışı olan ilk mağazayı görür
 function vdSubeSec() {
@@ -5657,18 +5680,18 @@ function vdPlanHtml() {
   const v = VD.veri, bu = vdPzt(svBugun()), h = (S.vdH ??= bu);
   if (iso(h) < v.bas || iso(h) > v.bit) { if (!VD.yuk && !VD.hata) vdYukle(h); return '<div class="card"><div class="card-b"><div class="empty">Yükleniyor…</div></div></div>'; }
   const sube = vdSubeSec(), P = vdPlan(sube, h), E = S.vdE, kisiVar = v.kisiler.filter((p) => p.aktif && p.sube === sube).length, once = [1, 2, 3, 4, 5].map((k) => vdPlan(sube, h - 7 * k)).find(Boolean);
-  const bas = `<div class="toolbar"><button class="btn" data-vd="hafta:-7" aria-label="Önceki hafta">${icon('sol', 15)}</button><b style="min-width:210px;text-align:center">${vdHaftaNo(h)}. hafta · ${vdAralik(h)}</b><button class="btn" data-vd="hafta:7" aria-label="Sonraki hafta">${icon('sag', 15)}</button>${h !== bu ? '<button class="btn" data-vd="bugun">Bu hafta</button>' : '<span class="tag good">Bu hafta</span>'}</div>
+  const den = vdDenet(), pri = den ? '' : 'pri', bas = `${vdHaftaBar(h, bu)}
   ${v.subeler.length > 1 ? `<div class="fchips" style="margin-bottom:14px">${v.subeler.map((s) => `<button class="fchip ${s.kod === sube ? 'on' : ''}" data-vd="sube:${esc(s.kod)}">${esc(vdSubeAd(s.kod))}<b>${vdPlan(s.kod, h) ? '✓' : 'plan yok'}</b></button>`).join('')}</div>` : ''}`;
   if (E) return bas + vdFormHtml(E);
-  if (!P) return bas + card(`${esc(vdSubeAd(sube))}`, `${vdHaftaNo(h)}. hafta`, `<div class="empty">Bu haftanın planı henüz yapılmadı.</div>${v.yazar ? `<div class="sv-suz" style="justify-content:center">${once ? `<button class="btn pri" data-vd="kopya">${vdHaftaNo(fromIso(once.hafta))}. haftanın planından başla</button>` : ''}<button class="btn ${once ? '' : 'pri'}" data-vd="bos">${kisiVar ? `Boş planla başla (${kisiVar} kişi)` : 'Boş planla başla'}</button></div>` : ''}`);
-  const sag = `<span class="sv-suz">${v.yazar ? '<button class="btn pri" data-vd="duz">Düzenle</button>' : ''}<button class="btn" data-vd="yazdir">${icon('fatura', 15)}Yazdır / PDF</button><button class="btn" data-vd="excel">${icon('indir', 15)}Excel</button></span>`;
+  if (!P) return bas + card(`${esc(vdSubeAd(sube))}`, `${vdHaftaNo(h)}. hafta`, `<div class="empty">${den ? 'Mağaza müdürü bu haftanın planını henüz yapmadı.' : 'Bu haftanın planı henüz yapılmadı.'}</div>${v.yazar ? `<div class="sv-suz" style="justify-content:center">${once ? `<button class="btn ${pri}" data-vd="kopya">${vdHaftaNo(fromIso(once.hafta))}. haftanın planından başla</button>` : ''}<button class="btn ${once ? '' : pri}" data-vd="bos">${kisiVar ? `Boş planla başla (${kisiVar} kişi)` : 'Boş planla başla'}</button></div>` : ''}`);
+  const sag = `<span class="sv-suz">${v.yazar ? `<button class="btn ${pri}" data-vd="duz">Düzenle</button>` : ''}<button class="btn" data-vd="yazdir">${icon('fatura', 15)}Yazdır / PDF</button><button class="btn" data-vd="excel">${icon('indir', 15)}Excel</button></span>`;
   const sonraki = v.yazar && !vdPlan(sube, h + 7) ? `<button class="btn" data-vd="ileri">Bu planı sonraki haftaya taşı</button>` : '';
   return `${bas}${card(`${esc(vdSubeAd(sube))} · haftalık çalışma planı`, `${nf0.format(P.satir.length)} kişi`, vdTabloHtml(P.satir, h, null), { flush: 1, right: sag })}
   ${P.not ? `<div class="pnote">${icon('bilgi')}<span><b>Not:</b> ${esc(P.not)}</span></div>` : ''}
   ${vdBakiyeHtml(P, h)}
   <div class="toolbar">${sonraki}${v.yazar ? '<button class="btn" data-vd="sil">Planı sil</button>' : ''}${CTX.rol === 'yonetici' || !CTX.rol ? '<button class="btn" data-vd="baslik">Çıktı başlığı</button>' : ''}</div>
   ${S.vdK ? vdBaslikHtml() : ''}
-  <div class="pnote">${icon('bilgi')}<span>Son kaydeden: ${esc(P.kim || '—')}, ${new Date(P.guncelleme).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Saatler başlangıç ve bitiş arasıdır; mola düşülmez. Onaylanan izinler plana kendiliğinden işlenir.${CTX.rol ? '' : ' Bu sürümde kişiler uydurmadır; değişiklikler yalnız bu tarayıcıda saklanır.'}</span></div>`;
+  <div class="pnote">${icon('bilgi')}<span>Son kaydeden: ${esc(P.kim || '—')}, ${vdZaman(P.guncelleme)}. Saatler başlangıç ve bitiş arasıdır; mola düşülmez. Onaylanan izinler plana kendiliğinden işlenir.${CTX.rol ? '' : ' Bu sürümde kişiler uydurmadır; değişiklikler yalnız bu tarayıcıda saklanır.'}</span></div>`;
 }
 const VD_ACIK = `<div class="vd-acik"><span><i class="vd-g"></i>Gündüz (10:00–19:00)</span><span><i class="vd-a"></i>Akşam (12:00–21:00)</span><span><i class="vd-u"></i>Uzun gün (10:00–21:00)</span><span><i class="vd-b"></i>Çalışmıyor</span><span><i class="vd-i"></i>İzinli</span></div>`;
 // E: düzenlenen plan (yoksa yalnız gösterir). Boyama seçiliyse gün tek düğmedir, değilse saatler Excel'deki gibi elle yazılır.
@@ -5752,9 +5775,10 @@ function vdAc(sube, h, kaynak) {
 async function vdTikla(s) {
   const j = s.indexOf(':'), a = j < 0 ? s : s.slice(0, j), b = j < 0 ? '' : s.slice(j + 1), E = S.vdE, v = VD.veri;
   if (a === 'yenile') { VD.hata = ''; return render(); }
-  if (['tab', 'hafta', 'bugun', 'sube'].includes(a)) {
+  if (a === 'bekleyen') { S.vdDur = 'bekliyor'; S.vdTab = 'izin'; return render(); }
+  if (['tab', 'hafta', 'bugun', 'sube', 'gor'].includes(a)) {
     if (!vdTerk()) return; S.vdE = S.vdK = S.vdI = S.vdB = null; VD.hata = '';
-    if (a === 'tab') S.vdTab = b; else if (a === 'sube') S.vdSube = b; else S.vdH = a === 'bugun' ? vdPzt(svBugun()) : S.vdH + +b;
+    if (a === 'tab') S.vdTab = b; else if (a === 'sube') S.vdSube = b; else if (a === 'gor') { S.vdSube = b; S.vdTab = 'plan'; } else S.vdH = a === 'bugun' ? vdPzt(svBugun()) : S.vdH + +b;
     return render();
   }
   if (a === 'duz') return vdAc(S.vdSube, S.vdH, vdPlan(S.vdSube, S.vdH));
