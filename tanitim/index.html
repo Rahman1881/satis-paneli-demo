@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TPqC9CvOEFsmSjyhhG6kpjxLuOduK86WleMVlKEWwmc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cw11of+vHwVASZ+GjDz25PjxAfG9K9bRXwGq21+R1s4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -182,7 +182,6 @@ body.locked .app { visibility: hidden; }
 .tag.neutral { background: var(--muted); color: var(--muted-fg); }
 .tag.blue { background: var(--accent); color: var(--accent-fg); }
 .tag.ss { background: #b3261e; color: #fff; }
-.tk-satir.tk-logoind { padding: 12px 20px; justify-content: flex-start; border-top: 1px solid var(--border); }
 .tk-ind1 { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .tk-ind1 .tk-say { width: 64px; }
 .zil { position: relative; }
@@ -308,26 +307,104 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .tk-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .tk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; padding: 0 20px 18px; }
 .tk-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
-.tk-form .tk-gen, .tk-form #tkOner, .tk-form .note { grid-column: 1 / -1; }
-.tk-form .tk-cb { flex-direction: row; align-items: center; gap: 8px; align-self: end; height: 36px; }
-.tk-sabit { height: 36px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; color: var(--fg); font-size: 13.5px; }
+.tk-form .tk-gen, .tk-form .note { grid-column: 1 / -1; }
 .inp.tk-yazi { text-align: left; color: var(--fg); font: inherit; font-size: 13.5px; }
 textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .inp.tk-say { width: 92px; color: var(--fg); font: inherit; font-size: 13.5px; }
 .tk-tbl td { vertical-align: top; }
 .tk-tbl td.pc .inp { min-width: 200px; }
 .tk-tbl td.pc small { display: block; margin-top: 4px; }
-.tk-tbl .sel.tk-renk { max-width: 220px; }
 .tk-tbl tfoot td { font-weight: 500; }
 .tk-esik { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
 .tk-takim { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.tk-renkler { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: var(--muted); }
-.tk-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 420px; overflow: auto; }
-.tk-chip { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; }
-.tk-chip b { font-size: 13px; font-weight: 600; }
-.tk-chip small { font-size: 11.5px; color: var(--muted-fg); overflow-wrap: anywhere; }
-.tk-chip:hover, .tk-chip.on, .uk-bul.on { border-color: var(--primary); background: var(--accent); }
-.tk-oner { display: grid; gap: 4px; }
+.uk-bul.on { border-color: var(--primary); background: var(--accent); }
+/* Teklif belgesi (2026-12-14): Logo fişi düzeni; üstte sıkışık bilgiler, ortada satırlar, altta indirim ve toplam */
+.tkw { overflow: visible; }
+.tkw .inp, .tkw .sel { height: 32px; border-radius: 7px; font-size: 13px; }
+.tkw-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.tkw-bas h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tkw-ek { padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.tkw-ek .inp { max-width: 320px; }
+.tkh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 18px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.tkh-a { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 8px; position: relative; font-size: 13px; }
+.tkh-a > label, .tkh-a > span:first-child { font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+.tkh-a .sel { width: 100%; }
+.tkh-v { min-height: 32px; display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
+.tkh-v small { color: var(--muted-fg); font-weight: 500; }
+.tkh-v .inp { width: 54px; flex: none; }
+.tk-onerb { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; width: min(400px, 88vw); display: grid; gap: 2px; padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 14px 40px rgba(8,19,31,.22); }
+.tk-onerb:empty { display: none; }
+.tk-onerb .uk-bul { border-color: transparent; padding: 6px 8px; }
+.tkl th { padding: 7px 8px; font-size: 11.5px; background: color-mix(in srgb, var(--muted) 70%, var(--card)); }
+.tkl th:first-child, .tkl td:first-child { padding-left: 16px; width: 1%; color: var(--muted-fg); }
+.tkl td { padding: 4px 8px; font-size: 13px; }
+.tkl tbody tr:hover td { background: color-mix(in srgb, var(--accent) 50%, transparent); }
+.tkl .inp, .tkl .sel { border-color: transparent; background-color: transparent; }
+.tkl .inp:hover, .tkl .sel:hover { border-color: var(--border); background-color: var(--card); }
+.tkl .inp:focus, .tkl .sel:focus { border-color: var(--primary); background-color: var(--card); }
+.tkl .inp.tk-say { width: 96px; padding: 0 6px; }
+.tkl .inp.k { width: 58px; }
+.tkl td.ad { width: 34%; min-width: 220px; }
+.tkl td.rn { min-width: 150px; }
+.tkl td.rn .sel { max-width: 220px; width: 100%; }
+.tkl .kodb { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12px; color: var(--primary); cursor: pointer; font-variant-numeric: tabular-nums; }
+.tkl .kodb:hover { text-decoration: underline; }
+.tkl .kodb:disabled { color: var(--muted-fg); cursor: default; text-decoration: none; }
+.tkl-yeni td { border-bottom: 0; padding: 8px; }
+.tkl-yeni > td > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tkl-yeni .inp { border: 1px dashed var(--border); background: var(--card); width: min(360px, 100%); }
+.tka { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px 28px; padding: 14px 16px 16px; border-top: 1px solid var(--border); }
+.tka-sol { display: grid; gap: 8px; align-content: start; }
+.tka-r { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tka-r > span:first-child { font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+.tka-r > div { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tka-r textarea.inp { width: 100%; height: auto; min-height: 52px; }
+.tka-r .inp.tk-say { width: 70px; }
+.tkt { align-self: start; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.tkt > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.tkt > div > span:first-child { color: var(--muted-fg); }
+.tkt > div.son { border: 0; background: var(--accent); font-size: 16px; font-weight: 700; padding: 10px 12px; }
+.tkt > div.son > span:first-child { color: inherit; }
+/* Ürün seçme penceresi */
+.drawer.mdl.tku { width: min(1160px, 97vw); height: min(780px, 92vh); }
+.drawer.tku .dh { padding-bottom: 8px; }
+.drawer.tku .db { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; flex: 1; min-height: 0; }
+.tku-ust { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 4px 22px 12px; border-bottom: 1px solid var(--border); }
+.tku-ust .search { flex: 1 1 280px; max-width: none; }
+.tku-ust .sel { max-width: 200px; }
+.tku-cb { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+#tkuL { flex: 1; min-height: 0; overflow: auto; background: var(--card); }
+#tkuL th { position: sticky; top: 0; z-index: 2; padding: 8px 10px; }
+#tkuL td { padding: 6px 10px; font-size: 13px; }
+#tkuL th:first-child, #tkuL td:first-child { padding-left: 22px; width: 1%; }
+#tkuL tbody tr { cursor: pointer; }
+#tkuL tbody tr:hover td, #tkuL tbody tr.on td { background: var(--accent); }
+#tkuL td.ua { white-space: normal; min-width: 220px; }
+#tkuL td.ua small, #tkuL td.ur small { display: block; }
+#tkuL td.ur { white-space: normal; min-width: 120px; }
+#tkuL tr.alt td.ua { padding-left: 26px; }
+#tkuL th:last-child, #tkuL td:last-child { padding-right: 22px; }
+#tkuL td.ua small.mob { display: none; }
+#tkuL .yok, .tkl .yok { color: var(--bad); }
+.tku-alt { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 22px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); }
+@media (max-width: 1180px) { .tkh { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .tkh { grid-template-columns: minmax(0, 1fr); }
+  .tka { grid-template-columns: minmax(0, 1fr); }
+  .tkl, .tkl tbody { display: block; } .tkl thead { display: none; }
+  .tkl tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); position: relative; }
+  .tkl td, .tkl td:first-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 0; padding: 0; width: auto; min-width: 0; }
+  .tkl td:first-child { display: none; }
+  .tkl td[data-l]::before { content: attr(data-l); font-size: 11.5px; color: var(--muted-fg); flex: none; }
+  .tkl td.ad, .tkl td.rn, .tkl-yeni td:last-child { grid-column: 1 / -1; width: auto; min-width: 0; }
+  .tkl td.ad { padding-right: 28px; } .tkl td.sil { position: absolute; top: 12px; right: 12px; }
+  .tkl .inp, .tkl .sel { border-color: var(--border); background-color: var(--card); } .tkl .inp.tk-say { width: 88px; }
+  .tkl-yeni > td > div { width: 100%; } .tkl-yeni .inp { flex: 1; min-width: 150px; }
+  .drawer.mdl.tku { width: 100vw; height: 100%; max-height: none; }
+  .tku-ust { padding: 4px 14px 10px; } .tku-ust .search { flex-basis: 100%; } .tku-ust .sel { flex: 1 1 30%; min-width: 0; max-width: none; padding: 0 24px 0 10px; font-size: 12.5px; text-overflow: ellipsis; }
+  #tkuL .dar { display: none; } #tkuL td, #tkuL th { padding: 7px 6px; } #tkuL td.ua { min-width: 130px; } #tkuL td.ua small.mob { display: block; } #tkuL th:last-child, #tkuL td:last-child { padding-right: 14px; white-space: normal; }
+  #tkuL th:first-child, #tkuL td:first-child { padding-left: 14px; } .tku-alt { padding-left: 14px; padding-right: 14px; }
+}
 #cikti { display: none; }
 /* Vardiya planı: renkler müşterinin Excel'indeki anlamla */
 .vd-tbl { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; font-size: 12px; }
@@ -770,6 +847,7 @@ const I = {
   ok: '<path d="M20 6L9 17l-5-5"/>',
   okd: '<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
   bilgi: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  yazici: '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
   fis: '<path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>',
   ok2: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   gorev: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
@@ -835,7 +913,7 @@ const YAKINDA = {
 const YAKINDA_EK = {
   sevk: ['Mağazalar arası sevk talebi ve onayı', 'Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
   arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Kilometre başına masraf'],
-  teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Satılabilir stoktan kutucukla seçilen ürünlerden teklif', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
+  teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
   serisonu: ['Yeni kampanyanın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
   hedef: ['Hedefin gerisinde kalınca uyarı'],
@@ -2001,9 +2079,11 @@ function tkKodSil(s) {
 }
 const tkTemizAd = (n) => { const v = tkVaryant(n); if (!v?.kod) return tkKodSil(n) || String(n).trim(); const r = tkKodSil(v.renk); return tkKodSil(v.model.replace(/\s\d{3,5}$/, '')) + (r ? ' · ' + r : ''); };
 const TKI = { ver: -1 };
+// Teklif satırındaki ad: renk ayrı kutuda durduğu için adda tekrar edilmez (çıktıda rengi adın altında yazar)
+const tkSatirAd = (n) => { const v = tkVaryant(n); return (v?.kod && tkKodSil(v.renk) && tkKodSil(v.model.replace(/\s\d{3,5}$/, ''))) || tkTemizAd(n); };
 function tkIndeks() {
   if (TKI.ver === DB.ver) return TKI;
-  const son = new Map(), adet = new Map(), kodIx = new Map(), model = new Map(), var_ = [], takim = new Map(), stok = new Map(), tel = new Map();
+  const son = new Map(), adet = new Map(), kodIx = new Map(), model = new Map(), var_ = [], takim = new Map(), stok = new Map(), yer = new Map(), tel = new Map();
   for (const r of DB.rows) {
     if (r.k !== 0 || r.q <= 0) continue;
     adet.set(r.pr, (adet.get(r.pr) || 0) + 1);
@@ -2018,13 +2098,13 @@ function tkIndeks() {
     if (v?.kod) { const t = fold(v.model.split(' ')[0]) + '|' + v.kod; let a = takim.get(t); if (!a) takim.set(t, (a = [])); a.push(i); }
   });
   for (const m of model.values()) m.ix.sort((a, b) => (adet.get(b) || 0) - (adet.get(a) || 0) || (var_[a]?.renk || '').localeCompare(var_[b]?.renk || '', 'tr'));
-  if (DB.stok) for (const x of DB.stok.rows) stok.set(x.pr, (stok.get(x.pr) || 0) + Math.max(0, x.sat));
-  return Object.assign(TKI, { ver: DB.ver, son, adet, kodIx, model, var: var_, takim, stok, tel, satis: new Map() });
+  if (DB.stok) for (const x of DB.stok.rows) { stok.set(x.pr, (stok.get(x.pr) || 0) + Math.max(0, x.sat)); if (x.sat > 0) { let a = yer.get(x.pr); if (!a) yer.set(x.pr, (a = [])); a.push(x); } }
+  return Object.assign(TKI, { ver: DB.ver, son, adet, kodIx, model, var: var_, takim, stok, yer, tel, satis: new Map(), ara: null });
 }
 const tkModelKey = (i) => { const v = tkIndeks().var[i]; return v ? fold(v.model) : '#' + i; };
 // Önerilen liste fiyatı: Logo liste fiyatı (PRK) → son satış fiyatı. Seri sonu kampanyasındaki üründe teklif fiyatı indirimli gelir.
 const tkRef = (i) => (DB.prod[i].lf > 0 ? DB.prod[i].lf : tkPara(tkIndeks().son.get(i)?.f || 0));
-const tkKalemYeni = (i) => { const v = tkIndeks().var[i], f = tkRef(i), s = DB.prod[i].lf > 0 ? ssInd(DB.prod[i].code) : 0; return { kod: DB.prod[i].code, ad: tkTemizAd(DB.prod[i].name), renk: v?.kod ? [v.k, v.renk].filter(Boolean).join(' · ') : '', adet: 1, liste: f, fiyat: s ? ssFiyat(f, s) : f }; };
+const tkKalemYeni = (i) => { const v = tkIndeks().var[i], f = tkRef(i), s = DB.prod[i].lf > 0 ? ssInd(DB.prod[i].code) : 0; return { kod: DB.prod[i].code, ad: tkSatirAd(DB.prod[i].name), renk: v?.kod ? [v.k, v.renk].filter(Boolean).join(' · ') : '', adet: 1, liste: f, fiyat: s ? ssFiyat(f, s) : f }; };
 // Ürün (renk) değişince: yeni ürün kampanyadaysa onun indirimi, eskisinin indirimi yalnız kampanyadansa indirimsiz, yoksa elle verilen indirim
 const tkYeniFiyat = (k, y) => { const ind = k.liste > 0 ? 1 - k.fiyat / k.liste : 0, e = ssInd(k.kod); return ssInd(y.kod) ? Math.min(y.fiyat, tkPara(y.liste * (1 - (e ? 0 : ind)))) : e && Math.abs(ind * 100 - e) < 0.1 ? y.liste : tkPara(y.liste * (1 - ind)); };
 // Logo indirimleri (t.indirimler, en çok 3): satırların toplamına üst üste uygulanır, her biri kalan tutardan düşer
@@ -2194,51 +2274,63 @@ function tkEditor() {
   const soSel = tkSo(E), magSabit = CTX.rol === 'magaza' || CTX.rol === 'satici';
   const sats = (() => { const m = new Map(); for (const r of DB.rows) if (r.k === 0 && r.se >= 0 && (soSel < 0 || r.so === soSel) && r.sd >= DB.maxDay - 365) m.set(r.se, (m.get(r.se) || 0) + 1); return [...m.keys()].sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr')); })();
   const seSel = E.calisan ? DB.sellerKod.indexOf(E.calisan) : DB.seller.indexOf(E.satici);
-  const magHtml = magSabit ? `<div class="tk-sabit">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`;
+  const magHtml = magSabit ? `<div class="tkh-v">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`;
   // Teklifi veren: girişli portalda her zaman teklifi açan kişi (sunucu da böyle yazar), seçilemez.
   // Girişsiz sürümde (GitHub, tanıtım) kim olduğu bilinmediği için listeden seçilir.
-  const satHtml = CTX.ben ? `<div class="tk-sabit">${esc(E.satici || '—')}${E.verenRol ? ` <small class="muted">· ${esc(TK_VEREN[E.verenRol] || '')}</small>` : ''}</div>` : `<select class="sel" data-tkf="se"${ro} aria-label="Satış danışmanı"><option value="-1">Danışman seçin…</option>${[...new Set([...(seSel >= 0 ? [seSel] : []), ...sats])].map((i) => `<option value="${i}" ${i === seSel ? 'selected' : ''}>${esc(sellerN(i))}</option>`).join('')}</select>`;
+  const satHtml = CTX.ben ? `<div class="tkh-v">${esc(E.satici || '—')}${E.verenRol ? ` <small class="muted">· ${esc(TK_VEREN[E.verenRol] || '')}</small>` : ''}</div>` : `<select class="sel" data-tkf="se"${ro} aria-label="Satış danışmanı"><option value="-1">Danışman seçin…</option>${[...new Set([...(seSel >= 0 ? [seSel] : []), ...sats])].map((i) => `<option value="${i}" ${i === seSel ? 'selected' : ''}>${esc(sellerN(i))}</option>`).join('')}</select>`;
   const durum = eski ? tkDurum(eski) : null;
   const dBtn = !kayitli || !yaz ? '' : durum === 'onay' ? (tkYonetici() ? `<button class="btn sm" data-tk="durum:verildi">Onayla</button><button class="btn sm" data-tk="durum:red">Reddet</button>` : '<span class="note">Yönetici onayı bekleniyor</span>')
     : `${durum !== 'kabul' ? '<button class="btn sm" data-tk="durum:kabul">Kabul edildi</button>' : ''}${durum !== 'red' ? '<button class="btn sm" data-tk="durum:red">Reddedildi</button>' : ''}${durum === 'kabul' || durum === 'red' ? '<button class="btn sm" data-tk="durum:verildi">Sonucu geri al</button>' : ''}`;
   const sat = eski && DB.hasMus ? tkSatis(eski) : null;
-  const bas = `<div class="card"><div class="card-b kd-ust">
-    <div class="tk-satir"><div><div class="kd-cumle">${kayitli ? `Teklif <b>${esc(E.no)}</b> · ${fdn(fromIso(E.tarih))} ${tkTag(eski || E)}` : '<b>Yeni teklif</b>'}${E._degisti && kayitli ? ' <span class="tag warn">kaydedilmedi</span>' : ''}</div>
-      ${kayitli && E.hazirlayan?.ad ? `<div class="note">Hazırlayan ${esc(E.hazirlayan.ad)}${eski?.onaylayan ? ` · onaylayan ${esc(eski.onaylayan)}` : ''}${eski?.guncelleyen && eski.guncelleyen !== E.hazirlayan.ad ? ` · son değiştiren ${esc(eski.guncelleyen)}` : ''}</div>` : ''}</div>
-      <div class="tk-btns">${yaz ? `<button class="btn pri" data-tk="kaydet">${kayitli ? 'Kaydet' : 'Teklifi kaydet'}</button>` : ''}<button class="btn" data-tk="yazdir">${icon('fis', 15)}${yaz && (E._degisti || !kayitli) ? 'Kaydet ve yazdır' : 'Müşteri çıktısı'}</button>${yaz && E.kalemler.length ? '<button class="btn" data-tk="sablonYap">Şablon olarak kaydet</button>' : ''}<button class="btn" data-tk="kapat">Kapat</button></div></div>
-    ${dBtn || (kayitli && yaz) ? `<div class="tk-btns">${dBtn}${kayitli && yaz ? '<button class="btn sm" data-tk="sil" style="margin-left:auto">Teklifi sil</button>' : ''}</div>` : ''}
-    ${sat ? `<div class="kd-not">${sat.guclu ? 'Bu teklif <b>satışa dönmüş görünüyor</b>' : 'Müşteri tekliften sonra <b>başka ürün</b> almış'}: ${tkSatisHucre(eski).replace('<br>', ' · ')}</div>` : ''}
-    ${E._sablonAd != null ? `<div class="tk-satir"><input class="inp tk-yazi" data-tkf="_sablonAd" value="${esc(E._sablonAd)}" placeholder="Şablonun adı (ör. Salon takımı)" maxlength="80" aria-label="Şablon adı" /><button class="btn sm pri" data-tk="sablonKaydet">Şablonu kaydet</button><button class="btn sm" data-tk="sablonVazgec">Vazgeç</button></div>` : ''}
-  </div></div>`;
-  const musCard = card('Müşteri', 'teklif çıktısında görünür', `<div class="tk-form">
-    <label>Ad soyad<input class="inp tk-yazi" data-tkf="musteri.ad" value="${esc(E.musteri.ad)}" maxlength="120" autocomplete="off"${ro} /></label>
-    <label>Telefon<input class="inp tk-yazi" data-tkf="musteri.tel" value="${esc(E.musteri.tel)}" maxlength="40" inputmode="tel" autocomplete="off"${ro} /></label>
-    <label>E-posta<input class="inp tk-yazi" data-tkf="musteri.eposta" value="${esc(E.musteri.eposta)}" maxlength="120" inputmode="email" autocomplete="off"${ro} /></label>
-    <div id="tkOner"></div>
-    ${DB.hasMus ? '<div class="note">Kayıtlı bir müşterinin adını ya da telefonunu yazınca seçebilirsiniz. Telefon yazılırsa teklifin satışa dönüp dönmediği kendiliğinden bulunur.</div>' : ''}</div>`);
-  const tkCard = card('Teklif', '', `<div class="tk-form">
-    <label>Mağaza${magHtml}</label><label>Teklifi veren${satHtml}</label>
-    <label>Geçerlilik (gün)<input class="inp tk-say" data-tkf="gecerlilik" value="${esc(E.gecerlilik)}" inputmode="numeric"${ro} /></label>
-    <label class="tk-cb"><input type="checkbox" data-tkf="serisonu" ${E.serisonu ? 'checked' : ''}${ro} /> Seri sonu teklifi</label>
-    <label class="tk-gen">Not (müşteri çıktısında görünür)<textarea class="inp tk-yazi" data-tkf="not" rows="2" maxlength="1000"${ro}>${esc(E.not)}</textarea></label></div>`);
-  // Ürün satırları
+  const alan = (l, ic, f) => `<div class="tkh-a">${f ? `<label for="${f}">${l}</label>` : `<span>${l}</span>`}${ic}</div>`, gun0 = E.tarih || bugunIso();
+  const bas = `<div class="tkw-bas"><h2>${kayitli ? `Teklif ${esc(E.no)} ${tkTag(eski || E)}` : 'Yeni teklif'}${E._degisti && kayitli ? ' <span class="tag warn">kaydedilmedi</span>' : ''}</h2>
+      <div class="tk-btns">${dBtn}${yaz && E.kalemler.length ? '<button class="btn sm" data-tk="sablonYap">Şablon yap</button>' : ''}${kayitli && yaz ? '<button class="btn sm" data-tk="sil">Sil</button>' : ''}<button class="btn sm" data-tk="kapat">Kapat</button><button class="btn sm" data-tk="yazdir">${icon('yazici', 15)}${yaz && (E._degisti || !kayitli) ? 'Kaydet ve yazdır' : 'Yazdır'}</button>${yaz ? '<button class="btn sm pri" data-tk="kaydet">Kaydet</button>' : ''}</div></div>
+    ${E._sablonAd != null ? `<div class="tkw-ek"><input class="inp tk-yazi" data-tkf="_sablonAd" value="${esc(E._sablonAd)}" placeholder="Şablonun adı (ör. Salon takımı)" maxlength="80" aria-label="Şablon adı" /><button class="btn sm pri" data-tk="sablonKaydet">Şablonu kaydet</button><button class="btn sm" data-tk="sablonVazgec">Vazgeç</button></div>` : ''}
+    ${sat ? `<div class="tkw-ek"><span>${sat.guclu ? 'Bu teklif <b>satışa dönmüş görünüyor</b>' : 'Müşteri tekliften sonra <b>başka ürün</b> almış'}: ${tkSatisHucre(eski).replace('<br>', ' · ')}</span></div>` : ''}`;
+  const ust = `<div class="tkh">
+    ${alan('Ad soyad', `<input class="inp tk-yazi" id="tkAd" data-tkf="musteri.ad" value="${esc(E.musteri.ad)}" maxlength="120" autocomplete="off"${DB.hasMus && yaz ? ' placeholder="yazın, kayıtlıysa seçin"' : ''}${ro} /><div class="tk-onerb"></div>`, 'tkAd')}
+    ${alan('Telefon', `<input class="inp tk-yazi" id="tkTel" data-tkf="musteri.tel" value="${esc(E.musteri.tel)}" maxlength="40" inputmode="tel" autocomplete="off"${ro} /><div class="tk-onerb"></div>`, 'tkTel')}
+    ${alan('E-posta', `<input class="inp tk-yazi" id="tkEp" data-tkf="musteri.eposta" value="${esc(E.musteri.eposta)}" maxlength="120" inputmode="email" autocomplete="off"${ro} />`, 'tkEp')}
+    ${alan('Tarih', `<div class="tkh-v">${fdn(fromIso(gun0))}</div>`)}
+    ${alan('Mağaza', magHtml)}
+    ${alan('Teklifi veren', satHtml)}
+    ${alan('Geçerlilik', `<div class="tkh-v"><input class="inp tk-say" id="tkGec" data-tkf="gecerlilik" value="${esc(E.gecerlilik)}" inputmode="numeric"${ro} /><small>gün · <span id="tkSonG">${fdn(fromIso(gun0) + (+E.gecerlilik || 15))}</span></small></div>`, 'tkGec')}
+    ${alan('Tür', `<label class="tku-cb"><input type="checkbox" data-tkf="serisonu" ${E.serisonu ? 'checked' : ''}${ro} /> Seri sonu teklifi</label>`)}
+  </div>`;
+  // Satırlar: her ürün bir satır; en altta yeni satır durur (stok no yazılır ya da listeden seçilir)
   const satir = E.kalemler.map((k, j) => {
     const i = I.kodIx.get(k.kod), v = i != null ? I.var[i] : null, M = v ? I.model.get(tkModelKey(i)) : null, ind = k.liste > 0 ? (1 - k.fiyat / k.liste) * 100 : 0;
-    const renk = M && M.ix.length > 1 ? `<select class="sel tk-renk" data-tkk="${j}:var"${ro} aria-label="Renk">${M.ix.map((x) => `<option value="${x}" ${x === i ? 'selected' : ''}>${esc([I.var[x].k, I.var[x].renk].filter(Boolean).join(' · '))}${DB.stok ? ` (stok ${nf0.format(I.stok.get(x) || 0)})` : ''}</option>`).join('')}</select>` : `<input class="inp tk-yazi" data-tkk="${j}:renk" value="${esc(k.renk)}" maxlength="80" placeholder="renk / kumaş"${ro} aria-label="Renk" />`;
-    return `<tr><td class="pc"><input class="inp tk-yazi" data-tkk="${j}:ad" value="${esc(k.ad)}" maxlength="160"${ro} aria-label="Müşteriye görünen ad" /><small>${esc(k.kod)}${ssTag(k.kod)}${i != null ? ` · ${esc(famN(DB.prodFam[i]))}${DB.stok ? ` · satılabilir ${nf0.format(I.stok.get(i) || 0)}` : ''}` : ''}</small></td>
-      <td>${renk}</td><td><input class="inp tk-say" data-tkk="${j}:adet" value="${k.adet}" inputmode="numeric"${ro} aria-label="Adet" /></td>
-      <td><input class="inp tk-say" data-tkk="${j}:liste" value="${k.liste || ''}" inputmode="decimal"${ro} aria-label="Liste fiyatı" /></td>
-      <td><input class="inp tk-say" data-tkk="${j}:ind" value="${ind > 0.0005 ? Math.round(ind * 100) / 100 : ''}" inputmode="decimal" placeholder="0"${ro} aria-label="İndirim yüzde" /></td>
-      <td><input class="inp tk-say" data-tkk="${j}:fiyat" value="${k.fiyat || ''}" inputmode="decimal"${ro} aria-label="Teklif fiyatı" /></td>
-      <td class="r num" data-tktut="${j}"><b>${tl(k.adet * k.fiyat)}</b></td><td>${yaz ? `<button class="kd-x" data-tk="cikar:${j}" aria-label="Satırı çıkar" title="Çıkar">×</button>` : ''}</td></tr>`;
+    const renk = M && M.ix.length > 1 ? `<select class="sel" data-tkk="${j}:var"${ro} aria-label="Renk">${M.ix.map((x) => `<option value="${x}" ${x === i ? 'selected' : ''}>${esc([I.var[x].k, I.var[x].renk].filter(Boolean).join(' · '))}${DB.stok ? ` (stok ${nf0.format(I.stok.get(x) || 0)})` : ''}</option>`).join('')}</select>` : `<input class="inp tk-yazi" data-tkk="${j}:renk" value="${esc(k.renk)}" maxlength="80" placeholder="—"${ro} aria-label="Renk" />`;
+    return `<tr><td>${j + 1}</td><td data-l="Stok no"><button class="kodb" data-tk="urun:${j}"${ro} title="${yaz ? 'Bu satırın ürününü değiştir' : ''}">${esc(k.kod)}</button></td>
+      <td class="ad"><input class="inp tk-yazi" data-tkk="${j}:ad" value="${esc(k.ad)}" title="${esc(i != null ? DB.prod[i].name : k.ad)}" maxlength="160"${ro} aria-label="Müşteriye görünen ad" />${ssTag(k.kod)}</td>
+      <td class="rn" data-l="Renk">${renk}</td>${DB.stok ? `<td class="r num" data-l="Satılabilir" id="tkStk${j}">${tkStkHucre(i, k.adet)}</td>` : ''}
+      <td class="r" data-l="Adet"><input class="inp tk-say k" data-tkk="${j}:adet" value="${k.adet}" inputmode="numeric"${ro} aria-label="Adet" /></td>
+      <td class="r" data-l="Liste fiyatı"><input class="inp tk-say" data-tkk="${j}:liste" value="${tkSayi(k.liste)}" inputmode="decimal"${ro} aria-label="Liste fiyatı" /></td>
+      <td class="r" data-l="İndirim %"><input class="inp tk-say k" data-tkk="${j}:ind" value="${tkSayi(ind > 0.0005 ? ind : 0)}" inputmode="decimal" placeholder="0"${ro} aria-label="İndirim yüzde" /></td>
+      <td class="r" data-l="Teklif fiyatı"><input class="inp tk-say" data-tkk="${j}:fiyat" value="${tkSayi(k.fiyat)}" inputmode="decimal"${ro} aria-label="Teklif fiyatı" /></td>
+      <td class="r num" data-l="Tutar" data-tktut="${j}"><b>${tl(k.adet * k.fiyat)}</b></td><td class="sil">${yaz ? `<button class="kd-x" data-tk="cikar:${j}" aria-label="Satırı çıkar" title="Satırı çıkar">×</button>` : ''}</td></tr>`;
   }).join('');
-  const kalemCard = card('Ürünler', DB.prod.some((p) => p.lf) ? 'fiyatlar KDV dahil · liste fiyatı Logo’daki güncel fiyat listesinden; orada yoksa son satış fiyatı önerilir' : 'fiyatlar KDV dahil · liste fiyatı yoksa son satış fiyatı önerilir', E.kalemler.length ? `<div class="tbl-wrap"><table class="tk-tbl"><thead><tr><th>Ürün (müşteriye görünen ad)</th><th>Renk</th><th class="r">Adet</th><th class="r">Liste fiyatı</th><th class="r">İndirim %</th><th class="r">Teklif fiyatı</th><th class="r">Tutar</th><th></th></tr></thead><tbody>${satir}</tbody>
-    <tfoot id="tkFoot">${tkFoot(E)}</tfoot></table></div>
-    ${tkIndSec(E, yaz)}
-    ${yaz ? `<div class="tk-satir" style="padding:12px 20px"><label class="tk-esik">Bütün satırlara indirim %<input class="inp tk-say" id="tkGenelInd" inputmode="decimal" placeholder="ör. 10" aria-label="Bütün satırlara indirim yüzde" /></label><button class="btn sm" data-tk="genelInd">Uygula</button>${tkTakimOner(E)}</div>` : ''}` : '<div class="empty">Henüz ürün yok. Aşağıdan ürün arayıp ekleyin.</div>', { flush: 1 });
-  return `${bas}<div class="grid g-2">${musCard}${tkCard}</div>${kalemCard}${yaz ? tkUrunSec(E) : ''}`;
+  const yeni = yaz ? `<tr class="tkl-yeni"><td>${E.kalemler.length + 1}</td><td colspan="${DB.stok ? 10 : 9}"><div><button class="btn sm pri" data-tk="urun:">+ Ürün ekle</button><input class="inp tk-yazi" id="tkHizli" placeholder="ya da stok no / ürün adı yazıp Enter’a basın" autocomplete="off" aria-label="Stok no ya da ürün adı" /></div></td></tr>` : '';
+  const satirlar = `<div class="tbl-wrap"><table class="tkl"><thead><tr><th>#</th><th>Stok no</th><th>Ürün (müşteriye görünen ad)</th><th>Renk</th>${DB.stok ? '<th class="r">Satılabilir</th>' : ''}<th class="r">Adet</th><th class="r">Liste fiyatı</th><th class="r">İnd. %</th><th class="r">Teklif fiyatı</th><th class="r">Tutar</th><th></th></tr></thead><tbody>${satir}${yeni}</tbody></table></div>`;
+  const takim = yaz ? tkTakimOner(E) : '';
+  const alt = `<div class="tka"><div class="tka-sol">
+      ${takim ? `<div class="tka-r"><span>Aynı renkte</span><div>${takim}</div></div>` : ''}
+      ${yaz && E.kalemler.length ? `<div class="tka-r"><span>Satır indirimi</span><div><input class="inp tk-say" id="tkGenelInd" inputmode="decimal" placeholder="%" aria-label="Bütün satırlara indirim yüzde" /><button class="btn sm" data-tk="genelInd">Bütün satırlara uygula</button></div></div>` : ''}
+      ${tkIndSec(E, yaz)}
+      <div class="tka-r" style="align-items:start"><span style="padding-top:8px">Not</span><div><textarea class="inp tk-yazi" data-tkf="not" rows="2" maxlength="1000" placeholder="müşteri çıktısında görünür" aria-label="Not"${ro}>${esc(E.not)}</textarea></div></div>
+      ${kayitli && E.hazirlayan?.ad ? `<div class="note">Hazırlayan ${esc(E.hazirlayan.ad)}${eski?.onaylayan ? ` · onaylayan ${esc(eski.onaylayan)}` : ''}${eski?.guncelleyen && eski.guncelleyen !== E.hazirlayan.ad ? ` · son değiştiren ${esc(eski.guncelleyen)}` : ''}</div>` : ''}
+    </div><div class="tkt" id="tkFoot">${tkFoot(E)}</div></div>`;
+  return `<div class="card tkw">${bas}${ust}${satirlar}${alt}</div>
+  <div class="pnote">${icon('bilgi')}<span>Fiyatlar KDV dahildir. ${DB.prod.some((p) => p.lf) ? 'Liste fiyatı Logo’daki güncel fiyat listesinden gelir; orada yoksa son satış fiyatı önerilir.' : 'Liste fiyatı yoksa son satış fiyatı önerilir.'}${DB.hasMus ? ' Telefon yazılırsa teklifin satışa dönüp dönmediği kendiliğinden bulunur.' : ''}</span></div>`;
 }
-const tkFoot = (E) => { const lt = tkListeTop(E), tt = tkAra(E), A = tkIndAdim(E); return `<tr><td colspan="6" class="r">Liste toplamı</td><td class="r num">${tl(lt)}</td><td></td></tr>${lt > tt + 0.005 ? `<tr><td colspan="6" class="r">İndirim (${pct(1 - tt / lt)})</td><td class="r num">−${tl(lt - tt)}</td><td></td></tr>` : ''}${A.length ? `${lt > tt + 0.005 ? `<tr><td colspan="6" class="r">Ara toplam</td><td class="r num">${tl(tt)}</td><td></td></tr>` : ''}${A.map((x) => `<tr><td colspan="6" class="r">${tkIndAd(x)}</td><td class="r num">−${tl(x.d)}</td><td></td></tr>`).join('')}` : ''}<tr><td colspan="6" class="r"><b>Teklif toplamı</b></td><td class="r num"><b>${tl(tkTop(E))}</b></td><td></td></tr>`; };
+const tkSayi = (n) => (n ? (Math.round(n * 100) / 100).toLocaleString('tr-TR') : '');
+const tkStkHucre = (i, adet = 0) => { if (i == null) return '<span class="muted">—</span>'; const n = tkIndeks().stok.get(i) || 0; return `<span ${n < Math.max(1, adet) ? 'class="yok"' : ''} data-tip="${esc(tkYerTip(i) || 'Gördüğünüz depolarda satılabilir stok yok')}">${nf0.format(n)}</span>`; };
+const tkYerL = (i) => [...(tkIndeks().yer.get(i) || [])].sort((a, b) => b.sat - a.sat);
+const tkYerTip = (i) => tkYerL(i).map((x) => `${depoN(x.dp)}: <b>${nf0.format(x.sat)}</b>`).join('<br>');
+const tkFoot = (E) => {
+  const lt = tkListeTop(E), tt = tkAra(E), A = tkIndAdim(E), s = (a, b, c = '') => `<div class="${c}"><span>${a}</span><span class="num">${b}</span></div>`, ind = lt > tt + 0.005;
+  return `${s(`${nf0.format(E.kalemler.length)} satır · ${nf0.format(E.kalemler.reduce((a, k) => a + k.adet, 0))} adet`, '')}${s('Liste toplamı', tl(lt))}${ind ? s(`Satır indirimi (${pct(1 - tt / lt)})`, '−' + tl(lt - tt)) : ''}${A.length && ind ? s('Ara toplam', tl(tt)) : ''}${A.map((x) => s(tkIndAd(x), '−' + tl(x.d))).join('')}${s('Teklif toplamı', tl(tkTop(E)), 'son')}`;
+};
 // İndirimin adı; adında yüzde yoksa oranı da yazılır
 const tkIndAd = (x) => `${esc(x.ad)}${/%|yüzde/i.test(x.ad) ? '' : ` ${tkOran(x.oran)}`}`;
 // Logo'da tanımlı indirimlerden en çok 3 tanesi seçilir; seçtikçe yenisi açılır
@@ -2247,22 +2339,24 @@ function tkIndSec(E, yaz) {
   if (!L.length && !S3.length) return '';
   const n = yaz && L.length ? Math.min(3, S3.length + 1) : S3.length, ro = yaz ? '' : ' disabled';
   if (!n) return '';
-  return `<div class="tk-satir tk-logoind"><span><b>Logo indirimleri</b> ${hint('Logo’da tanımlı indirimler; en çok 3 tane. Üst üste uygulanır: ikinci indirim, birincisi düşüldükten sonra kalan tutardan hesaplanır. “Esnek” indirimde yüzdeyi siz yazarsınız.')}</span>${Array.from({ length: n }, (_, j) => {
+  return `<div class="tka-r"><span>Logo indirimi ${hint('Logo’da tanımlı indirimler; en çok 3 tane. Üst üste uygulanır: ikinci indirim, birincisi düşüldükten sonra kalan tutardan hesaplanır. “Esnek” indirimde yüzdeyi siz yazarsınız.')}</span><div>${Array.from({ length: n }, (_, j) => {
     const x = S3[j], l = x && L.find((y) => y.kod === x.kod), sec = L.filter((y) => y.kod === x?.kod || y.esnek || !S3.some((z) => z.kod === y.kod));
     return `<span class="tk-ind1"><select class="sel" data-tkf="indT.${j}"${ro} aria-label="${j + 1}. indirim"><option value="">${x ? 'İndirimi kaldır' : `${j + 1}. indirim seçin…`}</option>${x && !l ? `<option value="${esc(x.kod)}" selected>${tkIndAd(x)}</option>` : ''}${sec.map((y) => `<option value="${esc(y.kod)}" ${y.kod === x?.kod ? 'selected' : ''}>${y.esnek ? `${esc(y.ad)} (% yazın)` : tkIndAd(y)}</option>`).join('')}</select>${l?.esnek ? `<input class="inp tk-say" data-tkf="indO.${j}" value="${x.oran || ''}" inputmode="decimal" placeholder="%"${ro} aria-label="${j + 1}. indirim yüzdesi" />` : ''}${l?.uyari ? hint(`Logo’da bu indirim yüzde değil ${nf0.format(l.oran)} TL olarak tanımlı. Burada adına göre ${tkOran(l.oran)} uygulanır; Logo’daki tanımı düzelttirin.`) : ''}</span>`;
-  }).join('')}</div>`;
+  }).join('')}</div></div>`;
 }
 // Alan değişince: fiyat ve adet sayfayı yeniden çizmeden güncellenir (yeniden çizim, hemen ardından basılan düğmeyi yutardı)
 function tkDegisti(el) {
   if (!tkAlan(el)) return;
   const E = S.tkE, f = el.dataset.tkf, [j, a] = String(el.dataset.tkk || ':').split(':');
   if (f === 'so' || f === 'se' || f?.startsWith('indT.') || a === 'var') return render();
+  if (f === 'gecerlilik') { el.value = E.gecerlilik; const s = document.getElementById('tkSonG'); if (s) s.textContent = fdn(fromIso(E.tarih || bugunIso()) + E.gecerlilik); return; }
   if (f?.startsWith('indO.')) { el.value = E.indirimler[+f.slice(5)]?.oran || ''; document.getElementById('tkFoot').innerHTML = tkFoot(E); return; }
   if (!['adet', 'liste', 'fiyat', 'ind'].includes(a)) return;
   const k = E.kalemler[+j]; if (!k) return;
   const ind = k.liste > 0 ? (1 - k.fiyat / k.liste) * 100 : 0;
   const set = (alan, v) => { const x = document.querySelector(`[data-tkk="${j}:${alan}"]`); if (x) x.value = v; };
-  set('adet', k.adet); set('liste', k.liste || ''); set('fiyat', k.fiyat || ''); set('ind', ind > 0.0005 ? Math.round(ind * 100) / 100 : '');
+  set('adet', k.adet); set('liste', tkSayi(k.liste)); set('fiyat', tkSayi(k.fiyat)); set('ind', tkSayi(ind > 0.0005 ? ind : 0));
+  const sk = document.getElementById('tkStk' + j); if (sk) sk.innerHTML = tkStkHucre(tkIndeks().kodIx.get(k.kod), k.adet);
   const c = document.querySelector(`[data-tktut="${j}"]`); if (c) c.innerHTML = `<b>${tl(k.adet * k.fiyat)}</b>`;
   const ft = document.getElementById('tkFoot'); if (ft) ft.innerHTML = tkFoot(E);
 }
@@ -2278,37 +2372,87 @@ function tkTakimOner(E) {
   const i = S.tkSon != null && var_.includes(S.tkSon) ? S.tkSon : var_[var_.length - 1];
   if (i == null) return '';
   const v = I.var[i], var2 = (I.takim.get(fold(v.model.split(' ')[0]) + '|' + v.kod) || []).filter((x) => !E.kalemler.some((k) => k.kod === DB.prod[x].code)).slice(0, 8);
-  return var2.length ? `<span class="tk-takim"><span class="note">Aynı renkte:</span>${var2.map((x) => `<button class="btn sm" data-tk="ekle:${x}" title="${esc(DB.prod[x].name)}">+ ${esc(I.var[x].model.replace(/^\S+\s/, '').replace(/\s\d{3,5}$/, ''))}</button>`).join('')}</span>` : '';
+  return var2.length ? `<span class="tk-takim">${var2.map((x) => `<button class="btn sm" data-tk="ekle:${x}" title="${esc(DB.prod[x].name)}">+ ${esc(I.var[x].model.replace(/^\S+\s/, '').replace(/\s\d{3,5}$/, ''))}</button>`).join('')}</span>` : '';
 }
-// Ürün seçimi: modele göre gruplanır; bir modele tıklanınca bütün renkleri kutucuk olarak açılır (renk araması ile)
-function tkUrunSec(E) {
-  const I = tkIndeks(), q = fold(S.q.tkurun || ''), sf = S.tkSf || 'all', ss = ssVar() ? ssIx() : new Map();
-  const uygun = (i) => (sf === 'stok' ? (I.stok.get(i) || 0) > 0 : sf === 'ss' ? ss.has(DB.prod[i].code) : true) && !isFee(i);
-  let modeller = [];
-  if (q.length >= 2 || sf !== 'all') {
-    const gor = new Map();
-    for (const m of I.model.values()) {
-      const ix = m.ix.filter(uygun); if (!ix.length) continue;
-      if (q && !fold(m.ad).includes(q) && !ix.some((i) => fold(DB.prod[i].name + ' ' + DB.prod[i].code).includes(q))) continue;
-      gor.set(m.key, { ...m, ix, puan: ix.reduce((a, i) => a + (I.adet.get(i) || 0), 0) + (fold(m.ad).startsWith(q) ? 1e6 : 0) });
-    }
-    modeller = [...gor.values()].sort((a, b) => b.puan - a.puan).slice(0, 12);
+// Ürün seçme penceresi: bütün ürünler liste hâlinde; arama, aile, depo ve stok süzgeci, sıralama. Satıra basınca ürün teklife eklenir ve
+// pencere kapanır; kutucuklarla birkaç ürün birden eklenir. S.tkU pencere (j: ürünü değişecek satır), S.tkUF süzgeçler (pencere kapanınca da durur).
+const TKU_AD = { kod: 'Stok no', ad: 'Ürün', renk: 'Renk', fam: 'Ürün ailesi', stok: 'Satılabilir', lf: 'Liste fiyatı' };
+const tkuSuz = () => (S.tkUF ||= { fam: 'all', depo: 'all', sf: 'all', grup: false, k: '', d: 1 });
+function tkUrunAc(j, q = '') {
+  const F = tkuSuz(); S.tkU = { j, q, sec: new Set(), ac: new Set(), lim: 80, i: 0 };
+  const I = tkIndeks(), fams = [...new Set(DB.prodFam.filter((f) => f >= 0))].sort((a, b) => famN(a).localeCompare(famN(b), 'tr')), depos = DB.stok ? [...new Set(DB.stok.rows.map((x) => x.dp))].sort((a, b) => depoN(a).localeCompare(depoN(b), 'tr')) : [];
+  if (F.fam !== 'all' && !fams.includes(+F.fam)) F.fam = 'all'; if (F.depo !== 'all' && !depos.includes(+F.depo)) F.depo = 'all';
+  openDrawer(dHead('liste', j == null ? 'Ürün seçin' : `${j + 1}. satırın ürününü değiştirin`, j == null ? 'Satıra basın, teklife eklensin. Birkaç ürün için kutucukları işaretleyin.' : 'Yeni ürüne basın; adet ve indirim aynı kalır.'), `<div class="tku-ust"><label class="search">${icon('ara', 16)}<input id="tkuQ" data-tku="q" value="${esc(q)}" placeholder="Ürün, renk, stok no… (ör. koltuk gri)" autocomplete="off" aria-label="Ürün ara" /></label>
+    <select class="sel" data-tku="fam" aria-label="Ürün ailesi"><option value="all">Bütün aileler</option>${fams.map((f) => `<option value="${f}" ${String(f) === F.fam ? 'selected' : ''}>${esc(famN(f))}</option>`).join('')}</select>
+    ${depos.length > 1 ? `<select class="sel" data-tku="depo" aria-label="Depo"><option value="all">Bütün depolar</option>${depos.map((d) => `<option value="${d}" ${String(d) === F.depo ? 'selected' : ''}>${esc(depoN(d))}</option>`).join('')}</select>` : ''}
+    ${!DB.stok ? '' : `<select class="sel" data-tku="sf" aria-label="Stok durumu">${[['all', 'Stok: hepsi'], ['stok', 'Yalnız stokta olanlar'], ...(ssVar() && ssIx().size ? [['ss', 'Yalnız seri sonu']] : [])].map(([k, l]) => `<option value="${k}" ${F.sf === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`}
+    <label class="tku-cb"><input type="checkbox" data-tku="grup" ${F.grup ? 'checked' : ''} /> Renkleri tek satırda topla</label></div>
+    <div id="tkuL"></div><div class="tku-alt" id="tkuA"></div>`);
+  document.getElementById('drawer').classList.add('mdl', 'tku');
+  tkuCiz(); if (matchMedia('(hover: hover)').matches || q) { const e = document.getElementById('tkuQ'); e.focus(); e.setSelectionRange(q.length, q.length); }
+}
+// Süzülmüş ürünler; sıra seçilmemişse en çok satanlar önce
+function tkuListe() {
+  const U = S.tkU, F = tkuSuz(), I = tkIndeks(), K = fold(U.q).split(/\s+/).filter(Boolean), ss = ssVar() ? ssIx() : new Map(), dp = F.depo === 'all' ? null : +F.depo;
+  I.ara ||= DB.prod.map((p) => fold(p.name + ' ' + p.code));
+  const st = (i) => (dp == null ? I.stok.get(i) || 0 : (I.yer.get(i) || []).reduce((a, x) => a + (x.dp === dp ? x.sat : 0), 0)), L = [];
+  for (let i = 0; i < DB.prod.length; i++) {
+    if (isFee(i) || (F.fam !== 'all' && DB.prodFam[i] !== +F.fam) || (F.sf === 'ss' && !ss.has(DB.prod[i].code)) || !K.every((k) => I.ara[i].includes(k))) continue;
+    const s = st(i); if ((F.sf === 'stok' || dp != null) && !(s > 0)) continue;
+    const v = I.var[i]; L.push({ i, s, kod: DB.prod[i].code, ad: v ? v.model : DB.prod[i].name, renk: v ? [v.k, v.renk].filter(Boolean).join(' · ') : '', ek: v?.kod ? `kumaş ${v.kod}${/AR:\s?\S+/.test(v.ek) ? ' · ' + v.ek.match(/AR:\s?\S+/)[0].replace(/AR:\s?/, 'ayak ') : ''}` : '', fam: famN(DB.prodFam[i]), lf: tkRef(i), n: I.adet.get(i) || 0 });
   }
-  const acik = S.tkModel && I.model.get(S.tkModel) ? { ...I.model.get(S.tkModel), ix: I.model.get(S.tkModel).ix.filter(uygun) } : null;
-  const rq = fold(S.q.tkrenk || '');
-  const fiyatAralik = (ix) => { const f = ix.map(tkRef).filter((x) => x > 0); if (!f.length) return 'fiyat yok'; const a = Math.min(...f), b = Math.max(...f); return a === b ? tl(a) : `${tlc(a)} – ${tlc(b)}`; };
-  const modelHtml = modeller.map((m) => `<button class="uk-bul${acik?.key === m.key ? ' on' : ''}" data-tk="${m.ix.length > 1 ? 'model:' + esc(m.key) : 'ekle:' + m.ix[0]}"><span><b>${esc(m.ix.length > 1 ? m.ad : DB.prod[m.ix[0]].name)}${m.ix.length > 1 ? '' : ssTag(DB.prod[m.ix[0]].code)}</b><small>${esc(famN(DB.prodFam[m.ix[0]]))}${m.ix.length > 1 ? ` · <b>${m.ix.length} renk seçeneği</b>` : ` · ${esc(DB.prod[m.ix[0]].code)}`}${DB.stok ? ` · satılabilir ${nf0.format(m.ix.reduce((a, i) => a + (I.stok.get(i) || 0), 0))}` : ''}</small></span><span class="num muted">${fiyatAralik(m.ix)}</span><span class="uk-plus">${m.ix.length > 1 ? (acik?.key === m.key ? 'Renkler ▾' : 'Renkleri gör ›') : '+ Ekle'}</span></button>`).join('');
-  let renkHtml = '';
-  if (acik && acik.ix.length) {
-    const ix = acik.ix.filter((i) => !rq || fold([I.var[i]?.renk, I.var[i]?.k, I.var[i]?.kod, I.var[i]?.ek, DB.prod[i].code].join(' ')).includes(rq));
-    renkHtml = `<div class="tk-renkler"><div class="tk-satir"><b>${esc(acik.ad)}</b> · ${nf0.format(acik.ix.length)} renk${acik.ix.length > 8 ? searchBox('tkrenk', 'Renk ara (ör. gri)…') : ''}<button class="lnkbtn" data-tk="model:">Kapat</button></div>
-      <div class="tk-chips">${ix.map((i) => { const v = I.var[i], sec = E.kalemler.some((k) => k.kod === DB.prod[i].code), st = I.stok.get(i) || 0; return `<button class="tk-chip${sec ? ' on' : ''}" data-tk="ekle:${i}" title="${esc(DB.prod[i].name)}"><b>${esc(v?.renk || DB.prod[i].name)}${ssTag(DB.prod[i].code)}</b><small>${esc([v?.k, v?.kod ? 'kumaş ' + v.kod : '', (v?.ek || '').match(/AR:\s?\S+/)?.[0].replace('AR:', 'ayak ')].filter(Boolean).join(' · ') || DB.prod[i].code)}</small><small class="num">${tkRef(i) ? tl(tkRef(i)) : 'fiyat yok'}${DB.stok ? ` · ${st ? `stok ${nf0.format(st)}` : 'stok yok'}` : ''}${sec ? ' · eklendi' : ''}</small></button>`; }).join('') || '<div class="note">Bu aramayla renk yok.</div>'}</div></div>`;
+  const yaz = (k) => (a, b) => a[k].localeCompare(b[k], 'tr', { numeric: true }), say = (k) => (a, b) => a[k] - b[k], f = { kod: yaz('kod'), ad: yaz('ad'), renk: yaz('renk'), fam: yaz('fam'), stok: say('s'), lf: say('lf') }[F.k];
+  return L.sort(f ? (a, b) => F.d * f(a, b) || b.n - a.n : (a, b) => b.n - a.n || b.s - a.s);
+}
+function tkuCiz() {
+  const U = S.tkU, el = document.getElementById('tkuL'); if (!U || !el) return;
+  const F = tkuSuz(), E = S.tkE, L = tkuListe(), var_ = new Set(E.kalemler.map((k) => k.kod)), tek = U.j != null;
+  let R = L.map((x) => ({ x }));
+  if (F.grup) { // aynı modelin renkleri tek satır; basınca altında açılır
+    const M = new Map(); for (const x of L) { const k = tkModelKey(x.i); if (!M.has(k)) M.set(k, []); M.get(k).push(x); }
+    R = [...M].flatMap(([k, X]) => (X.length === 1 ? [{ x: X[0] }] : [{ g: k, X }, ...(U.ac.has(k) ? X.map((x) => ({ x, alt: 1 })) : [])]));
   }
-  return card('Ürün ekle', 'model adını yazın; renk seçenekleri tek listede açılır', `<div class="kd-ust" style="padding:0 20px 16px"><div class="tk-satir">${searchBox('tkurun', 'Ürün ya da model adı, stok no… (ör. koltuk)')}${chips('tkSf', [['all', 'Bütün ürünler'], ...(DB.stok ? [['stok', 'Satılabilir stokta']] : []), ...(ss.size ? [['ss', 'Seri sonu', [...ss.keys()].filter((k) => I.kodIx.has(k)).length]] : [])])}</div>
-    ${renkHtml}${modelHtml ? `<div class="uk-sonuc">${modelHtml}</div>` : q.length >= 2 ? '<div class="note">Bu aramayla ürün bulunamadı. Panelde yalnız satışı ya da stoğu olan ürünler var.</div>' : '<div class="note">En az iki harf yazın ya da bir süzgeç seçin.</div>'}</div>`);
+  U.R = R.slice(0, U.lim); U.i = clamp(U.i, 0, Math.max(0, U.R.length - 1));
+  const th = (k, c = '') => `<th class="sort ${c}" data-tk="uSira:${k}">${TKU_AD[k]}${F.k === k ? `<span class="ar">${F.d > 0 ? '↑' : '↓'}</span>` : ''}</th>`;
+  const fiy = (X) => { const f = X.map((x) => x.lf).filter((v) => v > 0); if (!f.length) return '<span class="muted">fiyat yok</span>'; const a = Math.min(...f), b = Math.max(...f); const s = (v) => `<span style="white-space:nowrap">${tl(v)}</span>`; return a === b ? s(a) : `${s(a)} – ${s(b)}`; };
+  const yer = (i) => { const Y = tkYerL(i); return Y.length ? `${esc(depoN(Y[0].dp))} <b>${nf0.format(Y[0].sat)}</b>${Y.length > 1 ? ` <span class="muted" data-tip="${esc(tkYerTip(i))}">+${Y.length - 1} depo</span>` : ''}` : '<span class="muted">—</span>'; };
+  const tr = (r, n) => {
+    if (r.g != null) { const s = r.X.reduce((a, x) => a + x.s, 0), ac = U.ac.has(r.g); return `<tr class="${n === U.i ? 'on' : ''}" data-tk="uAc:${esc(r.g)}"><td></td><td class="dar"></td><td class="ua"><b>${esc(r.X[0].ad)}</b><small class="mob">${nf0.format(r.X.length)} renk ${ac ? '▾' : '▸'}</small></td><td class="ur dar"><b>${nf0.format(r.X.length)} renk ${ac ? '▾' : '▸'}</b></td><td class="dar"><small>${esc(r.X[0].fam)}</small></td>${DB.stok ? `<td class="r num ${s ? '' : 'yok'}">${nf0.format(s)}</td><td class="dar"></td>` : ''}<td class="r num">${fiy(r.X)}</td></tr>`; }
+    const x = r.x, sec = U.sec.has(x.i);
+    return `<tr class="${n === U.i ? 'on' : ''}${r.alt ? ' alt' : ''}" data-tk="uSec:${x.i}" title="${esc(DB.prod[x.i].name)}"><td ${tek ? '' : `data-tk="uKutu:${x.i}"`}>${tek ? '' : `<input type="checkbox" ${sec ? 'checked' : ''} tabindex="-1" aria-label="Seç" style="pointer-events:none" />`}</td><td class="num dar">${esc(x.kod)}</td><td class="ua">${esc(x.ad)}${ssTag(x.kod)}${var_.has(x.kod) ? ' <span class="tag good">teklifte</span>' : ''}${x.renk ? `<small class="mob">${esc([x.renk, x.ek].filter(Boolean).join(' · '))}</small>` : ''}</td><td class="ur dar">${esc(x.renk)}${x.ek ? `<small>${esc(x.ek)}</small>` : ''}</td><td class="dar"><small>${esc(x.fam)}</small></td>${DB.stok ? `<td class="r num ${x.s ? '' : 'yok'}"><b>${nf0.format(x.s)}</b></td><td class="dar"><small>${yer(x.i)}</small></td>` : ''}<td class="r num">${fiy([x])}</td></tr>`;
+  };
+  el.innerHTML = U.R.length ? `<table><thead><tr><th></th>${th('kod', 'dar')}${th('ad')}${th('renk', 'dar')}${th('fam', 'dar')}${DB.stok ? `${th('stok', 'r')}<th class="dar">Nerede</th>` : ''}${th('lf', 'r')}</tr></thead><tbody>${U.R.map(tr).join('')}</tbody></table>${R.length > U.lim ? `<div style="padding:12px;text-align:center"><button class="btn sm" data-tk="uDaha">Daha fazla göster (${nf0.format(R.length - U.lim)} satır)</button></div>` : ''}` : `<div class="empty">Bu arama ve süzgeçle ürün yok.${F.fam !== 'all' || F.depo !== 'all' || F.sf !== 'all' ? ' <button class="lnkbtn" data-tk="uTemiz">Süzgeçleri kaldır</button>' : ''}</div>`;
+  document.getElementById('tkuA').innerHTML = `<span class="note">${nf0.format(L.length)} ürün${DB.stok ? ' · satılabilir = depodaki stok − teslim bekleyen satışlar' : ''}</span>${tek ? '' : `<button class="btn pri" data-tk="uEkle" ${U.sec.size ? '' : 'disabled'}>${U.sec.size ? `Seçilen ${nf0.format(U.sec.size)} ürünü ekle` : 'Seçilenleri ekle'}</button>`}`;
+}
+function tkuAlan(el) {
+  const U = S.tkU, F = tkuSuz(), k = el.dataset.tku; if (!U) return;
+  if (k === 'q') { if (U.q === el.value) return; U.q = el.value; } else if (k === 'grup') F.grup = el.checked; else F[k] = el.value;
+  U.lim = 80; U.i = 0; tkuCiz(); document.getElementById('tkuL').scrollTop = 0;
+}
+// Ürünleri teklife yazar; zaten varsa adedi artar. Eklenen son satırın adet kutusuna geçilir.
+function tkEkle(L, j = null) {
+  const E = S.tkE; let n = j;
+  if (j != null && E.kalemler[j]) { const k = E.kalemler[j], y = tkKalemYeni(L[0]), f = tkYeniFiyat(k, y); Object.assign(k, { kod: y.kod, ad: y.ad, renk: y.renk, liste: y.liste, fiyat: f }); }
+  else for (const i of L) { n = E.kalemler.findIndex((k) => k.kod === DB.prod[i].code); if (n >= 0) { E.kalemler[n].adet++; toast(`${n + 1}. satırda zaten vardı; adedi ${E.kalemler[n].adet} oldu`); } else n = E.kalemler.push(tkKalemYeni(i)) - 1; }
+  S.tkSon = L[L.length - 1]; E._degisti = true; tkKaydetTaslak(); yerindeCiz();
+  const a = document.querySelector(`[data-tkk="${n}:adet"]`); if (a && matchMedia('(hover: hover)').matches) { a.focus(); a.select(); }
+}
+function tkTus(e) {
+  if (e.target.id === 'tkuQ' && S.tkU) {
+    const U = S.tkU, yon = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (yon) { e.preventDefault(); U.i = clamp(U.i + yon, 0, U.R.length - 1); const T = document.querySelectorAll('#tkuL tbody tr'); T.forEach((x, n) => x.classList.toggle('on', n === U.i)); return T[U.i]?.scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter') { e.preventDefault(); const r = U.R[U.i]; if (r) tkAct(r.g != null ? 'uAc:' + r.g : 'uSec:' + r.x.i); }
+    return;
+  }
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'tkHizli') { // tam stok no yazıldıysa doğrudan eklenir, yoksa pencere o aramayla açılır
+    e.preventDefault(); const v = e.target.value.trim(), I = tkIndeks(), i = I.kodIx.get(v) ?? I.kodIx.get(v.toLocaleUpperCase('tr')) ?? I.kodIx.get(v.toUpperCase());
+    return v && i != null ? tkEkle([i]) : tkUrunAc(null, v);
+  }
+  if (/:adet$/.test(e.target.dataset?.tkk || '')) { e.preventDefault(); tkDegisti(e.target); document.getElementById('tkHizli')?.focus(); }
 }
 function tkMusOner(el) {
-  const box = document.getElementById('tkOner'); if (!box) return;
+  const box = el.parentElement.querySelector('.tk-onerb'); if (!box) return;
   const q = fold(el.value), tq = String(el.value).replace(/\D/g, '');
   if (!DB.hasMus || (q.length < 3 && tq.length < 4)) { box.innerHTML = ''; return; }
   const gor = new Set(), out = [];
@@ -2317,8 +2461,9 @@ function tkMusOner(el) {
     const hit = el.dataset.tkf === 'musteri.tel' ? tq.length >= 4 && [m[1], m[2]].some((t) => String(t || '').replace(/\D/g, '').includes(tq)) : fold(m[0]).includes(q);
     if (hit) { gor.add(m[0] + m[1]); out.push(i); }
   }
-  box.innerHTML = out.length ? `<div class="tk-oner">${out.map((i) => `<button class="uk-bul" data-tk="mus:${i}"><span><b>${esc(DB.mus[i][0])}</b><small>${esc([DB.mus[i][1], DB.mus[i][3]].filter(Boolean).join(' · '))}</small></span><span class="uk-plus">Seç</span></button>`).join('')}</div>` : '';
+  box.innerHTML = out.length ? out.map((i) => `<button class="uk-bul" data-tk="mus:${i}"><span><b>${esc(DB.mus[i][0])}</b><small>${esc([DB.mus[i][1], DB.mus[i][3]].filter(Boolean).join(' · '))}</small></span><span class="uk-plus">Seç</span></button>`).join('') : '';
 }
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.tkh-a')) document.querySelectorAll('.tk-onerb').forEach((x) => { x.innerHTML = ''; }); });
 function tkAlan(el) {
   const E = S.tkE; if (!E) return false;
   const f = el.dataset.tkf, kk = el.dataset.tkk, val = el.type === 'checkbox' ? el.checked : el.value;
@@ -2355,7 +2500,7 @@ async function tkKaydet() {
 }
 async function tkAct(v) {
   const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1), E = S.tkE;
-  const ac = (t) => { S.tkE = t; S.tkModel = null; S.q.tkurun = ''; S.q.tkrenk = ''; tkKaydetTaslak(); render(); window.scrollTo({ top: 0 }); };
+  const ac = (t) => { S.tkE = t; tkKaydetTaslak(); render(); window.scrollTo({ top: 0 }); };
   if (a === 'yenile') return tkYukle();
   if (a === 'yeni') return ac(tkTaslak());
   if (a === 'ac') { const t = TK.veri.teklifler.find((x) => x.id === b); if (t) ac({ ...tkTaslak(), ...JSON.parse(JSON.stringify(t)), _degisti: false }); return; }
@@ -2365,9 +2510,20 @@ async function tkAct(v) {
   if (a === 'kapat') { if (E._degisti && E.kalemler.length && !confirm('Kaydedilmemiş değişiklikler silinsin mi?')) return; S.tkE = null; store.set(tkAnahtar('tkTaslak'), null); return render(); }
   if (a === 'kaydet') return tkKaydet();
   if (a === 'yazdir') { if (tkYazar() && (E._degisti || !E.id)) { const r = await tkKaydet(); if (!r) return; } return tkYazdir(S.tkE); }
-  if (a === 'ekle') { const j = +b, kod = DB.prod[j].code, var_ = E.kalemler.find((k) => k.kod === kod); if (var_) var_.adet++; else E.kalemler.push(tkKalemYeni(j)); S.tkSon = j; E._degisti = true; tkKaydetTaslak(); toast(`Eklendi: ${tkTemizAd(DB.prod[j].name)}`); return render(); }
+  if (a === 'ekle') return tkEkle([+b]);
+  if (a === 'urun') return tkUrunAc(b === '' ? null : +b, b === '' ? document.getElementById('tkHizli')?.value.trim() || '' : '');
+  if (a[0] === 'u' && S.tkU) {
+    const U = S.tkU, F = tkuSuz();
+    if (a === 'uSec') { const j = U.j; closeDrawer(); return tkEkle([+b], j); }
+    if (a === 'uEkle') { const L = [...U.sec]; if (!L.length) return; closeDrawer(); return tkEkle(L); }
+    if (a === 'uKutu') { if (U.sec.has(+b)) U.sec.delete(+b); else U.sec.add(+b); }
+    else if (a === 'uAc') { if (U.ac.has(b)) U.ac.delete(b); else U.ac.add(b); }
+    else if (a === 'uDaha') U.lim += 200;
+    else if (a === 'uSira') { const sy = b === 'stok' || b === 'lf' ? -1 : 1; if (F.k !== b) { F.k = b; F.d = sy; } else if (F.d === sy) F.d = -sy; else F.k = ''; }
+    else if (a === 'uTemiz') { const j = U.j, q = U.q; S.tkUF = null; return tkUrunAc(j, q); }
+    return tkuCiz();
+  }
   if (a === 'cikar') { E.kalemler.splice(+b, 1); E._degisti = true; tkKaydetTaslak(); return render(); }
-  if (a === 'model') { S.tkModel = b || null; S.q.tkrenk = ''; return render(); }
   if (a === 'mus') { const m = DB.mus[+b]; if (m) { E.musteri = { ad: m[0] || '', tel: m[1] || m[2] || '', eposta: m[3] || '' }; E._degisti = true; tkKaydetTaslak(); } return render(); }
   if (a === 'genelInd') { const el = document.getElementById('tkGenelInd'), n = parseFloat(String(el?.value || '').replace(',', '.')); if (!(n >= 0 && n <= 100)) return toast('0 ile 100 arasında bir yüzde yazın.'); for (const k of E.kalemler) k.fiyat = tkPara((k.liste || k.fiyat) * (1 - n / 100)); E._degisti = true; tkKaydetTaslak(); return render(); }
   if (a === 'sablonYap') { E._sablonAd = ''; render(); document.querySelector('[data-tkf="_sablonAd"]')?.focus(); return; }
@@ -2385,7 +2541,7 @@ function tkYazdir(t) {
     <div class="ck-sag"><div class="ck-baslik">TEKLİF${t.serisonu ? ' · SERİ SONU' : ''}</div><div>No: <b>${esc(t.no || '—')}</b></div><div>Tarih: ${fdn(fromIso(t.tarih || bugunIso()))}</div><div>Geçerlilik: ${fdn(gec)} tarihine kadar</div></div></div>
   <div class="ck-mus"><div class="ck-k">Sayın</div><b>${esc(t.musteri?.ad || '')}</b>${t.musteri?.tel ? `<div>${esc(t.musteri.tel)}</div>` : ''}${t.musteri?.eposta ? `<div>${esc(t.musteri.eposta)}</div>` : ''}</div>
   <table class="ck-tbl"><thead><tr><th>#</th><th>Ürün</th><th class="r">Adet</th>${indVar ? '<th class="r">Liste fiyatı</th><th class="r">İndirim</th>' : ''}<th class="r">Birim fiyat</th><th class="r">Tutar</th></tr></thead><tbody>
-  ${t.kalemler.map((k, j) => { const ad = tkTemizAd(k.ad), rk = tkKodSil(k.renk); return `<tr><td>${j + 1}</td><td>${esc(ad)}${rk && !ad.includes(rk) ? `<div class="ck-renk">${esc(rk)}</div>` : ''}</td><td class="r">${nf0.format(k.adet)}</td>${indVar ? `<td class="r">${k.liste > k.fiyat + 0.005 ? tl(k.liste) : ''}</td><td class="r">${k.liste > k.fiyat + 0.005 ? '%' + nf1.format((1 - k.fiyat / k.liste) * 100) : ''}</td>` : ''}<td class="r">${tl(k.fiyat)}</td><td class="r">${tl(k.adet * k.fiyat)}</td></tr>`; }).join('')}
+  ${t.kalemler.map((k, j) => { const ad = tkTemizAd(k.ad), rk = tkKodSil(k.renk).replace(/^[·\s-]+/, ''); return `<tr><td>${j + 1}</td><td>${esc(ad)}${rk && !ad.includes(rk) ? `<div class="ck-renk">${esc(rk)}</div>` : ''}</td><td class="r">${nf0.format(k.adet)}</td>${indVar ? `<td class="r">${k.liste > k.fiyat + 0.005 ? tl(k.liste) : ''}</td><td class="r">${k.liste > k.fiyat + 0.005 ? '%' + nf1.format((1 - k.fiyat / k.liste) * 100) : ''}</td>` : ''}<td class="r">${tl(k.fiyat)}</td><td class="r">${tl(k.adet * k.fiyat)}</td></tr>`; }).join('')}
   </tbody></table>
   <div class="ck-top">${indVar ? `<div><span>Liste toplamı</span><span>${tl(lt)}</span></div><div><span>İndirim</span><span>−${tl(lt - ara)}</span></div>` : ''}${LI.length ? `<div><span>Ara toplam</span><span>${tl(ara)}</span></div>${LI.map((x) => `<div><span>${tkIndAd(x)}</span><span>−${tl(x.d)}</span></div>`).join('')}` : ''}<div class="ck-genel"><span>Genel toplam (KDV dahil)</span><span>${tl(tt)}</span></div></div>
   ${t.not ? `<div class="ck-not">${esc(t.not)}</div>` : ''}
@@ -2704,7 +2860,7 @@ async function ssAct(v) {
 function ssTeklif(kod) {
   const s = ssIx().get(kod), u = SS.veri.stok?.u[kod], j = tkIndeks().kodIx.get(kod); if (!s) return;
   const v = tkVaryant(u?.[0] || s.x.ad), lf = u?.[2] || 0;
-  const k = j != null ? tkKalemYeni(j) : { kod, ad: tkTemizAd(u?.[0] || s.x.ad), renk: v?.kod ? [v.k, v.renk].filter(Boolean).join(' · ') : '', adet: 1, liste: lf, fiyat: ssFiyat(lf, s.ind) };
+  const k = j != null ? tkKalemYeni(j) : { kod, ad: tkSatirAd(u?.[0] || s.x.ad), renk: v?.kod ? [v.k, v.renk].filter(Boolean).join(' · ') : '', adet: 1, liste: lf, fiyat: ssFiyat(lf, s.ind) };
   if (S.tkE === undefined) S.tkE = store.get(tkAnahtar('tkTaslak'), null);
   if (S.tkE && S.tkE.kalemler?.length && S.tkE._degisti) {
     const e = S.tkE.kalemler.find((x) => x.kod === kod);
@@ -4314,7 +4470,7 @@ function openDrawer(head, body) {
   cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.remove('mdl'); S.svMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku'); S.svMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
@@ -4323,7 +4479,7 @@ function closeDrawer() {
   drawerKapat();
   if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
 }
-function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl'); S.svMdl = null; S.svTasi = false; d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.svTasi = false; d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -5270,6 +5426,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => {
   if (e.target.dataset?.kslot) return kSlot(e.target.dataset.kslot, e.target.value);
+  if (e.target.dataset?.tku) return tkuAlan(e.target);
   if (e.target.dataset?.tkf || e.target.dataset?.tkk) return tkDegisti(e.target);
   if (e.target.dataset?.ssf) return ssAlan(e.target);
   if (e.target.dataset?.sss) { const K = ssSec(), k = e.target.dataset.sss; if (e.target.checked) K.add(k); else K.delete(k); document.getElementById('ssBar').outerHTML = ssSecBar(); return; }
@@ -5281,6 +5438,7 @@ document.addEventListener('change', (e) => {
   S[k] = k === 'hm' ? +e.target.value : e.target.value; S.pg = {}; render();
 });
 document.addEventListener('input', (e) => {
+  if (e.target.dataset?.tku === 'q') return tkuAlan(e.target);
   if (e.target.dataset?.tkf || e.target.dataset?.tkk) { tkAlan(e.target); if (/^musteri\.(ad|tel)$/.test(e.target.dataset.tkf || '')) tkMusOner(e.target); return; }
   const id = e.target.dataset?.q; if (!id) return;
   S.q[id] = e.target.value; S.pg = {};
@@ -5289,6 +5447,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeDrawer(); closeMenu(); document.getElementById('gres').classList.remove('open'); }
+  if (/^(tkuQ|tkHizli)$/.test(e.target.id) || e.target.dataset?.tkk) tkTus(e);
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-kb]')) { e.preventDefault(); e.target.click(); }
   if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) { e.preventDefault(); document.getElementById('gq').focus(); }
 });
