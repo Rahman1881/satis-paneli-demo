@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C6CIIkR0WUZDo1dcuWIv4uDnhBT6ai9GfzJ0tfZetYA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7MlHT/LScW26y0lmfgGS0fEPU6DimYR+fN89B1zf2Yg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5089,16 +5089,24 @@ function start(P, ctx = {}) {
   nav(location.hash.slice(1) || homePage(), false, ilk);
   ssYukle(true);
 }
-const veriCip = () => { const c = document.getElementById('dataChip'); if (c) c.innerHTML = `<i></i>Son veri: ${fd(DB.maxDay)}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} yükleniyor…` : ''}`; };
+function veriCip() {
+  const c = document.getElementById('dataChip'); if (!c) return;
+  const g = CTX.rol && DB.meta.guncelleme ? new Date(DB.meta.guncelleme) : null; // portalda saatiyle
+  c.dataset.tip = YENI.paket ? '<b>Yeni veri geldi</b><br>Açık pencereyi ya da formu kapatınca sayfa kendiliğinden tazelenir.' : g ? 'Panel açıkken veriler kendiliğinden yenilenir; sayfayı yenilemeniz gerekmez.' : '';
+  c.innerHTML = YENI.paket ? '<i></i>Yeni veri hazır' : `<i></i>Son veri: ${fd(DB.maxDay)}${g && !Number.isNaN(+g) ? ` · ${g.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : ''}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} yükleniyor…` : ''}`;
+}
 // Önceki yıl parçası (portal): panel açıldıktan sonra arkadan gelir (portal/giris.js). Fatura no ve müşteri listeleri
 // parçaya özeldir; sıraları kaydırılıp ilk veriye eklenir, panel yeniden kurulur. Seçili sayfa, dönem ve süzgeçler kalır.
-function parcaEkle(Q) {
-  const P = SAMPLE_P; if (!P || !Array.isArray(Q?.r)) return;
+function parcaKat(P, Q) {
   const fo = (P.fno || []).length, mo = (P.mus || []).length;
   for (const a of Q.r) { if (a[14] >= 0) a[14] += fo; if (a[16] >= 0) a[16] += mo; P.r.push(a); }
   if (Q.fno) { P.fno ||= []; for (const x of Q.fno) P.fno.push(x); }
   if (Q.mus) { P.mus ||= []; for (const x of Q.mus) P.mus.push(x); }
   P.meta.yuklenen = [...(P.meta.yuklenen || []), Q.meta?.parca];
+}
+function parcaEkle(Q) {
+  const P = SAMPLE_P; if (!P || !Array.isArray(Q?.r)) return;
+  parcaKat(P, Q);
   const { per, from, to } = S;
   load(P);
   if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per);
@@ -5108,6 +5116,76 @@ function parcaEkle(Q) {
   if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && document.getElementById('lock')?.hidden) el.addEventListener('blur', () => render(), { once: true });
   else render();
 }
+// ── Kendiliğinden yenileme (portal, 2026-12-14) ──
+// portal/giris.js dakikada bir sorar; yeni veri gelince yeniVeri(), başkası ortak bilgiyi (sevkiyat, teklif, kampanya, hedef)
+// değiştirince ortakDegisti() çağrılır. Sayfa yenilenmez; sayfa, dönem, süzgeç, seçim ve kaydırma yeri kalır.
+// Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
+const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
+for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && S.hBol);
+// Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
+function yaziyor() {
+  const e = document.activeElement;
+  if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e?.tagName || '') || /^(checkbox|radio|button)$/.test(e.type)) return false;
+  return (e.tagName !== 'SELECT' && e.id !== 'gq' && e.value !== e.defaultValue) || Date.now() - YENI.son < 60e3;
+}
+const sayfaBos = () => !geriYut && !yaziyor() && !formAcik() && !document.getElementById('drawer').classList.contains('open') && !String(window.getSelection() || '') && Date.now() - YENI.son > 2000;
+// Yeni dosyada ad listelerinin sırası değişebilir; açık kart, süzgeç ve tarayıcı geçmişi sıra numarası tuttuğu için eskiler
+// yerinde kalır, yeni gelenler sona eklenir.
+const SIRA_AD = { depo: 0, fam: 1, prod: 2, store: 6, seller: 7, il: 8, ilce: 9 }, SIRA_KOD = { store: 'storeKod', seller: 'sellerKod' };
+function siraKoru(E, P, parcalar) {
+  const M = {};
+  for (const ad of Object.keys(SIRA_AD)) {
+    const kod = SIRA_KOD[ad];
+    const anahtarlar = (X) => { const say = new Map(); return (X[ad] || []).map((x, i) => { const k = String(ad === 'prod' ? x[0] : (kod && X[kod]?.[i]) || x), n = say.get(k) || 0; say.set(k, n + 1); return k + '#' + n; }); };
+    const eski = new Map(anahtarlar(E).map((k, i) => [k, i])), L = (E[ad] || []).slice(), K = kod && P[kod] ? (E[kod] || []).slice() : null;
+    M[ad] = anahtarlar(P).map((k, i) => { const j = eski.get(k) ?? L.length; L[j] = P[ad][i]; if (K) K[j] = P[kod][i]; return j; });
+    P[ad] = L; if (K) P[kod] = K;
+  }
+  const cev = (ad, i) => (i >= 0 ? M[ad][i] : i);
+  for (const X of [P, ...parcalar]) for (const a of X.r) for (const ad in SIRA_AD) a[SIRA_AD[ad]] = cev(ad, a[SIRA_AD[ad]]);
+  if (P.stok) { for (const s of P.stok.r) { s[0] = cev('depo', s[0]); s[1] = cev('prod', s[1]); s[2] = cev('fam', s[2]); } if (P.stok.depo) P.stok.depo = P.stok.depo.map((d) => cev('depo', d)); }
+  for (const x of P.tf || []) for (const k of x[4]) k[0] = cev('prod', k[0]);
+}
+// paket: { P, parcalar: [önceki yıllar], hedef }
+function yeniVeri(paket) { YENI.paket = paket; yenileBak(); if (YENI.paket) veriCip(); }
+function ortakDegisti(tur) { YENI.ortak.add(tur); yenileBak(); }
+function veriDegistir({ P, parcalar, hedef }) {
+  const { per, from, to } = S, sonGun = DB.maxDay, sec = new Set([...(S.svSec || [])].map((k) => { const [so, fn] = k.split('|'); return svAnahtar(+so, +fn); }));
+  siraKoru(SAMPLE_P, P, parcalar);
+  for (const Q of parcalar) parcaKat(P, Q);
+  if (hedef) CTX.hedef = hedef;
+  SAMPLE_P = P; load(P);
+  if (S.day === sonGun) S.day = null; // son güne bakıyorsa yeni son güne geçer
+  if (S.hm === monthOf(sonGun)) S.hm = null;
+  if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per);
+  S.svSec = new Set(); if (sec.size) for (const r of DB.rows) if (r.fn >= 0 && r.so >= 0 && isPend(r) && sec.has(svAnahtar(r.so, r.fn))) S.svSec.add(r.so + '|' + r.fn);
+  const sf = document.getElementById('sfDate'); if (sf) sf.textContent = 'son veri ' + fd(DB.maxDay);
+  yerindeCiz(); CTX.yenilendi?.(P);
+  ssYukle(true); // kampanya ürünlerinin stoğu da değişmiştir
+}
+// Sayfayı yeniden çizer; sayfanın ve içindeki kaydırılan tabloların yeri kalır
+function yerindeCiz() {
+  const y = window.scrollY, v = document.getElementById('view');
+  const L = [...v.querySelectorAll('*')].map((e, i) => [i, e.scrollLeft, e.scrollTop, e.className]).filter((x) => x[1] || x[2]);
+  render();
+  if (L.length) { const H = v.querySelectorAll('*'); for (const [i, sl, st, c] of L) if (H[i]?.className === c) { H[i].scrollLeft = sl; H[i].scrollTop = st; } }
+  window.scrollTo({ top: y });
+}
+async function yenileBak() {
+  if (YENI.is || !DB || (!YENI.paket && !YENI.ortak.size) || !sayfaBos()) return;
+  YENI.is = true;
+  try {
+    if (YENI.paket) { const p = YENI.paket; YENI.paket = null; veriDegistir(p); veriCip(); }
+    const T = [...YENI.ortak]; YENI.ortak.clear();
+    // Henüz açılmamış bölüm, açılınca zaten güncel gelir
+    if (T.includes('sevk') && SV.veri) await svYukle();
+    if (T.includes('teklif') && TK.veri) await tkYukle();
+    if (T.includes('kampanya')) await ssYukle(true);
+    if (T.includes('hedef') && CTX.hedefYukle) { const h = await CTX.hedefYukle(); if (h) { CTX.hedef = h; if (sayfaBos()) yerindeCiz(); else YENI.ortak.add('hedef'); } }
+  } catch (e) { console.error('yenileme', e); } finally { YENI.is = false; }
+}
+setInterval(yenileBak, 1500);
 async function boot() {
   const th0 = store.get('theme', null); if (th0) document.documentElement.dataset.theme = th0;
   const lock = document.getElementById('lock'), pw = document.getElementById('lockPw'), err = document.getElementById('lockErr'), btn = document.getElementById('lockBtn');
