@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hahOJtDnwWhdK2uD7+jUj12VpTNIqAZvsiUFdrxP+po='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pfXQjp/WZ8IKlwAZlCAYcqNRG4MxRniHIW7glBPgW7Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -182,6 +182,9 @@ body.locked .app { visibility: hidden; }
 .tag.neutral { background: var(--muted); color: var(--muted-fg); }
 .tag.blue { background: var(--accent); color: var(--accent-fg); }
 .tag.ss { background: #b3261e; color: #fff; }
+.tk-satir.tk-logoind { padding: 12px 20px; justify-content: flex-start; border-top: 1px solid var(--border); }
+.tk-ind1 { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.tk-ind1 .tk-say { width: 64px; }
 .zil { position: relative; }
 .zil[hidden] { display: none; }
 .zil > span { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #b3261e; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
@@ -1083,7 +1086,7 @@ function tbl(id, cols, rows, o = {}) {
   const sorted = rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, 'tr') : (x ?? -Infinity) - (y ?? -Infinity)) * s.d; });
   const per = o.per || 0, pages = per ? Math.max(1, Math.ceil(sorted.length / per)) : 1, pg = clamp(S.pg[id] || 0, 0, pages - 1);
   const shown = per ? sorted.slice(pg * per, pg * per + per) : sorted;
-  const th = cols.map((c) => `<th class="${c.r ? 'r ' : ''}${c.ns ? '' : 'sort'}" ${c.ns ? '' : `data-sort="${id}:${c.k}"`}>${c.l}${!c.ns && c.k === s.k ? `<span class="ar">${s.d < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
+  const th = cols.map((c) => `<th class="${c.r ? 'r ' : ''}${c.ns ? '' : 'sort'}" ${c.ns ? '' : `data-sort="${id}:${c.k}"`}>${c.l}${c.hint ? ' ' + hint(c.hint) : ''}${!c.ns && c.k === s.k ? `<span class="ar">${s.d < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
   const body = shown.length ? shown.map((r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}">${c.f ? c.f(r, pg * per + i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(o.empty || 'Kayıt yok')}</td></tr>`;
   const foot = o.foot ? `<tfoot><tr>${o.foot.map((f, i) => `<td class="${cols[i]?.r ? 'r num' : ''}">${f}</td>`).join('')}</tr></tfoot>` : '';
   const pager = per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
@@ -1579,6 +1582,7 @@ function pEkip() {
   const diff = (x) => { const a = savg.get(ms_(x)); return a && srank.get(x.k)?.[1] > 1 ? x.s / a - 1 : null; };
   const PRV = prevRange(), PM = PRV ? by(Fr(PRV[0], PRV[1]).filter((r) => r.se >= 0), (r) => r.se) : null;
   for (const x of all) fin(x);
+  const TKK = tkKisi(), tkv = (x) => TKK?.get(x.k);
   const best = people[0], bestB = people.filter((x) => x.orders >= 10).sort((a, b) => b.basket - a.basket)[0];
   const cols = [
     { k: 'rk', l: '#', v: (x) => -rank.get(x.k), f: (x) => `<span class="rank ${rank.get(x.k) === 1 ? 'r1' : ''}">${rank.get(x.k)}</span>` },
@@ -1592,6 +1596,7 @@ function pEkip() {
     { k: 'retRate', l: 'İade oranı', r: 1, f: (x) => pct(x.retRate) },
     { k: 'df', l: 'Mağaza ortalamasına göre', r: 1, v: (x) => diff(x) ?? -9, f: (x) => { const d = diff(x); return d == null ? '—' : `<span class="tag ${d >= 0 ? 'good' : 'bad'}">${d >= 0 ? '+' : '−'}${pct(Math.abs(d), 0)}</span>`; } },
     ...(PM ? [{ k: 'pv', l: PRV[2], r: 1, v: (x) => (PM.get(x.k)?.s ? x.s / PM.get(x.k).s - 1 : -9), f: (x) => (PM.get(x.k)?.s ? dl(x.s, PM.get(x.k).s) : '—') }] : []),
+    ...(TKK?.size ? [{ k: 'tkn', l: 'Teklif', r: 1, v: (x) => tkv(x)?.n || 0, f: (x) => (tkv(x) ? nf0.format(tkv(x).n) : '—') }, { k: 'tko', l: 'Teklif → satış', hint: TK_ORAN_HINT, r: 1, v: (x) => tkv(x)?.oran ?? -1, f: (x) => (tkv(x) ? `${pct(tkv(x).oran, 0)}<br><small class="muted">${nf0.format(tkv(x).sat)} satış</small>` : '—') }] : []),
     { k: 'pq', l: 'Promosyon', r: 1, f: (x) => nf0.format(x.pq) },
     { k: 'pd', l: 'Teslim bekleyen', r: 1, f: (x) => nf0.format(x.pd) },
   ];
@@ -1603,7 +1608,7 @@ function pEkip() {
     ${kpi('fatura', 'Satıcı başına sipariş', nf0.format(people.length ? people.reduce((a, x) => a + x.orders, 0) / people.length : 0), `sepet ortalaması ${tlc(T.basket)}`, { hint: ORD_HINT })}
   </div>
   ${card('Satış tarzı', 'yatay: sipariş sayısı · dikey: sepet ortalaması · nokta: net satış', scatter(all.filter((x) => x.orders > 0 && !isAccount(sellerN(x.k))), main, T))}
-  ${card('Satıcı karnesi', `${all.length} satıcı · ${vatLbl()} · mağaza içi sıra ana mağazaya göre`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('ekip', 'Satıcı ara…')}</div>${tbl('ek', cols, rows, { attr: (x) => `data-open="seller:${x.k}"`, per: 50 })}`, { flush: 1, right: `<button class="btn" data-karne="hepsi">${icon('indir')}Bütün karneler (PDF)</button>` + csvBtn('satici-karnesi', () => downloadCsv('satici-karnesi', ['Sıra', 'Satıcı', 'Ana mağaza', 'Mağaza içi sıra', 'Net satış', 'Ciro payı', 'Sipariş', 'Sepet', 'Ürün / sipariş', 'Ürün adedi', 'İade', 'İade oranı', 'Mağaza ortalamasına göre', 'Promosyon adedi', 'Teslim bekleyen kalem'], all.map((x) => [rank.get(x.k), sellerN(x.k), storeN(ms_(x)), srank.get(x.k)?.[0] ?? '', x.s, T.s ? x.s / T.s : 0, x.orders, x.basket, x.ipo, x.q, x.rt, x.retRate, diff(x), x.pq, x.pd]))) })}`;
+  ${card('Satıcı karnesi', `${all.length} satıcı · ${vatLbl()} · mağaza içi sıra ana mağazaya göre`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('ekip', 'Satıcı ara…')}</div>${tbl('ek', cols, rows, { attr: (x) => `data-open="seller:${x.k}"`, per: 50 })}`, { flush: 1, right: `<button class="btn" data-karne="hepsi">${icon('indir')}Bütün karneler (PDF)</button>` + csvBtn('satici-karnesi', () => downloadCsv('satici-karnesi', ['Sıra', 'Satıcı', 'Ana mağaza', 'Mağaza içi sıra', 'Net satış', 'Ciro payı', 'Sipariş', 'Sepet', 'Ürün / sipariş', 'Ürün adedi', 'İade', 'İade oranı', 'Mağaza ortalamasına göre', 'Promosyon adedi', 'Teslim bekleyen kalem', ...(TKK?.size ? ['Teklif', 'Satışa dönen teklif', 'Teklif → satış oranı'] : [])], all.map((x) => [rank.get(x.k), sellerN(x.k), storeN(ms_(x)), srank.get(x.k)?.[0] ?? '', x.s, T.s ? x.s / T.s : 0, x.orders, x.basket, x.ipo, x.q, x.rt, x.retRate, diff(x), x.pq, x.pd, ...(TKK?.size ? [tkv(x)?.n || 0, tkv(x)?.sat || 0, tkv(x)?.oran ?? ''] : [])]))) })}`;
 }
 function scatter(pts, main, T) {
   if (pts.length < 2) return '<div class="empty">Yeterli satıcı yok</div>';
@@ -1845,20 +1850,22 @@ const tkPara = (v) => Math.round((+v || 0) * 100) / 100;
 // Tanıtım aynı adreste yayında: onun örnek teklifleri ayrı anahtarda durur, gerçek panele karışmaz
 // Portalda taslak kişiye özeldir: mağazada ortak bilgisayarda bir başkasının yarım teklifi açılmasın
 const tkAnahtar = (k) => (CTX.ben?.uid ? k + '.' + CTX.ben.uid : DB?.meta?.ornekTeklif ? k + '.ornek' : k);
+// Tanıtımda Logo indirim listesi örneği
+const TK_ORNEK_IND = [{ kod: 'Y5', ad: 'Kurumsal %5', oran: 5 }, { kod: 'Y7', ad: 'Yüzde 7', oran: 7 }, { kod: 'ESNEK', ad: 'Esnek indirim', oran: 0, esnek: true }];
 const tkYerel = {
   oku() { const v = store.get(tkAnahtar('tk'), null); return v && Array.isArray(v.teklifler) ? v : { teklifler: [], sablonlar: [], onayEsik: null, sayac: {} }; },
   yaz(v) { store.set(tkAnahtar('tk'), v); },
   async yukle() {
     let v = this.oku();
     if (!v.ornek && !v.teklifler.length && DB.meta?.ornekTeklif) { v = tkOrnek(v); this.yaz(v); }
-    return { ...v, yetki: { yazar: true, yonetici: true, uid: 'yerel' } };
+    return { ...v, indirimler: DB.meta?.ornekTeklif ? TK_ORNEK_IND : [], yetki: { yazar: true, yonetici: true, uid: 'yerel' } };
   },
   async islem(d) {
     const v = this.oku(), simdi = new Date().toISOString(), bul = (l, id) => { const i = l.findIndex((x) => x.id === id); if (i < 0) throw new Error('Kayıt bulunamadı.'); return i; };
     const kalem = (l) => (l || []).map((k) => ({ kod: String(k.kod), ad: String(k.ad || ''), renk: String(k.renk || ''), adet: Math.max(1, Math.round(+k.adet || 1)), liste: tkPara(k.liste), fiyat: tkPara(k.fiyat) }));
     let out;
     if (d.islem === 'kaydet') {
-      const alan = { musteri: d.musteri, kalemler: kalem(d.kalemler), gecerlilik: d.gecerlilik, sube: d.sube || '', magaza: d.magaza || '', calisan: d.calisan || '', satici: d.satici || '', not: d.not || '', serisonu: !!d.serisonu, guncelleme: simdi };
+      const alan = { musteri: d.musteri, kalemler: kalem(d.kalemler), indirimler: (d.indirimler || []).map(({ kod, ad, oran }) => ({ kod, ad, oran })), gecerlilik: d.gecerlilik, sube: d.sube || '', magaza: d.magaza || '', calisan: d.calisan || '', satici: d.satici || '', not: d.not || '', serisonu: !!d.serisonu, guncelleme: simdi };
       if (d.id) { const i = bul(v.teklifler, d.id), e = v.teklifler[i]; out = v.teklifler[i] = { ...e, ...alan, durum: e.durum === 'onay' ? 'verildi' : e.durum }; }
       else {
         const tarih = bugunIso(), yil = tarih.slice(0, 4), n = (v.sayac[yil] || 0) + 1; v.sayac[yil] = n;
@@ -1883,7 +1890,7 @@ function tkYukle() {
   if (TK.yuk) return TK.yuk;
   TK.hata = '';
   TK.yuk = tkKaynak().yukle().then((v) => { TK.veri = v; }).catch((e) => { console.error(e); TK.hata = tkHata(e); })
-    .finally(() => { TK.yuk = null; if (S.page === 'teklif') render(); });
+    .finally(() => { TK.yuk = null; if (S.page === 'teklif' || ((S.page === 'ekip' || (S.page === 'kart' && S.card.t === 'seller')) && !ssYaziyor())) render(); });
   return TK.yuk;
 }
 async function tkIslem(d, basari) {
@@ -1956,7 +1963,14 @@ const tkRef = (i) => (DB.prod[i].lf > 0 ? DB.prod[i].lf : tkPara(tkIndeks().son.
 const tkKalemYeni = (i) => { const v = tkIndeks().var[i], f = tkRef(i), s = DB.prod[i].lf > 0 ? ssInd(DB.prod[i].code) : 0; return { kod: DB.prod[i].code, ad: tkTemizAd(DB.prod[i].name), renk: v?.kod ? [v.k, v.renk].filter(Boolean).join(' · ') : '', adet: 1, liste: f, fiyat: s ? ssFiyat(f, s) : f }; };
 // Ürün (renk) değişince: yeni ürün kampanyadaysa onun indirimi, eskisinin indirimi yalnız kampanyadansa indirimsiz, yoksa elle verilen indirim
 const tkYeniFiyat = (k, y) => { const ind = k.liste > 0 ? 1 - k.fiyat / k.liste : 0, e = ssInd(k.kod); return ssInd(y.kod) ? Math.min(y.fiyat, tkPara(y.liste * (1 - (e ? 0 : ind)))) : e && Math.abs(ind * 100 - e) < 0.1 ? y.liste : tkPara(y.liste * (1 - ind)); };
-const tkTop = (t) => t.kalemler.reduce((a, k) => a + k.adet * k.fiyat, 0);
+// Logo indirimleri (t.indirimler, en çok 3): satırların toplamına üst üste uygulanır, her biri kalan tutardan düşer
+const tkAra = (t) => t.kalemler.reduce((a, k) => a + k.adet * k.fiyat, 0);
+const tkIndAdim = (t) => { let kalan = tkAra(t); return (t.indirimler || []).map((x) => { const d = tkPara((kalan * x.oran) / 100); kalan -= d; return { ...x, d }; }); };
+const tkTop = (t) => tkIndAdim(t).reduce((a, x) => a - x.d, tkAra(t));
+const tkCarpan = (t) => { const a = tkAra(t); return a > 0 ? tkTop(t) / a : 1; };
+// Teklifin mağazasına göre Logo'daki indirim listesi (ayrı şirketin mağazasında listesi ayrı)
+const tkIndListe = (E) => TK.veri?.subeIndirim?.[E.sube] || TK.veri?.indirimler || [];
+const tkOran = (n) => '%' + String(Math.round(n * 100) / 100).replace('.', ',');
 const tkListeTop = (t) => t.kalemler.reduce((a, k) => a + k.adet * (k.liste > 0 ? k.liste : k.fiyat), 0);
 const tkInd = (t) => { const l = tkListeTop(t); return l > 0 ? 1 - tkTop(t) / l : 0; };
 const tkDurum = (t) => (t.durum === 'verildi' && fromIso(t.tarih) + (+t.gecerlilik || 15) < fromIso(bugunIso()) ? 'sure' : t.durum);
@@ -1990,6 +2004,23 @@ function tkListe() {
   return (TK.veri?.teklifler || []).filter((t) => fromIso(t.tarih) >= bas && (S.st === 'all' || inStoreIdx(tkSo(t)))).sort((a, b) => (b.olusturma || b.tarih).localeCompare(a.olusturma || a.tarih));
 }
 const tkPerSel = () => `<select class="sel" data-bind="tkPer" aria-label="Teklif dönemi">${[['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['yil', 'Bu yıl'], ['365', 'Son 1 yıl'], ['hepsi', 'Bütün teklifler']].map(([v, l]) => `<option value="${v}" ${S.tkPer === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+// Satıcının teklif → gerçek satış oranı (satıcı karnesi ve kartı): panelin seçili dönemi ve mağazasındaki teklifleri.
+// Satışa dönen: tkSatis (müşterinin telefonu + teklifteki ürün); telefonsuz teklifin satışı bulunamaz, ayrıca sayılır.
+function tkKisi() {
+  if (!canSee('teklif') || !DB.hasMus) return null;
+  if (!TK.veri) { if (!TK.hata) tkYukle(); return null; }
+  const m = new Map(), son = S.to >= DB.maxDay ? Infinity : S.to;
+  for (const t of TK.veri.teklifler) {
+    const d = fromIso(t.tarih); if (t.durum === 'onay' || d < S.from || d > son || !(S.st === 'all' || inStoreIdx(tkSo(t)))) continue;
+    const i = t.calisan ? DB.sellerKod.indexOf(t.calisan) : t.verenRol ? -1 : DB.seller.indexOf(t.satici); if (i < 0) continue;
+    let a = m.get(i); if (!a) m.set(i, (a = { n: 0, tutar: 0, kabul: 0, sat: 0, satTutar: 0, telsiz: 0 }));
+    a.n++; a.tutar += tkTop(t); if (t.durum === 'kabul') a.kabul++; if (!telKey(t.musteri?.tel)) a.telsiz++;
+    const s = tkSatis(t); if (s?.guclu) { a.sat++; a.satTutar += s.tutar; }
+  }
+  for (const a of m.values()) a.oran = a.sat / a.n;
+  return m;
+}
+const TK_ORAN_HINT = 'Teklif → satış: verilen tekliflerden kaçının müşterisi sonraki 180 gün içinde teklifteki ürünü (ya da aynı modelin başka rengini) satın aldı. Müşterinin telefonundan bulunur; telefonu yazılmamış teklif satışa dönmemiş sayılır.';
 function tkOzet(L) {
   const sonuc = L.filter((t) => tkDurum(t) !== 'onay'), kabul = L.filter((t) => t.durum === 'kabul'), sat = DB.hasMus ? L.filter((t) => tkSatis(t)?.guclu) : [];
   return { n: L.length, tutar: L.reduce((a, t) => a + tkTop(t), 0), kabul: kabul.length, kabulTutar: kabul.reduce((a, t) => a + tkTop(t), 0), oran: sonuc.length ? kabul.length / sonuc.length : null, sat: sat.length, satTutar: sat.reduce((a, t) => a + tkSatis(t).tutar, 0), onay: L.filter((t) => t.durum === 'onay').length, sure: L.filter((t) => tkDurum(t) === 'sure').length, ind: (() => { const l = L.reduce((a, t) => a + tkListeTop(t), 0); return l ? 1 - L.reduce((a, t) => a + tkTop(t), 0) / l : 0; })() };
@@ -2023,8 +2054,8 @@ function tkSayfaListe() {
     { k: 'dur', l: 'Durum', v: (t) => tkDurum(t), f: tkTag },
     ...(DB.hasMus ? [{ k: 'sat', l: 'Satış', v: (t) => tkSatis(t)?.tutar || 0, f: tkSatisHucre }] : []),
   ];
-  const csv = csvBtn('teklifler', () => downloadCsv('teklifler', ['Teklif no', 'Tarih', 'Geçerlilik (gün)', 'Durum', 'Müşteri', 'Telefon', 'E-posta', 'Mağaza', 'Satış danışmanı', 'Ürün sayısı', 'Ürünler', 'Liste toplamı', 'Teklif tutarı', 'İndirim %', 'Seri sonu', ...(DB.hasMus ? ['Satışa dönüş', 'Satış tutarı'] : [])],
-    L.map((t) => { const s = DB.hasMus ? tkSatis(t) : null; return [t.no, t.tarih, t.gecerlilik, TK_DURUM[tkDurum(t)]?.[0] || t.durum, t.musteri?.ad || '', t.musteri?.tel || '', t.musteri?.eposta || '', t.magaza || '', t.satici || '', t.kalemler.length, t.kalemler.map((k) => `${k.adet} × ${k.ad}${k.renk ? ' (' + k.renk + ')' : ''}`).join('; '), tkListeTop(t), tkTop(t), Math.round(tkInd(t) * 1000) / 10, t.serisonu ? 'evet' : '', ...(DB.hasMus ? [s ? (s.guclu ? 'satışa döndü' : 'başka ürün aldı') : '', s?.tutar || ''] : [])]; })));
+  const csv = csvBtn('teklifler', () => downloadCsv('teklifler', ['Teklif no', 'Tarih', 'Geçerlilik (gün)', 'Durum', 'Müşteri', 'Telefon', 'E-posta', 'Mağaza', 'Satış danışmanı', 'Ürün sayısı', 'Ürünler', 'Liste toplamı', 'Teklif tutarı', 'İndirim %', 'Logo indirimleri', 'Seri sonu', ...(DB.hasMus ? ['Satışa dönüş', 'Satış tutarı'] : [])],
+    L.map((t) => { const s = DB.hasMus ? tkSatis(t) : null; return [t.no, t.tarih, t.gecerlilik, TK_DURUM[tkDurum(t)]?.[0] || t.durum, t.musteri?.ad || '', t.musteri?.tel || '', t.musteri?.eposta || '', t.magaza || '', t.satici || '', t.kalemler.length, t.kalemler.map((k) => `${k.adet} × ${k.ad}${k.renk ? ' (' + k.renk + ')' : ''}`).join('; '), tkListeTop(t), tkTop(t), Math.round(tkInd(t) * 1000) / 10, (t.indirimler || []).map((x) => `${x.ad} ${tkOran(x.oran)}`).join(' + '), t.serisonu ? 'evet' : '', ...(DB.hasMus ? [s ? (s.guclu ? 'satışa döndü' : 'başka ürün aldı') : '', s?.tutar || ''] : [])]; })));
   return `<div class="grid g-kpi">
     ${kpi('fatura', 'Teklif', nf0.format(O.n), `${tlc(O.tutar)} · KDV dahil`)}
     ${kpi('okd', 'Kabul edildi', nf0.format(O.kabul), O.oran != null ? `kabul oranı ${pct(O.oran)} · ${tlc(O.kabulTutar)}` : 'henüz sonuç yok', { tone: 'good', attr: 'data-set="tkDur=kabul"', hint: 'Kabul oranı = kabul edilen ÷ onay bekleyenler dışındaki bütün teklifler' })}
@@ -2046,16 +2077,16 @@ function tkSayfaRapor() {
     else if (boyut === 'seller') ekle(t.satici || '—', t.satici || 'Belirtilmemiş', t, tkTop(t)).liste += tkListeTop(t);
     else if (boyut === 'ay') ekle(t.tarih.slice(0, 7), monthLabel(monthOf(fromIso(t.tarih))), t, tkTop(t)).liste += tkListeTop(t);
     else {
-      const gor = new Set();
+      const gor = new Set(), c = tkCarpan(t);
       for (const k of t.kalemler) {
         const i = I.kodIx.get(k.kod), key = boyut === 'urun' ? k.kod : String(i != null ? DB.prodFam[i] : -1);
         const ad = boyut === 'urun' ? k.ad : famN(i != null ? DB.prodFam[i] : -1);
-        if (gor.has(key)) { const a = m.get(key); a.tutar += k.adet * k.fiyat; a.liste += k.adet * (k.liste || k.fiyat); a.adet += k.adet; continue; }
-        gor.add(key); const a = ekle(key, ad, t, k.adet * k.fiyat); a.liste += k.adet * (k.liste || k.fiyat); a.adet += k.adet;
+        if (gor.has(key)) { const a = m.get(key); a.tutar += k.adet * k.fiyat * c; a.liste += k.adet * (k.liste || k.fiyat); a.adet += k.adet; continue; }
+        gor.add(key); const a = ekle(key, ad, t, k.adet * k.fiyat * c); a.liste += k.adet * (k.liste || k.fiyat); a.adet += k.adet;
       }
     }
   }
-  const rows = [...m.values()].map((a) => ({ ...a, oran: a.n - a.onay ? a.kabul / (a.n - a.onay) : null, ind: a.liste ? 1 - a.tutar / a.liste : 0 }));
+  const rows = [...m.values()].map((a) => ({ ...a, oran: a.n - a.onay ? a.kabul / (a.n - a.onay) : null, satOran: a.n - a.onay ? a.sat / (a.n - a.onay) : null, ind: a.liste ? 1 - a.tutar / a.liste : 0 }));
   const ad = { store: 'Mağaza', seller: 'Teklifi veren', urun: 'Ürün', fam: 'Ürün ailesi', ay: 'Ay' }[boyut];
   const cols = [
     { k: 'ad', l: ad, v: (x) => (boyut === 'ay' ? x.k : x.ad), f: (x) => esc(x.ad), cls: 'pc' },
@@ -2067,11 +2098,11 @@ function tkSayfaRapor() {
     { k: 'red', l: 'Red', r: 1, f: (x) => nf0.format(x.red) },
     { k: 'sure', l: 'Süresi doldu', r: 1, f: (x) => nf0.format(x.sure) },
     { k: 'oran', l: 'Kabul oranı', r: 1, v: (x) => x.oran ?? -1, f: (x) => (x.oran == null ? '—' : pct(x.oran)) },
-    ...(DB.hasMus ? [{ k: 'sat', l: 'Satışa dönen', r: 1, f: (x) => nf0.format(x.sat) }] : []),
+    ...(DB.hasMus ? [{ k: 'sat', l: 'Satışa dönen', r: 1, f: (x) => nf0.format(x.sat) }, { k: 'satOran', l: 'Teklif → satış', hint: TK_ORAN_HINT, r: 1, v: (x) => x.satOran ?? -1, f: (x) => (x.satOran == null ? '—' : `<b>${pct(x.satOran)}</b>`) }] : []),
   ];
   if (boyut === 'ay') cols[0].def = 1;
-  const csv = csvBtn('teklif-raporu-' + boyut, () => downloadCsv('teklif-raporu-' + boyut, [ad, 'Teklif', ...(boyut === 'urun' || boyut === 'fam' ? ['Adet'] : []), 'Liste toplamı', 'Teklif tutarı', 'Ortalama indirim %', 'Kabul', 'Red', 'Süresi doldu', 'Onay bekliyor', 'Kabul oranı %', ...(DB.hasMus ? ['Satışa dönen'] : [])],
-    rows.map((x) => [x.ad, x.n, ...(boyut === 'urun' || boyut === 'fam' ? [x.adet] : []), x.liste, x.tutar, Math.round(x.ind * 1000) / 10, x.kabul, x.red, x.sure, x.onay, x.oran == null ? '' : Math.round(x.oran * 1000) / 10, ...(DB.hasMus ? [x.sat] : [])])));
+  const csv = csvBtn('teklif-raporu-' + boyut, () => downloadCsv('teklif-raporu-' + boyut, [ad, 'Teklif', ...(boyut === 'urun' || boyut === 'fam' ? ['Adet'] : []), 'Liste toplamı', 'Teklif tutarı', 'Ortalama indirim %', 'Kabul', 'Red', 'Süresi doldu', 'Onay bekliyor', 'Kabul oranı %', ...(DB.hasMus ? ['Satışa dönen', 'Teklif → satış %'] : [])],
+    rows.map((x) => [x.ad, x.n, ...(boyut === 'urun' || boyut === 'fam' ? [x.adet] : []), x.liste, x.tutar, Math.round(x.ind * 1000) / 10, x.kabul, x.red, x.sure, x.onay, x.oran == null ? '' : Math.round(x.oran * 1000) / 10, ...(DB.hasMus ? [x.sat, x.satOran == null ? '' : Math.round(x.satOran * 1000) / 10] : [])])));
   return card('Teklif raporu', `${nf0.format(L.length)} teklif · tutarlar KDV dahil · ürün ve aile bazında bir teklif birden çok satıra girebilir`, `<div class="toolbar" style="padding:0 20px 12px">${segBtns('tkBoyut', [['store', 'Mağaza'], ['seller', 'Kişi'], ['urun', 'Ürün'], ['fam', 'Aile'], ['ay', 'Ay']])}${tkPerSel()}</div>${tbl('tkr-' + boyut, cols, rows, { per: 50, empty: 'Bu dönemde teklif yok' })}`, { flush: 1, right: csv });
 }
 function tkSayfaSablon() {
@@ -2089,7 +2120,7 @@ function tkSayfaSablon() {
 const TK_VEREN = { satici: 'Satış danışmanı', magaza: 'Mağaza müdürü', yonetici: 'Yetkili', merkez: 'Yetkili' };
 function tkTaslak(t) {
   const ben = CTX.ben || {}, so = ben.sube ? DB.storeKod.indexOf(ben.sube) : /^\d+$/.test(S.st) ? +S.st : -1, se = ben.calisan ? DB.sellerKod.indexOf(ben.calisan) : -1;
-  return { musteri: { ad: '', tel: '', eposta: '' }, kalemler: [], gecerlilik: 15, not: '', serisonu: false, sube: so >= 0 ? DB.storeKod[so] || '' : '', magaza: so >= 0 ? storeN(so) : '', calisan: se >= 0 ? DB.sellerKod[se] || '' : ben.calisan || '', satici: se >= 0 ? sellerN(se) : ben.ad || '', verenRol: CTX.ben ? CTX.rol : '', ...(t || {}), _degisti: !t };
+  return { musteri: { ad: '', tel: '', eposta: '' }, kalemler: [], indirimler: [], gecerlilik: 15, not: '', serisonu: false, sube: so >= 0 ? DB.storeKod[so] || '' : '', magaza: so >= 0 ? storeN(so) : '', calisan: se >= 0 ? DB.sellerKod[se] || '' : ben.calisan || '', satici: se >= 0 ? sellerN(se) : ben.ad || '', verenRol: CTX.ben ? CTX.rol : '', ...(t || {}), _degisti: !t };
 }
 const tkKaydetTaslak = () => store.set(tkAnahtar('tkTaslak'), S.tkE);
 function tkEditor() {
@@ -2139,15 +2170,30 @@ function tkEditor() {
   }).join('');
   const kalemCard = card('Ürünler', DB.prod.some((p) => p.lf) ? 'fiyatlar KDV dahil · liste fiyatı Logo’daki güncel fiyat listesinden; orada yoksa son satış fiyatı önerilir' : 'fiyatlar KDV dahil · liste fiyatı yoksa son satış fiyatı önerilir', E.kalemler.length ? `<div class="tbl-wrap"><table class="tk-tbl"><thead><tr><th>Ürün (müşteriye görünen ad)</th><th>Renk</th><th class="r">Adet</th><th class="r">Liste fiyatı</th><th class="r">İndirim %</th><th class="r">Teklif fiyatı</th><th class="r">Tutar</th><th></th></tr></thead><tbody>${satir}</tbody>
     <tfoot id="tkFoot">${tkFoot(E)}</tfoot></table></div>
+    ${tkIndSec(E, yaz)}
     ${yaz ? `<div class="tk-satir" style="padding:12px 20px"><label class="tk-esik">Bütün satırlara indirim %<input class="inp tk-say" id="tkGenelInd" inputmode="decimal" placeholder="ör. 10" aria-label="Bütün satırlara indirim yüzde" /></label><button class="btn sm" data-tk="genelInd">Uygula</button>${tkTakimOner(E)}</div>` : ''}` : '<div class="empty">Henüz ürün yok. Aşağıdan ürün arayıp ekleyin.</div>', { flush: 1 });
   return `${bas}<div class="grid g-2">${musCard}${tkCard}</div>${kalemCard}${yaz ? tkUrunSec(E) : ''}`;
 }
-const tkFoot = (E) => { const lt = tkListeTop(E), tt = tkTop(E); return `<tr><td colspan="6" class="r">Liste toplamı</td><td class="r num">${tl(lt)}</td><td></td></tr>${lt > tt + 0.005 ? `<tr><td colspan="6" class="r">İndirim (${pct(1 - tt / lt)})</td><td class="r num">−${tl(lt - tt)}</td><td></td></tr>` : ''}<tr><td colspan="6" class="r"><b>Teklif toplamı</b></td><td class="r num"><b>${tl(tt)}</b></td><td></td></tr>`; };
+const tkFoot = (E) => { const lt = tkListeTop(E), tt = tkAra(E), A = tkIndAdim(E); return `<tr><td colspan="6" class="r">Liste toplamı</td><td class="r num">${tl(lt)}</td><td></td></tr>${lt > tt + 0.005 ? `<tr><td colspan="6" class="r">İndirim (${pct(1 - tt / lt)})</td><td class="r num">−${tl(lt - tt)}</td><td></td></tr>` : ''}${A.length ? `${lt > tt + 0.005 ? `<tr><td colspan="6" class="r">Ara toplam</td><td class="r num">${tl(tt)}</td><td></td></tr>` : ''}${A.map((x) => `<tr><td colspan="6" class="r">${tkIndAd(x)}</td><td class="r num">−${tl(x.d)}</td><td></td></tr>`).join('')}` : ''}<tr><td colspan="6" class="r"><b>Teklif toplamı</b></td><td class="r num"><b>${tl(tkTop(E))}</b></td><td></td></tr>`; };
+// İndirimin adı; adında yüzde yoksa oranı da yazılır
+const tkIndAd = (x) => `${esc(x.ad)}${/%|yüzde/i.test(x.ad) ? '' : ` ${tkOran(x.oran)}`}`;
+// Logo'da tanımlı indirimlerden en çok 3 tanesi seçilir; seçtikçe yenisi açılır
+function tkIndSec(E, yaz) {
+  const L = tkIndListe(E), S3 = E.indirimler || [];
+  if (!L.length && !S3.length) return '';
+  const n = yaz && L.length ? Math.min(3, S3.length + 1) : S3.length, ro = yaz ? '' : ' disabled';
+  if (!n) return '';
+  return `<div class="tk-satir tk-logoind"><span><b>Logo indirimleri</b> ${hint('Logo’da tanımlı indirimler; en çok 3 tane. Üst üste uygulanır: ikinci indirim, birincisi düşüldükten sonra kalan tutardan hesaplanır. “Esnek” indirimde yüzdeyi siz yazarsınız.')}</span>${Array.from({ length: n }, (_, j) => {
+    const x = S3[j], l = x && L.find((y) => y.kod === x.kod), sec = L.filter((y) => y.kod === x?.kod || y.esnek || !S3.some((z) => z.kod === y.kod));
+    return `<span class="tk-ind1"><select class="sel" data-tkf="indT.${j}"${ro} aria-label="${j + 1}. indirim"><option value="">${x ? 'İndirimi kaldır' : `${j + 1}. indirim seçin…`}</option>${x && !l ? `<option value="${esc(x.kod)}" selected>${tkIndAd(x)}</option>` : ''}${sec.map((y) => `<option value="${esc(y.kod)}" ${y.kod === x?.kod ? 'selected' : ''}>${y.esnek ? `${esc(y.ad)} (% yazın)` : tkIndAd(y)}</option>`).join('')}</select>${l?.esnek ? `<input class="inp tk-say" data-tkf="indO.${j}" value="${x.oran || ''}" inputmode="decimal" placeholder="%"${ro} aria-label="${j + 1}. indirim yüzdesi" />` : ''}${l?.uyari ? hint(`Logo’da bu indirim yüzde değil ${nf0.format(l.oran)} TL olarak tanımlı. Burada adına göre ${tkOran(l.oran)} uygulanır; Logo’daki tanımı düzelttirin.`) : ''}</span>`;
+  }).join('')}</div>`;
+}
 // Alan değişince: fiyat ve adet sayfayı yeniden çizmeden güncellenir (yeniden çizim, hemen ardından basılan düğmeyi yutardı)
 function tkDegisti(el) {
   if (!tkAlan(el)) return;
   const E = S.tkE, f = el.dataset.tkf, [j, a] = String(el.dataset.tkk || ':').split(':');
-  if (f === 'so' || f === 'se' || a === 'var') return render();
+  if (f === 'so' || f === 'se' || f?.startsWith('indT.') || a === 'var') return render();
+  if (f?.startsWith('indO.')) { el.value = E.indirimler[+f.slice(5)]?.oran || ''; document.getElementById('tkFoot').innerHTML = tkFoot(E); return; }
   if (!['adet', 'liste', 'fiyat', 'ind'].includes(a)) return;
   const k = E.kalemler[+j]; if (!k) return;
   const ind = k.liste > 0 ? (1 - k.fiyat / k.liste) * 100 : 0;
@@ -2214,8 +2260,10 @@ function tkAlan(el) {
   const f = el.dataset.tkf, kk = el.dataset.tkk, val = el.type === 'checkbox' ? el.checked : el.value;
   const sayi = (v) => { const n = parseFloat(String(v).replace(/\s|₺/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : 0; };
   if (f) {
-    if (f === 'so') { const i = +val; E.sube = i >= 0 ? DB.storeKod[i] || '' : ''; E.magaza = i >= 0 ? storeN(i) : ''; }
+    if (f === 'so') { const i = +val, once = tkIndListe(E); E.sube = i >= 0 ? DB.storeKod[i] || '' : ''; E.magaza = i >= 0 ? storeN(i) : ''; if (tkIndListe(E) !== once && E.indirimler?.length) { E.indirimler = []; toast('Bu mağazanın Logo indirimleri farklı; indirimleri yeniden seçin.'); } }
     else if (f === 'se') { const i = +val; E.calisan = i >= 0 ? DB.sellerKod[i] || '' : ''; E.satici = i >= 0 ? sellerN(i) : ''; }
+    else if (f.startsWith('indT.')) { const j = +f.slice(5), l = tkIndListe(E).find((x) => x.kod === val); E.indirimler ||= []; if (!val) E.indirimler.splice(j, 1); else if (l) E.indirimler[j] = { kod: l.kod, ad: l.ad, oran: l.oran || 0 }; }
+    else if (f.startsWith('indO.')) { const x = E.indirimler[+f.slice(5)], n = Math.round(sayi(val) * 100) / 100; if (x) x.oran = n < 100 ? n : 0; }
     else if (f === 'gecerlilik') E.gecerlilik = Math.max(1, Math.min(180, Math.round(sayi(val)) || 15));
     else if (f.startsWith('musteri.')) E.musteri[f.slice(8)] = val;
     else E[f] = val;
@@ -2235,9 +2283,10 @@ async function tkKaydet() {
   const E = S.tkE;
   if (!E.kalemler.length) { toast('Teklife en az bir ürün ekleyin.'); return null; }
   if (!E.musteri.ad.trim() && !E.musteri.tel.trim()) { toast('Müşterinin adını ya da telefonunu yazın.'); return null; }
-  const r = await tkIslem({ islem: 'kaydet', id: E.id || null, musteri: E.musteri, kalemler: E.kalemler, gecerlilik: E.gecerlilik, not: E.not, serisonu: E.serisonu, sube: E.sube, magaza: E.magaza, calisan: E.calisan, satici: E.satici },
+  if ((E.indirimler || []).some((x) => !(x.oran > 0))) { toast('Esnek indirimin yüzdesini yazın ya da indirimi kaldırın.'); return null; }
+  const r = await tkIslem({ islem: 'kaydet', id: E.id || null, musteri: E.musteri, kalemler: E.kalemler, indirimler: E.indirimler || [], gecerlilik: E.gecerlilik, not: E.not, serisonu: E.serisonu, sube: E.sube, magaza: E.magaza, calisan: E.calisan, satici: E.satici },
     E.id ? 'Teklif kaydedildi' : 'Teklif kaydedildi');
-  if (r?.id) { S.tkE = { ...tkTaslak(), ...JSON.parse(JSON.stringify(r)), _degisti: false }; store.set(tkAnahtar('tkTaslak'), null); if (r.durum === 'onay') toast('Teklif kaydedildi; indirim eşiği aştığı için yönetici onayına gitti.'); }
+  if (r?.id) { S.tkE = { ...tkTaslak(), ...JSON.parse(JSON.stringify(r)), _degisti: false }; store.set(tkAnahtar('tkTaslak'), null); render(); if (r.durum === 'onay') toast('Teklif kaydedildi; indirim eşiği aştığı için yönetici onayına gitti.'); }
   return r;
 }
 async function tkAct(v) {
@@ -2267,14 +2316,14 @@ async function tkAct(v) {
 function tkYazdir(t) {
   let el = document.getElementById('cikti');
   if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
-  const gec = fromIso(t.tarih || bugunIso()) + (+t.gecerlilik || 15), lt = tkListeTop(t), tt = tkTop(t), indVar = t.kalemler.some((k) => k.liste > k.fiyat + 0.005);
+  const gec = fromIso(t.tarih || bugunIso()) + (+t.gecerlilik || 15), lt = tkListeTop(t), tt = tkTop(t), ara = tkAra(t), LI = tkIndAdim(t), indVar = t.kalemler.some((k) => k.liste > k.fiyat + 0.005);
   el.innerHTML = `<div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div>${t.magaza ? `<div>${esc(t.magaza)}</div>` : ''}</div>
     <div class="ck-sag"><div class="ck-baslik">TEKLİF${t.serisonu ? ' · SERİ SONU' : ''}</div><div>No: <b>${esc(t.no || '—')}</b></div><div>Tarih: ${fdn(fromIso(t.tarih || bugunIso()))}</div><div>Geçerlilik: ${fdn(gec)} tarihine kadar</div></div></div>
   <div class="ck-mus"><div class="ck-k">Sayın</div><b>${esc(t.musteri?.ad || '')}</b>${t.musteri?.tel ? `<div>${esc(t.musteri.tel)}</div>` : ''}${t.musteri?.eposta ? `<div>${esc(t.musteri.eposta)}</div>` : ''}</div>
   <table class="ck-tbl"><thead><tr><th>#</th><th>Ürün</th><th class="r">Adet</th>${indVar ? '<th class="r">Liste fiyatı</th><th class="r">İndirim</th>' : ''}<th class="r">Birim fiyat</th><th class="r">Tutar</th></tr></thead><tbody>
   ${t.kalemler.map((k, j) => { const ad = tkTemizAd(k.ad), rk = tkKodSil(k.renk); return `<tr><td>${j + 1}</td><td>${esc(ad)}${rk && !ad.includes(rk) ? `<div class="ck-renk">${esc(rk)}</div>` : ''}</td><td class="r">${nf0.format(k.adet)}</td>${indVar ? `<td class="r">${k.liste > k.fiyat + 0.005 ? tl(k.liste) : ''}</td><td class="r">${k.liste > k.fiyat + 0.005 ? '%' + nf1.format((1 - k.fiyat / k.liste) * 100) : ''}</td>` : ''}<td class="r">${tl(k.fiyat)}</td><td class="r">${tl(k.adet * k.fiyat)}</td></tr>`; }).join('')}
   </tbody></table>
-  <div class="ck-top">${indVar ? `<div><span>Liste toplamı</span><span>${tl(lt)}</span></div><div><span>İndirim</span><span>−${tl(lt - tt)}</span></div>` : ''}<div class="ck-genel"><span>Genel toplam (KDV dahil)</span><span>${tl(tt)}</span></div></div>
+  <div class="ck-top">${indVar ? `<div><span>Liste toplamı</span><span>${tl(lt)}</span></div><div><span>İndirim</span><span>−${tl(lt - ara)}</span></div>` : ''}${LI.length ? `<div><span>Ara toplam</span><span>${tl(ara)}</span></div>${LI.map((x) => `<div><span>${tkIndAd(x)}</span><span>−${tl(x.d)}</span></div>`).join('')}` : ''}<div class="ck-genel"><span>Genel toplam (KDV dahil)</span><span>${tl(tt)}</span></div></div>
   ${t.not ? `<div class="ck-not">${esc(t.not)}</div>` : ''}
   <div class="ck-alt"><div>Fiyatlara KDV dahildir. Bu teklif ${fdn(gec)} tarihine kadar geçerlidir.${t.satici ? `<br>${TK_VEREN[t.verenRol] || 'Satış danışmanı'}: ${esc(t.satici)}` : ''}</div><div class="ck-imza"><div>Müşteri</div><div>Mağaza</div></div></div>`;
   document.body.classList.add('yazdir');
@@ -2286,7 +2335,7 @@ let tkBaslik = null;
 // Satıcı karnesi: seçili dönem ve mağaza süzgeciyle, satıcı başına bir sayfa (tarayıcının yazdır penceresinden PDF)
 function karneYazdir(ids) {
   const B = F().filter((r) => r.se >= 0), m = by(B, (r) => r.se), main = mainStoreOf(B), GS = new Map(periodMonths().map((mo) => [mo, goalsFor(mo)]));
-  const kisi = list(m).filter((x) => x.s > 0 && !isAccount(sellerN(x.k))), ana = (k) => (main.get(k) || [-1])[0], tek = CTX.rol === 'satici';
+  const kisi = list(m).filter((x) => x.s > 0 && !isAccount(sellerN(x.k))), ana = (k) => (main.get(k) || [-1])[0], tek = CTX.rol === 'satici', TKK = tkKisi();
   const PRV = prevRange(), PR = PRV ? Fr(PRV[0], PRV[1]) : [];
   const sayfa = (i) => {
     const R = B.filter((r) => r.se === i), T = tot(R), S0 = R.filter((r) => r.k === 0), st = ana(i);
@@ -2294,7 +2343,7 @@ function karneYazdir(ids) {
     const P = PRV ? tot(PR.filter((r) => r.se === i)) : null, fark = (a, b) => `${a >= b ? '+' : '−'}${pct(Math.abs(a / b - 1), 0)}`;
     const ay = monthly(R), hv = ay.some((x) => GS.get(x.k)?.sg.get(i)?.target);
     const K = [['Net satış', tl(T.s), P?.s ? `${PRV[2]} ile ${fark(T.s, P.s)}` : ''], ['Sipariş', nf0.format(T.orders), ''], ['Sepet ortalaması', T.orders ? tl(T.basket) : '—', ''], ['Satılan ürün', `${nf0.format(T.q)} adet`, `sipariş başına ${nf1.format(T.ipo)}`], ['İade', tl(T.rt), `oran ${pct(T.retRate)}`],
-      ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—', ''], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ortalamasına göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`, '']];
+      ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—', ''], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ortalamasına göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`, ''], ...(TKK?.get(i) ? [['Teklif → satış', pct(TKK.get(i).oran, 0), `${nf0.format(TKK.get(i).n)} tekliften ${nf0.format(TKK.get(i).sat)} tanesi satışa döndü`]] : [])];
     const tablo = (bas, satir) => `<table class="ck-tbl"><thead><tr>${bas.map((h, j) => `<th${j ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${satir.map((r) => `<tr>${r.map((c, j) => `<td${j ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}">Satış yok</td></tr>`}</tbody></table>`;
     const aile = list(by(S0, (r) => r.fm)).filter((x) => x.s > 0), top = aile.reduce((a, x) => a + x.s, 0) || 1;
     return `<div class="ck-karne"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div>${st >= 0 ? esc(storeN(st)) : ''}</div></div><div class="ck-sag"><div class="ck-baslik">SATICI KARNESİ</div><div>${periodText()}</div><div>${vatLbl()}</div></div></div>
@@ -4396,7 +4445,7 @@ function cFacts(t, i, R, keys, idx) {
   const S0 = R.filter((r) => r.k === 0), cnt = (f) => new Set(S0.map(f).filter((x) => x >= 0)).size, per = fact('takvim', span(R));
   const topOf = (key) => list(by(S0, key)).filter((x) => x.k >= 0)[0]?.k ?? -1;
   if (t === 'store') { const dp = list(by(R, (r) => r.dp)).filter((x) => x.k >= 0)[0]; return [fact('magaza', `<b>${esc(DB.store[i].brand)}</b>`), rank, fact('ekip', `<b>${cnt((r) => r.se)}</b> satıcı`), dp ? fact('depo', `Ana depo: ${lnk('depo', dp.k, depoN(dp.k))}`) : '', per].join(''); }
-  if (t === 'seller') { const ms = (mainStoreOf(R).get(i) || []).slice(0, 2); return [ms.length ? fact('magaza', ms.map((k) => lnk('store', k, storeN(k))).join(' · ')) : '', isAccount(sellerN(i)) ? fact('bilgi', 'Şirket hesabı') : '', rank, fact('kutu', `<b>${cnt((r) => r.pr)}</b> farklı ürün`), fact('takvim', `<b>${new Set(S0.map((r) => r.sd)).size}</b> gün satış · ${span(R)}`)].join(''); }
+  if (t === 'seller') { const ms = (mainStoreOf(R).get(i) || []).slice(0, 2), tk = tkKisi()?.get(i); return [ms.length ? fact('magaza', ms.map((k) => lnk('store', k, storeN(k))).join(' · ')) : '', isAccount(sellerN(i)) ? fact('bilgi', 'Şirket hesabı') : '', rank, fact('kutu', `<b>${cnt((r) => r.pr)}</b> farklı ürün`), fact('takvim', `<b>${new Set(S0.map((r) => r.sd)).size}</b> gün satış · ${span(R)}`), tk ? fact('fatura', `<span data-tip="${esc(TK_ORAN_HINT)}"><b>${nf0.format(tk.n)}</b> tekliften <b>${nf0.format(tk.sat)}</b> tanesi satışa döndü (${pct(tk.oran, 0)})${tk.telsiz ? ` · ${nf0.format(tk.telsiz)} teklifte telefon yok` : ''}</span>`) : ''].join(''); }
   if (t === 'prod') return [fact('fis', `Stok no <b>${esc(DB.prod[i].code)}</b>`), fact('katman', lnk('fam', DB.prodFam[i], famN(DB.prodFam[i]))), rank, fact('magaza', `<b>${cnt((r) => r.so)}</b> mağazada satıldı`), per, canSee('kiyas') ? fact('kiyas', `<span class="lnk" data-ukact="git:${i}">Ürün kıyasına ekle</span>`) : ''].join('');
   if (t === 'fam') return [rank, fact('kutu', `<b>${cnt((r) => r.pr)}</b> ürün`), fact('magaza', `<b>${cnt((r) => r.so)}</b> mağaza`), per].join('');
   if (t === 'depo') return [rank, fact('magaza', `<b>${new Set(R.map((r) => r.so)).size}</b> mağazanın satışı`), fact('kamyon', `<b>${nf0.format(R.filter(isPend).length)}</b> kalem bekliyor`), per].join('');
