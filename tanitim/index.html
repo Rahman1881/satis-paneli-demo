@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SY2l3P+c49ZE5q87KS22TsM5geMyPqDqIIEM++1CzdA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rDp77q+7khDLWb/pLLcMVHaLou2I8cARDvuOzY0d94E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5387,7 +5387,7 @@ function prMaasHtml(A, m) {
 }
 function pPersonelDetay(p) {
   const m = prBuAy(), ix = prIdx(p), mud = prMudur(p), bitmemis = monthEnd(monthOf(DB.maxDay)) > DB.maxDay, son = monthOf(DB.maxDay), ms = p.maas || [], mN = prMaas(p, m);
-  const bilgi = [['Birim', p.birim], ['Görevi', p.gorev || '—'], ['Mağaza', prSube(p.sube) || 'seçilmedi'], ['İşe giriş', p.giris ? `${fd(fromIso(p.giris))} · ${prKidem(p)}` : 'girilmedi'], ...(p.ayrilis ? [['Ayrılış', fd(fromIso(p.ayrilis))]] : []), ['Telefon', p.tel || '—'], ['Not', p.not || '—']];
+  const bilgi = [['Birim', p.birim], ['Görevi', p.gorev || '—'], ['Mağaza', prSube(p.sube) || 'seçilmedi'], ['İşe giriş', p.giris ? `${fd(fromIso(p.giris))} · ${prKidem(p)}` : 'girilmedi'], ...(p.ayrilis ? [['Ayrılış', fd(fromIso(p.ayrilis))]] : []), ['Telefon', p.tel || '—'], ...(CTX.ik ? [['Panel hesabı', p.hesap ? 'Var' : 'Yok (Yönetim sayfasından açılır)']] : []), ['Not', p.not || '—']];
   const ay = ix.length || mud ? [0, 1, 2, 3, 4, 5].map((k) => son - k).filter((k) => k >= monthOf(DB.minDay)).map((k) => { const G = prGoals(k), s = ix.map((i) => G.sg.get(i)).filter(Boolean), g = mud ? G.g.get(DB.storeKod.indexOf(p.sube)) : null; return { k, satis: s.reduce((t, x) => t + x.done, 0), hedef: s.reduce((t, x) => t + (x.target || 0), 0), mag: g?.rn ?? null, prim: prPrim(p, k) }; }) : [];
   return `<div class="toolbar"><button class="btn" data-pr="geri">${icon('sol', 15)}Personel listesi</button><span class="sv-suz">${p.aktif ? `<button class="btn" data-pr="pasif">Pasife al</button>` : `<button class="btn pri" data-pr="aktif">Yeniden etkinleştir</button>`}<button class="btn" data-pr="duz">Düzenle</button><button class="btn" data-pr="sil">Sil</button></span></div>
   <div class="card"><div class="card-b"><div class="person">${avatar(p.ad, 52)}<div style="min-width:0"><h2 style="font-size:20px">${esc(p.ad)}</h2><div class="note">${esc([p.gorev, p.birim, prSube(p.sube)].filter(Boolean).join(' · '))}</div></div><span style="margin-left:auto">${prTag(p)}</span></div></div></div>
