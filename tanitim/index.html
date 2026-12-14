@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RrMVLJRdvLGlY6kqQ7LP5sgeJsfIxiX+n4riFE2nQW4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i6DIq/Mz50IIvz+ohxCFNVopBXSaVT95g/hgUraXg80='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -978,6 +978,11 @@ function setPeriod(key, a, b) {
   else if (key.startsWith('m:')) { const m = +key.slice(2); S.from = Math.max(DB.minDay, monthStart(m)); S.to = Math.min(DB.maxDay, monthEnd(m)); }
   else { S.from = clamp(a ?? S.from, DB.minDay, DB.maxDay); S.to = clamp(b ?? S.to, DB.minDay, DB.maxDay); if (S.from > S.to) [S.from, S.to] = [S.to, S.from]; }
 }
+// Açılışta içinde bulunulan ay seçilidir (müşterinin isteği, 2026-12-14). Verisi güncellenmeyen GitHub sürümünde yılbaşından beri:
+// orada son ay yalnız birkaç gündür.
+const buAyVar = () => !!CTX.rol || DB.meta?.ornekTeklif === true;
+const acilisDonemi = () => (buAyVar() ? 'm:' + monthOf(DB.maxDay) : 'ytd');
+const tekAy = () => monthOf(S.from) === monthOf(S.to);
 function inStoreIdx(i) {
   if (S.st === 'all') return true;
   if (S.st.startsWith('b:')) return DB.store[i]?.brand === S.st.slice(2);
@@ -1252,8 +1257,8 @@ function hedefTempo() {
 }
 function pOzet() {
   const R = F(), T = tot(R), pr = prevRange(), TP = pr ? tot(Fr(pr[0], pr[1])) : null;
-  const late = R.filter(isLate).length;
-  const ms = monthly(R), lastM = monthOf(DB.maxDay);
+  const acik = DB.rows.filter((r) => inStore(r) && isPend(r)), TA = tot(acik), late = acik.filter(isLate).length; // teslim bekleyen, Teslim bekleyenler sayfası gibi dönemden bağımsız
+  const ms = monthly(R), lastM = monthOf(DB.maxDay), gunluk = tekAy() ? by(R, (r) => r.sd) : null;
   const br = list(by(R, brandRow)).filter((x) => x.s > 0), st = list(by(R, (r) => r.so)).filter((x) => x.s > 0);
   const fm = list(by(R.filter((r) => r.k === 0), (r) => r.fm)).slice(0, 8), pd = list(by(R.filter((r) => r.k === 0), (r) => r.pr)).slice(0, 10);
   const cmp = pr ? ` <span class="note">${esc(pr[2])} ile</span>` : '';
@@ -1263,12 +1268,12 @@ function pOzet() {
     ${kpi('fatura', 'Sipariş', nf0.format(T.orders), TP ? dl(T.orders, TP.orders) + cmp : `${nf0.format(T.l)} satış kalemi`, { hint: ORD_HINT })}
     ${kpi('sepet', 'Sepet ortalaması', tlc(T.basket), TP ? dl(T.basket, TP.basket) + cmp : `sipariş başına ${nf1.format(T.ipo)} ürün`)}
     ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `ayrıca ${nf0.format(T.pq)} promosyon ürünü`, { attr: 'data-page="promo"' })}
-    ${kpi('kamyon', 'Teslim bekleyen', tlc(T.pv), `${nf0.format(T.pd)} kalem · ${nf0.format(late)} gecikmiş`, { tone: late ? 'bad' : '', attr: 'data-page="teslimat"' })}
+    ${kpi('kamyon', 'Teslim bekleyen', tlc(TA.pv), `${nf0.format(TA.pd)} kalem · ${nf0.format(late)} gecikmiş`, { tone: late ? 'bad' : '', attr: 'data-page="teslimat"', hint: 'Bugün teslim bekleyen bütün satışlar; seçilen döneme bağlı değildir.' })}
     ${kpi('iade', 'İade', tlc(T.rt), `iade oranı ${pct(T.retRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}
   </div>
   ${hedefTempo()}
   <div class="grid g-2">
-    ${card('Aylık satış', `${vatLbl()} · çizgi: teslim oranı · aya tıklayınca dönem o ay olur`, colChart(ms.map((m) => ({ label: MON3[m.k % 12] + (m.k === lastM && monthEnd(m.k) > DB.maxDay ? '*' : ''), v: m.s, line: m.rate, attr: `data-month="${m.k}"`, dim: m.k === lastM && monthEnd(m.k) > DB.maxDay, tip: `<b>${monthLabel(m.k)}</b><br>Net ${tl(m.s)}<br>${nf0.format(m.orders)} sipariş · teslim oranı ${pct(m.rate)}` })), { values: 1, legend: `<span><i class="dot" style="background:var(--c1)"></i>Net satış</span><span><i class="dot" style="background:var(--c3)"></i>Teslim oranı</span>${ms.some((m) => m.k === lastM && monthEnd(m.k) > DB.maxDay) ? `<span>* ${MONTHS[lastM % 12]} henüz ${DB.maxDay - monthStart(lastM) + 1} gün</span>` : ''}` }))}
+    ${gunluk ? card('Gün gün satış', `${monthLabel(monthOf(S.from))} · ${vatLbl()} · güne tıklayınca günlük rapor açılır`, colChart(Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).map((d) => { const a = gunluk.get(d); return { label: String(dt(d).getUTCDate()), v: Math.max(0, a?.s || 0), attr: `data-day="${d}"`, tip: `<b>${fd(d)}, ${WD[dow(d)]}</b><br>${a ? `${tl(a.s)} · ${nf0.format(a.orders)} sipariş` : 'satış yok'}` }; }))) : card('Aylık satış', `${vatLbl()} · çizgi: teslim oranı · aya tıklayınca dönem o ay olur`, colChart(ms.map((m) => ({ label: MON3[m.k % 12] + (m.k === lastM && monthEnd(m.k) > DB.maxDay ? '*' : ''), v: m.s, line: m.rate, attr: `data-month="${m.k}"`, dim: m.k === lastM && monthEnd(m.k) > DB.maxDay, tip: `<b>${monthLabel(m.k)}</b><br>Net ${tl(m.s)}<br>${nf0.format(m.orders)} sipariş · teslim oranı ${pct(m.rate)}` })), { values: 1, legend: `<span><i class="dot" style="background:var(--c1)"></i>Net satış</span><span><i class="dot" style="background:var(--c3)"></i>Teslim oranı</span>${ms.some((m) => m.k === lastM && monthEnd(m.k) > DB.maxDay) ? `<span>* ${MONTHS[lastM % 12]} henüz ${DB.maxDay - monthStart(lastM) + 1} gün</span>` : ''}` }))}
     ${card('Mağazalar', 'net satış', `${donutBlock(br.map((b) => ({ label: b.k, v: b.s, color: brandColor(b.k) })), tlc, 130)}<div style="height:16px"></div>${bars(st.map((s) => ({ name: storeN(s.k), v: s.s, color: brandColor(DB.store[s.k].brand), attr: `data-open="store:${s.k}"` })))}`)}
   </div>
   <div class="grid g-2e">
@@ -1311,7 +1316,13 @@ function pGunluk() {
   ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır`, tbl('gk', lineCols(), D0, { per: 20, sort: { k: 'v', d: -1 } }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
 }
 
+// Tek ay seçiliyken eğilim görünmez; o ayla biten son 12 ay çizilir
 function pTrend() {
+  if (!tekAy()) return trendHtml();
+  const f = S.from, m = monthOf(f); S.from = Math.max(DB.minDay, monthStart(m - 11));
+  try { return `<div class="pnote">${icon('bilgi')}<span>Tek ay seçili olduğu için ${esc(monthLabel(m))} ile biten son 12 ay gösteriliyor (${esc(periodText())}).</span></div>${trendHtml()}`; } finally { S.from = f; }
+}
+function trendHtml() {
   const R = F(), ms = monthly(R), lastM = monthOf(DB.maxDay);
   const part = (k) => k === lastM && monthEnd(k) > DB.maxDay;
   const rows = ms.map((m, i) => `<tr class="click" data-month="${m.k}"><td><b>${monthLabel(m.k)}</b>${part(m.k) ? ` <span class="tag neutral">${DB.maxDay - monthStart(m.k) + 1} gün</span>` : ''}</td><td class="r num">${nf0.format(m.orders)}</td><td class="r num">${nf0.format(m.l)}</td><td class="r num">${nf0.format(m.q)}</td><td class="r num"><b>${tl(m.s)}</b></td><td class="r">${i && !part(m.k) ? dl(m.s, ms[i - 1].s) : ''}</td><td class="r num">${nf0.format(m.dn)}</td><td class="r num">${nf0.format(m.pd)}</td><td class="r num">${pct(m.rate)}</td><td class="r num">${tl(m.rt)}</td></tr>`).join('');
@@ -4960,7 +4971,8 @@ function filtersHtml() {
   if (S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
-  const opts = [['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().map((m) => ['m:' + m, monthLabel(m) + (m === monthOf(DB.maxDay) && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : '')]), ['custom', 'Özel aralık…']];
+  const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
+  const opts = [...(bu ? [['m:' + sa, `Bu ay · ${monthLabel(sa)}${gunY(sa)}`]] : []), ['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().filter((m) => !bu || m !== sa).map((m) => ['m:' + m, monthLabel(m) + gunY(m)]), ['custom', 'Özel aralık…']];
   const brands = [...new Set(DB.store.map((s) => s.brand))].filter((b) => b !== 'Merkez');
   return `<div class="filters">
     ${usesPer ? `<select class="sel" id="perSel" aria-label="Dönem">${opts.map(([v, l, y]) => `<option value="${v}" ${S.per === v ? 'selected' : ''}${y ? ' disabled' : ''}>${l}</option>`).join('')}</select>${S.per === 'custom' ? `<input class="dinp" type="date" id="cFrom" value="${iso(S.from)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" id="cTo" value="${iso(S.to)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : ''}` : ''}
@@ -5198,7 +5210,7 @@ async function decrypt(pw) {
 function start(P, ctx = {}) {
   CTX = ctx || {};
   SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
-  SAMPLE_P = P; load(P); setPeriod('ytd');
+  SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
   document.getElementById('coName').textContent = co; document.getElementById('coIni').textContent = initials(co); document.getElementById('meCo').textContent = co;
@@ -6328,7 +6340,7 @@ function veriDegistir({ P, parcalar, hedef }) {
   SAMPLE_P = P; load(P);
   if (S.day === sonGun) S.day = null; // son güne bakıyorsa yeni son güne geçer
   if (S.hm === monthOf(sonGun)) S.hm = null;
-  if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per);
+  if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per === 'm:' + monthOf(sonGun) ? 'm:' + monthOf(DB.maxDay) : per); // ay dönünce "bu ay" da yeni aya geçer
   S.svSec = new Set(); if (sec.size) for (const r of DB.rows) if (r.fn >= 0 && r.so >= 0 && isPend(r) && sec.has(svAnahtar(r.so, r.fn))) S.svSec.add(r.so + '|' + r.fn);
   const sf = document.getElementById('sfDate'); if (sf) sf.textContent = 'son veri ' + fd(DB.maxDay);
   yerindeCiz(); CTX.yenilendi?.(P);
