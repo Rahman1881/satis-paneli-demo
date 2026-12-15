@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cy8Ddk5ktIST7PAY4D91M1G29G5RneC7ElXqFMn2qE0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4fdEHYH7byYkKxrl0hwMnSgQzN2xCQqmxA3Y/SGN9cQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -161,6 +161,7 @@ body.locked .app { visibility: hidden; }
 .grid { display: grid; gap: 16px; }
 .g-kpi { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
 .g-kpi.k7 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } /* iade + iptal ayrı: 7 kutu tek sırada */
+.g-kpi.k8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* depo kartı: 8 kutu, 4 + 4 */
 .g-2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .g-2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -757,7 +758,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   .insights { grid-template-columns: minmax(0, 1fr); }
   .me { display: none; }
   .gsearch kbd { display: none; }
-  .g-kpi, .g-kpi.k7 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .g-kpi, .g-kpi.k7, .g-kpi.k8 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .g-kpi.k7 > :last-child { grid-column: span 2; }
   .gres { width: calc(100vw - 32px); }
 }
@@ -5350,16 +5351,17 @@ function vFam(tab, i, R, B) {
 }
 function vDepo(tab, i, R, B) {
   const T = tot(R), TB = tot(B), P = prevTot('depo', i), nm = depoN(i), LS = leadStats(R, () => 0).get(0), Pd = R.filter(isPend), old = Pd.filter((r) => DB.maxDay - r.sd > 90);
-  if (tab === 'teslim') return blkPending('cd-pd', R, { hide: ['dp'], by: { title: 'Mağazalara göre bekleyen', key: (r) => r.so, name: storeN, link: 'store', color: stColor }, file: fileOf(nm + '-teslim-bekleyen') });
+  if (tab === 'teslim') return blkPending('cd-pd', R, { hide: ['dp'], by: { title: 'Mağazalara göre bekleyen', key: (r) => r.so, name: storeN, link: 'store', color: stColor }, file: fileOf(nm + '-teslim-bekleyen') }) + blkReturns('cd-ia', R, ['dp']);
   if (tab === 'kalem') return blkLines('cd-kl', R, ['dp'], fileOf(nm + '-satis'));
   return `${i < 0 ? `<div class="pnote">${icon('uyari')}<span>Bu satırlarda Logo'da depo seçilmemiş. Hepsi teslim bekliyor; depo atanınca kendi deposunun kartına geçer.</span></div>` : ''}
-  <div class="grid g-kpi">
+  <div class="grid g-kpi ${ipVar() ? 'k8' : 'k7'}">
     ${kpi('ciro', 'Net satış', tlc(T.s), vs(T.s, P, (x) => x.s, `bütün satışın ${pct(TB.s ? T.s / TB.s : 0)} kadarı`))}
     ${kpi('liste', 'Kalem', nf0.format(T.l + T.pl), `${nf0.format(T.q)} adet`)}
     ${kpi('okd', 'Teslim oranı', pct(T.rate), `${nf0.format(T.dn)} kalem teslim edildi`, { tone: 'good' })}
     ${kpi('saat', 'Teslim süresi', gun(LS?.avg), LS ? `orta değer ${LS.med} gün` : '', { attr: 'data-ctab="teslim"' })}
     ${kpiPend(T, R)}
     ${kpi('uyari', '90 günden eski', nf0.format(old.length), `tutarı ${tlc(sumV(old))}`, { tone: old.length ? 'warn' : '', attr: 'data-ctab="teslim"' })}
+    ${kpiIadeIptal(T, TB, 'genel')}
   </div>
   <div class="grid g-2">${blkMonthly(R)}${gBars(R, (r) => r.so, storeN, 'store', { title: 'Hangi mağazanın satışı buradan çıkıyor', color: stColor })}</div>
   <div class="grid g-2e">${gBars(R, (r) => r.fm, famN, 'fam', { title: 'Ürün aileleri' })}${blkTopProd(R)}</div>`;
@@ -5396,7 +5398,7 @@ function cardHead() {
   const { t, i } = S.card, C = CT[t], par = PAGE[C.parent], keys = cOrder(t), idx = keys.indexOf(i), R = cBase(t).filter((r) => C.key(r) === i);
   const nb = (k, lbl) => (k == null ? `<button class="btn" disabled>${lbl}</button>` : `<button class="btn" data-open="${t}:${k}" title="${esc(C.name(k))}">${lbl}</button>`);
   return `<div class="ph-row"><div class="chead"><button class="icon-btn" data-back aria-label="Geri" title="Geri">${icon('sol')}</button>${C.badge(i)}<div class="ctext"><div class="crumb">${icon(par.g.ic, 14)}<span class="lnk" data-page="${par.k}">${esc(par.l)}</span><span>›</span><span>${esc(C.l)} kartı</span></div><h1>${esc(C.name(i))}${t === 'prod' ? ssTag(DB.prod[i].code) : ''}</h1><div class="facts">${cFacts(t, i, R, keys, idx)}</div></div></div>${filtersHtml()}</div>
-  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(k === 'teslim' && ipVar() && ['prod', 'fam', 'ilce'].includes(t) ? 'Teslimat, iade ve iptal' : l)}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
+  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(k === 'teslim' && ipVar() && ['prod', 'fam', 'ilce', 'depo'].includes(t) ? 'Teslimat, iade ve iptal' : (k === 'teslim' && t === 'depo' ? 'Teslimat ve iade' : l))}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
 }
 // Mağaza kartındaki Görevler: görevi veren ya da gören roller (yönetici, mağaza müdürü; tanıtım)
 const cTabOk = (t, k) => k !== 'gorev' || (ilVar() && canSee('gorev') && (!CTX.rol || ['yonetici', 'magaza'].includes(CTX.rol)));
