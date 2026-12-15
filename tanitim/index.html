@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TFVDoncXYuADK1BFiem5oJ+ZQyJ2WBaqM7kLCzFSrVY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hAghW9yr1aIfZPD5h65tj/GDEAQ6Asef4jtMQMfuUoU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -914,6 +914,9 @@ const nice = (s) => String(s ?? '').trim().split(/(\s+|[()\/.,-])/).map((w) => (
 const fold = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/â/g, 'a');
 const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr');
 const PALETTE = ['#1f4e79', '#1e9bd7', '#2e9d53', '#c27c0e', '#7c5cc4', '#d0457a', '#0f8b8d', '#5b6b80'];
+// Mağaza başına ayrı renk (2026-12-15, kullanıcının isteği): mağazanın sırasına göre, her dönemde aynı mağaza aynı renk
+const MAG_RENK = ['#3b82f6', '#f2a900', '#2e9d53', '#e5484d', '#7c5cc4', '#0fa3b1', '#d0457a', '#f97316', '#84a31a', '#8a97a8', '#1f4e79', '#a0522d'];
+const magRenk = (k) => (k >= 0 ? MAG_RENK[k % MAG_RENK.length] : 'var(--merkez)');
 const SERIES = ['var(--c1)', '#1e9bd7', '#2e9d53', '#e09a00', '#7c5cc4', '#d0457a', '#0f8b8d', '#8a97a8'];
 const colorOf = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
 // Markalar: adında anahtar sözcük geçen mağaza o markaya sayılır, geçmeyen "Merkez" olur. Renk: --b1, --b2.
@@ -1477,7 +1480,7 @@ function pOzet() {
   const R = F(), T = tot(R), pr = prevRange(), TP = pr ? tot(Fr(pr[0], pr[1])) : null;
   const acik = DB.rows.filter((r) => inStore(r) && isPend(r)), TA = tot(acik), late = acik.filter(isLate).length; // teslim bekleyen, Teslim bekleyenler sayfası gibi dönemden bağımsız
   const ms = monthly(R), lastM = monthOf(DB.maxDay), gunluk = tekAy() ? by(R, (r) => r.sd) : null;
-  const br = list(by(R, brandRow)).filter((x) => x.s > 0), st = list(by(R, (r) => r.so)).filter((x) => x.s > 0);
+  const st = list(by(R, (r) => r.so)).filter((x) => x.s > 0);
   const fm = list(by(R.filter((r) => r.k === 0), (r) => r.fm)).slice(0, 8), pd = list(by(R.filter((r) => r.k === 0), (r) => r.pr)).slice(0, 10);
   const cmp = pr ? ` <span class="note">${esc(pr[2])} ile</span>` : '';
   return `
@@ -1492,7 +1495,7 @@ function pOzet() {
   ${hedefTempo()}
   <div class="grid g-2">
     ${gunluk ? card('Gün gün satış', `${monthLabel(monthOf(S.from))} · ${vatLbl()} · güne tıklayınca günlük rapor açılır`, colChart(Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).map((d) => { const a = gunluk.get(d); return { label: String(dt(d).getUTCDate()), v: Math.max(0, a?.s || 0), attr: `data-day="${d}"`, tip: `<b>${fd(d)}, ${WD[dow(d)]}</b><br>${a ? `${tl(a.s)} · ${nf0.format(a.orders)} sipariş` : 'satış yok'}` }; }))) : card('Aylık satış', `${vatLbl()} · çizgi: teslim oranı · aya tıklayınca dönem o ay olur`, colChart(ms.map((m) => ({ label: MON3[m.k % 12] + (m.k === lastM && monthEnd(m.k) > DB.maxDay ? '*' : ''), v: m.s, line: m.rate, attr: `data-month="${m.k}"`, dim: m.k === lastM && monthEnd(m.k) > DB.maxDay, tip: `<b>${monthLabel(m.k)}</b><br>Net ${tl(m.s)}<br>${nf0.format(m.orders)} sipariş · teslim oranı ${pct(m.rate)}` })), { values: 1, legend: `<span><i class="dot" style="background:var(--c1)"></i>Net satış</span><span><i class="dot" style="background:var(--c3)"></i>Teslim oranı</span>${ms.some((m) => m.k === lastM && monthEnd(m.k) > DB.maxDay) ? `<span>* ${MONTHS[lastM % 12]} henüz ${DB.maxDay - monthStart(lastM) + 1} gün</span>` : ''}` }))}
-    ${card('Mağazalar', 'net satış', `${donutBlock(br.map((b) => ({ label: b.k, v: b.s, color: brandColor(b.k) })), tlc, 130)}<div style="height:16px"></div>${bars(st.map((s) => ({ name: storeN(s.k), v: s.s, color: brandColor(DB.store[s.k].brand), attr: `data-open="store:${s.k}"` })))}`)}
+    ${card('Mağazalar', 'net satış · tıklayınca mağaza kartı', st.length ? donutBlock(st.map((s) => ({ label: storeN(s.k), v: s.s, color: magRenk(s.k), attr: `data-open="store:${s.k}"` })), tlc, 150) : '<div class="empty">Bu süzgeçte veri yok</div>')}
   </div>
   <div class="grid g-2e">
     ${card('Ürün aileleri', 'net satış · ilk 8', bars(fm.map((f) => ({ name: famN(f.k), v: f.s, sub: `${nf0.format(f.q)} adet`, attr: f.k >= 0 ? `data-open="fam:${f.k}"` : '' }))))}
@@ -5219,7 +5222,7 @@ function vSeller(tab, i, R, B) {
     ${kpiPend(T, R)}
     ${kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · ekip ${pct(TT.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
   </div>
-  <div class="grid g-2">${blkMonthly(R)}${st.length > 1 ? card('Mağazalara göre', 'net satış', donutBlock(st.map((x) => ({ label: storeN(x.k), v: x.s, color: stColor(x.k), attr: `data-open="store:${x.k}"` })), tlc, 130)) : blkWeek(R)}</div>
+  <div class="grid g-2">${blkMonthly(R)}${st.length > 1 ? card('Mağazalara göre', 'net satış', donutBlock(st.map((x) => ({ label: storeN(x.k), v: x.s, color: magRenk(x.k), attr: `data-open="store:${x.k}"` })), tlc, 130)) : blkWeek(R)}</div>
   <div class="grid g-2e">${blkMix(R, B.filter((r) => r.se >= 0), (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu satıcı', cmp: 'bütün ekip', cmpCol: 'Bütün ekip', link: 'fam', n: 8 })}${blkTopProd(R)}</div>
   <div class="grid g-2e">${st.length > 1 ? blkWeek(R) : blkPay(R)}${blkRegion(R, 8)}</div>`;
 }
