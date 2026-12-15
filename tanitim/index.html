@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n9OrFdXBV1Ibvu6qMCZIxRlVOJe2USYsOIfyat9WbIM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UbOakUXHkUSsVHEE0AihtsuIp6jaf6lZDoiV//fQ/C0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1249,16 +1249,20 @@ function prevRange() {
 function periodText() { return S.from === S.to ? fd(S.from) : `${fd(S.from).replace(/ \d{4}$/, dt(S.from).getUTCFullYear() === dt(S.to).getUTCFullYear() ? '' : '$&')} – ${fd(S.to)}`; }
 
 // ───────────── Hesap ─────────────
-function A0() { return { s: 0, q: 0, l: 0, o: new Set(), rt: 0, rq: 0, rl: 0, pq: 0, pl: 0, pd: 0, pv: 0, dn: 0, lt: 0, ln: 0 }; }
+function A0() { return { s: 0, q: 0, l: 0, o: new Set(), rt: 0, rq: 0, rl: 0, it: 0, iq: 0, il: 0, pq: 0, pl: 0, pd: 0, pv: 0, dn: 0, lt: 0, ln: 0 }; }
 function add(a, r) {
-  if (r.k === 2) { a.rt += V(r); a.rq += r.q; a.rl++; if (DB.iadeDus) a.s -= V(r); return; }
+  if (r.k === 2) { a.rt += V(r); a.rq += r.q; a.rl++; if (r.ip?.v) { a.it += V(r); a.iq += r.q; a.il++; } if (DB.iadeDus) a.s -= V(r); return; }
   if (r.k === 1) { a.pq += r.q; a.pl++; } else { a.s += V(r); a.q += r.q; a.l++; a.o.add(r.ord); }
   if (r.ok) { a.dn++; if (r.dd >= r.sd) { a.lt += r.dd - r.sd; a.ln++; } } else { a.pd++; a.pv += V(r); }
 }
 function fin(a) {
   a.orders = a.o.size; a.basket = a.orders ? a.s / a.orders : 0; a.ipo = a.orders ? a.q / a.orders : 0; a.unit = a.q ? a.s / a.q : 0;
-  a.lead = a.ln ? a.lt / a.ln : null; a.rate = a.dn + a.pd ? a.dn / (a.dn + a.pd) : null; a.retRate = a.s + a.rt ? a.rt / (a.s + a.rt) : 0; return a;
+  a.lead = a.ln ? a.lt / a.ln : null; a.rate = a.dn + a.pd ? a.dn / (a.dn + a.pd) : null; a.retRate = a.s + a.rt ? a.rt / (a.s + a.rt) : 0;
+  // İade ve iptal ayrı (Logo verisi): rt ikisinin toplamı; it teslim edilmeden iptal edilen satış. Oranlar brüt satışa göre, toplamları retRate
+  a.iadeRate = a.s + a.rt ? (a.rt - a.it) / (a.s + a.rt) : 0; a.iptRate = a.s + a.rt ? a.it / (a.s + a.rt) : 0; return a;
 }
+const ipVar = () => !!DB?.ipf; // iptal bilgisi olan veri (portal, tanıtım)
+const IPT_HINT = 'Teslim edilmeden iptal edilen satış ÷ brüt satış (İptaller sayfasındaki iptal edilen satışlar)';
 function tot(rows) { const a = A0(); for (const r of rows) add(a, r); return fin(a); }
 function by(rows, key) { const m = new Map(); for (const r of rows) { const k = key(r); let a = m.get(k); if (!a) m.set(k, (a = A0())); add(a, r); } for (const a of m.values()) fin(a); return m; }
 const list = (m, f = (a) => a.s) => [...m.entries()].map(([k, a]) => Object.assign({ k }, a)).sort((x, y) => f(y) - f(x));
@@ -1923,7 +1927,7 @@ function pEkip() {
     { k: 'orders', l: 'Sipariş', r: 1, f: (x) => nf0.format(x.orders) },
     { k: 'basket', l: 'Sepet', r: 1, f: (x) => tl(x.basket) },
     { k: 'ipo', l: 'Ürün / sipariş', r: 1, f: (x) => nf1.format(x.ipo) },
-    { k: 'retRate', l: 'İade oranı', r: 1, f: (x) => pct(x.retRate) },
+    ...(ipVar() ? [{ k: 'iadeRate', l: 'İade oranı', r: 1, f: (x) => pct(x.iadeRate) }, { k: 'iptRate', l: 'İptal oranı', hint: IPT_HINT, r: 1, f: (x) => (x.it ? `${pct(x.iptRate)}<br><small class="note">${tlc(x.it)}</small>` : pct(0)) }] : [{ k: 'retRate', l: 'İade oranı', r: 1, f: (x) => pct(x.retRate) }]),
     { k: 'df', l: 'Mağaza ortalamasına göre', r: 1, v: (x) => diff(x) ?? -9, f: (x) => { const d = diff(x); return d == null ? '—' : `<span class="tag ${d >= 0 ? 'good' : 'bad'}">${d >= 0 ? '+' : '−'}${pct(Math.abs(d), 0)}</span>`; } },
     ...(PM ? [{ k: 'pv', l: PRV[2], r: 1, v: (x) => (PM.get(x.k)?.s ? x.s / PM.get(x.k).s - 1 : -9), f: (x) => (PM.get(x.k)?.s ? dl(x.s, PM.get(x.k).s) : '—') }] : []),
     ...(TKK?.size ? [{ k: 'tkn', l: 'Teklif', r: 1, v: (x) => tkv(x)?.n || 0, f: (x) => (tkv(x) ? nf0.format(tkv(x).n) : '—') }, { k: 'tko', l: 'Teklif → satış', hint: TK_ORAN_HINT, r: 1, v: (x) => tkv(x)?.oran ?? -1, f: (x) => (tkv(x) ? `${pct(tkv(x).oran, 0)}<br><small class="muted">${nf0.format(tkv(x).sat)} satış</small>` : '—') }] : []),
@@ -2757,14 +2761,14 @@ function karneYazdir(ids) {
     const ay = monthly(R), hv = ay.some((x) => GS.get(x.k)?.sg.get(i)?.target);
     // Müşterinin örnek karnesi (2026-12-15): iki sütunlu gösterge tablosu; solda satış, sağda iade, sıra, teslim
     const sol = [['Net satış', tl(T.s)], ['Sipariş', nf0.format(T.orders)], ['Sepet ortalaması', T.orders ? tl(T.basket) : '—'], ['Satılan ürün', `${nf0.format(T.q)} adet`, `sipariş başına ${nf1.format(T.ipo)}`]];
-    const sag = [['İade', tl(T.rt), `oran ${pct(T.retRate)}`], ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—'], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ort. göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`]];
+    const IP = ipVar(), sag = [...(IP ? [['İade', tl(T.rt - T.it), `oran ${pct(T.iadeRate)}`], ['İptal', tl(T.it), `oran ${pct(T.iptRate)}`]] : [['İade', tl(T.rt), `oran ${pct(T.retRate)}`]]), ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—'], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ort. göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`]];
     const gd = (x) => (x ? `<td>${x[0]}</td><td class="r"><b>${x[1]}</b>${x[2] ? ` (${x[2]})` : ''}</td>` : '<td></td><td></td>');
     const tablo = (bas, satir) => `<table class="ck-tbl"><thead><tr>${bas.map((h, j) => `<th${j ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${satir.map((r) => `<tr>${r.map((c, j) => `<td${j ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}">Satış yok</td></tr>`}</tbody></table>`;
     const aile = list(by(S0, (r) => r.fm)).filter((x) => x.s > 0), top = aile.reduce((a, x) => a + x.s, 0) || 1;
     return `<div class="ck-karne" style="page:krn${altlar.indexOf(altYazi(i))}"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div>${st >= 0 ? esc(storeN(st)) : ''}</div></div><div class="ck-sag"><div class="ck-baslik">SATICI KARNESİ</div><div>${periodText()}</div><div class="ck-kdv">${vatLbl()}</div></div></div>
     <div class="ck-ad">${esc(sellerN(i))}</div>
     <table class="ck-tbl ck-gos"><thead><tr><th>Performans Göstergesi</th><th class="r">Değer</th><th>Performans Göstergesi</th><th class="r">Değer</th></tr></thead><tbody>${Array.from({ length: Math.max(sol.length, sag.length) }, (_, j) => `<tr>${gd(sol[j])}${gd(sag[j])}</tr>`).join('')}</tbody></table>
-    <h3>Ay ay</h3>${tablo(['Ay', 'Net satış', 'Sipariş', 'Sepet', 'İade', ...(hv ? ['Hedef (KDV dahil)', 'Hedefin yüzdesi'] : [])], ay.map((x) => { const h = GS.get(x.k)?.sg.get(i); return [monthLabel(x.k), tl(x.s), nf0.format(x.orders), x.orders ? tl(x.basket) : '—', x.rt ? tl(x.rt) : '—', ...(hv ? [h?.target ? tl(h.target) : '—', h?.target ? pct(h.done / h.target, 0) : '—'] : [])]; }))}
+    <h3>Ay ay</h3>${tablo(['Ay', 'Net satış', 'Sipariş', 'Sepet', 'İade', ...(IP ? ['İptal'] : []), ...(hv ? ['Hedef (KDV dahil)', 'Hedefin yüzdesi'] : [])], ay.map((x) => { const h = GS.get(x.k)?.sg.get(i); return [monthLabel(x.k), tl(x.s), nf0.format(x.orders), x.orders ? tl(x.basket) : '—', ...(IP ? [x.rt - x.it ? tl(x.rt - x.it) : '—', x.it ? `${tl(x.it)} (${pct(x.iptRate)})` : '—'] : [x.rt ? tl(x.rt) : '—']), ...(hv ? [h?.target ? tl(h.target) : '—', h?.target ? pct(h.done / h.target, 0) : '—'] : [])]; }))}
     <h3>Ürün aileleri</h3>${tablo(['Aile', 'Net satış', 'Pay'], aile.slice(0, 8).map((x) => [esc(famN(x.k)), tl(x.s), pct(x.s / top, 0)]))}
     <h3>En çok sattığı ürünler</h3><table class="ck-tbl ck-urun"><thead><tr><th>#</th><th>Ürün</th></tr></thead><tbody>${list(by(S0, (r) => r.pr)).filter((x) => x.s > 0).slice(0, 8).map((x, j) => `<tr><td>${j + 1}</td><td>${esc(prodN(x.k))}</td></tr>`).join('') || '<tr><td colspan="2">Satış yok</td></tr>'}</tbody></table>
     <div class="ck-alt">Veri: ${fd(DB.maxDay)} tarihine kadar${S.st === 'all' ? '' : ' · yalnız seçili mağaza'}. Promosyon (0 TL) ürünleri satışa katılmaz.</div></div>`;
@@ -5280,7 +5284,7 @@ function vSeller(tab, i, R, B) {
     ${kpi('sepet', 'Sepet ortalaması', T.orders ? tlc(T.basket) : '—', `${dl(T.basket, TT.basket)} <span class="note">ekip ${tlc(TT.basket)}</span>`)}
     ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `sipariş başına ${nf1.format(T.ipo)} · ekip ${nf1.format(TT.ipo)}`)}
     ${kpiPend(T, R)}
-    ${kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · ekip ${pct(TT.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
+    ${ipVar() ? `${kpi('iade', 'İade', tlc(T.rt - T.it), `oran ${pct(T.iadeRate)} · ekip ${pct(TT.iadeRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}${kpi('iade', 'İptal', tlc(T.it), `oran ${pct(T.iptRate)} · ekip ${pct(TT.iptRate)}`, { tone: T.iptRate > TT.iptRate ? 'bad' : 'warn', hint: IPT_HINT })}` : kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · ekip ${pct(TT.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
   </div>
   <div class="grid g-2">${blkMonthly(R)}${st.length > 1 ? card('Mağazalara göre', 'net satış', donutBlock(st.map((x) => ({ label: storeN(x.k), v: x.s, color: magRenk(x.k), attr: `data-open="store:${x.k}"` })), tlc, 130)) : blkWeek(R)}</div>
   <div class="grid g-2e">${blkMix(R, B.filter((r) => r.se >= 0), (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu satıcı', cmp: 'bütün ekip', cmpCol: 'Bütün ekip', link: 'fam', n: 8 })}${blkTopProd(R)}</div>
