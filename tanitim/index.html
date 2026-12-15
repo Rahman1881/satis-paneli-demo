@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6a0IeSAgg9hVycR8NmFuYRmkBLI5j5tY1zoVKHtVuI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TFVDoncXYuADK1BFiem5oJ+ZQyJ2WBaqM7kLCzFSrVY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4188,12 +4188,13 @@ function pMatris() {
 }
 
 function pIade() {
-  const R = F(), I2 = R.filter((r) => r.k === 2), T = tot(R);
+  // 2026-12-15 (kullanıcının isteği): teslim edilmeden iptal edilen satışlar burada değil, İptaller sayfasında
+  const R0 = F(), ip = DB.ipf ? R0.filter(ipMi) : [], R = ip.length ? R0.filter((r) => !ipMi(r)) : R0, I2 = R.filter((r) => r.k === 2), T = tot(R);
   const bf = list(by(R.filter((r) => r.fm >= 0), (r) => r.fm), (a) => a.rt).filter((x) => x.rt > 0), bs = list(by(R, (r) => r.so), (a) => a.rt).filter((x) => x.rt > 0);
   const fee = I2.filter((r) => isFee(r.pr)), bp = list(by(I2.filter((r) => !isFee(r.pr)), (r) => r.pr), (a) => a.rq), bse = list(by(I2.filter((r) => r.se >= 0), (r) => r.se), (a) => a.rt);
-  const ms = monthly(R), ip = DB.ipf ? I2.filter((r) => r.ip?.v) : [];
+  const ms = monthly(R);
   return `
-  <div class="pnote">${icon('bilgi')}<span>${DB.iadeDus ? 'İade faturaları net satıştan düşüldü; aşağıda ayrı gösterilir.' : 'Ödeme şeklinde “İADE” geçen satırlar iade sayıldı ve net satıştan düşüldü. Excel\'de bu satırlar ciroya dahildi.'}${fee.length ? ` “Fiyat farkı” iadeleri (${nf0.format(fee.length)} satır, ${tlc(sumV(fee))}) tutara dahil, ürün sıralamasına katılmadı.` : ''}${ip.length ? ` Bu iadelerin ${nf0.format(ip.length)} kalemi (${tlc(sumV(ip))}) ürün teslim edilmeden iptal edilmiş satıştır: <button class="lnkbtn" data-page="iptal">İptaller sayfasını aç</button>` : ''}</span></div>
+  <div class="pnote">${icon('bilgi')}<span>${DB.iadeDus ? 'İade faturaları net satıştan düşüldü; aşağıda ayrı gösterilir.' : 'Ödeme şeklinde “İADE” geçen satırlar iade sayıldı ve net satıştan düşüldü. Excel\'de bu satırlar ciroya dahildi.'}${fee.length ? ` “Fiyat farkı” iadeleri (${nf0.format(fee.length)} satır, ${tlc(sumV(fee))}) tutara dahil, ürün sıralamasına katılmadı.` : ''}${DB.ipf ? ` Burada yalnız gerçek iadeler var (ürün teslim edilmiş, geri gelmiş). Teslim edilmeden iptal edilen satışlar${ip.length ? ` (${nf0.format(ip.length)} kalem, ${tlc(sumV(ip))})` : ''} İptaller sayfasındadır; onlar da net satıştan düşülür: <button class="lnkbtn" data-page="iptal">İptaller sayfasını aç</button>` : ''}</span></div>
   <div class="grid g-kpi">
     ${kpi('iade', 'İade tutarı', tlc(T.rt), vatLbl(), { tone: 'warn' })}
     ${kpi('liste', 'İade kalemi', nf0.format(T.rl), `${nf0.format(T.rq)} adet ürün`)}
@@ -4208,7 +4209,81 @@ function pIade() {
     ${card('Satıcıya göre', 'ilk 10 · tutar', bars(bse.slice(0, 10).map((x) => ({ name: sellerN(x.k), v: x.rt, extra: `${nf0.format(x.rl)} kalem`, attr: `data-open="seller:${x.k}"` }))))}
   </div>
   ${DB.ipf && ipNedenVar() ? ipNedenHtml(I2.filter((r) => !r.ip?.v), 'İade nedenleri') : ''}
-  ${card('İade satırları', `${nf0.format(I2.length)} satır`, tbl('ia', lineCols().filter((c) => c.k !== 'ok'), I2, { per: 20 }), { flush: 1, right: linesCsv('iadeler', () => I2) })}`;
+  ${card('İade satırları', `${nf0.format(I2.length)} satır${DB.hasFno ? ' · tıklayınca iade faturası ve bağlı satış' : ''}`, tbl('ia', [{ k: 'fn', l: 'İade faturası', v: (r) => (r.fn >= 0 ? DB.fno[r.fn] : ''), f: (r) => `<b class="num">${r.fn >= 0 ? esc(DB.fno[r.fn]) : '—'}</b>${r.ip?.no ? `<br><small class="num">satış ${esc(r.ip.no)}</small>` : ''}` }, ...lineCols().filter((c) => c.k !== 'ok')].filter((c) => c.k !== 'fn' || DB.hasFno), I2, { per: 20, attr: DB.hasFno ? iaAttr : null }), { flush: 1, right: linesCsv('iadeler', () => I2) })}`;
+}
+
+// ───────────── İade ve iptal ayrıntısı (2026-12-15, kullanıcının isteği) ─────────────
+// İade satırına basınca: iade faturasının kalemleri ve bağlı olduğu asıl satış faturası (kalemleri, teslim durumu, teslim faturaları),
+// aynı satışa bağlı diğer iade ve iptaller. r.ip = { v: teslim edilmeden mi, sube, no: asıl satış faturası, sat: satış günü }.
+let IAR = [];
+const iaAttr = (r) => { if (IAR.length > 20000) IAR = []; IAR.push(r); return `data-open="ia:${IAR.length - 1}"`; };
+const ipMi = (r) => r.k === 2 && !!r.ip?.v;
+const iaTag = (r) => (ipMi(r) ? '<span class="tag warn">İptal</span>' : '<span class="tag bad">İade</span>');
+// Fatura no → satırlar ve asıl satış → bağlı iadeler (bütün veri, dönemden bağımsız; veri değişince yeniden kurulur)
+function iaDizin() {
+  if (DB._ia?.n === DB.rows.length && DB._ia.r === DB.rows) return DB._ia;
+  const fx = new Map(), bag = new Map();
+  for (const r of DB.rows) {
+    if (r.fn >= 0) { const k = `${r.so}|${DB.fno[r.fn]}`; (fx.get(k) || fx.set(k, []).get(k)).push(r); }
+    if (r.k === 2 && r.ip?.no) { const k = `${r.ip.sube}|${r.ip.no}`; (bag.get(k) || bag.set(k, []).get(k)).push(r); }
+  }
+  return (DB._ia = { n: DB.rows.length, r: DB.rows, fx, bag });
+}
+const iaTutar = (L) => L.reduce((a, r) => a + V(r), 0);
+function iaKalemTablo(L, durum) {
+  const tut = !NOAMT();
+  return `<div class="tbl-wrap"><table><thead><tr><th>Ürün</th><th class="r">Adet</th>${tut ? '<th class="r">Tutar</th>' : ''}<th>Durum</th></tr></thead><tbody>${L.map((r) => `<tr><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${esc(DB.prod[r.pr].code)} · ${esc(famN(r.fm))}</small></td><td class="r num">${nf0.format(r.q)}</td>${tut ? `<td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td>` : ''}<td>${durum(r)}</td></tr>`).join('')}</tbody>${tut && L.length > 1 ? `<tfoot><tr><td><b>Toplam</b></td><td class="r num"><b>${nf0.format(L.reduce((a, r) => a + r.q, 0))}</b></td><td class="r num"><b>${tl(iaTutar(L.filter((r) => r.k !== 1)))}</b></td><td></td></tr></tfoot>` : ''}</table></div>`;
+}
+function showIade(r) {
+  const X = iaDizin(), ip = r.ip || {}, ipt = ipMi(r), fno = r.fn >= 0 ? DB.fno[r.fn] : '';
+  const fatura = (fno ? X.fx.get(`${r.so}|${fno}`) || [r] : [r]).filter((x) => x.k === 2);
+  const aso = ip.sube ? DB.storeKod.indexOf(ip.sube) : -1, satis = ip.no && aso >= 0 ? (X.fx.get(`${aso}|${ip.no}`) || []).filter((x) => x.k !== 2) : [];
+  const bagli = ip.no ? X.bag.get(`${ip.sube}|${ip.no}`) || [] : [], diger = bagli.filter((x) => !fatura.includes(x)).sort((a, b) => b.sd - a.sd);
+  // Satış kalemlerinden hangisi geri alındı: aynı ürünün bağlı iade adedi kadar
+  const geri = new Map(); for (const x of bagli) { const g = geri.get(x.pr) || { q: 0, ip: false }; g.q += x.q; g.ip ||= ipMi(x); geri.set(x.pr, g); }
+  const kalan = new Map([...geri].map(([p, g]) => [p, g.q]));
+  const satDurum = (x) => {
+    const k = kalan.get(x.pr) || 0;
+    if (k > 0 && x.k !== 1) { kalan.set(x.pr, k - x.q); return geri.get(x.pr).ip ? `<span class="tag warn">İptal edildi${k < x.q ? ` (${nf0.format(k)} adet)` : ''}</span>` : `<span class="tag bad">İade edildi${k < x.q ? ` (${nf0.format(k)} adet)` : ''}</span>`; }
+    return statusTag(x);
+  };
+  const s0 = satis[0], gunFark = s0 ? r.sd - s0.sd : ip.sat >= 0 ? r.sd - ip.sat : null;
+  const tf = (DB.tf || []).filter((t) => t.sube === ip.sube && t.fno === ip.no);
+  const satir = (l, v) => (v ? `<div class="mrow"><span>${l}</span><b>${v}</b></div>` : '');
+  const odeme = s0 && s0.pm >= 0 && !noPay() && !NOAMT() ? DB.pay[s0.pm].raw : '';
+  const baslik = ipt ? 'İptal edilen satış' : 'İade';
+  openDrawer(dHead(ipt ? 'kapat' : 'iade', `${baslik}${fno ? ' · ' + fno : ''}`, `${esc(storeN(r.so))} · ${fd(r.sd)}${DB.hasMus && r.mu >= 0 ? ' · ' + esc(musN(r.mu)) : ''}`), `
+    <div class="pnote" style="margin-bottom:12px">${icon('bilgi')}<span>${ipt ? '<b>İptal:</b> ürün müşteriye teslim edilmeden satış geri alındı.' : '<b>İade:</b> ürün müşteriye teslim edilmişti, geri geldi.'} İkisi de Logo’da iade faturasıyla yapılır; net satıştan bir kez düşülür.</span></div>
+    <div class="card"><div class="card-b mbilgi">
+      ${satir('Tür', iaTag(r))}
+      ${satir(ipt ? 'İptal (iade) faturası' : 'İade faturası', fno ? `<span class="num">${esc(fno)}</span> · ${fdn(r.sd)}` : fdn(r.sd))}
+      ${satir('Mağaza · satıcı', `${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}`)}
+      ${DB.hasMus ? satir('Müşteri', musLnk(r.mu)) : ''}
+      ${satir('Asıl satış faturası', ip.no ? `<span class="num">${esc(ip.no)}</span>${s0 ? ` · ${fdn(s0.sd)}` : ip.sat >= 0 ? ` · ${fdn(ip.sat)}` : ''}${aso >= 0 && aso !== r.so ? ` · ${esc(storeN(aso))}` : ''}` : '<span class="muted">Logo’da bağlı satış yazılmamış</span>')}
+      ${gunFark != null && gunFark >= 0 ? satir(ipt ? 'Ne kadar sonra iptal' : 'Ne kadar sonra iade', gunFark === 0 ? 'aynı gün' : gun(gunFark)) : ''}
+    </div></div>
+    ${card(`${ipt ? 'Bu faturada geri alınanlar' : 'Bu iade faturasındaki kalemler'}`, `${nf0.format(fatura.length)} kalem${fatura.some((x) => ipMi(x) !== ipt) ? ' · iade ve iptal karışık' : ''}`, iaKalemTablo(fatura, (x) => `${iaTag(x)}${x !== r ? '' : ' <small class="muted">seçilen</small>'}`), { flush: 1 })}
+    ${satis.length ? card(`Bağlı olduğu satış · ${esc(ip.no)}`, `${fd(s0.sd)} · ${esc(storeN(s0.so))} · ${esc(sellerN(s0.se))}${odeme ? ' · ' + esc(odeme) : ''}`, iaKalemTablo(satis, satDurum) + (tf.length ? `<div class="pnote" style="margin:12px 18px">${icon('kamyon')}<span>Teslim faturaları: ${tf.map((t) => `<b class="num">${esc(t.tno)}</b> (${fdn(t.gun)})`).join(', ')}</span></div>` : ''), { flush: 1 })
+      : ip.no ? `<div class="pnote">${icon('bilgi')}<span>Asıl satış faturası <b class="num">${esc(ip.no)}</b> panel verisinde yok: ${aso < 0 && ip.sube ? 'başka bir mağazanın faturası (sizin verinizde değil) ya da ' : ''}panelin başladığı tarihten (${fd(D_ilk())}) eski olabilir.</span></div>` : ''}
+    ${diger.length ? card('Aynı satışa bağlı diğer iade ve iptaller', `${nf0.format(diger.length)} kalem`, `<div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Fatura</th><th>Ürün</th><th class="r">Adet</th>${NOAMT() ? '' : '<th class="r">Tutar</th>'}<th>Tür</th></tr></thead><tbody>${diger.map((x) => `<tr class="click" ${iaAttr(x)}><td class="num">${fdn(x.sd)}</td><td class="num">${x.fn >= 0 ? esc(DB.fno[x.fn]) : '—'}</td><td class="pc">${esc(prodN(x.pr))}</td><td class="r num">${nf0.format(x.q)}</td>${NOAMT() ? '' : `<td class="r num">${tl(V(x))}</td>`}<td>${iaTag(x)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 }) : ''}`);
+}
+const D_ilk = () => DB.minDay ?? DB.firstDay;
+// Tümden iptal edilen fatura: kalemleri ve yerine kesilen yeni fatura
+function showIpf(x) {
+  const X = iaDizin(), yso = x.yeni ? DB.storeKod.indexOf(x.yeni[0]) : -1, yeni = yso >= 0 && x.yeni[1] ? (X.fx.get(`${yso}|${x.yeni[1]}`) || []).filter((r) => r.k !== 2) : [];
+  const satir = (l, v) => (v ? `<div class="mrow"><span>${l}</span><b>${v}</b></div>` : '');
+  const fv = S.vat ? x.g : x.n;
+  openDrawer(dHead('kapat', `İptal edilen fatura · ${x.no}`, `${esc(storeN(x.so))} · ${fd(x.sat)}${x.mu ? ' · ' + esc(x.mu) : ''}`), `
+    <div class="pnote" style="margin-bottom:12px">${icon('bilgi')}<span>Fatura kesildikten sonra Logo’da tümden iptal edildi; satışa hiç girmedi.</span></div>
+    <div class="card"><div class="card-b mbilgi">
+      ${satir('Fatura', `<span class="num">${esc(x.no)}</span> · kesildi ${fdn(x.sat)} · iptal ${fdn(x.sd)}`)}
+      ${satir('Mağaza · satıcı', `${lnk('store', x.so, storeN(x.so))} · ${x.se >= 0 ? lnk('seller', x.se, sellerN(x.se)) : esc(x.sn || '—')}`)}
+      ${satir('Müşteri', esc(x.mu || ''))}
+      ${NOAMT() ? '' : satir('Tutar', tl(fv))}
+      ${satir('Yeni fatura', x.yeni ? (x.yeni[1] ? `<span class="tag good">Yenisi kesilmiş</span> <span class="num">${esc(x.yeni[1])}</span>${yso >= 0 && yso !== x.so ? ` · ${esc(storeN(yso))}` : ''}` : '<span class="tag good">Yenisi kesilmiş</span> başka mağazada') : '<span class="tag neutral">Yok</span>')}
+    </div></div>
+    ${card('İptal edilen faturanın kalemleri', `${nf0.format(x.kal.length)} kalem`, `<div class="tbl-wrap"><table><thead><tr><th>Ürün</th><th class="r">Adet</th></tr></thead><tbody>${x.kal.map(([p, n]) => `<tr><td class="pc">${lnk('prod', p, prodN(p))}<br><small>${esc(DB.prod[p]?.code || '')}</small></td><td class="r num">${nf0.format(n)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 })}
+    ${yeni.length ? card(`Yerine kesilen fatura · ${esc(x.yeni[1])}`, `${fd(yeni[0].sd)} · ${esc(storeN(yeni[0].so))} · ${esc(sellerN(yeni[0].se))}`, iaKalemTablo(yeni, statusTag), { flush: 1 }) : x.yeni?.[1] ? `<div class="pnote">${icon('bilgi')}<span>Yeni fatura <b class="num">${esc(x.yeni[1])}</b> panel verisinde bulunamadı.</span></div>` : ''}`);
 }
 
 // ───────────── İptaller (2026-12-14, müşterinin isteği) ─────────────
@@ -4264,7 +4339,7 @@ function pIptal() {
   const csv2 = csvBtn('iptal-edilen-faturalar', () => downloadCsv('iptal-edilen-faturalar', ['İptal tarihi', 'Satış tarihi', 'Fatura no', 'Mağaza', 'Satıcı', 'Müşteri', 'Ürünler', 'Yeni fatura', 'Tutar (KDV hariç)', "Tutar (KDV'li)"],
     L2.map((x) => [fdn(x.sd), fdn(x.sat), x.no, storeN(x.so), x.se >= 0 ? sellerN(x.se) : x.sn, x.mu, x.kal.map(([p, n]) => `${prodN(p)}${n > 1 ? ` × ${n}` : ''}`).join(' | '), yeniAd(x), x.n, x.g])));
   return `
-  <div class="pnote">${icon('bilgi')}<span><b>İptal edilen satış:</b> ürün müşteriye teslim edilmeden geri alınan satış. Net satıştan zaten düşülür; İadeler sayfasındaki toplamın içindedir. <b>İptal edilen fatura:</b> kesildikten sonra tümden iptal edilen fatura; satışa hiç girmez.</span></div>
+  <div class="pnote">${icon('bilgi')}<span><b>İptal edilen satış:</b> ürün müşteriye teslim edilmeden geri alınan satış. Net satıştan düşülür; İadeler sayfasında görünmez (orada yalnız gerçek iadeler var). <b>İptal edilen fatura:</b> kesildikten sonra tümden iptal edilen fatura; satışa hiç girmez.</span></div>
   <div class="grid g-kpi">
     ${kpi('kapat', 'İptal edilen satış', tlc(T.v), `${nf0.format(A.length)} kalem · ${nf0.format(T.q)} adet`, { tone: 'warn' })}
     ${kpi('yuzde', 'İptal oranı', sat > 0 ? pct(T.v / sat) : '—', 'iptal edilen / satış', { tone: sat > 0 && T.v / sat > 0.05 ? 'bad' : '' })}
@@ -4278,8 +4353,8 @@ function pIptal() {
     ${card('Ürün ailesine göre', 'ilk 10 · iptal tutarı', cubuk(grup((r) => r.fm), famN))}
     ${card('Aylık iptal', vatLbl(), colChart([...ay.values()].sort((a, b) => a.k - b.k).slice(-13).map((m) => ({ label: MON3[m.k % 12], v: m.v, tip: `<b>${monthLabel(m.k)}</b><br>${tl(m.v)}<br>${nf0.format(m.n)} kalem` })), { values: 1, color: 'var(--c5)' }))}
   </div>
-  ${card('İptal edilen satışlar', `${nf0.format(L.length)} kalem · teslim edilmeden geri alınan`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptal', DB.hasMus ? 'Fatura no, müşteri, ürün, satıcı…' : 'Fatura no, ürün, satıcı…')}${NV ? chips('ipF', [['all', 'Hepsi', A.length], ['eksik', 'Bilgisi eksik', ek.length]]) : ''}</div>${tbl('ip', cols, L, { per: 20, empty: 'Bu dönemde iptal edilen satış yok' })}`, { flush: 1, right: csv })}
-  ${card('İptal edilen faturalar', `${nf0.format(L2.length)} fatura`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptalf', 'Fatura no, müşteri, ürün…')}${chips('ipY', [['all', 'Hepsi', FA.length], ['yok', 'Yenisi kesilmemiş', FA.length - yeni.length], ['var', 'Yenisi kesilmiş', yeni.length]])}</div>${tbl('ipf', cols2, L2, { per: 20, empty: 'Bu dönemde iptal edilen fatura yok' })}`, { flush: 1, right: csv2 })}`;
+  ${card('İptal edilen satışlar', `${nf0.format(L.length)} kalem · teslim edilmeden geri alınan · tıklayınca bağlı satış`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptal', DB.hasMus ? 'Fatura no, müşteri, ürün, satıcı…' : 'Fatura no, ürün, satıcı…')}${NV ? chips('ipF', [['all', 'Hepsi', A.length], ['eksik', 'Bilgisi eksik', ek.length]]) : ''}</div>${tbl('ip', cols, L, { per: 20, empty: 'Bu dönemde iptal edilen satış yok', attr: iaAttr })}`, { flush: 1, right: csv })}
+  ${card('İptal edilen faturalar', `${nf0.format(L2.length)} fatura · tıklayınca kalemleri ve yeni fatura`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptalf', 'Fatura no, müşteri, ürün…')}${chips('ipY', [['all', 'Hepsi', FA.length], ['yok', 'Yenisi kesilmemiş', FA.length - yeni.length], ['var', 'Yenisi kesilmiş', yeni.length]])}</div>${tbl('ipf', cols2, L2, { per: 20, empty: 'Bu dönemde iptal edilen fatura yok', attr: (x) => `data-open="ipf:${DB.ipf.indexOf(x)}"` })}`, { flush: 1, right: csv2 })}`;
 }
 
 function pOdeme() {
@@ -5481,6 +5556,8 @@ function openKey(o) {
   if (CT[t]) return openCard(t, n);
   if (t === 'x' && DRILL[n]) return showLines(DRILL[n]);
   if (t === 'mus' && musOf(n)) return showMus(n);
+  if (t === 'ia' && IAR[n]) return showIade(IAR[n]);
+  if (t === 'ipf' && DB.ipf?.[n]) return showIpf(DB.ipf[n]);
 }
 const KB = '.lnk, tr.click, .bar-row.click, div[data-open], div[data-page], span[data-open], span[data-page]';
 function kb(root = document) { root.querySelectorAll(KB).forEach((el) => { if (el.hasAttribute('tabindex')) return; el.tabIndex = 0; el.dataset.kb = ''; if (el.tagName !== 'TR') el.setAttribute('role', 'button'); }); }
