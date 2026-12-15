@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4fdEHYH7byYkKxrl0hwMnSgQzN2xCQqmxA3Y/SGN9cQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RjknqKY/voqbvPnrHu2JlsPwN7P1Eg9u2Mkdu47qetE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4280,11 +4280,11 @@ function pIade() {
   <div class="grid g-2e">
     ${card('Ürün ailesine göre', 'tutar · iade oranı', bars(bf.map((x) => ({ name: famN(x.k), v: x.rt, extra: `oran ${pct(x.retRate)}`, color: 'var(--c5)', attr: drill(`${famN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.fm === x.k)) }))))}
     ${card('Mağazaya göre', 'tutar · iade oranı', bars(bs.map((x) => ({ name: storeN(x.k), v: x.rt, extra: `oran ${pct(x.retRate)}`, color: brandColor(DB.store[x.k]?.brand), attr: drill(`${storeN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.so === x.k)) }))))}
-    ${card('En çok iade edilen ürünler', 'adet', bars(bp.slice(0, 10).map((x) => ({ name: prodN(x.k), v: x.rq, extra: tlc(x.rt), color: 'var(--c5)', attr: `data-open="prod:${x.k}"` })), { fmt: (v) => nf0.format(v) + ' adet' }))}
-    ${card('Satıcıya göre', 'ilk 10 · tutar', bars(bse.slice(0, 10).map((x) => ({ name: sellerN(x.k), v: x.rt, extra: `${nf0.format(x.rl)} kalem`, attr: `data-open="seller:${x.k}"` }))))}
+    ${card('En çok iade edilen ürünler', 'adet', bars(bp.slice(0, 10).map((x) => ({ name: prodN(x.k), v: x.rq, extra: tlc(x.rt), color: 'var(--c5)', attr: drill(`${prodN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.pr === x.k)) })), { fmt: (v) => nf0.format(v) + ' adet' }))}
+    ${card('Satıcıya göre', 'ilk 10 · tutar', bars(bse.slice(0, 10).map((x) => ({ name: sellerN(x.k), v: x.rt, extra: `${nf0.format(x.rl)} kalem`, attr: drill(`${sellerN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.se === x.k)) }))))}
   </div>
   ${DB.ipf && ipNedenVar() ? ipNedenHtml(I2.filter((r) => !r.ip?.v), 'İade nedenleri') : ''}
-  ${card('İade satırları', `${nf0.format(I2.length)} satır${DB.hasFno ? ' · tıklayınca iade faturası ve bağlı satış' : ''}`, tbl('ia', [{ k: 'fn', l: 'İade faturası', v: (r) => (r.fn >= 0 ? DB.fno[r.fn] : ''), f: (r) => `<b class="num">${r.fn >= 0 ? esc(DB.fno[r.fn]) : '—'}</b>${r.ip?.no ? `<br><small class="num">satış ${esc(r.ip.no)}</small>` : ''}` }, ...lineCols().filter((c) => c.k !== 'ok')].filter((c) => c.k !== 'fn' || DB.hasFno), I2, { per: 20, attr: DB.hasFno ? iaAttr : null }), { flush: 1, right: linesCsv('iadeler', () => I2) })}`;
+  ${card('İade satırları', `${nf0.format(I2.length)} satır${DB.hasFno ? ' · tıklayınca iade faturası ve bağlı satış' : ''}`, tbl('ia', [{ k: 'fn', l: 'İade faturası', v: (r) => (r.fn >= 0 ? DB.fno[r.fn] : ''), f: (r) => `<b class="num">${r.fn >= 0 ? esc(DB.fno[r.fn]) : '—'}</b>${r.ip?.no ? `<br><small class="num">satış ${esc(r.ip.no)}</small>` : ''}` }, ...lineCols().filter((c) => c.k !== 'ok' && c.k !== 'ic')].filter((c) => c.k !== 'fn' || DB.hasFno), I2, { per: 20, attr: DB.hasFno ? iaAttr : null }), { flush: 1, right: linesCsv('iadeler', () => I2) })}`;
 }
 
 // ───────────── İade ve iptal ayrıntısı (2026-12-15, kullanıcının isteği) ─────────────
@@ -4782,9 +4782,9 @@ const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'li
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
   const R = d.fn().slice().sort((a, b) => b.sd - a.sd || V(b) - V(a)), T = tot(R), lim = 300;
-  openDrawer(dHead('liste', d.t, `${esc(d.sub)} · ${nf0.format(R.length)} satır`), `
+  openDrawer(dHead('liste', d.t, `${esc(d.sub)} · ${nf0.format(R.length)} satır${DB.hasFno && R.some((r) => r.k === 2) ? ' · iadeye basınca bağlı satış' : ''}`), `
     <div class="grid g-kpi">${kpi('ciro', 'Tutar', tlc(T.s + T.rt), `${T.rt ? `iade ${tlc(T.rt)} dahil · ` : ''}${vatLbl()}`)}${kpi('kutu', 'Adet', nf0.format(T.q + T.pq + T.rq), `${nf0.format(T.pd)} kalem teslim bekliyor`)}</div>
-    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th><th class="r">Tutar</th><th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr><td class="num">${fdn(r.sd)}</td><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${r.mu >= 0 ? ` · ${musLnk(r.mu)}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td><td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td><td>${statusTag(r)}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th><th class="r">Tutar</th><th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr${r.k === 2 && DB.hasFno ? ` class="click" ${iaAttr(r)}` : ''}><td class="num">${fdn(r.sd)}</td><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${r.mu >= 0 ? ` · ${musLnk(r.mu)}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td><td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td><td>${statusTag(r)}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
     <div>${linesCsv(d.t.replace(/[^\p{L}\p{N}]+/gu, '-').toLocaleLowerCase('tr'), () => R)}</div>`);
 }
 
