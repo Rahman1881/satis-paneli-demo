@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfKhejqR4t4MHuNVojji9W+nnCaawQtzu8OjNY46yrw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cy8Ddk5ktIST7PAY4D91M1G29G5RneC7ElXqFMn2qE0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4943,8 +4943,10 @@ function blkPromo(R) {
   return card('Verilen promosyonlar', `${nf0.format(P.reduce((a, r) => a + r.q, 0))} adet · satışa katılmaz`, bp.length ? bars(bp.map((x) => ({ name: prodN(x.k), v: x.pq, color: '#7c5cc4', attr: `data-open="prod:${x.k}"` })), { fmt: (v) => nf0.format(v) + ' adet' }) : '<div class="empty">Promosyon verilmemiş</div>');
 }
 function blkRetProd(R) {
-  const I2 = R.filter((r) => r.k === 2 && !isFee(r.pr)), bp = list(by(I2, (r) => r.pr), (a) => a.rq).slice(0, 8);
-  return card('En çok iade edilen ürünler', 'adet', bp.length ? bars(bp.map((x) => ({ name: prodN(x.k), v: x.rq, extra: tlc(x.rt), color: 'var(--c5)', attr: `data-open="prod:${x.k}"` })), { fmt: (v) => nf0.format(v) + ' adet' }) : '<div class="empty">İade yok</div>');
+  const IP = ipVar(), I0 = R.filter((r) => r.k === 2 && !isFee(r.pr));
+  const kart = (bas, X, bos) => { const bp = list(by(X, (r) => r.pr), (a) => a.rq).slice(0, 8); return card(bas, 'adet', bp.length ? bars(bp.map((x) => ({ name: prodN(x.k), v: x.rq, extra: tlc(x.rt), color: 'var(--c5)', attr: `data-open="prod:${x.k}"` })), { fmt: (v) => nf0.format(v) + ' adet' }) : `<div class="empty">${bos}</div>`); };
+  if (!IP) return kart('En çok iade edilen ürünler', I0, 'İade yok');
+  return kart('En çok iade edilen ürünler', I0.filter((r) => !ipMi(r)), 'İade yok') + kart('En çok iptal edilen ürünler', I0.filter(ipMi), 'İptal yok');
 }
 function blkLead(R) {
   const d = R.filter((r) => r.k !== 2 && r.ok && r.dd >= r.sd).map((r) => r.dd - r.sd).sort((a, b) => a - b);
@@ -5263,7 +5265,7 @@ function vStore(tab, i, R, B) {
     const sl = list(by(R.filter((r) => r.k === 0 && r.se >= 0), (r) => r.se)).filter((x) => x.s > 0), top = sl.slice(0, 7), rest = sl.slice(7).reduce((a, x) => a + x.s, 0);
     return `<div class="grid g-2">${blkGroup('cs-se', R.filter((r) => r.se >= 0), (r) => r.se, { title: 'Satış ekibi', col: 'Satıcı', name: sellerN, link: 'seller', unit: 'satıcı' })}${card('Satış payı', 'net satış', donutBlock([...top.map((x, j) => ({ label: sellerN(x.k), v: x.s, color: SERIES[j], attr: `data-open="seller:${x.k}"` })), ...(rest > 0 ? [{ label: 'Diğer satıcılar', v: rest, color: '#8a97a8' }] : [])], tlc, 130))}</div>`;
   }
-  if (tab === 'urun') return `${blkMix(R, B, (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu mağaza', cmp: 'bütün mağazalar', cmpCol: 'Bütün mağazalar', link: 'fam', n: 12 })}${blkGroup('cs-pr', R, (r) => r.pr, { title: 'Ürünler', col: 'Ürün', name: prodN, sub: (k) => famN(DB.prodFam[k]), link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid g-2e">${blkPromo(R)}${blkRetProd(R)}</div>`;
+  if (tab === 'urun') return `${blkMix(R, B, (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu mağaza', cmp: 'bütün mağazalar', cmpCol: 'Bütün mağazalar', link: 'fam', n: 12 })}${blkGroup('cs-pr', R, (r) => r.pr, { title: 'Ürünler', col: 'Ürün', name: prodN, sub: (k) => famN(DB.prodFam[k]), link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid ${ipVar() ? 'g-3' : 'g-2e'}">${blkPromo(R)}${blkRetProd(R)}</div>`;
   if (tab === 'teslim') return blkPending('cs-pd', R, { hide: ['so'], by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') });
   if (tab === 'musteri') return `<div class="grid g-2e">${blkPay(R)}${blkRegion(R)}</div>${blkReturns('cs-ia', R, ['so'])}`;
   if (tab === 'hedef') return cStoreHedef(i);
@@ -5285,7 +5287,7 @@ function vStore(tab, i, R, B) {
 function vSeller(tab, i, R, B) {
   const T = tot(R), TT = tot(B.filter((r) => r.se >= 0)), P = prevTot('seller', i), nm = sellerN(i);
   const team = list(by(B.filter((r) => r.k === 0 && r.se >= 0 && !isAccount(DB.seller[r.se])), (r) => r.se)).filter((x) => x.s > 0), avg = team.length ? team.reduce((a, x) => a + x.s, 0) / team.length : 0;
-  if (tab === 'urun') return `${blkMix(R, B.filter((r) => r.se >= 0), (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu satıcı', cmp: 'bütün ekip', cmpCol: 'Bütün ekip', link: 'fam', n: 12 })}${blkGroup('ce-pr', R, (r) => r.pr, { title: 'Sattığı ürünler', col: 'Ürün', name: prodN, sub: (k) => famN(DB.prodFam[k]), link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid g-2e">${blkPromo(R)}${blkRetProd(R)}</div>`;
+  if (tab === 'urun') return `${blkMix(R, B.filter((r) => r.se >= 0), (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu satıcı', cmp: 'bütün ekip', cmpCol: 'Bütün ekip', link: 'fam', n: 12 })}${blkGroup('ce-pr', R, (r) => r.pr, { title: 'Sattığı ürünler', col: 'Ürün', name: prodN, sub: (k) => famN(DB.prodFam[k]), link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid ${ipVar() ? 'g-3' : 'g-2e'}">${blkPromo(R)}${blkRetProd(R)}</div>`;
   if (tab === 'musteri') return `<div class="grid g-2e">${blkPay(R)}${blkRegion(R)}</div>${blkReturns('ce-ia', R, ['se'])}`;
   if (tab === 'teslim') return blkPending('ce-pd', R, { hide: ['se'], by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') });
   if (tab === 'prim') return cSellerPrim(i);
@@ -5324,18 +5326,23 @@ function vProd(tab, i, R, B) {
   <div class="grid g-2">${blkMonthly(R, { qty: 1, title: 'Aylık satış adedi' })}${gBars(R, (r) => r.so, storeN, 'store', { title: 'Mağazalara göre', qty: 1, color: stColor })}</div>
   <div class="grid g-2e">${gBars(R.filter((r) => r.se >= 0), (r) => r.se, sellerN, 'seller', { title: 'En çok satan satıcılar', qty: 1 })}${card('Ürün bilgisi', '', `<dl class="info">${info.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`)}</div>`;
 }
+function kpiIadeIptal(T, TB, ad) {
+  if (!ipVar()) return kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · ${ad} ${pct(TB.retRate)}`, { tone: 'warn' });
+  return kpi('iade', 'İade', tlc(T.rt - T.it), `oran ${pct(T.iadeRate)} · ${ad} ${pct(TB.iadeRate)}`, { tone: 'warn', attr: 'data-ctab="teslim"' })
+    + kpi('iade', 'İptal', tlc(T.it), `oran ${pct(T.iptRate)} · ${ad} ${pct(TB.iptRate)}`, { tone: T.iptRate > TB.iptRate ? 'bad' : 'warn', attr: 'data-ctab="teslim"', hint: IPT_HINT });
+}
 function vFam(tab, i, R, B) {
   const T = tot(R), TB = tot(B), P = prevTot('fam', i), nm = famN(i), LS = leadStats(R, () => 0).get(0);
-  if (tab === 'urun') return `${blkGroup('cf-pr', R, (r) => r.pr, { title: 'Ürünler', col: 'Ürün', name: prodN, link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid g-2e">${blkPromo(R)}${blkRetProd(R)}</div>`;
-  if (tab === 'teslim') return blkPending('cf-pd', R, { by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') });
+  if (tab === 'urun') return `${blkGroup('cf-pr', R, (r) => r.pr, { title: 'Ürünler', col: 'Ürün', name: prodN, link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}<div class="grid ${ipVar() ? 'g-3' : 'g-2e'}">${blkPromo(R)}${blkRetProd(R)}</div>`;
+  if (tab === 'teslim') return blkPending('cf-pd', R, { by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') }) + (ipVar() ? blkReturns('cf-ia', R) : '');
   if (tab === 'kalem') return blkLines('cf-kl', R, [], fileOf(nm + '-satis'));
-  return `<div class="grid g-kpi">
+  return `<div class="grid g-kpi${ipVar() ? ' k7' : ''}">
     ${kpi('ciro', 'Net satış', tlc(T.s), vs(T.s, P, (x) => x.s, `bütün satışın ${pct(TB.s ? T.s / TB.s : 0)} kadarı`))}
     ${kpi('kutu', 'Satılan adet', nf0.format(T.q), `${nf0.format(T.orders)} siparişte · ${nf0.format(T.pq)} promosyon`)}
     ${kpi('sepet', 'Ort. birim fiyat', T.q ? tl(T.unit) : '—', '')}
     ${kpi('saat', 'Teslim süresi', gun(LS?.avg), LS ? `orta değer ${LS.med} gün · aynı gün ${pct(LS.same, 0)}` : '', { attr: 'data-ctab="teslim"' })}
     ${kpiPend(T, R)}
-    ${kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · genel ${pct(TB.retRate)}`, { tone: 'warn' })}
+    ${kpiIadeIptal(T, TB, 'genel')}
   </div>
   <div class="grid g-2">${blkMonthly(R)}${gBars(R, (r) => r.so, storeN, 'store', { title: 'Mağazalara göre', color: stColor })}</div>
   ${blkGroup('cf-gn', R, (r) => r.pr, { title: 'Satılan bütün ürünler', col: 'Ürün', name: prodN, link: 'prod', unit: 'ürün', per: 25, unitPrice: 1 })}
@@ -5359,15 +5366,15 @@ function vDepo(tab, i, R, B) {
 }
 function vIlce(tab, i, R, B) {
   const T = tot(R), TB = tot(B), P = prevTot('ilce', i), nm = ilceN(i), st = new Set(R.filter((r) => r.k === 0).map((r) => r.so)).size;
-  if (tab === 'teslim') return blkPending('ci-pd', R, { hide: ['ic'], by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') });
+  if (tab === 'teslim') return blkPending('ci-pd', R, { hide: ['ic'], by: { title: 'Depolara göre bekleyen', key: (r) => r.dp, name: depoN, link: 'depo' }, file: fileOf(nm + '-teslim-bekleyen') }) + (ipVar() ? blkReturns('ci-ia', R, ['ic']) : '');
   if (tab === 'kalem') return blkLines('ci-kl', R, [], fileOf(nm + '-satis'));
-  return `<div class="grid g-kpi">
+  return `<div class="grid g-kpi${ipVar() ? ' k7' : ''}">
     ${kpi('ciro', 'Net satış', tlc(T.s), vs(T.s, P, (x) => x.s, `bütün satışın ${pct(TB.s ? T.s / TB.s : 0)} kadarı`))}
     ${kpi('fatura', 'Sipariş', nf0.format(T.orders), vs(T.orders, P, (x) => x.orders, `${nf0.format(T.l)} satış kalemi`), { hint: ORD_HINT })}
     ${kpi('sepet', 'Sepet ortalaması', T.orders ? tlc(T.basket) : '—', `${dl(T.basket, TB.basket)} <span class="note">genel ${tlc(TB.basket)}</span>`)}
     ${kpi('magaza', 'Satış yapan mağaza', nf0.format(st), '')}
     ${kpiPend(T, R)}
-    ${kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)}`, { tone: 'warn' })}
+    ${kpiIadeIptal(T, TB, 'genel')}
   </div>
   <div class="grid g-2">${blkMonthly(R)}${gBars(R, (r) => r.so, storeN, 'store', { title: 'Mağazalara göre', color: stColor })}</div>
   <div class="grid g-2e">${gBars(R, (r) => r.fm, famN, 'fam', { title: 'Ürün aileleri' })}${blkTopProd(R)}</div>`;
@@ -5389,7 +5396,7 @@ function cardHead() {
   const { t, i } = S.card, C = CT[t], par = PAGE[C.parent], keys = cOrder(t), idx = keys.indexOf(i), R = cBase(t).filter((r) => C.key(r) === i);
   const nb = (k, lbl) => (k == null ? `<button class="btn" disabled>${lbl}</button>` : `<button class="btn" data-open="${t}:${k}" title="${esc(C.name(k))}">${lbl}</button>`);
   return `<div class="ph-row"><div class="chead"><button class="icon-btn" data-back aria-label="Geri" title="Geri">${icon('sol')}</button>${C.badge(i)}<div class="ctext"><div class="crumb">${icon(par.g.ic, 14)}<span class="lnk" data-page="${par.k}">${esc(par.l)}</span><span>›</span><span>${esc(C.l)} kartı</span></div><h1>${esc(C.name(i))}${t === 'prod' ? ssTag(DB.prod[i].code) : ''}</h1><div class="facts">${cFacts(t, i, R, keys, idx)}</div></div></div>${filtersHtml()}</div>
-  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(l === 'Teslimat ve iade' && ipVar() ? 'Teslimat, iade ve iptal' : l)}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
+  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(k === 'teslim' && ipVar() && ['prod', 'fam', 'ilce'].includes(t) ? 'Teslimat, iade ve iptal' : l)}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
 }
 // Mağaza kartındaki Görevler: görevi veren ya da gören roller (yönetici, mağaza müdürü; tanıtım)
 const cTabOk = (t, k) => k !== 'gorev' || (ilVar() && canSee('gorev') && (!CTX.rol || ['yonetici', 'magaza'].includes(CTX.rol)));
