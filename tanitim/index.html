@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UbOakUXHkUSsVHEE0AihtsuIp6jaf6lZDoiV//fQ/C0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-05711opwaDTJJtJad9IWHzbEdmNXGMfYH26JS/Fu7uE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -160,6 +160,7 @@ body.locked .app { visibility: hidden; }
 .card-b.flush { padding: 12px 0 0; }
 .grid { display: grid; gap: 16px; }
 .g-kpi { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+.g-kpi.k7 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } /* iade + iptal ayrı: 7 kutu tek sırada */
 .g-2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .g-2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -756,7 +757,8 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   .insights { grid-template-columns: minmax(0, 1fr); }
   .me { display: none; }
   .gsearch kbd { display: none; }
-  .g-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .g-kpi, .g-kpi.k7 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .g-kpi.k7 > :last-child { grid-column: span 2; }
   .gres { width: calc(100vw - 32px); }
 }
 @media (max-width: 400px) {
@@ -1541,13 +1543,13 @@ function pOzet() {
   const fm = list(by(R.filter((r) => r.k === 0), (r) => r.fm)).slice(0, 8), pd = list(by(R.filter((r) => r.k === 0), (r) => r.pr)).slice(0, 10);
   const cmp = pr ? ` <span class="note">${esc(pr[2])} ile</span>` : '';
   return `
-  <div class="grid g-kpi">
-    ${kpi('ciro', 'Net satış', tlc(T.s), TP ? dl(T.s, TP.s) + cmp : `Brüt ${tlc(T.s + T.rt)} · iade ${tlc(T.rt)}`)}
+  <div class="grid g-kpi${ipVar() ? ' k7' : ''}">
+    ${kpi('ciro', 'Net satış', tlc(T.s), TP ? dl(T.s, TP.s) + cmp : `Brüt ${tlc(T.s + T.rt)} · ${ipVar() ? `iade ${tlc(T.rt - T.it)} · iptal ${tlc(T.it)}` : `iade ${tlc(T.rt)}`}`)}
     ${kpi('fatura', 'Sipariş', nf0.format(T.orders), TP ? dl(T.orders, TP.orders) + cmp : `${nf0.format(T.l)} satış kalemi`, { hint: ORD_HINT })}
     ${kpi('sepet', 'Sepet ortalaması', tlc(T.basket), TP ? dl(T.basket, TP.basket) + cmp : `sipariş başına ${nf1.format(T.ipo)} ürün`)}
     ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `ayrıca ${nf0.format(T.pq)} promosyon ürünü`, { attr: 'data-page="promo"' })}
     ${kpi('kamyon', 'Teslim bekleyen', tlc(TA.pv), `${nf0.format(TA.pd)} kalem · ${nf0.format(late)} gecikmiş`, { tone: late ? 'bad' : '', attr: 'data-page="teslimat"', hint: 'Bugün teslim bekleyen bütün satışlar; seçilen döneme bağlı değildir.' })}
-    ${kpi('iade', 'İade', tlc(T.rt), `iade oranı ${pct(T.retRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}
+    ${ipVar() ? `${kpi('iade', 'İade', tlc(T.rt - T.it), `iade oranı ${pct(T.iadeRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}${kpi('iade', 'İptal', tlc(T.it), `iptal oranı ${pct(T.iptRate)}`, { tone: 'warn', attr: 'data-page="iptal"', hint: IPT_HINT })}` : kpi('iade', 'İade', tlc(T.rt), `iade oranı ${pct(T.retRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}
   </div>
   ${hedefTempo()}
   <div class="grid g-2">
@@ -1891,11 +1893,11 @@ function pMagaza() {
     { k: 'basket', l: 'Sepet', r: 1, f: (x) => tl(x.basket) },
     { k: 'ipo', l: 'Ürün / sipariş', r: 1, f: (x) => nf1.format(x.ipo) },
     { k: 'pv', l: 'Teslim bekleyen', r: 1, f: (x) => `${tl(x.pv)}<br><small>${nf0.format(x.pd)} kalem</small>` },
-    { k: 'retRate', l: 'İade oranı', r: 1, f: (x) => pct(x.retRate) },
+    ...(ipVar() ? [{ k: 'iadeRate', l: 'İade oranı', r: 1, f: (x) => pct(x.iadeRate) }, { k: 'iptRate', l: 'İptal oranı', hint: IPT_HINT, r: 1, f: (x) => pct(x.iptRate) }] : [{ k: 'retRate', l: 'İade oranı', r: 1, f: (x) => pct(x.retRate) }]),
     { k: 'sc', l: 'Satıcı', r: 1, v: (x) => sellers.get(x.k)?.size || 0, f: (x) => nf0.format(sellers.get(x.k)?.size || 0) },
   ];
   return `
-  <div class="grid g-3">${br.map((b) => { const n = st.filter((x) => DB.store[x.k].brand === b.k).length; return `<div class="card brandcard" style="--c:${brandColor(b.k)}"><div class="note">${esc(b.k)} · ${n} mağaza</div><div class="kpi" style="padding:0"><div class="val num">${tlc(b.s)}</div><div class="sub">payı ${pct(b.s / T.s)} · sepet ${tlc(b.basket)} · iade ${pct(b.retRate)}</div></div></div>`; }).join('')}</div>
+  <div class="grid g-3">${br.map((b) => { const n = st.filter((x) => DB.store[x.k].brand === b.k).length; return `<div class="card brandcard" style="--c:${brandColor(b.k)}"><div class="note">${esc(b.k)} · ${n} mağaza</div><div class="kpi" style="padding:0"><div class="val num">${tlc(b.s)}</div><div class="sub">payı ${pct(b.s / T.s)} · sepet ${tlc(b.basket)} · iade ${pct(ipVar() ? b.iadeRate : b.retRate)}${ipVar() ? ` · iptal ${pct(b.iptRate)}` : ''}</div></div></div>`; }).join('')}</div>
   <div class="stores">${st.map((x, i) => { const s = DB.store[x.k]; return `<div class="card store" data-open="store:${x.k}"><div class="sh"><div><h3>${esc(s.name)}</h3><div class="note">${esc(s.brand)} · ${i + 1}. sırada</div></div><span class="tag ${x.pd > 200 ? 'warn' : 'neutral'}">${nf0.format(x.pd)} bekleyen</span></div><div><div class="big num">${tlc(x.s)}</div><div class="track" style="height:8px;margin-top:8px"><div class="fill" style="width:${(x.s / mx) * 100}%;background:${brandColor(s.brand)}"></div></div></div><div class="stats"><div class="stat"><small>Sipariş</small><b class="num">${nf0.format(x.orders)}</b></div><div class="stat"><small>Sepet</small><b class="num">${x.orders ? tlc(x.basket) : '—'}</b></div><div class="stat"><small>İade</small><b class="num">${pct(x.retRate)}</b></div></div></div>`; }).join('')}</div>
   ${card('Mağaza karşılaştırması', `${vatLbl()} · sütun başlığına tıklayınca sıralanır`, tbl('mg', cols, st, { attr: (x) => `data-open="store:${x.k}"` }), { flush: 1 })}`;
 }
@@ -5256,13 +5258,13 @@ function vStore(tab, i, R, B) {
   if (tab === 'hedef') return cStoreHedef(i);
   if (tab === 'gorev') return cStoreGorev(i);
   if (tab === 'kalem') return blkLines('cs-kl', R, ['so'], fileOf(nm + '-satis'));
-  return `<div class="grid g-kpi">
+  return `<div class="grid g-kpi${ipVar() ? ' k7' : ''}">
     ${kpi('ciro', 'Net satış', tlc(T.s), vs(T.s, P, (x) => x.s, `bütün satışın ${pct(TB.s ? T.s / TB.s : 0)} kadarı`))}
     ${kpi('fatura', 'Sipariş', nf0.format(T.orders), vs(T.orders, P, (x) => x.orders, `${nf0.format(T.l)} satış kalemi`), { hint: ORD_HINT })}
     ${kpi('sepet', 'Sepet ortalaması', T.orders ? tlc(T.basket) : '—', `${dl(T.basket, TB.basket)} <span class="note">genel ${tlc(TB.basket)}</span>`)}
     ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `sipariş başına ${nf1.format(T.ipo)} · ${nf0.format(T.pq)} promosyon`)}
     ${kpiPend(T, R)}
-    ${kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · genel ${pct(TB.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
+    ${ipVar() ? `${kpi('iade', 'İade', tlc(T.rt - T.it), `oran ${pct(T.iadeRate)} · genel ${pct(TB.iadeRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}${kpi('iade', 'İptal', tlc(T.it), `oran ${pct(T.iptRate)} · genel ${pct(TB.iptRate)}`, { tone: T.iptRate > TB.iptRate ? 'bad' : 'warn', hint: IPT_HINT })}` : kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · genel ${pct(TB.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
   </div>
   <div class="grid g-2">${blkMonthly(R)}${blkWeek(R)}</div>
   ${blkGider(i)}
