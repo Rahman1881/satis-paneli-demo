@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8e75monmvZkfiX1X/r16LjUUjgdcWazB6/Mc7UMFxOc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfKhejqR4t4MHuNVojji9W+nnCaawQtzu8OjNY46yrw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5313,13 +5313,13 @@ function vProd(tab, i, R, B) {
   const ftot = fm >= 0 ? tot(B.filter((r) => r.fm === fm)).s : 0, stores = list(by(R.filter((r) => r.k === 0), (r) => r.so)).filter((x) => x.q > 0);
   const dps = list(by(R.filter((r) => r.k !== 2), (r) => r.dp), (a) => a.l + a.pl), co = coBought(i, R, B).rows[0], days = new Set(R.filter((r) => r.k === 0).map((r) => r.sd)).size;
   const info = [['Stok no', esc(DB.prod[i].code)], ['Ürün ailesi', lnk('fam', fm, famN(fm))], ['Satış dönemi', span(R)], ['Satıldığı gün', `${nf0.format(days)} gün`], ['Promosyon olarak verilen', `${nf0.format(T.pq)} adet`], ['Ortalama teslim süresi', gun(T.lead)], ['En çok çıktığı depo', dps[0] ? lnk('depo', dps[0].k, depoN(dps[0].k)) : '—'], ['En sık birlikte alınan', co ? lnk('prod', co.k, prodN(co.k)) : '—']];
-  return `<div class="grid g-kpi">
+  return `<div class="grid g-kpi${ipVar() ? ' k7' : ''}">
     ${kpi('kutu', 'Satılan adet', nf0.format(T.q), vs(T.q, P, (x) => x.q, `${nf0.format(T.orders)} siparişte`))}
     ${kpi('ciro', 'Net satış', tlc(T.s), vs(T.s, P, (x) => x.s, ftot ? `ailesinin ${pct(T.s / ftot)} kadarı` : ''))}
     ${kpi('sepet', 'Ortalama fiyat', T.q ? tl(T.unit) : '—', up.length ? `${tlc(mn)} – ${tlc(mxp)} arası` : '', { attr: 'data-ctab="fiyat"' })}
     ${kpi('magaza', 'Satıldığı mağaza', nf0.format(stores.length), stores[0] ? `en çok: ${esc(storeN(stores[0].k))}` : '')}
     ${kpiPend(T, R)}
-    ${kpi('iade', 'İade', nf0.format(T.rq) + ' adet', `oran ${pct(T.retRate)}`, { tone: T.rq ? 'warn' : '', attr: 'data-ctab="teslim"' })}
+    ${ipVar() ? `${kpi('iade', 'İade', nf0.format(T.rq - T.iq) + ' adet', `${tlc(T.rt - T.it)} · oran ${pct(T.iadeRate)}`, { tone: T.rq - T.iq ? 'warn' : '', attr: 'data-ctab="teslim"' })}${kpi('iade', 'İptal', nf0.format(T.iq) + ' adet', `${tlc(T.it)} · oran ${pct(T.iptRate)}`, { tone: T.iq ? 'warn' : '', attr: 'data-ctab="teslim"', hint: IPT_HINT })}` : kpi('iade', 'İade', nf0.format(T.rq) + ' adet', `oran ${pct(T.retRate)}`, { tone: T.rq ? 'warn' : '', attr: 'data-ctab="teslim"' })}
   </div>
   <div class="grid g-2">${blkMonthly(R, { qty: 1, title: 'Aylık satış adedi' })}${gBars(R, (r) => r.so, storeN, 'store', { title: 'Mağazalara göre', qty: 1, color: stColor })}</div>
   <div class="grid g-2e">${gBars(R.filter((r) => r.se >= 0), (r) => r.se, sellerN, 'seller', { title: 'En çok satan satıcılar', qty: 1 })}${card('Ürün bilgisi', '', `<dl class="info">${info.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`)}</div>`;
@@ -5389,7 +5389,7 @@ function cardHead() {
   const { t, i } = S.card, C = CT[t], par = PAGE[C.parent], keys = cOrder(t), idx = keys.indexOf(i), R = cBase(t).filter((r) => C.key(r) === i);
   const nb = (k, lbl) => (k == null ? `<button class="btn" disabled>${lbl}</button>` : `<button class="btn" data-open="${t}:${k}" title="${esc(C.name(k))}">${lbl}</button>`);
   return `<div class="ph-row"><div class="chead"><button class="icon-btn" data-back aria-label="Geri" title="Geri">${icon('sol')}</button>${C.badge(i)}<div class="ctext"><div class="crumb">${icon(par.g.ic, 14)}<span class="lnk" data-page="${par.k}">${esc(par.l)}</span><span>›</span><span>${esc(C.l)} kartı</span></div><h1>${esc(C.name(i))}${t === 'prod' ? ssTag(DB.prod[i].code) : ''}</h1><div class="facts">${cFacts(t, i, R, keys, idx)}</div></div></div>${filtersHtml()}</div>
-  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(l)}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
+  <div class="ctabbar"><nav class="tabs" aria-label="Kart bölümleri">${C.tabs.filter(([k]) => cTabOk(t, k)).map(([k, l, ic]) => `<button class="tab ${k === S.ctab ? 'on' : ''}" data-ctab="${k}">${icon(ic, 15)}${esc(l === 'Teslimat ve iade' && ipVar() ? 'Teslimat, iade ve iptal' : l)}</button>`).join('')}</nav>${t === 'seller' && R.length && !isAccount(sellerN(i)) ? `<button class="btn kbtn" data-karne="${i}" title="Karneyi PDF olarak al" aria-label="Karneyi PDF olarak al">${icon('indir', 15)}<span>Karne (PDF)</span></button>` : ''}${idx >= 0 ? `<span class="cnav">${nb(keys[idx - 1], `${icon('sol', 15)}<span>Önceki</span>`)}<span class="num">${idx + 1} / ${nf0.format(keys.length)}</span>${nb(keys[idx + 1], `<span>Sonraki</span>${icon('sag', 15)}`)}</span>` : ''}</div>`;
 }
 // Mağaza kartındaki Görevler: görevi veren ya da gören roller (yönetici, mağaza müdürü; tanıtım)
 const cTabOk = (t, k) => k !== 'gorev' || (ilVar() && canSee('gorev') && (!CTX.rol || ['yonetici', 'magaza'].includes(CTX.rol)));
