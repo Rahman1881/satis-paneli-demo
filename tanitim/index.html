@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3HV4ptA4QGu1eVH97MxH8cGFUjs11wX9KFRg6E5/mxI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n9OrFdXBV1Ibvu6qMCZIxRlVOJe2USYsOIfyat9WbIM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1383,13 +1383,39 @@ function tbl(id, cols, rows, o = {}) {
   const val = col.v || ((r) => r[col.k]);
   const sorted = rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, 'tr') : (x ?? -Infinity) - (y ?? -Infinity)) * s.d; });
   const per = o.per || 0, pages = per ? Math.max(1, Math.ceil(sorted.length / per)) : 1, pg = clamp(S.pg[id] || 0, 0, pages - 1);
-  const shown = per ? sorted.slice(pg * per, pg * per + per) : sorted;
+  // sonsuz: sayfa sayfa değil, aşağı kaydırdıkça yenileri eklenir (S.pg = yüklenen parti sayısı − 1; geri gelince aynı kadar satır açılır)
+  const sonsuz = !!(o.sonsuz && per), n0 = sonsuz ? Math.min(sorted.length, per * (pg + 1)) : 0, bas = sonsuz ? 0 : pg * per;
+  const shown = sonsuz ? sorted.slice(0, n0) : per ? sorted.slice(pg * per, pg * per + per) : sorted;
+  const satir = (r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}">${c.f ? c.f(r, i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`;
+  if (sonsuz) TBL_EK.set(id, { sorted, satir, per });
   const th = cols.map((c) => `<th class="${c.r ? 'r ' : ''}${c.ns ? '' : 'sort'}" ${c.ns ? '' : `data-sort="${id}:${c.k}"`}>${c.l}${c.hint ? ' ' + hint(c.hint) : ''}${!c.ns && c.k === s.k ? `<span class="ar">${s.d < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
-  const body = shown.length ? shown.map((r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}">${c.f ? c.f(r, pg * per + i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(o.empty || 'Kayıt yok')}</td></tr>`;
+  const body = shown.length ? shown.map((r, i) => satir(r, bas + i)).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(o.empty || 'Kayıt yok')}</td></tr>`;
   const foot = o.foot ? `<tfoot><tr>${o.foot.map((f, i) => `<td class="${cols[i]?.r ? 'r num' : ''}">${f}</td>`).join('')}</tr></tfoot>` : '';
-  const pager = per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
-  return `<div class="tbl-wrap"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${pager}`;
+  const pager = sonsuz ? (sorted.length > n0 ? `<div class="pager tbl-daha" data-daha="${id}"><span>${dahaYazi(n0, sorted.length)}</span><button class="btn" data-daha-btn="${id}">Daha fazla göster</button></div>` : sorted.length > per ? `<div class="pager"><span>Hepsi gösteriliyor · ${nf0.format(sorted.length)} satır</span></div>` : '')
+    : per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
+  return `<div class="tbl-wrap"><table${sonsuz ? ` data-tbl="${id}"` : ''}><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${pager}`;
 }
+// Aşağı kaydırdıkça yüklenen tablolar (Günlük rapor → Günün satış kalemleri; 2026-12-15, müşterinin isteği)
+const TBL_EK = new Map();
+const dahaYazi = (n, t) => `${nf0.format(n)} / ${nf0.format(t)} satır · aşağı kaydırdıkça yenileri gelir`;
+function tabloDaha(id) {
+  const T = TBL_EK.get(id), el = document.querySelector(`[data-daha="${id}"]`), tb = document.querySelector(`table[data-tbl="${id}"] tbody`);
+  if (!T || !el || !tb) return;
+  const n = tb.rows.length, ek = T.sorted.slice(n, n + T.per), m = n + ek.length;
+  tb.insertAdjacentHTML('beforeend', ek.map((r, j) => T.satir(r, n + j)).join(''));
+  S.pg[id] = Math.ceil(m / T.per) - 1;
+  if (m >= T.sorted.length) el.outerHTML = `<div class="pager"><span>Hepsi gösteriliyor · ${nf0.format(m)} satır</span></div>`;
+  else el.querySelector('span').textContent = dahaYazi(m, T.sorted.length);
+}
+let dahaSira = false;
+function dahaBak() {
+  if (dahaSira) return;
+  dahaSira = true;
+  requestAnimationFrame(() => { dahaSira = false; for (const el of document.querySelectorAll('[data-daha]')) if (el.getBoundingClientRect().top < innerHeight + 300) tabloDaha(el.dataset.daha); });
+}
+window.addEventListener('scroll', dahaBak, { passive: true });
+window.addEventListener('resize', dahaBak);
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-daha-btn]'); if (b) tabloDaha(b.dataset.dahaBtn); });
 const miniBar = (v, max) => `<span class="mini"><i style="width:${max ? (v / max) * 100 : 0}%"></i></span>`;
 const searchBox = (id, ph) => `<label class="search">${icon('ara', 16)}<input id="q-${id}" data-q="${id}" placeholder="${ph}" value="${esc(S.q[id] || '')}" autocomplete="off" /></label>`;
 const chips = (key, opts) => `<div class="fchips">${opts.map(([v, l, n]) => `<button class="fchip ${S[key] === v ? 'on' : ''}" data-set="${key}=${v}">${l}${n != null ? `<b>${nf0.format(n)}</b>` : ''}</button>`).join('')}</div>`;
@@ -1561,7 +1587,7 @@ function pGunluk() {
     ${card('Depolara göre', "Excel'deki günlük sorgu", mini(['Depo', 'Kalem', 'Tutar'], dpm.map((x) => `<tr><td class="pc">${esc(depoN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
     ${card('Ürün ailesine göre', '', mini(['Ürün ailesi', 'Kalem', 'Tutar'], fmm.map((x) => `<tr class="click" ${x.k >= 0 ? `data-open="fam:${x.k}"` : ''}><td>${esc(famN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
   </div>
-  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır`, tbl('gk', lineCols(), D0, { per: 20, sort: { k: 'v', d: -1 } }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
+  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır`, tbl('gk', lineCols(), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 } }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
 }
 
 // Tek ay seçiliyken eğilim görünmez; o ayla biten son 12 ay çizilir
@@ -5610,7 +5636,7 @@ function bindPage() {
   const cf = document.getElementById('cFrom'), ct = document.getElementById('cTo');
   if (cf && ct) { const f = () => { if (cf.value && ct.value) { setPeriod('custom', fromIso(cf.value), fromIso(ct.value)); render(); } }; cf.onchange = f; ct.onchange = f; }
   const st = document.getElementById('stSel'); if (st) st.onchange = () => { S.st = st.value; S.pg = {}; render(); };
-  const di = document.getElementById('dayInp'); if (di) di.onchange = () => { if (di.value) { S.day = fromIso(di.value); render(); } };
+  const di = document.getElementById('dayInp'); if (di) di.onchange = () => { if (di.value) { S.day = fromIso(di.value); S.pg.gk = 0; render(); } };
   const v = document.getElementById('view');
   const tutar = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
   const tutarOku = (inp) => { const n = tutar(inp.value); return n > 0 ? n : null; };
@@ -5689,8 +5715,8 @@ document.addEventListener('click', (e) => {
   if (d.set) { const [k, v] = d.set.split('='); S[k] = v; if (d.gsgun) S.gsGun = +d.gsgun; S.pg = {}; return render(); }
   if (d.vat) { S.vat = d.vat === '1'; store.set('vat', S.vat); return render(); }
   if (d.csv) return CSVS[+d.csv]?.fn();
-  if (d.day) { S.day = +d.day; if (S.page !== 'gunluk') return go('gunluk'); return render(); }
-  if (d.dstep) { S.day = clamp((S.day ?? DB.maxDay) + +d.dstep, DB.minDay, DB.maxDay); return render(); }
+  if (d.day) { S.day = +d.day; S.pg.gk = 0; if (S.page !== 'gunluk') return go('gunluk'); return render(); }
+  if (d.dstep) { S.pg.gk = 0; S.day = clamp((S.day ?? DB.maxDay) + +d.dstep, DB.minDay, DB.maxDay); return render(); }
   if (d.month) { setPeriod('m:' + d.month); closeDrawer(); return render(); }
 });
 document.addEventListener('change', (e) => {
