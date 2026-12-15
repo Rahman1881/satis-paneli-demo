@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VeTYQbRcxHGgSdvyRsXTrJxCfxmnf5AlVZYmJ6WMr9M='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6a0IeSAgg9hVycR8NmFuYRmkBLI5j5tY1zoVKHtVuI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -820,6 +820,25 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   body { background: #fff; }
   .card { break-inside: avoid; box-shadow: none; }
 }
+
+/* Belge takibi */
+.be-tr { cursor: pointer; }
+.be-suz { flex-wrap: wrap; gap: 8px; margin: 0 18px 10px; }
+.be-suz .sel { max-width: 260px; }
+.be-dsy { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-fg); }
+.be-act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.be-f { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.be-f:last-of-type { border-bottom: 0; }
+.be-f .il-t { flex: 1; min-width: 0; }
+.be-f .il-t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.be-fi { width: 44px; height: 44px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--muted); color: var(--muted-fg); font-size: 12px; font-weight: 700; }
+.be-fi.pdf { background: var(--bad-bg); color: var(--bad); }
+.be-f .il-th { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: 8px; cursor: zoom-in; }
+.be-bilgi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 6px 24px; }
+.be-bilgi .mrow { grid-template-columns: 100px 1fr; }
+.be-once { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.be-once:last-child { border-bottom: 0; }
+@media (max-width: 640px) { .be-f { flex-wrap: wrap; } .be-f .be-act { width: 100%; justify-content: flex-start; } .be-suz .sel { max-width: none; flex: 1 1 100%; } }
 </style>
 </head>
 <body class="locked">
@@ -987,8 +1006,8 @@ const NAV = [
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'gider', l: 'Giderler', ic: 'cuzdan', p: [['gider', 'Gider özeti', 'cuzdan', 'Bütün giderler: mağaza, personel, araç, genel; satışa oranı ve ay ay değişimi'], ['gidekle', 'Gider ekle', 'fatura', 'Tek tek giderler ve her ay kendiliğinden gelen düzenli giderler'], ['gidmag', 'Mağaza gideri', 'magaza', 'Kira, elektrik, su, doğalgaz, temizlik, tamirat: mağaza mağaza'], ['gidper', 'Personel gideri', 'ekip', 'Maaş, prim, yemek kendiliğinden; SGK, yol ve diğerleri'], ['gidarac', 'Araç gideri', 'kamyon', 'Araç araç yakıt, bakım, sigorta, muayene, ceza'], ['gidkalem', 'Gider kalemleri', 'liste', 'Gider türlerini tanımlama, adını değiştirme, kaldırma']] },
-  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['y_ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, eğitim ve sözleşmelerin bitiş tarihleri', 1]] },
-  { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['gorev', 'Görevler', 'gorev', 'Kişiye, mağazaya ya da birime görev; cevap, fotoğraf ve onay'], ['duyuru', 'Duyurular', 'duyuru', 'Merkezden ve mağaza müdüründen duyuru; kimin okuduğu'], ['mesaj', 'Mesajlar', 'mesaj', 'Kişiden kişiye ve gruba mesaj'], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['y_belge', 'Belge takibi', 'belge', 'Firma belgelerinin bitiş tarihleri: sözleşme, ruhsat, izin', 1], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
+  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, sözleşme …: bitiş tarihleri, hatırlatma, dosyalar']] },
+  { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['gorev', 'Görevler', 'gorev', 'Kişiye, mağazaya ya da birime görev; cevap, fotoğraf ve onay'], ['duyuru', 'Duyurular', 'duyuru', 'Merkezden ve mağaza müdüründen duyuru; kimin okuduğu'], ['mesaj', 'Mesajlar', 'mesaj', 'Kişiden kişiye ve gruba mesaj'], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['belge', 'Belge takibi', 'belge', 'Firma ve mağaza belgeleri: sözleşme, ruhsat, sigorta; bitiş tarihi ve dosyalar'], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
 const PAGE = {};
@@ -1013,10 +1032,10 @@ const YAKINDA = {
   gorev: [['Kişiye, mağazaya ya da birime (ör. bütün mağaza müdürleri) görev', 'Cevap ve fotoğraf zorunlu tutulabilir; veren onaylar ya da geri gönderir', 'Tamamlanma ve gecikme takibi'], 'Girişli portalda açıktır (herkes kendi hesabıyla görür ve cevaplar).'],
   duyuru: [['Merkezden ve mağaza müdüründen duyuru', 'Önemli duyuru okunana kadar ekranın üstünde durur', 'Kimin okuduğu bilgisi'], 'Girişli portalda açıktır.'],
   mesaj: [['Kişiden kişiye ve gruba mesaj', 'Okunmamış mesaj sayısı, okundu bilgisi'], 'Girişli portalda açıktır.'],
+  belge: [['Firma ve mağaza belgeleri: sözleşme, ruhsat, sigorta, vergi levhası …; bitiş günü ve hatırlatma', 'Belgenin PDF ya da fotoğrafı (isteğe bağlı)', 'Kendi belge türlerinizi tanımlama'], 'Girişli portalda açıktır (yönetici yazar; muhasebe ve mağaza müdürü kendi mağazasınınkileri görür).'],
+  ozluk: [['Personel belgeleri: sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşme', 'Bitiş günü ve hatırlatma; PDF ya da fotoğraf'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   vardiya: [['Mağaza mağaza haftalık çalışma planı: kim hangi gün, kaçtan kaça', 'Haftalık toplam saat; kişinin borç ve alacak saati', 'İzin isteği ve onayı'], 'Girişli portalda açıktır.'],
-  y_ozluk: [['Personel belgelerinin bitiş tarihleri (sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşme)', 'Süresi yaklaşanlar için hatırlatma'], 'Panelin kendi veritabanı.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
-  y_belge: [['Firma belgelerinin bitiş tarihleri (kira ve bakım sözleşmeleri, ruhsatlar, izinler)', 'Süresi yaklaşanlar için hatırlatma', 'Araç belgeleri Araçlar sayfasında, personel belgeleri Personel menüsünde'], 'Panelin kendi veritabanı.'],
   y_mobil: [['Telefona ve bilgisayara kurulan uygulama', 'Bildirimler: hedef uyarısı, teslimat, görev ve duyuru (telefona ve e-postaya)', 'Panel şimdiden telefonda tarayıcıdan açılır'], 'Bildirimler için panelin kendi veritabanı; uygulama mağazaları için Apple ve Google geliştirici hesapları.'],
   serisonu: [['Satılabilir stoktan seçilen ürünlere yüzde indirim', 'Güncel liste fiyatı, kampanya fiyatı ve ürünün hangi depoda olduğu', 'Mağazalara bildirim; stoğu biten ürün için uyarı', 'PDF ve geçmiş'], 'Depo stoğu Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda stok yok.'],
   iptal: [['Teslim edilmeden iptal edilen satışlar ve tümden iptal edilen faturalar', 'İptal nedeni ve açıklaması; eksik yazılanlar işaretlenir', 'Mağaza ve satıcı bazında iptal oranı'], 'İptal kayıtları Logo bağlantısıyla gelir (portalda). Bu sürümün Excel raporunda iptal bilgisi yok.'],
@@ -1054,7 +1073,7 @@ const canSee = (k) => {
   const r = CTX.rol;
   if (/^gid[ekmpa]/.test(k) && k !== 'gider' && !prVar()) return false; // girişsiz sürümde yalnız "Gider özeti" Yakında olarak görünür
   if (!r || r === 'yonetici') return true;
-  if (['personel', 'maas', 'yemek', 'gider'].includes(k) || /^gid/.test(k)) return false; // maaş içerir
+  if (['personel', 'maas', 'yemek', 'gider', 'ozluk'].includes(k) || /^gid/.test(k)) return false; // maaş ve özlük bilgisi içerir
   if (r === 'muhasebe') return true;
   if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar', 'y_sirket'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
@@ -1160,7 +1179,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -2798,9 +2817,9 @@ const ssZaman = (t) => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/I
 // Zil: seri sonu kampanyaları + görev, duyuru, mesaj (ilOlay). İletişimde "son bakış" bu cihazda tutulur (zil.gor.<uid>).
 function ssZil() {
   const b = document.getElementById('zilBtn'); if (!b) return;
-  const kamp = ssVar() && !!SS.veri, il = ilVar() && !!IL.veri;
-  b.hidden = !kamp && !il;
-  const n = b.hidden ? 0 : (kamp ? ssOlay().filter((o) => o.yeni).length : 0) + (il ? ilOlay().filter((o) => o.yeni).length : 0), s = document.getElementById('zilSay');
+  const kamp = ssVar() && !!SS.veri, il = ilVar() && !!IL.veri, be = beVar() && !!BE.veri;
+  b.hidden = !kamp && !il && !be;
+  const n = b.hidden ? 0 : (kamp ? ssOlay().filter((o) => o.yeni).length : 0) + (il ? ilOlay().filter((o) => o.yeni).length : 0) + (be ? beOlay().filter((o) => o.yeni).length : 0), s = document.getElementById('zilSay');
   s.hidden = !n; s.textContent = n > 99 ? '99+' : n;
   b.setAttribute('aria-label', n ? `Bildirimler: ${n} yeni` : 'Bildirimler');
 }
@@ -2813,11 +2832,11 @@ function zilIzinHtml() {
   return `<div class="pnote" style="margin-bottom:12px">${icon('zil')}<span>Panel başka bir sekmedeyken de yeni görev, duyuru ve mesajları ekranın köşesinde görmek için <button class="lnkbtn" data-il="izin">bilgisayar bildirimlerini açın</button>.</span></div>`;
 }
 function ssBildirim() {
-  const K = ssVar() && SS.veri ? ssOlay() : [], I = ilVar() && IL.veri ? ilOlay() : [], nK = K.filter((o) => o.yeni).length, n = nK + I.filter((o) => o.yeni).length;
+  const K = ssVar() && SS.veri ? ssOlay() : [], I = [...(ilVar() && IL.veri ? ilOlay() : []), ...beOlay()], nK = K.filter((o) => o.yeni).length, n = nK + I.filter((o) => o.yeni).length;
   const T = [...K.map((o) => ({ t: o.t, h: ssOlayHtml([o]) })), ...I.map((o) => ({ t: o.t, h: ilOlayHtml(o) }))].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 80);
   openDrawer(dHead('zil', 'Bildirimler', n ? `${nf0.format(n)} yeni bildirim` : 'Yeni bildirim yok'), `${zilIzinHtml()}<div class="card"><div class="card-b">${T.map((x) => x.h).join('') || `<div class="empty">Henüz bildirim yok. ${I.length || ilVar() ? 'Size verilen görevler, cevaplar, duyurular ve mesajlar' : 'Yeni seri sonu kampanyaları ve stoğu biten kampanya ürünleri'} burada görünür.</div>`}</div></div>`);
   if (nK) ssIslem({ islem: 'okundu', zaman: K[0].t });
-  if (IL.veri) { store.set(zilGorK(), new Date().toISOString()); ssZil(); }
+  if (IL.veri || BE.veri) { store.set(zilGorK(), new Date().toISOString()); ssZil(); }
 }
 
 // Satılabilir stokta işaretlenen ürünler (stok no)
@@ -4599,7 +4618,7 @@ function openDrawer(head, body) {
   cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
@@ -4608,7 +4627,7 @@ function closeDrawer() {
   drawerKapat();
   if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
 }
-function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -5390,11 +5409,11 @@ const kidsOf = (g) => g.p.filter(([k]) => canSee(k));
 const pageTarget = (k) => (k === 'ekip' && CTX.rol === 'satici' && DB.seller.length ? `data-open="seller:0"` : `data-page="${k}"`);
 function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
-  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
+  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'belge' || k === 'ozluk' ? beRozet(k) : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
+const NOPER = ['belge', 'ozluk', 'gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
 function filtersHtml() {
-  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
+  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'belge' || S.page === 'ozluk' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
@@ -5422,7 +5441,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, belge: () => pBelge('firma'), ozluk: () => pBelge('personel'), gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = ilBant() + fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -5529,7 +5548,7 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd],[data-il]');
+  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if ('back' in d) return back();
@@ -5538,6 +5557,7 @@ document.addEventListener('click', (e) => {
   if (d.tk) return tkAct(d.tk);
   if (d.sv) return svAct(d.sv);
   if (d.ss) return ssAct(d.ss);
+  if (d.be) return beTikla(d.be);
   if (d.karne) return karneYazdir(d.karne === 'hepsi' ? null : [+d.karne]);
   if (d.ctab) { S.ctab = d.ctab; S.pg = {}; render(); return window.scrollTo({ top: 0 }); }
   if (d.gopen) return gOpen(d.gopen);
@@ -5568,6 +5588,9 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset?.vdf) return vdAlan(e.target);
   if (e.target.dataset?.ilk != null) return ilKisSec(e.target);
   if (e.target.dataset && 'ilfoto' in e.target.dataset) return ilFotoSec(e.target);
+  if (e.target.dataset?.befile) return beDosyaSec(e.target);
+  if (e.target.dataset?.bef) return beAlan(e.target);
+  if (e.target.dataset?.bes) { const mod = S.page === 'ozluk' ? 'personel' : 'firma'; ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' })[e.target.dataset.bes] = e.target.value; return render(); }
   if (e.target.dataset?.ilf) return ilAlan(e.target);
   const k = e.target.dataset?.bind; if (!k) return;
   S[k] = k === 'hm' ? +e.target.value : e.target.value; S.pg = {}; render();
@@ -5576,6 +5599,7 @@ document.addEventListener('input', (e) => {
   if (e.target.dataset?.tku === 'q') return tkuAlan(e.target);
   if (e.target.dataset?.tkf || e.target.dataset?.tkk) { tkAlan(e.target); if (/^musteri\.(ad|tel)$/.test(e.target.dataset.tkf || '')) tkMusOner(e.target); return; }
   if (e.target.dataset?.ilf) return ilAlan(e.target);
+  if (e.target.dataset?.bef && e.target.tagName !== 'SELECT' && e.target.type !== 'checkbox') return beAlan(e.target);
   if (e.target.id === 'msQ') { S.msQ = e.target.value; const l = document.getElementById('msListe'); if (l) l.innerHTML = msListeHtml(); return; }
   if (e.target.id === 'msYaz') { const t = e.target; t.style.height = ''; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; return; }
   const id = e.target.dataset?.q; if (!id) return;
@@ -5650,7 +5674,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
-  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
+  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
@@ -5666,6 +5690,7 @@ function start(P, ctx = {}) {
   ssYukle(true);
   if (CTX.rol === 'yonetici' || CTX.rol === 'magaza') vdYukle(); // menüde karar bekleyen izin sayısı
   if (ilVar()) ilYukle(); // menüde bekleyen görev, okunmamış duyuru ve mesaj
+  if (beVar() && DB.storeKod.length) beYukle(); // menüde ve zilde süresi geçen/yaklaşan belgeler
 }
 function veriCip() {
   const c = document.getElementById('dataChip'); if (!c) return;
@@ -7022,6 +7047,391 @@ const ilGun = (g) => (g ? fd(fromIso(g)) : '');
 const ilKaynak = () => CTX.iletisim || ilYerel;
 // Zildeki olaylar: bana verilen görev, cevabıma karar, verdiğim göreve cevap, duyuru, mesaj (konuşma başına son mesaj)
 const zilGorK = () => `zil.gor.${IL.veri?.ben.uid || ''}`;
+const zilGor = () => store.get(zilGorK(), null) || new Date(dt(svBugun() - 3).getTime()).toISOString();
+
+// ───────────── Belge takibi ve personel belgeleri (2026-12-15, kullanıcının isteği) ─────────────
+// Portalda sunucuda (firebase/functions/belge.js; işlevler belgeler, belgeIslem); tanıtımda tarayıcının belleğinde (be.ornek);
+// GitHub sürümünde Yakında. Belgeye isteğe bağlı PDF ya da resim eklenir; türleri yönetici kendisi de tanımlar.
+// Aynı yerin aynı türdeki (ve aynı adlı) belgelerinden en son biteni geçerli sayılır; diğerleri "eski kayıt" (araç belgeleri gibi).
+// Gören: yönetici (yazan da o), muhasebe (firma ve mağaza), mağaza müdürü (yalnız kendi mağazası). Personel belgeleri yalnız yönetici.
+// Hazır belge türleri: firebase/functions/belge.js BE_TUR0 ile aynı (tanıtım için; ikisini birlikte değiştir)
+const BE_TUR0 = [
+  ['f_vergi', 'Vergi levhası', 'firma'], ['f_sicil', 'Ticaret sicil gazetesi', 'firma'], ['f_imza', 'İmza sirküleri', 'firma'],
+  ['f_faaliyet', 'Faaliyet belgesi', 'firma'], ['f_ruhsat', 'İşyeri açma ve çalışma ruhsatı', 'firma'], ['f_kira', 'Kira sözleşmesi', 'firma'],
+  ['f_sigorta', 'İşyeri sigortası (yangın, hırsızlık)', 'firma'], ['f_dask', 'DASK poliçesi', 'firma'], ['f_bayilik', 'Bayilik / franchise sözleşmesi', 'firma'],
+  ['f_bakim', 'Bakım ve hizmet sözleşmesi', 'firma'], ['f_yangin', 'Yangın tüpü kontrolü', 'firma'], ['f_elektrik', 'Elektrik ve topraklama ölçümü', 'firma'],
+  ['f_asansor', 'Asansör / yük asansörü muayenesi', 'firma'], ['f_risk', 'İSG risk değerlendirmesi', 'firma'], ['f_acil', 'Acil durum planı', 'firma'],
+  ['f_diger', 'Diğer firma belgesi', 'firma'],
+  ['p_sozlesme', 'İş sözleşmesi', 'personel'], ['p_sgk', 'SGK işe giriş bildirgesi', 'personel'], ['p_saglik', 'Sağlık raporu (işe giriş / periyodik)', 'personel'],
+  ['p_isg', 'İş güvenliği eğitim sertifikası', 'personel'], ['p_ehliyet', 'Sürücü belgesi (ehliyet)', 'personel'], ['p_src', 'SRC belgesi', 'personel'],
+  ['p_psiko', 'Psikoteknik belgesi', 'personel'], ['p_forklift', 'Forklift operatör belgesi', 'personel'], ['p_mesleki', 'Mesleki yeterlilik belgesi', 'personel'],
+  ['p_diploma', 'Diploma', 'personel'], ['p_sicil', 'Adli sicil kaydı', 'personel'], ['p_kvkk', 'KVKK aydınlatma / onay formu', 'personel'],
+  ['p_zimmet', 'Zimmet tutanağı', 'personel'], ['p_diger', 'Diğer personel belgesi', 'personel'],
+].map(([k, ad, kime]) => ({ k, ad, kime, kapali: false }));
+const BE = { veri: null, yuk: null, hata: '', is: false, dosya: {} };
+const beVar = () => (CTX.rol ? !!CTX.belge : DB?.meta?.ornekTeklif === true);
+const beKaynak = () => CTX.belge || beYerel;
+const BE_HAT = [7, 15, 30, 45, 60, 90];
+const BE_DURUM = { gecti: ['Süresi geçmiş', 'bad'], yakin: ['Yaklaşıyor', 'warn'], gecerli: ['Geçerli', 'good'], suresiz: ['Süresiz', 'neutral'], eski: ['Eski kayıt', 'neutral'] };
+const BE_SIRA = ['gecti', 'yakin', 'gecerli', 'suresiz', 'eski'];
+const beKalan = (b) => (b.bit ? fromIso(b.bit) - svBugun() : null);
+const beTur = (k) => BE.veri?.turler.find((t) => t.k === k);
+const beTurAd = (b) => beTur(b.tur)?.ad || 'Belge';
+const beBaslik = (b) => b.ad || beTurAd(b);
+const bePer = (id) => BE.veri?.personel.find((p) => p.id === id);
+const beYer = (b) => (b.kime === 'firma' ? 'Firma geneli' : b.kime === 'magaza' ? prSube(b.yer) || b.yerAd || b.yer : bePer(b.yer)?.ad || b.yerAd || 'Personel');
+const beMod = (b) => (b.kime === 'personel' ? 'personel' : 'firma');
+function beDurum(b) { if (b.eski) return 'eski'; const k = beKalan(b); return k == null ? 'suresiz' : k < 0 ? 'gecti' : k <= (b.hatirlat || 30) ? 'yakin' : 'gecerli'; }
+function beTag(b) {
+  const d = beDurum(b), k = beKalan(b);
+  if (d === 'gecti') return `<span class="tag bad">${nf0.format(-k)} gün önce bitti</span>`;
+  if (d === 'yakin') return `<span class="tag warn">${k === 0 ? 'Bugün bitiyor' : nf0.format(k) + ' gün kaldı'}</span>`;
+  return `<span class="tag ${BE_DURUM[d][1]}">${BE_DURUM[d][0]}</span>`;
+}
+const beBoyut = (n) => (n >= 1048576 ? `${(n / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+// Her (yer, tür, ad) grubunun en son biten kaydı geçerli; öncekiler eski kayıt (uyarı vermez)
+function beHesap() {
+  const G = new Map(), anahtar = (b) => `${b.kime}|${b.yer}|${b.tur}|${fold(b.ad || '')}`;
+  for (const b of BE.veri.belgeler) { const k = anahtar(b), e = G.get(k), x = b.bit || '9999', y = e?.bit || '9999'; if (!e || x > y || (x === y && b.zaman > e.zaman)) G.set(k, b); }
+  const gec = new Set([...G.values()].map((b) => b.id));
+  for (const b of BE.veri.belgeler) b.eski = !gec.has(b.id);
+}
+const beGrup = (b) => BE.veri.belgeler.filter((x) => x.id !== b.id && x.kime === b.kime && x.yer === b.yer && x.tur === b.tur && fold(x.ad || '') === fold(b.ad || '')).sort((a, c) => (c.bit || '9999').localeCompare(a.bit || '9999'));
+const beUyar = (mod) => (BE.veri?.belgeler || []).filter((b) => beMod(b) === mod && ['gecti', 'yakin'].includes(beDurum(b)));
+const beRozet = (k) => { if (!BE.veri || !beVar()) return ''; const L = beUyar(k === 'ozluk' ? 'personel' : 'firma'), n = L.length; return n ? `<span class="cnt" title="Süresi geçmiş ya da yaklaşan belge">${n}</span>` : ''; };
+
+function beYukle() {
+  if (!beVar() || BE.yuk) return BE.yuk;
+  BE.hata = '';
+  const ilk = !BE.veri;
+  BE.yuk = beKaynak().yukle().then((v) => { BE.veri = v; beHesap(); }).catch((e) => { console.error(e); BE.hata = tkHata(e); })
+    .finally(() => { BE.yuk = null; if (!DB) return; ilNav(); if (['belge', 'ozluk'].includes(S.page) && (ilk || sayfaBos())) render(); if (S.beMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor()) beModalCiz(); });
+  return BE.yuk;
+}
+async function beIslem(d, basari) {
+  if (BE.is) return null;
+  BE.is = true;
+  try {
+    const r = await beKaynak().islem(d), v = BE.veri;
+    if (r.belge) { const i = v.belgeler.findIndex((x) => x.id === r.belge.id); if (i >= 0) v.belgeler[i] = r.belge; else v.belgeler.push(r.belge); }
+    if (r.silinen) v.belgeler = v.belgeler.filter((x) => x.id !== r.silinen);
+    if (r.turler) v.turler = r.turler;
+    beHesap();
+    if (basari) toast(basari);
+    ilNav();
+    return r;
+  } catch (e) { console.error(e); toast(tkHata(e)); return null; }
+  finally { BE.is = false; }
+}
+function beBekle() {
+  if (!BE.hata && !BE.yuk) beYukle();
+  return `<div class="card"><div class="card-b">${BE.hata ? `<div class="pnote">${icon('uyari')}<span>Belgeler alınamadı: ${esc(BE.hata)}</span></div><button class="btn" data-be="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`;
+}
+
+function pBelge(mod) {
+  if (!beVar()) return pYakinda();
+  const v = BE.veri;
+  if (!v) return beBekle();
+  const per = mod === 'personel', yaz = v.yaz, F = ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' }), q = fold(S.q['be' + mod] || '');
+  const tab = (S.beTab ||= {})[mod] === 'tur' && yaz ? 'tur' : 'liste';
+  const T = v.belgeler.filter((b) => beMod(b) === mod), G = T.filter((b) => !b.eski);
+  const say = (d) => T.filter((b) => beDurum(b) === d).length;
+  const kpis = `<div class="grid g-kpi">${kpi('belge', per ? 'Personel belgesi' : 'Belge', nf0.format(G.length), `${nf0.format(new Set(G.map((b) => b.kime + b.yer)).size)} ${per ? 'kişi' : 'yer (firma ve mağazalar)'}`)}${kpi('uyari', 'Süresi geçmiş', nf0.format(say('gecti')), 'yenilenmesi gereken', { tone: say('gecti') ? 'bad' : '', attr: 'data-be="d:gecti"' })}${kpi('saat', 'Bitmesi yaklaşan', nf0.format(say('yakin')), 'hatırlatma süresi içinde', { tone: say('yakin') ? 'warn' : '', attr: 'data-be="d:yakin"' })}${kpi('fatura', 'Dosyası olmayan', nf0.format(G.filter((b) => !b.dosyalar?.length).length), 'PDF ya da fotoğraf eklenmemiş')}</div>`;
+  const ust = `<div class="toolbar">${yaz ? `<div class="seg"><button class="${tab === 'liste' ? 'on' : ''}" data-be="tab:liste">Belgeler</button><button class="${tab === 'tur' ? 'on' : ''}" data-be="tab:tur">Belge türleri</button></div>` : ''}${yaz ? `<button class="btn pri" data-be="yeni:${mod}" style="margin-left:auto">${icon('belge', 15)}Belge ekle</button>` : ''}</div>`;
+  if (tab === 'tur') return kpis + ust + beTurHtml(mod) + beDemoNot();
+  const yerler = per ? [...new Map(T.map((b) => [b.yer, beYer(b)])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'tr')) : [['firma:', 'Firma geneli'], ...v.subeler.filter((s) => T.some((b) => b.yer === s.kod)).map((s) => ['magaza:' + s.kod, prSube(s.kod)])];
+  const turler = [...new Set(T.map((b) => b.tur))].map((k) => [k, beTur(k)?.ad || 'Belge']).sort((a, b) => a[1].localeCompare(b[1], 'tr'));
+  const L = T.filter((b) => (F.d === 'hepsi' ? !b.eski : F.d === 'acik' ? ['gecti', 'yakin'].includes(beDurum(b)) : beDurum(b) === F.d)
+      && (!F.yer || (per ? b.yer === F.yer : `${b.kime}:${b.yer}` === F.yer)) && (!F.tur || b.tur === F.tur)
+      && (!q || fold(`${beBaslik(b)} ${beTurAd(b)} ${beYer(b)} ${b.no} ${b.kurum} ${b.not}`).includes(q)))
+    .sort((a, b) => BE_SIRA.indexOf(beDurum(a)) - BE_SIRA.indexOf(beDurum(b)) || (a.bit || '9999').localeCompare(b.bit || '9999') || beBaslik(a).localeCompare(beBaslik(b), 'tr'));
+  const dk = [['acik', 'Dikkat edilecek', say('gecti') + say('yakin')], ['hepsi', 'Geçerli kayıtlar', G.length], ['gecti', 'Süresi geçmiş', say('gecti')], ['yakin', 'Yaklaşan', say('yakin')], ['gecerli', 'Geçerli', say('gecerli')], ['suresiz', 'Süresiz', say('suresiz')], ['eski', 'Eski kayıtlar', say('eski')]];
+  const sec = (k, bos, L2) => `<select class="sel" data-bes="${k}" aria-label="${bos}"><option value="">${bos}</option>${L2.map(([x, l]) => `<option value="${esc(x)}" ${F[k] === x ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const satir = (b) => `<tr class="be-tr" data-be="ac:${b.id}" data-kb tabindex="0"><td><b>${esc(beBaslik(b))}</b>${b.ad ? `<br><small class="muted">${esc(beTurAd(b))}</small>` : ''}</td><td>${esc(beYer(b))}</td><td>${esc(b.no || '')}${b.kurum ? `<br><small class="muted">${esc(b.kurum)}</small>` : ''}</td><td class="num">${b.bit ? fdn(fromIso(b.bit)) : '<span class="muted">—</span>'}</td><td>${beTag(b)}</td><td class="r">${b.dosyalar?.length ? `<span class="be-dsy" title="${nf0.format(b.dosyalar.length)} dosya">${icon('belge', 14)}${nf0.format(b.dosyalar.length)}</span>` : '<span class="muted">—</span>'}</td></tr>`;
+  return `${kpis}${ust}
+  ${card(per ? 'Personel belgeleri' : 'Firma ve mağaza belgeleri', `${nf0.format(L.length)} belge`, `<div class="toolbar be-suz"><div class="fchips">${dk.filter(([k, , n]) => n || k === 'acik' || k === F.d || k === 'hepsi').map(([k, l, n]) => `<button class="fchip ${F.d === k ? 'on' : ''}" data-be="d:${k}">${l} <b>${nf0.format(n)}</b></button>`).join('')}</div></div>
+    <div class="toolbar be-suz">${sec('yer', per ? 'Bütün personel' : 'Firma ve bütün mağazalar', yerler)}${sec('tur', 'Bütün türler', turler)}${searchBox('be' + mod, 'Belge, no, kurum ara…')}</div>
+    ${L.length ? `<div class="tbl-wrap"><table><thead><tr><th>Belge</th><th>${per ? 'Kişi' : 'Ait olduğu'}</th><th>No · kurum</th><th>Bitiş</th><th>Durum</th><th class="r">Dosya</th></tr></thead><tbody>${L.slice(0, 500).map(satir).join('')}</tbody></table></div>` : `<div class="empty">${F.d === 'acik' ? 'Süresi geçmiş ya da bitmesi yaklaşan belge yok.' : 'Bu seçimde belge yok.'}${yaz && !T.length ? ' “Belge ekle” ile başlayın.' : ''}</div>`}`, { flush: 1 })}
+  <div class="pnote">${icon('bilgi')}<span>${per ? 'Personel belgelerini yalnız yönetici görür.' : CTX.rol === 'magaza' ? 'Mağazanızın belgelerini görüyorsunuz; belgeleri yönetici ekler.' : 'Firma geneli belgeleri ve mağaza belgeleri (kira, ruhsat, sigorta …). Araç belgeleri Araçlar sayfasında.'} Bitiş gününe hatırlatma süresi kadar kala belge “Yaklaşıyor” olur ve bildirim zilinde görünür. Yenilenen belge için “Yenile” deyin: eski kayıt dosyasıyla birlikte geçmişte kalır.</span></div>${beDemoNot()}`;
+}
+const beDemoNot = () => (CTX.rol ? '' : `<div class="pnote" style="margin-top:14px">${icon('bilgi')}<span>Bu sürümde belgeler ve dosyalar uydurmadır; eklediğiniz dosyalar yalnız bu tarayıcıda (büyükleri yalnız sayfa açıkken) saklanır.</span></div>`);
+function beTurHtml(mod) {
+  const v = BE.veri, L = v.turler.filter((t) => t.kime === mod), n = (k) => v.belgeler.filter((b) => b.tur === k).length;
+  return card('Belge türleri', `${nf0.format(L.filter((t) => !t.kapali).length)} tür kullanımda`, `<div class="tbl-wrap"><table><thead><tr><th>Tür</th><th class="r">Belge</th><th>Durum</th><th></th></tr></thead><tbody>${L.map((t) => `<tr><td><b>${esc(t.ad)}</b>${t.k.startsWith('x_') ? ' <small class="muted">sizin eklediğiniz</small>' : ''}</td><td class="r num">${nf0.format(n(t.k))}</td><td>${t.kapali ? '<span class="tag neutral">Listede görünmüyor</span>' : '<span class="tag good">Kullanımda</span>'}</td><td class="r be-act"><button class="btn sm" data-be="turAd:${t.k}">Adını değiştir</button><button class="btn sm" data-be="turKapa:${t.k}">${t.kapali ? 'Listeye al' : 'Listeden kaldır'}</button>${t.k.startsWith('x_') && !n(t.k) ? `<button class="btn sm" data-be="turSil:${t.k}">Sil</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="toolbar" style="margin:12px 18px"><button class="btn pri" data-be="turYeni:${mod}">+ Yeni belge türü</button><span class="note">Listede olmayan bir belge adını buradan ya da belge eklerken “+ Yeni belge türü” ile tanımlayın.</span></div>`, { flush: 1 });
+}
+
+// Pencere: belge ayrıntısı ya da ekleme/düzenleme formu
+function beAc(id) { S.beMdl = { t: 'detay', id }; beModalCiz(true); }
+function beModalCiz(ilk) {
+  const M = S.beMdl;
+  if (!M || !BE.veri) return;
+  let h, b;
+  if (M.t === 'form') [h, b] = beFormHtml(M.E);
+  else { const x = BE.veri.belgeler.find((y) => y.id === M.id); if (!x) { closeDrawer(); return; } [h, b] = beDetayHtml(x, M); }
+  const dr = document.getElementById('drawer'), db = document.getElementById('db');
+  if (ilk || !dr.classList.contains('open')) { openDrawer(h, b); S.beMdl = M; dr.classList.add('mdl', 'il'); return; }
+  const y = db.scrollTop;
+  document.getElementById('dh').innerHTML = h + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
+  document.getElementById('dclose').onclick = closeDrawer;
+  db.innerHTML = b; kb(db); db.scrollTop = y;
+}
+const beAnahtar = (b, f) => `${b.id}|${f.id}`;
+function beDetayHtml(b, M) {
+  const v = BE.veri, yaz = v.yaz, sat = (l, x) => (x ? `<div class="mrow"><span>${l}</span><b>${x}</b></div>` : '');
+  const dosya = (f) => {
+    const u = BE.dosya[beAnahtar(b, f)], res = f.uz !== 'pdf';
+    return `<div class="be-f">${res && u ? `<img class="il-th" src="${esc(u)}" alt="${esc(f.ad)}" data-be="buyut:${f.id}" />` : `<span class="be-fi ${res ? '' : 'pdf'}">${res ? icon('foto', 20) : 'PDF'}</span>`}<div class="il-t"><b>${esc(f.ad)}</b><small>${beBoyut(f.boyut || 0)} · ${ilZaman(f.zaman, 1)}${f.kim ? ` · ${esc(f.kim)}` : ''}</small></div><div class="be-act">${res && !u ? `<button class="btn sm" data-be="goster:${f.id}">Göster</button>` : ''}${res ? '' : `<button class="btn sm" data-be="pdf:${f.id}">Aç</button>`}<button class="btn sm" data-be="indir:${f.id}">${icon('indir', 14)}İndir</button>${yaz ? `<button class="btn sm" data-be="dsil:${f.id}" aria-label="Dosyayı sil">Sil</button>` : ''}</div></div>`;
+  };
+  const once = beGrup(b);
+  const buyuk = M.buyuk && BE.dosya[`${b.id}|${M.buyuk}`] ? `<div class="il-buyuk" data-be="kucult"><img src="${esc(BE.dosya[`${b.id}|${M.buyuk}`])}" alt="Belge" /></div>` : '';
+  return [dHead('belge', beBaslik(b), `${esc(beYer(b))}${b.ad ? ` · ${esc(beTurAd(b))}` : ''}`), `<div class="il-gv">
+    <div class="il-tags">${beTag(b)}${b.eski ? '<span class="note">Daha yeni bir kaydı var; bu kayıt için uyarı verilmez.</span>' : ''}</div>
+    <div class="be-bilgi">${sat('Belge türü', esc(beTurAd(b)))}${sat('Ait olduğu', esc(beYer(b)))}${sat('Belge no', esc(b.no || ''))}${sat('Veren kurum', esc(b.kurum || ''))}${sat('Başlangıç', b.bas ? fd(fromIso(b.bas)) : '')}${sat('Bitiş', b.bit ? fd(fromIso(b.bit)) : 'Süresiz')}${b.bit ? sat('Hatırlatma', `bitişten ${nf0.format(b.hatirlat || 30)} gün önce`) : ''}</div>
+    ${b.not ? `<div class="il-metin">${esc(b.not)}</div>` : ''}
+    <div class="il-kutu"><h3>Dosyalar <span class="note">${b.dosyalar?.length ? `${nf0.format(b.dosyalar.length)} dosya` : 'dosya eklenmemiş (isteğe bağlı)'}</span></h3>${(b.dosyalar || []).map(dosya).join('')}
+      ${yaz && (b.dosyalar || []).length < 8 ? `<div><label class="btn il-fe">${icon('yukle', 15)}PDF ya da fotoğraf ekle<input type="file" accept="application/pdf,image/*" data-befile="detay" multiple hidden /></label></div>` : ''}</div>
+    ${once.length ? `<div class="il-kutu"><h3>Aynı belgenin diğer kayıtları</h3>${once.map((x) => `<div class="be-once" data-be="ac:${x.id}" data-kb tabindex="0" role="button"><span>${x.bas ? fdn(fromIso(x.bas)) : '…'} – ${x.bit ? fdn(fromIso(x.bit)) : 'süresiz'}</span>${beTag(x)}<span class="note">${x.dosyalar?.length ? `${nf0.format(x.dosyalar.length)} dosya` : ''}</span></div>`).join('')}</div>` : ''}
+    ${yaz ? `<div class="toolbar" style="margin:0"><button class="btn pri" data-be="yenileB">${icon('takvim', 15)}Yenile (yeni dönem)</button><button class="btn" data-be="duzenle">Düzenle</button><button class="btn" data-be="sil" style="margin-left:auto">Sil</button></div>` : ''}
+    ${b.gecmis?.length ? `<details class="il-gecmis"><summary>Geçmiş (${b.gecmis.length})</summary>${b.gecmis.slice().reverse().map((o) => `<div><span class="note">${ilZaman(o.zaman)}</span> ${esc(o.kim || '')}: ${esc(o.metin)}</div>`).join('')}</details>` : ''}</div>${buyuk}`];
+}
+function beFormHtml(E) {
+  const v = BE.veri, per = E.mod === 'personel', TL = v.turler.filter((t) => t.kime === E.mod && (!t.kapali || t.k === E.tur));
+  const inp = (k, l, o = {}) => `<label class="ar-f"${o.tam ? ' style="grid-column:1/-1"' : ''}><span>${l}</span><input class="inp" data-bef="${k}" value="${esc(E[k] || '')}"${o.type ? ` type="${o.type}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.dis ? ' disabled' : ''} /></label>`;
+  const yerSec = per
+    ? `<select class="sel" data-bef="yer"><option value="">Personel seçin…</option>${v.personel.filter((p) => p.aktif || p.id === E.yer).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => `<option value="${esc(p.id)}" ${E.yer === p.id ? 'selected' : ''}>${esc(p.ad)}${p.gorev ? ` · ${esc(p.gorev)}` : ''}</option>`).join('')}</select>`
+    : `<select class="sel" data-bef="yerS"><option value="firma:" ${E.kime === 'firma' ? 'selected' : ''}>Firma geneli</option>${v.subeler.map((s) => `<option value="magaza:${esc(s.kod)}" ${E.kime === 'magaza' && E.yer === s.kod ? 'selected' : ''}>${esc(prSube(s.kod))}</option>`).join('')}</select>`;
+  return [dHead('belge', E.id ? 'Belgeyi düzenle' : E.yenile ? 'Belgeyi yenile' : per ? 'Personel belgesi ekle' : 'Belge ekle', E.yenile ? 'Yeni dönemin tarihlerini yazın; eski kayıt geçmişte kalır.' : 'Bitiş günü ve dosya isteğe bağlıdır.'), `<div class="il-form">
+    <div class="ar-form">
+      <label class="ar-f"><span>Belge türü</span><select class="sel" data-bef="tur"><option value="">Seçin…</option>${TL.map((t) => `<option value="${t.k}" ${E.tur === t.k ? 'selected' : ''}>${esc(t.ad)}</option>`).join('')}<option value="__yeni" ${E.tur === '__yeni' ? 'selected' : ''}>+ Yeni belge türü…</option></select></label>
+      ${E.tur === '__yeni' ? inp('yeniTur', 'Yeni türün adı', { max: 80, ph: per ? 'ör. Hijyen eğitimi belgesi' : 'ör. Tabela izni' }) : ''}
+      <label class="ar-f"><span>${per ? 'Kişi' : 'Ait olduğu'}</span>${yerSec}</label>
+      ${inp('ad', 'Belge adı (isteğe bağlı)', { max: 120, ph: per ? 'ör. B sınıfı ehliyet' : 'ör. Merkez mağaza kira sözleşmesi', tam: 1 })}
+      ${inp('no', 'Belge / poliçe no', { max: 60 })}${inp('kurum', 'Veren kurum', { max: 100, ph: per ? 'ör. Toplum sağlığı merkezi' : 'ör. Belediye, sigorta şirketi' })}
+      ${inp('bas', 'Başlangıç', { type: 'date' })}${inp('bit', 'Bitiş', { type: 'date', dis: E.suresiz })}
+      <label class="ar-f"><span>Hatırlatma</span><select class="sel" data-bef="hatirlat" ${E.suresiz ? 'disabled' : ''}>${BE_HAT.map((g) => `<option value="${g}" ${+E.hatirlat === g ? 'selected' : ''}>Bitişten ${g} gün önce</option>`).join('')}</select></label>
+      <label class="tku-cb" style="align-self:end;padding-bottom:10px"><input type="checkbox" data-bef="suresiz" ${E.suresiz ? 'checked' : ''} /> Süresi yok</label>
+      <label class="ar-f" style="grid-column:1/-1"><span>Not</span><textarea class="inp il-ta" data-bef="not" rows="2" maxlength="500">${esc(E.not || '')}</textarea></label>
+    </div>
+    ${E.id ? '' : `<div class="il-kutu"><h3>Dosyalar <span class="note">isteğe bağlı · PDF ya da fotoğraf, en çok 8 dosya, her biri en çok 8 MB</span></h3>${(E.dosyalar || []).map((f, i) => `<div class="be-f"><span class="be-fi ${f.uz === 'pdf' ? 'pdf' : ''}">${f.uz === 'pdf' ? 'PDF' : icon('foto', 20)}</span><div class="il-t"><b>${esc(f.ad)}</b><small>${beBoyut(f.boyut)}</small></div><div class="be-act"><button class="btn sm" data-be="fsil:${i}">Çıkar</button></div></div>`).join('')}
+      ${(E.dosyalar || []).length < 8 ? `<div><label class="btn il-fe">${icon('yukle', 15)}PDF ya da fotoğraf seç<input type="file" accept="application/pdf,image/*" data-befile="form" multiple hidden /></label></div>` : ''}</div>`}
+    <div class="toolbar" style="margin:6px 0 0"><button class="btn pri" data-be="kaydet">${E.id ? 'Kaydet' : 'Belgeyi kaydet'}</button><button class="btn" data-be="${E.id || E.donus ? 'geri' : 'kapat'}">Vazgeç</button></div></div>`];
+}
+function beBosForm(mod, b) {
+  const t = svBugun();
+  return { mod, kime: mod === 'personel' ? 'personel' : 'firma', yer: '', tur: '', yeniTur: '', ad: '', no: '', kurum: '', bas: '', bit: '', suresiz: false, hatirlat: 30, not: '', dosyalar: [],
+    ...(b ? { kime: b.kime, yer: b.yer, tur: b.tur, ad: b.ad || '', kurum: b.kurum || '', hatirlat: b.hatirlat || 30, not: '', yenile: true, donus: b.id,
+      bas: b.bit ? iso(fromIso(b.bit) + 1) : iso(t), bit: b.bit ? iso(fromIso(b.bit) + 365) : '' } : {}) };
+}
+function beAlan(el) {
+  const E = S.beMdl?.E; if (!E) return;
+  const k = el.dataset.bef, val = el.type === 'checkbox' ? el.checked : el.value;
+  if (k === 'yerS') { const [kime, yer] = val.split(':'); E.kime = kime; E.yer = yer || ''; return; }
+  E[k] = val;
+  if (k === 'suresiz' && val) E.bit = '';
+  if (k === 'tur' || k === 'suresiz') beModalCiz();
+}
+// Dosya okuma: resimler büyükse küçültülür (okunur kalsın diye 2400 px, JPEG); PDF olduğu gibi
+const BE_BAYT = 8 * 1024 * 1024;
+async function beDosyaOku(f) {
+  const tur = f.type || '', pdf = tur === 'application/pdf' || /\.pdf$/i.test(f.name);
+  if (!pdf && !/^image\//.test(tur)) throw new Error(`${f.name}: yalnız PDF ya da resim eklenebilir.`);
+  if (pdf) {
+    if (f.size > BE_BAYT) throw new Error(`${f.name}: PDF çok büyük (en çok 8 MB).`);
+    const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error(`${f.name} okunamadı.`)); r.readAsDataURL(f); });
+    return { ad: f.name, uz: 'pdf', boyut: f.size, veri: String(u).replace(/^data:[^;]*;/, 'data:application/pdf;') };
+  }
+  const img = await createImageBitmap(f).catch(() => null);
+  if (!img) throw new Error(`${f.name}: resim açılamadı. JPEG ya da PNG olarak deneyin.`);
+  const max = CTX.rol ? 2400 : 1000, o = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * o); c.height = Math.round(img.height * o);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  const u = c.toDataURL('image/jpeg', CTX.rol ? 0.85 : 0.6);
+  return { ad: f.name.replace(/\.[^.]+$/, '') + '.jpg', uz: 'jpg', boyut: Math.round((u.length - 23) * 0.75), veri: u };
+}
+async function beDosyaSec(inp) {
+  const M = S.beMdl, yer = inp.dataset.befile, F = [...inp.files];
+  inp.value = '';
+  const okunan = [];
+  for (const f of F) { try { okunan.push(await beDosyaOku(f)); } catch (e) { toast(e.message); } }
+  if (yer === 'form') { M.E.dosyalar = [...(M.E.dosyalar || []), ...okunan].slice(0, 8); return beModalCiz(); }
+  for (const [i, f] of okunan.entries()) { toast(`Yükleniyor: ${f.ad}${okunan.length > 1 ? ` (${i + 1}/${okunan.length})` : ''}`); const r = await beIslem({ islem: 'dosyaEkle', id: M.id, ad: f.ad, veri: f.veri }); if (!r) break; const yeni = r.belge.dosyalar.at(-1); if (yeni) BE.dosya[`${M.id}|${yeni.id}`] = f.veri; }
+  toast('Dosya eklendi'); beModalCiz(); render();
+}
+async function beDosyaAl(b, fid) {
+  const k = `${b.id}|${fid}`;
+  if (!BE.dosya[k]) BE.dosya[k] = (await beKaynak().islem({ islem: 'dosya', id: b.id, dosya: fid })).veri;
+  return BE.dosya[k];
+}
+const beBlob = (u) => { const [h, d] = u.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: h.slice(5).replace(';base64', '') }); };
+async function beKaydet() {
+  const E = S.beMdl.E;
+  if (!E.tur) return toast('Belge türünü seçin.');
+  if (E.tur === '__yeni' && !E.yeniTur.trim()) return toast('Yeni türün adını yazın.');
+  if (E.kime === 'personel' && !E.yer) return toast('Kişiyi seçin.');
+  if (E.bas && E.bit && E.bit < E.bas) return toast('Bitiş günü başlangıçtan önce olamaz.');
+  let tur = E.tur;
+  if (tur === '__yeni') { const r = await beIslem({ islem: 'tur', tur: { ad: E.yeniTur, kime: E.mod } }); if (!r) return; tur = r.tur.k; E.tur = tur; }
+  const { dosyalar, mod, yeniTur, suresiz, yenile, donus, ...b } = E;
+  const r = await beIslem({ islem: 'kaydet', yenile: !!yenile, belge: { ...b, tur, bit: suresiz ? '' : b.bit } });
+  if (!r) return;
+  const id = r.belge.id;
+  for (const [i, f] of (dosyalar || []).entries()) {
+    toast(`Dosya yükleniyor: ${f.ad}${dosyalar.length > 1 ? ` (${i + 1}/${dosyalar.length})` : ''}`);
+    const x = await beIslem({ islem: 'dosyaEkle', id, ad: f.ad, veri: f.veri });
+    if (!x) break;
+    const yeni = x.belge.dosyalar.at(-1); if (yeni) BE.dosya[`${id}|${yeni.id}`] = f.veri;
+  }
+  toast(E.id ? 'Belge güncellendi' : yenile ? 'Belge yenilendi' : 'Belge kaydedildi');
+  S.beMdl = { t: 'detay', id }; beModalCiz(); render();
+}
+async function beTikla(s) {
+  const i = s.indexOf(':'), a = i < 0 ? s : s.slice(0, i), b = i < 0 ? '' : s.slice(i + 1), v = BE.veri, M = S.beMdl;
+  const mod = S.page === 'ozluk' ? 'personel' : 'firma', F = ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' });
+  if (a === 'yenile') { BE.hata = ''; beYukle(); return render(); }
+  if (!v) return;
+  if (a === 'tab') { (S.beTab ||= {})[mod] = b; return render(); }
+  if (a === 'd') { F.d = b; (S.beTab ||= {})[mod] = 'liste'; return render(); }
+  if (a === 'ac') return beAc(b);
+  if (a === 'yeni') { S.beMdl = { t: 'form', E: beBosForm(b) }; return beModalCiz(true); }
+  if (a === 'kapat') return closeDrawer();
+  if (a === 'turYeni' || a === 'turAd') {
+    const t = a === 'turAd' ? v.turler.find((x) => x.k === b) : null, ad = prompt(t ? 'Belge türünün yeni adı:' : 'Yeni belge türünün adı:', t?.ad || '');
+    if (!ad?.trim()) return;
+    if (await beIslem({ islem: 'tur', tur: t ? { k: t.k, ad } : { ad, kime: b } }, t ? 'Tür adı değişti' : 'Belge türü eklendi')) render();
+    return;
+  }
+  if (a === 'turKapa') { const t = v.turler.find((x) => x.k === b); if (t && await beIslem({ islem: 'tur', tur: { k: t.k, ad: t.ad, kapali: !t.kapali } }, t.kapali ? 'Tür listeye alındı' : 'Tür listeden kaldırıldı')) render(); return; }
+  if (a === 'turSil') { if (!confirm('Bu belge türü silinsin mi?')) return; if (await beIslem({ islem: 'turSil', k: b }, 'Belge türü silindi')) render(); return; }
+  if (!M) return;
+  if (a === 'kaydet') return beKaydet();
+  if (a === 'geri') { S.beMdl = { t: 'detay', id: M.E.id || M.E.donus }; return beModalCiz(); }
+  if (a === 'fsil') { M.E.dosyalar.splice(+b, 1); return beModalCiz(); }
+  const x = v.belgeler.find((y) => y.id === M.id);
+  if (!x) return;
+  if (a === 'duzenle') { S.beMdl = { t: 'form', E: { ...beBosForm(beMod(x)), id: x.id, kime: x.kime, yer: x.yer, tur: x.tur, ad: x.ad || '', no: x.no || '', kurum: x.kurum || '', bas: x.bas || '', bit: x.bit || '', suresiz: !x.bit, hatirlat: x.hatirlat || 30, not: x.not || '' } }; return beModalCiz(); }
+  if (a === 'yenileB') { S.beMdl = { t: 'form', E: beBosForm(beMod(x), x) }; return beModalCiz(); }
+  if (a === 'sil') { if (!confirm(`“${beBaslik(x)}” (${beYer(x)}) silinsin mi? ${x.dosyalar?.length ? 'Dosyaları da silinir; ' : ''}geri alınamaz.`)) return; if (await beIslem({ islem: 'sil', id: x.id }, 'Belge silindi')) { closeDrawer(); render(); } return; }
+  if (a === 'dsil') { const f = x.dosyalar.find((y) => y.id === b); if (!f || !confirm(`“${f.ad}” silinsin mi? Geri alınamaz.`)) return; if (await beIslem({ islem: 'dosyaSil', id: x.id, dosya: b }, 'Dosya silindi')) { beModalCiz(); render(); } return; }
+  if (a === 'buyut') { M.buyuk = b; return beModalCiz(); }
+  if (a === 'kucult') { M.buyuk = null; return beModalCiz(); }
+  const f = x.dosyalar?.find((y) => y.id === b);
+  if (!f) return;
+  if (a === 'goster') { try { await beDosyaAl(x, b); } catch (e) { toast(tkHata(e)); } return beModalCiz(); }
+  if (a === 'pdf' || a === 'indir') {
+    const w = a === 'pdf' ? window.open('', '_blank') : null; // açılır pencere engeline takılmasın diye hemen açılır
+    try {
+      const url = URL.createObjectURL(beBlob(await beDosyaAl(x, b)));
+      if (w) w.location.href = url;
+      else { const l = document.createElement('a'); l.href = url; l.download = f.ad; document.body.append(l); l.click(); l.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    } catch (e) { w?.close(); toast(tkHata(e)); }
+  }
+}
+// Zil: süresi geçmiş ve bitmesi yaklaşan belgeler (hatırlatma süresine girdiği gün "yeni")
+function beOlay() {
+  if (!beVar() || !BE.veri) return [];
+  const gor = zilGor(), L = [];
+  for (const b of BE.veri.belgeler) {
+    const d = beDurum(b); if (d !== 'gecti' && d !== 'yakin') continue;
+    const k = beKalan(b), t = new Date(dt(fromIso(b.bit) - (d === 'gecti' ? 0 : b.hatirlat || 30)).getTime()).toISOString();
+    L.push({ t, ic: 'belge', bas: d === 'gecti' ? `Belgenin süresi doldu (${nf0.format(-k)} gün önce)` : k === 0 ? 'Belge bugün bitiyor' : `Belgenin bitmesine ${nf0.format(k)} gün kaldı`, metin: `${beBaslik(b)} · ${beYer(b)}`, git: `be:${b.id}`, kotu: d === 'gecti', yeni: t > gor });
+  }
+  return L;
+}
+
+// ── Tanıtım: uydurma belgeler (Personel sayfasının uydurma kişileriyle); tarayıcının belleğinde ──
+const BE_BELLEK = {}; // büyük dosyalar yalnız sayfa açıkken
+const beYerel = {
+  oku() { return store.get('be.ornek', null); },
+  yaz(v) { store.set('be.ornek', v); },
+  async yukle() {
+    const P = (await prYerel.yukle()).personel.map((p) => ({ id: p.id, ad: p.ad, sube: p.sube || '', birim: p.birim || '', gorev: p.gorev || '', aktif: p.aktif !== false }));
+    let v = this.oku();
+    if (!v?.belgeler) { v = beOrnek(P); this.yaz(v); }
+    return { yaz: true, rol: 'yonetici', turler: v.turler, belgeler: JSON.parse(JSON.stringify(v.belgeler)), subeler: DB.storeKod.map((kod) => ({ kod, ad: prSube(kod) })), personel: P };
+  },
+  async islem(d) {
+    const v = this.oku(), z = new Date().toISOString(), no = () => Math.random().toString(36).slice(2, 12), bul = () => { const b = v.belgeler.find((x) => x.id === d.id); if (!b) throw new Error('Belge bulunamadı.'); return b; };
+    const out = (b) => ({ belge: JSON.parse(JSON.stringify(b)) }), olay = (b, m) => { b.gecmis = [...(b.gecmis || []), { zaman: z, kim: 'Yönetici', metin: m }]; };
+    if (d.islem === 'dosya') { const k = `${d.id}|${d.dosya}`, u = store.get('be.d.' + k, null) || BE_BELLEK[k]; if (!u) throw new Error('Bu dosya tanıtımda yalnız eklendiği sırada saklanır; sayfa yenilendiği için silindi.'); return { veri: u }; }
+    let r;
+    if (d.islem === 'tur') {
+      const t = d.tur, ad = t.ad.trim(), ayni = v.turler.find((x) => x.k !== t.k && x.kime === (t.kime || v.turler.find((y) => y.k === t.k)?.kime) && fold(x.ad) === fold(ad));
+      if (ayni) throw new Error(`“${ayni.ad}” adında bir tür zaten var.`);
+      let tur;
+      if (t.k) { tur = v.turler.find((x) => x.k === t.k); tur.ad = ad; if (t.kapali != null) tur.kapali = !!t.kapali; } else v.turler.push((tur = { k: 'x_' + no(), ad, kime: t.kime, kapali: false }));
+      r = { turler: v.turler, tur };
+    } else if (d.islem === 'turSil') { if (v.belgeler.some((b) => b.tur === d.k)) throw new Error('Bu türde belge var; silinemez.'); v.turler = v.turler.filter((x) => x.k !== d.k); r = { turler: v.turler }; }
+    else if (d.islem === 'kaydet') {
+      const y = d.belge, yerAd = y.kime === 'magaza' ? prSube(y.yer) : '';
+      let b = y.id ? bul() : null;
+      if (b) { Object.assign(b, y, { yerAd }); olay(b, 'Bilgiler güncellendi'); } else v.belgeler.push((b = { ...y, id: no(), yerAd, dosyalar: [], olusturan: 'Yönetici', zaman: z, gecmis: [{ zaman: z, kim: 'Yönetici', metin: d.yenile ? 'Yenilendi (yeni dönem)' : 'Kayıt açıldı' }] }));
+      r = out(b);
+    } else if (d.islem === 'dosyaEkle') {
+      const b = bul(), f = { id: no(), ad: d.ad, uz: /^data:application\/pdf/.test(d.veri) ? 'pdf' : 'jpg', boyut: Math.round((d.veri.length - 30) * 0.75), zaman: z, kim: 'Yönetici' }, k = `${b.id}|${f.id}`;
+      BE_BELLEK[k] = d.veri;
+      if (d.veri.length < 400e3) store.set('be.d.' + k, d.veri); // büyükleri yalnız sayfa açıkken
+      b.dosyalar.push(f); olay(b, `Dosya eklendi: ${f.ad}`); r = out(b);
+    } else if (d.islem === 'dosyaSil') { const b = bul(), f = b.dosyalar.find((x) => x.id === d.dosya); b.dosyalar = b.dosyalar.filter((x) => x !== f); try { localStorage.removeItem('satis2.be.d.' + `${b.id}|${f.id}`); } catch { /* yok */ } olay(b, `Dosya silindi: ${f.ad}`); r = out(b); }
+    else if (d.islem === 'sil') { const b = bul(); for (const f of b.dosyalar) { try { localStorage.removeItem('satis2.be.d.' + `${b.id}|${f.id}`); } catch { /* yok */ } } v.belgeler = v.belgeler.filter((x) => x !== b); r = { silinen: b.id }; }
+    this.yaz(v);
+    return r;
+  },
+};
+// Tanıtım dosyaları: çizilmiş "taranmış belge" resmi ve küçük bir PDF (dışarıdan bir şey yüklenmez)
+function beOrnekResim(baslik, n) {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 820;
+  const x = c.getContext('2d'); x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 600, 820);
+  x.fillStyle = ['#1f4e79', '#7a2e2e', '#1b6b3a'][n % 3]; x.fillRect(40, 40, 520, 70);
+  x.fillStyle = '#fff'; x.font = 'bold 26px sans-serif'; x.fillText(baslik.slice(0, 30), 60, 85);
+  x.fillStyle = '#9aa3ad'; for (let i = 0; i < 16; i++) x.fillRect(60, 150 + i * 34, 300 + ((i * 97) % 180), 10);
+  x.strokeStyle = '#c0392b'; x.lineWidth = 4; x.beginPath(); x.arc(470, 700, 60, 0, 7); x.stroke(); x.fillStyle = '#c0392b'; x.font = 'bold 16px sans-serif'; x.fillText('ÖRNEK', 440, 706);
+  return c.toDataURL('image/jpeg', 0.6);
+}
+function beOrnekPdf(baslik) {
+  const t = baslik.replace(/[çÇğĞıİöÖşŞüÜ]/g, (c) => ({ ç: 'c', Ç: 'C', ğ: 'g', Ğ: 'G', ı: 'i', İ: 'I', ö: 'o', Ö: 'O', ş: 's', Ş: 'S', ü: 'u', Ü: 'U' })[c]).replace(/[^\x20-\x7e]/g, '').replace(/[()\\]/g, '');
+  const icerik = `BT /F1 22 Tf 60 760 Td (${t}) Tj 0 -40 Td /F1 12 Tf (Ornek belge - tanitim surumu) Tj ET`;
+  const O = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>', `<< /Length ${icerik.length} >>\nstream\n${icerik}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  let s = '%PDF-1.4\n'; const off = [];
+  O.forEach((o, i) => { off.push(s.length); s += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = s.length;
+  s += `xref\n0 ${O.length + 1}\n0000000000 65535 f \n${off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${O.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return 'data:application/pdf;base64,' + btoa(s);
+}
+function beOrnek(P) {
+  const T0 = BE_TUR0.map((t) => ({ ...t })), g = (n) => iso(svBugun() + n), z = new Date(dt(svBugun() - 40).getTime()).toISOString();
+  const S0 = DB.storeKod.slice(0, 4), aktif = P.filter((p) => p.aktif), sofor = aktif.filter((p) => p.birim === 'Depo');
+  const L = [], ekle = (b, dosya) => {
+    const id = 'ob' + L.length, x = { id, no: '', kurum: '', bas: '', bit: '', hatirlat: 30, not: '', ad: '', yer: '', yerAd: '', ...b, dosyalar: [], olusturan: 'Yönetici', zaman: z, gecmis: [{ zaman: z, kim: 'Yönetici', metin: 'Kayıt açıldı' }] };
+    if (dosya) { const u = dosya === 'pdf' ? beOrnekPdf(beBaslik({ ...x, ad: x.ad || T0.find((t) => t.k === x.tur).ad })) : beOrnekResim(x.ad || T0.find((t) => t.k === x.tur).ad, L.length); const f = { id: 'od' + L.length, ad: `${(x.ad || T0.find((t) => t.k === x.tur).ad).slice(0, 40)}.${dosya === 'pdf' ? 'pdf' : 'jpg'}`, uz: dosya === 'pdf' ? 'pdf' : 'jpg', boyut: Math.round(u.length * 0.75), zaman: z, kim: 'Yönetici' }; x.dosyalar.push(f); BE_BELLEK[`${id}|${f.id}`] = u; store.set('be.d.' + `${id}|${f.id}`, u); }
+    L.push(x);
+  };
+  ekle({ kime: 'firma', tur: 'f_vergi', no: '1234567890', kurum: 'Örnek Vergi Dairesi', bas: g(-330), bit: '' }, 'jpg');
+  ekle({ kime: 'firma', tur: 'f_imza', kurum: 'Bursa 5. Noterliği', bas: g(-700), bit: g(-12), not: 'Yeni sirküler notere sipariş edildi.' }, 'pdf');
+  ekle({ kime: 'firma', tur: 'f_faaliyet', kurum: 'Bursa Ticaret Odası', bas: g(-350), bit: g(15) }, 'pdf');
+  ekle({ kime: 'firma', tur: 'f_bayilik', ad: 'Örnek Home bayilik sözleşmesi', bas: g(-600), bit: g(500) }, 'pdf');
+  ekle({ kime: 'firma', tur: 'f_dask', no: 'D-88231', kurum: 'Örnek Sigorta', bas: g(-360), bit: g(5), hatirlat: 15 });
+  S0.forEach((k, i) => {
+    ekle({ kime: 'magaza', yer: k, tur: 'f_kira', ad: `${prSube(k)} kira sözleşmesi`, kurum: 'Mülk sahibi', bas: g(-900 + i * 120), bit: g(-900 + i * 120 + 1095), hatirlat: 90 }, i % 2 ? 'pdf' : 'jpg');
+    ekle({ kime: 'magaza', yer: k, tur: 'f_ruhsat', kurum: 'Belediye', bas: g(-1200), bit: '' }, i === 0 ? 'jpg' : null);
+    ekle({ kime: 'magaza', yer: k, tur: 'f_yangin', kurum: 'Örnek Yangın Ltd.', bas: g(-360 + i * 20), bit: g(5 + i * 20), hatirlat: 30 });
+    if (i < 2) ekle({ kime: 'magaza', yer: k, tur: 'f_sigorta', no: `P-4${i}12`, kurum: 'Örnek Sigorta', bas: g(-300), bit: g(65) });
+  });
+  ekle({ kime: 'magaza', yer: S0[0], tur: 'f_yangin', kurum: 'Örnek Yangın Ltd.', bas: g(-725), bit: g(-360) });
+  aktif.slice(0, 14).forEach((p, i) => {
+    ekle({ kime: 'personel', yer: p.id, tur: 'p_sozlesme', bas: g(-400 - i * 30), bit: '' }, i < 5 ? 'pdf' : null);
+    ekle({ kime: 'personel', yer: p.id, tur: 'p_saglik', kurum: 'Örnek OSGB', bas: g(-165 - i * 23), bit: g(200 - i * 23), hatirlat: 30 });
+  });
+  sofor.slice(0, 3).forEach((p, i) => {
+    ekle({ kime: 'personel', yer: p.id, tur: 'p_ehliyet', ad: 'C sınıfı ehliyet', no: `E-55${i}0`, bas: g(-2000), bit: g(800 - i * 820) }, 'jpg');
+    ekle({ kime: 'personel', yer: p.id, tur: 'p_src', ad: 'SRC 4 belgesi', bas: g(-1500), bit: g(20 + i * 400) });
+    ekle({ kime: 'personel', yer: p.id, tur: 'p_psiko', kurum: 'Örnek Psikoteknik Merkezi', bas: g(-1700), bit: g(-5 + i * 300) });
+  });
+  return { turler: T0, belgeler: L };
+}
+
+
 function ilOlay() {
   const v = IL.veri; if (!v) return [];
   const ben = v.ben.uid, gor = store.get(zilGorK(), null) || new Date(dt(svBugun() - 3).getTime()).toISOString(), L = [];
@@ -7396,6 +7806,7 @@ async function ilGonder() {
 async function ilTikla(s) {
   const i = s.indexOf(':'), a = i < 0 ? s : s.slice(0, i), b = i < 0 ? '' : s.slice(i + 1), M = S.ilMdl, v = IL.veri;
   if (a === 'yenile') { IL.hata = ''; ilYukle(); return render(); }
+  if (a === 'be') { closeDrawer(); const x = BE.veri?.belgeler.find((y) => y.id === b); if (!x) return; const p = beMod(x) === 'personel' ? 'ozluk' : 'belge'; if (S.page !== p) go(p); setTimeout(() => beAc(b), 50); return; }
   if (!v) return;
   if (a === 'tab') { S.gvTab = b; return render(); }
   if (a === 'gf') { S.gvF = b; return render(); }
@@ -7605,7 +8016,7 @@ function ilOrnek(K) {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB));
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form';
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
@@ -7668,6 +8079,7 @@ async function yenileBak() {
     if (T.includes('kampanya')) await ssYukle(true);
     if (T.some((x) => x === 'ik' || x === 'vardiya') && PR.veri) await prYukle(); // yemek bedeli vardiya planından sayılır
     if (T.some((x) => x === 'vardiya' || x === 'ik') && VD.veri) await vdYukle();
+    if (T.some((x) => x === 'belge' || x === 'ik') && BE.veri) await beYukle(); // personel adı değişince de
     if (T.includes('hedef') && CTX.hedefYukle) { const h = await CTX.hedefYukle(); if (h) { CTX.hedef = h; if (sayfaBos()) yerindeCiz(); else YENI.ortak.add('hedef'); } }
   } catch (e) { console.error('yenileme', e); } finally { YENI.is = false; }
 }
