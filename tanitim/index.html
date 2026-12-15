@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hAghW9yr1aIfZPD5h65tj/GDEAQ6Asef4jtMQMfuUoU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q8EgJiQIq9I5m+R0ioYUwRmvuoUhO6KUk2T/QmHOqUU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -802,12 +802,23 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .ck-genel { border-top: 1.5px solid #000; font-weight: 700; font-size: 12pt; margin-top: 4px; padding-top: 6px !important; }
   #cikti .ck-not { margin-top: 18px; white-space: pre-wrap; border: 1px solid #bbb; padding: 8px 10px; }
   #cikti .ck-alt { margin-top: 28px; font-size: 9.5pt; color: #333; }
-  #cikti .sv-sayfa, #cikti .ck-karne + .ck-karne { break-before: page; padding-top: 14mm; }
-  #cikti .ck-karne { font-size: 9.5pt; } #cikti .ck-ad { font-size: 16pt; font-weight: 700; margin-bottom: 10px; } #cikti .ck-karne h3 { font-size: 11pt; margin: 14px 0 4px; }
-  #cikti .ck-karne .ck-tbl th, #cikti .ck-karne .ck-tbl td { padding: 4px 5px; font-size: 8.5pt; }
-  #cikti .ck-kutu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #cikti .ck-kutu > div { border: 1px solid #bbb; border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; }
-  #cikti .ck-kutu span { font-size: 8.5pt; color: #555; } #cikti .ck-kutu b { font-size: 11.5pt; } #cikti .ck-kutu small { font-size: 7.5pt; color: #555; }
-  #cikti .ck-iki { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+  #cikti .sv-sayfa { break-before: page; padding-top: 14mm; }
+  /* Satıcı karnesi: müşterinin örnek karnesinin düzeni (2026-12-15). Sayfa kenarları @page krnN'de (karneYazdir yazar) */
+  body.yazdir #cikti:has(.ck-karne) { padding: 0; }
+  #cikti .ck-karne + .ck-karne { break-before: page; }
+  /* Üst kenar 0: tarayıcı kendi üstbilgisini (tarih, sayfa adı) basamasın; boşluk her sayfada tekrar eden iç boşluktan gelir */
+  #cikti .ck-karne { font-size: 10pt; color: #1e293b; padding-top: 14mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #cikti .ck-karne .ck-ust { border-bottom: 3px solid #0f1b33; padding-bottom: 14px; margin-bottom: 22px; }
+  #cikti .ck-karne .ck-firma { font-size: 17pt; color: #0f1b33; } #cikti .ck-karne .ck-ust > div:first-child > div + div { color: #475569; margin-top: 2px; }
+  #cikti .ck-karne .ck-baslik { font-size: 15pt; color: #0f1b33; letter-spacing: .02em; margin-bottom: 6px; } #cikti .ck-karne .ck-kdv { color: #64748b; margin-top: 2px; }
+  #cikti .ck-karne .ck-ad { font-size: 22pt; font-weight: 700; color: #0f1b33; margin: 0 0 14px; }
+  #cikti .ck-karne h3 { font-size: 12.5pt; font-weight: 600; color: #0f1b33; margin: 22px 0 10px; break-after: avoid; }
+  #cikti .ck-karne .ck-tbl th, #cikti .ck-karne .ck-tbl td { padding: 7px 8px; font-size: 9.5pt; border-bottom: 1px solid #dfe4eb; }
+  #cikti .ck-karne .ck-tbl th { background: #eef2f7 !important; color: #0f1b33 !important; border-top: 1px solid #d5dce6; border-bottom: 1.5px solid #8090a8; font-weight: 600; }
+  #cikti .ck-karne .ck-tbl tr { break-inside: avoid; } #cikti .ck-karne .ck-tbl b { color: #0f1b33; }
+  #cikti .ck-gos td:nth-child(2), #cikti .ck-gos th:nth-child(2) { border-right: 0; } #cikti .ck-gos td.r { white-space: normal; }
+  #cikti .ck-urun td:first-child, #cikti .ck-urun th:first-child { width: 44px; }
+  #cikti .ck-karne .ck-alt { margin-top: 14px; color: #475569; font-size: 9pt; }
   #cikti .ck-vd { page: yatay; font-size: 8pt; } @page yatay { size: A4 landscape; margin: 0; }
   body.yazdir #cikti:has(.ck-vd) { padding: 9mm 8mm; }
   #cikti .ck-vd table { border-collapse: collapse; width: 100%; } #cikti .ck-vd td, #cikti .ck-vd th { border: 1px solid #000; padding: 3px 2px; text-align: center; vertical-align: middle; }
@@ -2702,23 +2713,29 @@ function karneYazdir(ids) {
     const ekip = kisi.filter((x) => ana(x.k) === st), g1 = kisi.findIndex((x) => x.k === i) + 1, g2 = ekip.findIndex((x) => x.k === i) + 1, ort = ekip.length ? ekip.reduce((a, x) => a + x.s, 0) / ekip.length : 0;
     const P = PRV ? tot(PR.filter((r) => r.se === i)) : null, fark = (a, b) => `${a >= b ? '+' : '−'}${pct(Math.abs(a / b - 1), 0)}`;
     const ay = monthly(R), hv = ay.some((x) => GS.get(x.k)?.sg.get(i)?.target);
-    const K = [['Net satış', tl(T.s), P?.s ? `${PRV[2]} ile ${fark(T.s, P.s)}` : ''], ['Sipariş', nf0.format(T.orders), ''], ['Sepet ortalaması', T.orders ? tl(T.basket) : '—', ''], ['Satılan ürün', `${nf0.format(T.q)} adet`, `sipariş başına ${nf1.format(T.ipo)}`], ['İade', tl(T.rt), `oran ${pct(T.retRate)}`],
-      ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—', ''], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ortalamasına göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`, ''], ...(TKK?.get(i) ? [['Teklif → satış', pct(TKK.get(i).oran, 0), `${nf0.format(TKK.get(i).n)} tekliften ${nf0.format(TKK.get(i).sat)} tanesi satışa döndü`]] : [])];
+    // Müşterinin örnek karnesi (2026-12-15): iki sütunlu gösterge tablosu; solda satış, sağda iade, sıra, teslim
+    const sol = [['Net satış', tl(T.s)], ['Sipariş', nf0.format(T.orders)], ['Sepet ortalaması', T.orders ? tl(T.basket) : '—'], ['Satılan ürün', `${nf0.format(T.q)} adet`, `sipariş başına ${nf1.format(T.ipo)}`]];
+    const sag = [['İade', tl(T.rt), `oran ${pct(T.retRate)}`], ...(tek ? [] : [['Genel sıra', g1 ? `${g1} / ${kisi.length}` : '—'], ['Mağaza içi sıra', g2 ? `${g2} / ${ekip.length}` : '—', ekip.length > 1 && ort ? `mağaza ort. göre ${fark(T.s, ort)}` : '']]), ['Teslim bekleyen', `${nf0.format(T.pd)} kalem`]];
+    const gd = (x) => (x ? `<td>${x[0]}</td><td class="r"><b>${x[1]}</b>${x[2] ? ` (${x[2]})` : ''}</td>` : '<td></td><td></td>');
     const tablo = (bas, satir) => `<table class="ck-tbl"><thead><tr>${bas.map((h, j) => `<th${j ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${satir.map((r) => `<tr>${r.map((c, j) => `<td${j ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}">Satış yok</td></tr>`}</tbody></table>`;
     const aile = list(by(S0, (r) => r.fm)).filter((x) => x.s > 0), top = aile.reduce((a, x) => a + x.s, 0) || 1;
-    return `<div class="ck-karne"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div>${st >= 0 ? esc(storeN(st)) : ''}</div></div><div class="ck-sag"><div class="ck-baslik">SATICI KARNESİ</div><div>${periodText()}</div><div>${vatLbl()}</div></div></div>
+    return `<div class="ck-karne" style="page:krn${altlar.indexOf(altYazi(i))}"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div>${st >= 0 ? esc(storeN(st)) : ''}</div></div><div class="ck-sag"><div class="ck-baslik">SATICI KARNESİ</div><div>${periodText()}</div><div class="ck-kdv">${vatLbl()}</div></div></div>
     <div class="ck-ad">${esc(sellerN(i))}</div>
-    <div class="ck-kutu">${K.map(([l, v, a]) => `<div><span>${l}</span><b>${v}</b><small>${a}</small></div>`).join('')}</div>
+    <table class="ck-tbl ck-gos"><thead><tr><th>Performans Göstergesi</th><th class="r">Değer</th><th>Performans Göstergesi</th><th class="r">Değer</th></tr></thead><tbody>${Array.from({ length: Math.max(sol.length, sag.length) }, (_, j) => `<tr>${gd(sol[j])}${gd(sag[j])}</tr>`).join('')}</tbody></table>
     <h3>Ay ay</h3>${tablo(['Ay', 'Net satış', 'Sipariş', 'Sepet', 'İade', ...(hv ? ['Hedef (KDV dahil)', 'Hedefin yüzdesi'] : [])], ay.map((x) => { const h = GS.get(x.k)?.sg.get(i); return [monthLabel(x.k), tl(x.s), nf0.format(x.orders), x.orders ? tl(x.basket) : '—', x.rt ? tl(x.rt) : '—', ...(hv ? [h?.target ? tl(h.target) : '—', h?.target ? pct(h.done / h.target, 0) : '—'] : [])]; }))}
-    <div class="ck-iki"><div><h3>Ürün aileleri</h3>${tablo(['Aile', 'Net satış', 'Pay'], aile.slice(0, 8).map((x) => [esc(famN(x.k)), tl(x.s), pct(x.s / top, 0)]))}</div>
-    <div><h3>En çok sattığı ürünler</h3>${tablo(['Ürün', 'Adet', 'Net satış'], list(by(S0, (r) => r.pr)).filter((x) => x.s > 0).slice(0, 8).map((x) => [esc(prodN(x.k)), nf0.format(x.q), tl(x.s)]))}</div></div>
+    <h3>Ürün aileleri</h3>${tablo(['Aile', 'Net satış', 'Pay'], aile.slice(0, 8).map((x) => [esc(famN(x.k)), tl(x.s), pct(x.s / top, 0)]))}
+    <h3>En çok sattığı ürünler</h3><table class="ck-tbl ck-urun"><thead><tr><th>#</th><th>Ürün</th></tr></thead><tbody>${list(by(S0, (r) => r.pr)).filter((x) => x.s > 0).slice(0, 8).map((x, j) => `<tr><td>${j + 1}</td><td>${esc(prodN(x.k))}</td></tr>`).join('') || '<tr><td colspan="2">Satış yok</td></tr>'}</tbody></table>
     <div class="ck-alt">Veri: ${fd(DB.maxDay)} tarihine kadar${S.st === 'all' ? '' : ' · yalnız seçili mağaza'}. Promosyon (0 TL) ürünleri satışa katılmaz.</div></div>`;
   };
   ids = ids || kisi.map((x) => x.k);
   if (!ids.length) return toast('Bu dönemde satışı olan satıcı yok');
+  // Sayfa altı: "Firma — Mağaza" ve sayfa numarası (sayfa kenar kutuları; mağaza başına adlı bir sayfa türü)
+  const altYazi = (i) => [DB.meta.company, ana(i) >= 0 ? storeN(ana(i)) : ''].filter(Boolean).join(' — '), altlar = [...new Set(ids.map(altYazi))];
+  const cssYazi = (t) => `"${String(t).replace(/[\\"]/g, '\\$&').replace(/[\n\r<>]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `)}"`;
+  const kenar = 'font: 8pt Inter, system-ui, sans-serif; color: #64748b; vertical-align: top; padding-top: 4mm;';
   let el = document.getElementById('cikti');
   if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
-  el.innerHTML = ids.map(sayfa).join('');
+  el.innerHTML = `<style>${altlar.map((t, j) => `@page krn${j} { size: A4; margin: 0 15mm 16mm; @bottom-left { content: ${cssYazi(t)}; ${kenar} } @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); ${kenar} } }`).join('')}</style>` + ids.map(sayfa).join('');
   document.body.classList.add('yazdir');
   tkBaslik = document.title; document.title = `Karne ${ids.length === 1 ? sellerN(ids[0]) : 'bütün satıcılar'} ${periodText()}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   setTimeout(() => { window.print(); }, 50);
