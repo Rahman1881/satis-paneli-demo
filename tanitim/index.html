@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-05711opwaDTJJtJad9IWHzbEdmNXGMfYH26JS/Fu7uE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SUuGmrYtGPTn32xQg3Z9eluTSBHYry9YYg20pNC9gFE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4973,8 +4973,13 @@ function blkPending(id, R, o = {}) {
   ${P.length ? card('Teslim bekleyen kalemler', `${nf0.format(P.length)} kalem · tutarı ${tlc(sumV(P))}`, tbl(id, pendCols(o.hide), P, { per: 20 }), { flush: 1, right: linesCsv(o.file || 'teslim-bekleyen', () => P) }) : ''}`;
 }
 function blkReturns(id, R, hide = []) {
-  const I2 = R.filter((r) => r.k === 2), T = tot(R);
-  return card('İade satırları', I2.length ? `${nf0.format(I2.length)} kalem · ${tlc(T.rt)} · iade oranı ${pct(T.retRate)}` : '', I2.length ? tbl(id, lineCols().filter((c) => c.k !== 'ok' && !hide.includes(c.k)), I2, { per: 10 }) : '<div class="empty">Bu dönemde iade yok</div>', { flush: 1 });
+  const I0 = R.filter((r) => r.k === 2), T = tot(R), cols = lineCols().filter((c) => c.k !== 'ok' && !hide.includes(c.k)), o = { per: 10, ...(DB.hasFno ? { attr: iaAttr } : {}) };
+  const ac = DB.hasFno ? ' · tıklayınca bağlı satış' : '';
+  if (!ipVar()) return card('İade satırları', I0.length ? `${nf0.format(I0.length)} kalem · ${tlc(T.rt)} · iade oranı ${pct(T.retRate)}${ac}` : '', I0.length ? tbl(id, cols, I0, o) : '<div class="empty">Bu dönemde iade yok</div>', { flush: 1 });
+  // İade ile iptal ayrı (2026-12-15, kullanıcının isteği): iptal = teslim edilmeden geri alınan satış (ipMi)
+  const I2 = I0.filter((r) => !ipMi(r)), IP = I0.filter(ipMi);
+  return card('İade satırları', I2.length ? `${nf0.format(I2.length)} kalem · ${tlc(T.rt - T.it)} · iade oranı ${pct(T.iadeRate)}${ac}` : '', I2.length ? tbl(id, cols, I2, o) : '<div class="empty">Bu dönemde iade yok</div>', { flush: 1 })
+    + card('İptal edilen satışlar', IP.length ? `${nf0.format(IP.length)} kalem · ${tlc(T.it)} · iptal oranı ${pct(T.iptRate)} · teslim edilmeden geri alınan${ac}` : '', IP.length ? tbl(id + 'p', cols, IP, o) : '<div class="empty">Bu dönemde iptal yok</div>', { flush: 1 });
 }
 function blkLines(id, R, hide, file) {
   const q = fold(S.q[id] || ''), rows = q ? R.filter((r) => lineText(r).includes(q)) : R;
