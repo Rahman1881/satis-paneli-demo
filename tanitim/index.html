@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3V1qInpa1KKfSFxTDh7nmbgaTRAA3IfIYCfYQArftIY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VeTYQbRcxHGgSdvyRsXTrJxCfxmnf5AlVZYmJ6WMr9M='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -371,6 +371,9 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .drawer.mdl.il { width: min(760px, 96vw); }
 .grp-h .cnt { margin-left: auto; font-size: 10.5px; font-weight: 700; background: rgba(229,72,77,.2); color: #ff8b8f; padding: 2px 7px; border-radius: 99px; }
 .grp-h .cnt + .chev { margin-left: 6px; }
+.il-zo { cursor: pointer; border-radius: 8px; }
+.il-zo:hover, .il-zo:focus-visible { background: var(--muted); outline: 0; }
+.il-zi { color: var(--muted-fg); display: grid; place-items: center; height: 20px; }
 .il-l { display: grid; grid-template-columns: minmax(0, 1fr); }
 .il-i { display: flex; gap: 12px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--border); cursor: pointer; }
 .il-i:first-child { border-top: 0; }
@@ -2792,18 +2795,29 @@ const ssFiyat = (liste, ind) => tkPara(liste * (1 - ind / 100));
 // Bildirimler: kampanyaların olayları, yeniden eskiye; son bakıştan sonrakiler yeni
 const ssOlay = () => (SS.veri?.kampanyalar || []).flatMap((k) => (k.olaylar || []).map((o) => ({ ...o, kid: k.id, kad: k.ad, yeni: o.t > (SS.veri.okundu || '') }))).sort((a, b) => b.t.localeCompare(a.t));
 const ssZaman = (t) => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+// Zil: seri sonu kampanyaları + görev, duyuru, mesaj (ilOlay). İletişimde "son bakış" bu cihazda tutulur (zil.gor.<uid>).
 function ssZil() {
   const b = document.getElementById('zilBtn'); if (!b) return;
-  b.hidden = !ssVar() || !SS.veri;
-  const n = b.hidden ? 0 : ssOlay().filter((o) => o.yeni).length, s = document.getElementById('zilSay');
+  const kamp = ssVar() && !!SS.veri, il = ilVar() && !!IL.veri;
+  b.hidden = !kamp && !il;
+  const n = b.hidden ? 0 : (kamp ? ssOlay().filter((o) => o.yeni).length : 0) + (il ? ilOlay().filter((o) => o.yeni).length : 0), s = document.getElementById('zilSay');
   s.hidden = !n; s.textContent = n > 99 ? '99+' : n;
   b.setAttribute('aria-label', n ? `Bildirimler: ${n} yeni` : 'Bildirimler');
 }
 const ssOlayHtml = (L) => L.map((o) => `<div class="ss-olay${o.yeni ? ' yeni' : ''}"><i class="ss-nk ${o.tur === 'stok' || o.tur === 'bitti' ? 'bad' : ''}"></i><div><span class="lnk" data-ss="kamp:${esc(o.kid)}">${esc(o.kad)}</span><div>${esc(o.metin)}</div><small class="muted">${ssZaman(o.t)}${o.kim ? ` · ${esc(o.kim)}` : ''}</small></div></div>`).join('');
+const ilOlayHtml = (o) => `<div class="ss-olay il-zo${o.yeni ? ' yeni' : ''}" data-il="${esc(o.git)}" data-kb tabindex="0" role="button"><i class="ss-nk ${o.kotu ? 'bad' : ''}"></i><span class="il-zi">${icon(o.ic, 15)}</span><div><b>${esc(o.bas)}</b><div>${esc(o.metin.length > 160 ? o.metin.slice(0, 160) + '…' : o.metin)}</div><small class="muted">${ssZaman(o.t)}${o.n > 1 ? ` · ${nf0.format(o.n)} yeni mesaj` : ''}</small></div></div>`;
+function zilIzinHtml() {
+  if (!CTX.rol || !('Notification' in window) || matchMedia('(pointer: coarse)').matches) return CTX.rol && ilVar() ? `<div class="pnote" style="margin-bottom:12px">${icon('bilgi')}<span>Panel açıkken yeni görev, duyuru ve mesaj burada ve ekranda uyarı olarak görünür. Panel kapalıyken telefona bildirim mobil uygulamayla gelecek.</span></div>` : '';
+  if (Notification.permission === 'granted') return `<div class="pnote" style="margin-bottom:12px">${icon('ok')}<span>Bilgisayar bildirimleri açık: panel başka bir sekmede ya da arkadayken yeni görev, duyuru ve mesaj ekranın köşesinde de görünür (panel sekmesi açık kalmalı).</span></div>`;
+  if (Notification.permission === 'denied') return `<div class="pnote" style="margin-bottom:12px">${icon('bilgi')}<span>Bu tarayıcıda bildirimler kapatılmış. Açmak için adres çubuğundaki kilit simgesinden “Bildirimler”e izin verin.</span></div>`;
+  return `<div class="pnote" style="margin-bottom:12px">${icon('zil')}<span>Panel başka bir sekmedeyken de yeni görev, duyuru ve mesajları ekranın köşesinde görmek için <button class="lnkbtn" data-il="izin">bilgisayar bildirimlerini açın</button>.</span></div>`;
+}
 function ssBildirim() {
-  const L = ssOlay(), n = L.filter((o) => o.yeni).length;
-  openDrawer(dHead('zil', 'Bildirimler', n ? `${nf0.format(n)} yeni bildirim` : 'Yeni bildirim yok'), L.length ? `<div class="card"><div class="card-b">${ssOlayHtml(L.slice(0, 60))}</div></div>` : '<div class="card"><div class="empty">Henüz bildirim yok. Yeni seri sonu kampanyaları ve stoğu biten kampanya ürünleri burada görünür.</div></div>');
-  if (n) ssIslem({ islem: 'okundu', zaman: L[0].t });
+  const K = ssVar() && SS.veri ? ssOlay() : [], I = ilVar() && IL.veri ? ilOlay() : [], nK = K.filter((o) => o.yeni).length, n = nK + I.filter((o) => o.yeni).length;
+  const T = [...K.map((o) => ({ t: o.t, h: ssOlayHtml([o]) })), ...I.map((o) => ({ t: o.t, h: ilOlayHtml(o) }))].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 80);
+  openDrawer(dHead('zil', 'Bildirimler', n ? `${nf0.format(n)} yeni bildirim` : 'Yeni bildirim yok'), `${zilIzinHtml()}<div class="card"><div class="card-b">${T.map((x) => x.h).join('') || `<div class="empty">Henüz bildirim yok. ${I.length || ilVar() ? 'Size verilen görevler, cevaplar, duyurular ve mesajlar' : 'Yeni seri sonu kampanyaları ve stoğu biten kampanya ürünleri'} burada görünür.</div>`}</div></div>`);
+  if (nK) ssIslem({ islem: 'okundu', zaman: K[0].t });
+  if (IL.veri) { store.set(zilGorK(), new Date().toISOString()); ssZil(); }
 }
 
 // Satılabilir stokta işaretlenen ürünler (stok no)
@@ -5454,7 +5468,7 @@ function kb(root = document) { root.querySelectorAll(KB).forEach((el) => { if (e
 function bindPage() {
   kb();
   if (S.page === 'duyuru') ilOkundu();
-  if (S.page === 'mesaj') { const a = document.getElementById('msAkis'); if (a) { a.scrollTop = a.scrollHeight; a.dataset.ilk = '1'; } }
+  if (S.page === 'mesaj') { const a = document.getElementById('msAkis'); if (a) { a.scrollTop = a.scrollHeight; a.dataset.ilk = '1'; } if (S.msK && IL.veri && !IL.msj[S.msK]) ilMesajlar(S.msK); }
   const per = document.getElementById('perSel');
   if (per) per.onchange = () => { if (per.value === 'custom') setPeriod('custom', S.from, S.to); else setPeriod(per.value); render(); };
   const cf = document.getElementById('cFrom'), ct = document.getElementById('cTo');
@@ -5636,7 +5650,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
-  IL.veri = null; IL.msj = {}; IL.foto = {}; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
+  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
@@ -7006,6 +7020,38 @@ function ilZaman(z, kisa) {
 }
 const ilGun = (g) => (g ? fd(fromIso(g)) : '');
 const ilKaynak = () => CTX.iletisim || ilYerel;
+// Zildeki olaylar: bana verilen görev, cevabıma karar, verdiğim göreve cevap, duyuru, mesaj (konuşma başına son mesaj)
+const zilGorK = () => `zil.gor.${IL.veri?.ben.uid || ''}`;
+function ilOlay() {
+  const v = IL.veri; if (!v) return [];
+  const ben = v.ben.uid, gor = store.get(zilGorK(), null) || new Date(dt(svBugun() - 3).getTime()).toISOString(), L = [];
+  for (const g of v.gorevler) {
+    const x = g.kisi[ben];
+    if (x && g.olusturan !== ben && g.durum !== 'kapandi') {
+      L.push({ t: g.zaman, ic: 'gorev', bas: `${g.olusturanAd} size ${g.oncelik === 'acil' ? 'acil ' : ''}görev verdi`, metin: g.baslik, git: `zg:${g.id}`, kotu: g.oncelik === 'acil', yeni: x.durum === 'bekliyor' && !x.gordu && g.zaman > gor });
+      if (x.karar && (x.onay || x.durum === 'bekliyor')) L.push({ t: x.karar, ic: 'gorev', bas: x.onay ? 'Cevabınız onaylandı' : 'Göreviniz geri gönderildi', metin: g.baslik + (!x.onay && x.not ? ` · ${x.not}` : ''), git: `zg:${g.id}`, kotu: !x.onay, yeni: x.karar > gor });
+    }
+    if (g.tam && g.olusturan === ben) for (const y of Object.values(g.kisi)) if (y.durum !== 'bekliyor' && y.zaman) L.push({ t: y.zaman, ic: 'gorev', bas: `${y.ad}: ${IL_DURUM[y.durum][0]}`, metin: g.baslik + (y.cevap ? ` · ${y.cevap}` : ''), git: `zg:${g.id}`, kotu: y.durum === 'yapilamadi', yeni: !y.onay && g.durum !== 'kapandi' && y.zaman > gor });
+  }
+  for (const d of v.duyurular) if (d.olusturan !== ben) L.push({ t: d.zaman, ic: 'duyuru', bas: `${d.olusturanAd}: ${d.onemli ? 'önemli duyuru' : 'duyuru'}`, metin: d.baslik, git: `zd:${d.id}`, kotu: d.onemli && !d.okudu, yeni: !d.okudu && d.zaman > gor });
+  for (const c of v.konusmalar) if (c.son && c.son.kim !== ben) L.push({ t: c.son.zaman, ic: 'mesaj', bas: msGrup(c) ? `${c.son.ad} · ${msAd(c)}` : c.son.ad, metin: c.son.metin, git: `zm:${c.id}`, n: c.yeni, yeni: !!c.yeni && c.son.zaman > gor });
+  return L;
+}
+// Yeni gelenler: ekranda kısa uyarı; panel arkadaysa (izin verildiyse) bilgisayar bildirimi
+function ilYeniBak() {
+  const L = ilOlay(), son = IL.sonOlay, enSon = L.reduce((m, o) => (o.t > m ? o.t : m), son || '');
+  IL.sonOlay = enSon;
+  if (son == null) return; // ilk yükleme: eskiler için uyarı yok
+  const bakiyor = !document.hidden && document.hasFocus();
+  const Y = L.filter((o) => o.yeni && o.t > son && !(bakiyor && S.page === 'mesaj' && o.git === `zm:${S.msK}`)).sort((a, b) => b.t.localeCompare(a.t));
+  if (!Y.length) return;
+  if (!bakiyor) Y.slice(0, 3).forEach(zilMasaustu);
+  if (!document.hidden) { const m = Y[0].metin; toast(`${Y[0].bas}: ${m.length > 70 ? m.slice(0, 70) + '…' : m}${Y.length > 1 ? ` (ve ${Y.length - 1} bildirim daha)` : ''}`); }
+}
+function zilMasaustu(o) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const n = new Notification(o.bas, { body: o.metin.slice(0, 180), tag: o.git, lang: 'tr' }); n.onclick = () => { window.focus(); n.close(); ilTikla(o.git); }; } catch { /* telefonda bu yol yok */ }
+}
 
 // Menüdeki sayılar: bekleyen görevim, okunmamış duyuru, okunmamış mesaj
 const ilSay = {
@@ -7015,13 +7061,13 @@ const ilSay = {
 };
 const ilRozet = (k) => { const n = ilSay[k]?.() || 0; return n ? `<span class="cnt" title="${k === 'gorev' ? 'Bekleyen görev' : k === 'duyuru' ? 'Okunmamış duyuru' : 'Okunmamış mesaj'}">${n > 99 ? '99+' : n}</span>` : ''; };
 const ilGrupRozet = (g) => { if (g !== 'iletisim' || !IL.veri) return ''; const n = IL_SAYFA.filter(canSee).reduce((t, k) => t + ilSay[k](), 0); return n ? `<span class="cnt">${n > 99 ? '99+' : n}</span>` : ''; };
-const ilNav = () => { const n = document.getElementById('nav'); if (n) n.innerHTML = navHtml(); };
+const ilNav = () => { const n = document.getElementById('nav'); if (n) n.innerHTML = navHtml(); ssZil(); };
 
 function ilYukle() {
   if (!ilVar() || IL.yuk) return IL.yuk;
   IL.hata = '';
   const ilk = !IL.veri;
-  IL.yuk = ilKaynak().yukle().then((v) => { IL.veri = v; }).catch((e) => { console.error(e); IL.hata = tkHata(e); })
+  IL.yuk = ilKaynak().yukle().then((v) => { IL.veri = v; ilYeniBak(); }).catch((e) => { console.error(e); IL.hata = tkHata(e); })
     .finally(() => { IL.yuk = null; if (DB) ilCizBak(ilk); });
   return IL.yuk;
 }
@@ -7036,11 +7082,8 @@ function ilCizBak(ilk) {
 }
 // Başkası bir şey yazınca (portal dakikada bir sorar; mesaj sayfasında 10 saniyede bir)
 async function ilTazele() {
-  const once = new Map((IL.veri?.konusmalar || []).map((c) => [c.id, c.son?.zaman || '']));
   await ilYukle();
   if (!IL.veri) return;
-  const yeni = IL.veri.konusmalar.filter((c) => c.yeni && c.son && c.son.kim !== ilBen() && c.son.zaman !== once.get(c.id) && once.size && !(S.page === 'mesaj' && S.msK === c.id));
-  if (yeni.length) toast(`Yeni mesaj: ${yeni[0].son.ad}${yeni.length > 1 ? ` ve ${yeni.length - 1} konuşma daha` : ''}`);
   if (S.page === 'mesaj' && S.msK) { const c = IL.veri.konusmalar.find((x) => x.id === S.msK), L = IL.msj[S.msK]; if (c && (c.yeni || (c.son?.zaman || '') !== (L?.at(-1)?.zaman || ''))) await ilMesajlar(S.msK); }
 }
 setInterval(() => { if (S.page === 'mesaj' && !document.hidden && CTX.iletisim?.bak) CTX.iletisim.bak(); }, 10e3);
@@ -7358,6 +7401,10 @@ async function ilTikla(s) {
   if (a === 'gf') { S.gvF = b; return render(); }
   if (a === 'df') { S.dyF = b; return render(); }
   if (a === 'kapatP') return closeDrawer();
+  if (a === 'izin') { Notification.requestPermission().then((p) => { if (p === 'granted') toast('Bilgisayar bildirimleri açıldı'); ssBildirim(); }); return; }
+  if (a === 'zg') return ilTikla('gorev:' + b);
+  if (a === 'zd') { closeDrawer(); S.dyF = 'hepsi'; return go('duyuru'); }
+  if (a === 'zm') { S.msK = b; closeDrawer(); if (S.page !== 'mesaj') return go('mesaj'); render(); return ilMesajlar(b); }
   if (a === 'gorev') {
     ilAc({ t: 'gorev', id: b });
     const g = v.gorevler.find((x) => x.id === b), x = g && gvBen(g);
@@ -7480,7 +7527,7 @@ const ilYerel = {
     if (d.islem === 'foto') { const f = gBul().kisi[d.uid]?.foto?.[d.n]; if (!f) throw new Error('Fotoğraf bulunamadı.'); return { veri: f }; }
     if (d.islem === 'gorevGor') { const g = gBul(), x = g.kisi[ben.uid]; if (x && !x.gordu) { x.gordu = z; yaz(); } return gOut(g); }
     if (d.islem === 'gorevCevap') { const g = gBul(), x = g.kisi[ben.uid]; Object.assign(x, { durum: d.durum, cevap: d.cevap, foto: d.foto || x.foto || [], zaman: z, onay: false, not: '' }); olay(g, `${ben.ad}: ${d.durum === 'yapildi' ? 'yapıldı' : 'yapılamadı'}`); yaz(); return gOut(g); }
-    if (d.islem === 'gorevKarar') { const g = gBul(), x = g.kisi[d.uid]; if (d.karar === 'onay') x.onay = true; else Object.assign(x, { durum: 'bekliyor', onay: false, not: d.not || '' }); olay(g, `${x.ad}: ${d.karar === 'onay' ? 'onaylandı' : 'geri gönderildi'}`); yaz(); return gOut(g); }
+    if (d.islem === 'gorevKarar') { const g = gBul(), x = g.kisi[d.uid]; if (d.karar === 'onay') Object.assign(x, { onay: true, karar: z }); else Object.assign(x, { durum: 'bekliyor', onay: false, not: d.not || '', karar: z }); olay(g, `${x.ad}: ${d.karar === 'onay' ? 'onaylandı' : 'geri gönderildi'}`); yaz(); return gOut(g); }
     if (d.islem === 'gorevDurum') { const g = gBul(); g.durum = d.kapali ? 'kapandi' : 'acik'; olay(g, d.kapali ? 'Görev kapatıldı' : 'Görev yeniden açıldı'); yaz(); return gOut(g); }
     if (d.islem === 'gorevSil') { v.gorevler = v.gorevler.filter((x) => x.id !== d.id); yaz(); return { gorevSilinen: d.id }; }
     if (d.islem === 'duyuruKaydet') {
