@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SUuGmrYtGPTn32xQg3Z9eluTSBHYry9YYg20pNC9gFE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8e75monmvZkfiX1X/r16LjUUjgdcWazB6/Mc7UMFxOc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1032,7 +1032,7 @@ const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 // ───────────── Menü: ana başlıklar ve alt sayfalar ─────────────
 // Sayfa: [anahtar, ad, ikon, açıklama, yakında]. Yakında olanlar menüde etiketle görünür; sayfası ne olacağını ve ne gerektiğini anlatır (YAKINDA).
 const NAV = [
-  { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat ve iade tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
+  { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat, iade ve iptal tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['iptal', 'İptaller', 'kapat', 'Teslim edilmeden iptal edilen satışlar, iptal edilen faturalar ve nedenleri'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
@@ -1491,7 +1491,13 @@ function insights(R) {
   // İade ve promosyon
   if (T.rt > 0) {
     const fr = list(by(R.filter((r) => r.fm >= 0), (r) => r.fm)).filter((x) => x.s > T.s * 0.02).sort((a, b) => b.retRate - a.retRate);
-    push('İade ve promosyon', 'iade', T.retRate > 0.05 ? 'bad' : 'warn', `İade oranı ${pct(T.retRate)}`, `İade tutarı ${tlc(T.rt)}, ${nf0.format(T.rl)} kalem.${fr.length ? ` En yüksek iade oranı ${famN(fr[0].k)} ailesinde (${pct(fr[0].retRate)}).` : ''}`, 'iade');
+    if (!ipVar()) push('İade ve promosyon', 'iade', T.retRate > 0.05 ? 'bad' : 'warn', `İade oranı ${pct(T.retRate)}`, `İade tutarı ${tlc(T.rt)}, ${nf0.format(T.rl)} kalem.${fr.length ? ` En yüksek iade oranı ${famN(fr[0].k)} ailesinde (${pct(fr[0].retRate)}).` : ''}`, 'iade');
+    else {
+      // İade ile iptal ayrı (2026-12-15)
+      const fa = fr.slice().sort((a, b) => b.iadeRate - a.iadeRate), fi = fr.slice().sort((a, b) => b.iptRate - a.iptRate);
+      if (T.rt - T.it > 0) push('İade ve promosyon', 'iade', T.iadeRate > 0.05 ? 'bad' : 'warn', `İade oranı ${pct(T.iadeRate)}`, `İade tutarı ${tlc(T.rt - T.it)}, ${nf0.format(T.rl - T.il)} kalem.${fa[0]?.iadeRate ? ` En yüksek iade oranı ${famN(fa[0].k)} ailesinde (${pct(fa[0].iadeRate)}).` : ''}`, 'iade');
+      if (T.it > 0) push('İade ve promosyon', 'iade', T.iptRate > 0.05 ? 'bad' : 'warn', `İptal oranı ${pct(T.iptRate)}`, `Teslim edilmeden iptal edilen satış ${tlc(T.it)}, ${nf0.format(T.il)} kalem.${fi[0]?.iptRate ? ` En yüksek iptal oranı ${famN(fi[0].k)} ailesinde (${pct(fi[0].iptRate)}).` : ''}`, 'iptal');
+    }
   }
   if (T.pq) { const pb = promoBaskets(R); push('İade ve promosyon', 'hediye', '', `${nf0.format(T.pq)} promosyon ürünü verildi`, `Promosyonlu siparişlerin ortalama sepeti ${tlc(pb.promo)}, diğerlerinin ${tlc(pb.other)}. Promosyonlar satışa ve sipariş sayısına katılmadı.`, 'promo'); }
   // Ekip ve ödeme
@@ -1585,7 +1591,7 @@ function pGunluk() {
     ${kpi('ciro', 'Günün satışı', tlc(T.s), T7 ? dl(T.s, T7.s) + c7 : vatLbl())}
     ${kpi('fatura', 'Sipariş', nf0.format(T.orders), T7 ? dl(T.orders, T7.orders) + c7 : `${nf0.format(T.l)} kalem`, { hint: ORD_HINT })}
     ${kpi('sepet', 'Sepet ortalaması', T.orders ? tlc(T.basket) : '—', T7 && T.orders ? dl(T.basket, T7.basket) + c7 : '')}
-    ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `${nf0.format(T.pq)} promosyon · ${nf0.format(T.rl)} iade kalemi`)}
+    ${kpi('kutu', 'Satılan ürün', nf0.format(T.q), `${nf0.format(T.pq)} promosyon · ${ipVar() ? `${nf0.format(T.rl - T.il)} iade · ${nf0.format(T.il)} iptal kalemi` : `${nf0.format(T.rl)} iade kalemi`}`)}
   </div>
   ${card('Son 6 hafta', 'güne tıklayınca o gün açılır', colChart(items, { h: 200, maxLabels: 7 }))}
   <div class="grid g-3">
@@ -1605,7 +1611,7 @@ function pTrend() {
 function trendHtml() {
   const R = F(), ms = monthly(R), lastM = monthOf(DB.maxDay);
   const part = (k) => k === lastM && monthEnd(k) > DB.maxDay;
-  const rows = ms.map((m, i) => `<tr class="click" data-month="${m.k}"><td><b>${monthLabel(m.k)}</b>${part(m.k) ? ` <span class="tag neutral">${DB.maxDay - monthStart(m.k) + 1} gün</span>` : ''}</td><td class="r num">${nf0.format(m.orders)}</td><td class="r num">${nf0.format(m.l)}</td><td class="r num">${nf0.format(m.q)}</td><td class="r num"><b>${tl(m.s)}</b></td><td class="r">${i && !part(m.k) ? dl(m.s, ms[i - 1].s) : ''}</td><td class="r num">${nf0.format(m.dn)}</td><td class="r num">${nf0.format(m.pd)}</td><td class="r num">${pct(m.rate)}</td><td class="r num">${tl(m.rt)}</td></tr>`).join('');
+  const rows = ms.map((m, i) => `<tr class="click" data-month="${m.k}"><td><b>${monthLabel(m.k)}</b>${part(m.k) ? ` <span class="tag neutral">${DB.maxDay - monthStart(m.k) + 1} gün</span>` : ''}</td><td class="r num">${nf0.format(m.orders)}</td><td class="r num">${nf0.format(m.l)}</td><td class="r num">${nf0.format(m.q)}</td><td class="r num"><b>${tl(m.s)}</b></td><td class="r">${i && !part(m.k) ? dl(m.s, ms[i - 1].s) : ''}</td><td class="r num">${nf0.format(m.dn)}</td><td class="r num">${nf0.format(m.pd)}</td><td class="r num">${pct(m.rate)}</td>${ipVar() ? `<td class="r num">${tl(m.rt - m.it)}</td><td class="r num">${tl(m.it)}</td>` : `<td class="r num">${tl(m.rt)}</td>`}</tr>`).join('');
   const T = tot(R);
   // Mağaza × ay ısı tablosu (her mağaza kendi en iyi ayına göre renklenir)
   const sm = new Map();
@@ -1618,7 +1624,7 @@ function trendHtml() {
   const order = [1, 2, 3, 4, 5, 6, 0];
   return `
   ${card('Aylık satış ve teslim oranı', vatLbl(), colChart(ms.map((m) => ({ label: MON3[m.k % 12], v: m.s, line: m.rate, dim: part(m.k), attr: `data-month="${m.k}"`, tip: `<b>${monthLabel(m.k)}</b><br>Net ${tl(m.s)}<br>Teslim oranı ${pct(m.rate)}` })), { values: 1, h: 260, legend: '<span><i class="dot" style="background:var(--c1)"></i>Net satış</span><span><i class="dot" style="background:var(--c3)"></i>Teslim oranı (sağ eksen)</span>' }))}
-  ${card('Ay ay döküm', "Excel'deki Aylık Trend sayfası · aya tıklayınca dönem o ay olur", `<div class="tbl-wrap"><table><thead><tr><th>Ay</th><th class="r">Sipariş</th><th class="r">Kalem</th><th class="r">Miktar</th><th class="r">Net satış</th><th class="r">Önceki aya göre</th><th class="r">Teslim edilen</th><th class="r">Teslim edilmeyen</th><th class="r">Teslim oranı</th><th class="r">İade</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Toplam</td><td class="r num">${nf0.format(T.orders)}</td><td class="r num">${nf0.format(T.l)}</td><td class="r num">${nf0.format(T.q)}</td><td class="r num">${tl(T.s)}</td><td></td><td class="r num">${nf0.format(T.dn)}</td><td class="r num">${nf0.format(T.pd)}</td><td class="r num">${pct(T.rate)}</td><td class="r num">${tl(T.rt)}</td></tr></tfoot></table></div>`, { flush: 1 })}
+  ${card('Ay ay döküm', "Excel'deki Aylık Trend sayfası · aya tıklayınca dönem o ay olur", `<div class="tbl-wrap"><table><thead><tr><th>Ay</th><th class="r">Sipariş</th><th class="r">Kalem</th><th class="r">Miktar</th><th class="r">Net satış</th><th class="r">Önceki aya göre</th><th class="r">Teslim edilen</th><th class="r">Teslim edilmeyen</th><th class="r">Teslim oranı</th><th class="r">İade</th>${ipVar() ? '<th class="r">İptal</th>' : ''}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Toplam</td><td class="r num">${nf0.format(T.orders)}</td><td class="r num">${nf0.format(T.l)}</td><td class="r num">${nf0.format(T.q)}</td><td class="r num">${tl(T.s)}</td><td></td><td class="r num">${nf0.format(T.dn)}</td><td class="r num">${nf0.format(T.pd)}</td><td class="r num">${pct(T.rate)}</td>${ipVar() ? `<td class="r num">${tl(T.rt - T.it)}</td><td class="r num">${tl(T.it)}</td>` : `<td class="r num">${tl(T.rt)}</td>`}</tr></tfoot></table></div>`, { flush: 1 })}
   <div class="grid g-2">
     ${card('Mağaza × ay', 'renk: mağazanın en iyi ayına göre · hücreye tıklayınca satırlar açılır', heat, { flush: 1 })}
     ${card('Haftanın günleri', 'günlük ortalama satış', bars(order.map((i) => ({ name: WD[i], v: wn[i] ? wd[i] / wn[i] : 0, sub: `${wn[i]} gün` }))))}
@@ -1796,7 +1802,7 @@ function pDonem() {
   // 3) Ölçüler tablosu: bakılan dönem ilk sütunda; karşılaştırılan sütunlarda bakılan dönemin ona göre değişimi
   const olcu = [
     ['Net satış', (T) => T.s, tl], ['Sipariş', (T) => T.orders, (v) => nf0.format(v)], ['Sepet ortalaması', (T) => T.basket, tl], ['Satılan ürün (adet)', (T) => T.q, (v) => nf0.format(v)],
-    ['Günlük ortalama satış', (T, d) => (d.gun ? T.s / d.gun : 0), tl], ['İade', (T) => T.rt, tl, 1], ['İade oranı', (T) => T.retRate, (v) => pct(v), 1], ['Promosyon ürünü', (T) => T.pq, (v) => nf0.format(v)], ['Gün sayısı', (T, d) => d.gun, (v) => nf0.format(v), 2],
+    ['Günlük ortalama satış', (T, d) => (d.gun ? T.s / d.gun : 0), tl], ...(ipVar() ? [['İade', (T) => T.rt - T.it, tl, 1], ['İade oranı', (T) => T.iadeRate, (v) => pct(v), 1], ['İptal', (T) => T.it, tl, 1], ['İptal oranı', (T) => T.iptRate, (v) => pct(v), 1]] : [['İade', (T) => T.rt, tl, 1], ['İade oranı', (T) => T.retRate, (v) => pct(v), 1]]), ['Promosyon ürünü', (T) => T.pq, (v) => nf0.format(v)], ['Gün sayısı', (T, d) => d.gun, (v) => nf0.format(v), 2],
   ];
   const th = P.map((d) => `<th class="r"><i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}${d === A ? '<br><small class="muted">bakılan</small>' : ''}</th>`).join('');
   const olcuTablo = `${okNot}<div class="tbl-wrap"><table><thead><tr><th>Ölçü</th>${th}</tr></thead><tbody>${olcu.map(([l, f, fmt, inv]) => `<tr><td>${l}${l === 'Sipariş' ? hint(ORD_HINT) : ''}</td>${P.map((d) => { const v = f(d.T, d); return `<td class="r num">${d === A ? `<b>${fmt(v)}</b>` : `${fmt(v)}${inv === 2 ? '' : `<br>${yon(d, f(A.T, A), v, inv === 1)}`}`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
