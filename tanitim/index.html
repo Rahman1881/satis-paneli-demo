@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jSE0sTYUQNsyGoYkdAHAzpxgr8d0tvkbkIEyN1APSH4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-anQG3GLYgCFC7IMvlRwP+UJXkKc4x4D41z/jbUs+vU0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -821,6 +821,12 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .ck-genel { border-top: 1.5px solid #000; font-weight: 700; font-size: 12pt; margin-top: 4px; padding-top: 6px !important; }
   #cikti .ck-not { margin-top: 18px; white-space: pre-wrap; border: 1px solid #bbb; padding: 8px 10px; }
   #cikti .ck-alt { margin-top: 28px; font-size: 9.5pt; color: #333; }
+  #cikti .ck-cv { color: #1e293b; } #cikti .ck-cv-ust { border-bottom: 3px solid #0f1b33; padding-bottom: 12px; margin-bottom: 18px; }
+  #cikti .ck-cv-ad { font-size: 24pt; font-weight: 700; color: #0f1b33; } #cikti .ck-cv-poz { font-size: 13pt; color: #334155; margin-top: 2px; }
+  #cikti .ck-cv-il { margin-top: 8px; font-size: 10pt; color: #334155; } #cikti .ck-cv-il span { color: #94a3b8; }
+  #cikti .ck-cv .bv-b { margin-bottom: 14px; break-inside: avoid; } #cikti .ck-cv h4 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .08em; color: #0f1b33; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 0 0 8px; }
+  #cikti .ck-cv .bv-k { padding: 2px 0 8px; break-inside: avoid; } #cikti .ck-cv .bv-ks { display: flex; gap: 6px; align-items: baseline; } #cikti .ck-cv .bv-ks > span { margin-left: auto; color: #64748b; font-size: 9.5pt; white-space: nowrap; }
+  #cikti .ck-cv .bv-p { white-space: pre-wrap; font-size: 10pt; margin-top: 2px; } #cikti .ck-cv .bv-sat { display: grid; grid-template-columns: 130px 1fr; gap: 8px; font-size: 10pt; padding: 2px 0; } #cikti .ck-cv .bv-sat > span { color: #64748b; }
   #cikti .sv-sayfa { break-before: page; padding-top: 14mm; }
   /* Satıcı karnesi: müşterinin örnek karnesinin düzeni (2026-12-15). Sayfa kenarları @page krnN'de (karneYazdir yazar) */
   body.yazdir #cikti:has(.ck-karne) { padding: 0; }
@@ -866,6 +872,16 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .be-f .il-th { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: 8px; cursor: zoom-in; }
 .be-bilgi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 6px 24px; }
 .be-bilgi .mrow { grid-template-columns: 100px 1fr; }
+.bv-yil { color: #e0a100; letter-spacing: 1px; white-space: nowrap; } .bv-yil i { font-style: normal; color: var(--border); }
+.bv-seg { flex-wrap: wrap; } .bv-seg button { white-space: nowrap; }
+.bv-tekrar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+.bv-tekrar > .btn { margin-top: 22px; }
+.bv-cv { display: grid; gap: 14px; }
+.bv-b h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-fg); }
+.bv-k { padding: 4px 0 8px; } .bv-ks { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; } .bv-ks > span { margin-left: auto; color: var(--muted-fg); font-size: 12.5px; white-space: nowrap; }
+.bv-p { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; margin-top: 2px; }
+.bv-sat { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 13.5px; padding: 2px 0; } .bv-sat > span { color: var(--muted-fg); }
+@media (max-width: 640px) { .bv-tekrar { grid-template-columns: 1fr; } .bv-tekrar > .btn { margin-top: 0; justify-self: start; } .bv-sat { grid-template-columns: 1fr; gap: 1px; } }
 .be-once { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
 .be-once:last-child { border-bottom: 0; }
 @media (max-width: 640px) { .be-f { flex-wrap: wrap; } .be-f .be-act { width: 100%; justify-content: flex-start; } .be-suz .sel { max-width: none; flex: 1 1 100%; } }
@@ -1039,7 +1055,7 @@ const NAV = [
   { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır faturalar'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['y_emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: kimin için, termin, açık kalanlar', 1], ['sevk', 'Sevkiyat planı', 'takvim', 'Faturaları günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'gider', l: 'Giderler', ic: 'cuzdan', p: [['gider', 'Gider özeti', 'cuzdan', 'Bütün giderler: mağaza, personel, araç, genel; satışa oranı ve ay ay değişimi'], ['gidekle', 'Gider ekle', 'fatura', 'Tek tek giderler ve her ay kendiliğinden gelen düzenli giderler'], ['gidmag', 'Mağaza gideri', 'magaza', 'Kira, elektrik, su, doğalgaz, temizlik, tamirat: mağaza mağaza'], ['gidper', 'Personel gideri', 'ekip', 'Maaş, prim, yemek kendiliğinden; SGK, yol ve diğerleri'], ['gidarac', 'Araç gideri', 'kamyon', 'Araç araç yakıt, bakım, sigorta, muayene, ceza'], ['gidkalem', 'Gider kalemleri', 'liste', 'Gider türlerini tanımlama, adını değiştirme, kaldırma']] },
-  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, sözleşme …: bitiş tarihleri, hatırlatma, dosyalar']] },
+  { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, sözleşme …: bitiş tarihleri, hatırlatma, dosyalar'], ['basvuru', 'İş başvuruları', 'ekip', 'Gelen CV’ler, CV oluşturma, PDF ya da fotoğraf CV; görüşme ve sonuç']] },
   { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['gorev', 'Görevler', 'gorev', 'Kişiye, mağazaya ya da birime görev; cevap, fotoğraf ve onay'], ['duyuru', 'Duyurular', 'duyuru', 'Merkezden ve mağaza müdüründen duyuru; kimin okuduğu'], ['mesaj', 'Mesajlar', 'mesaj', 'Kişiden kişiye ve gruba mesaj'], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['belge', 'Belge takibi', 'belge', 'Firma ve mağaza belgeleri: sözleşme, ruhsat, sigorta; bitiş tarihi ve dosyalar'], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
   { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Faturalar', 'fatura', 'Fatura fatura liste: içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1], ['y_asistan', 'Rapor asistanı', 'yildiz', 'İstediğiniz raporu yazarak isteyin', 1]] },
 ];
@@ -1067,6 +1083,7 @@ const YAKINDA = {
   mesaj: [['Kişiden kişiye ve gruba mesaj', 'Okunmamış mesaj sayısı, okundu bilgisi'], 'Girişli portalda açıktır.'],
   belge: [['Firma ve mağaza belgeleri: sözleşme, ruhsat, sigorta, vergi levhası …; bitiş günü ve hatırlatma', 'Belgenin PDF ya da fotoğrafı (isteğe bağlı)', 'Kendi belge türlerinizi tanımlama'], 'Girişli portalda açıktır (yönetici yazar; muhasebe ve mağaza müdürü kendi mağazasınınkileri görür).'],
   ozluk: [['Personel belgeleri: sağlık raporu, ehliyet, SRC, iş güvenliği eğitimi, sözleşme', 'Bitiş günü ve hatırlatma; PDF ya da fotoğraf'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
+  basvuru: [['İş başvuruları: gelen CV’ler, durum (görüşme, işe alındı, olumsuz), puan ve değerlendirme notu', 'Panelde CV oluşturma ve yazdırma; PDF ya da fotoğraf CV yükleme', 'İşe alınan adayı personel listesine aktarma'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   vardiya: [['Mağaza mağaza haftalık çalışma planı: kim hangi gün, kaçtan kaça', 'Haftalık toplam saat; kişinin borç ve alacak saati', 'İzin isteği ve onayı'], 'Girişli portalda açıktır.'],
   y_anket: [['Müşteri mağazadaki QR kodu okutup mağazayı ve satıcıyı değerlendirir', 'Mağaza mağaza memnuniyet puanı'], 'Panelin kendi veritabanı ve mağazalara QR kartları.'],
   y_mobil: [['Telefona ve bilgisayara kurulan uygulama', 'Bildirimler: hedef uyarısı, teslimat, görev ve duyuru (telefona ve e-postaya)', 'Panel şimdiden telefonda tarayıcıdan açılır'], 'Bildirimler için panelin kendi veritabanı; uygulama mağazaları için Apple ve Google geliştirici hesapları.'],
@@ -1106,7 +1123,7 @@ const canSee = (k) => {
   const r = CTX.rol;
   if (/^gid[ekmpa]/.test(k) && k !== 'gider' && !prVar()) return false; // girişsiz sürümde yalnız "Gider özeti" Yakında olarak görünür
   if (!r || r === 'yonetici') return true;
-  if (['personel', 'maas', 'yemek', 'gider', 'ozluk'].includes(k) || /^gid/.test(k)) return false; // maaş ve özlük bilgisi içerir
+  if (['personel', 'maas', 'yemek', 'gider', 'ozluk', 'basvuru'].includes(k) || /^gid/.test(k)) return false; // maaş, özlük ve aday bilgisi içerir
   if (r === 'muhasebe') return true;
   if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar', 'y_sirket'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
@@ -1212,7 +1229,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)])]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -4768,7 +4785,7 @@ function openDrawer(head, body) {
   cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
@@ -4777,7 +4794,7 @@ function closeDrawer() {
   drawerKapat();
   if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
 }
-function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -5576,11 +5593,11 @@ const kidsOf = (g) => g.p.filter(([k]) => canSee(k));
 const pageTarget = (k) => (k === 'ekip' && CTX.rol === 'satici' && DB.seller.length ? `data-open="seller:0"` : `data-page="${k}"`);
 function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
-  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'belge' || k === 'ozluk' ? beRozet(k) : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
+  return NAV.filter((g) => kidsOf(g).length).map((g) => `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'belge' || k === 'ozluk' ? beRozet(k) : ''}${k === 'basvuru' ? bvRozet() : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['belge', 'ozluk', 'gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
+const NOPER = ['belge', 'ozluk', 'basvuru', 'gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
 function filtersHtml() {
-  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'belge' || S.page === 'ozluk' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
+  if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'belge' || S.page === 'ozluk' || S.page === 'basvuru' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
@@ -5608,7 +5625,7 @@ function render() {
   document.getElementById('phead').innerHTML = `
     <div class="ph-row"><div><div class="crumb">${icon(pg.g.ic, 14)}${esc(pg.g.l)}</div><h1>${esc(pg.l)}</h1><p>${esc(pg.sub)}${usesPer ? ` · <b style="color:var(--fg);font-weight:600">${esc(periodText())}</b>` : ''}</p></div>${filtersHtml()}</div>
     <nav class="tabs" aria-label="${esc(pg.g.l)} sayfaları">${kidsOf(pg.g).map(([k, l, ic, , y]) => `<button class="tab ${k === S.page ? 'on' : ''}" ${pageTarget(k)}>${icon(ic, 15)}${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}${y ? '<span class="soon">Yakında</span>' : ''}</button>`).join('')}</nav>`;
-  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, belge: () => pBelge('firma'), ozluk: () => pBelge('personel'), gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
+  const fn = pg.y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, belge: () => pBelge('firma'), ozluk: () => pBelge('personel'), basvuru: pBasvuru, gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[S.page];
   document.getElementById('view').innerHTML = ilBant() + fn() + (pg.y ? '' : ekHtml());
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
@@ -5717,7 +5734,7 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be]');
+  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be],[data-bv]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if ('back' in d) return back();
@@ -5727,6 +5744,7 @@ document.addEventListener('click', (e) => {
   if (d.sv) return svAct(d.sv);
   if (d.ss) return ssAct(d.ss);
   if (d.be) return beTikla(d.be);
+  if (d.bv) return bvTikla(d.bv);
   if (d.karne) return karneYazdir(d.karne === 'hepsi' ? null : [+d.karne]);
   if (d.ctab) { S.ctab = d.ctab; S.pg = {}; render(); return window.scrollTo({ top: 0 }); }
   if (d.gopen) return gOpen(d.gopen);
@@ -5758,6 +5776,9 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset?.ilk != null) return ilKisSec(e.target);
   if (e.target.dataset && 'ilfoto' in e.target.dataset) return ilFotoSec(e.target);
   if (e.target.dataset?.befile) return beDosyaSec(e.target);
+  if (e.target.dataset?.bvfile) return bvDosyaSec(e.target);
+  if (e.target.dataset?.bvf) return bvAlan(e.target);
+  if (e.target.dataset?.bvs) { (S.bvF ||= { d: 'acik', poz: '', sube: '' })[e.target.dataset.bvs] = e.target.value; S.pg.bv = 0; return render(); }
   if (e.target.dataset?.bef) return beAlan(e.target);
   if (e.target.dataset?.bes) { const mod = S.page === 'ozluk' ? 'personel' : 'firma'; ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' })[e.target.dataset.bes] = e.target.value; return render(); }
   if (e.target.dataset?.ilf) return ilAlan(e.target);
@@ -5769,6 +5790,7 @@ document.addEventListener('input', (e) => {
   if (e.target.dataset?.tkf || e.target.dataset?.tkk) { tkAlan(e.target); if (/^musteri\.(ad|tel)$/.test(e.target.dataset.tkf || '')) tkMusOner(e.target); return; }
   if (e.target.dataset?.ilf) return ilAlan(e.target);
   if (e.target.dataset?.bef && e.target.tagName !== 'SELECT' && e.target.type !== 'checkbox') return beAlan(e.target);
+  if (e.target.dataset?.bvf && e.target.tagName !== 'SELECT' && e.target.type !== 'checkbox') return bvAlan(e.target);
   if (e.target.id === 'msQ') { S.msQ = e.target.value; const l = document.getElementById('msListe'); if (l) l.innerHTML = msListeHtml(); return; }
   if (e.target.id === 'msYaz') { const t = e.target; t.style.height = ''; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; return; }
   const id = e.target.dataset?.q; if (!id) return;
@@ -5843,7 +5865,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
-  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
+  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; BV.veri = null; BV.dosya = {}; S.bvMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
@@ -5860,6 +5882,7 @@ function start(P, ctx = {}) {
   if (CTX.rol === 'yonetici' || CTX.rol === 'magaza') vdYukle(); // menüde karar bekleyen izin sayısı
   if (ilVar()) ilYukle(); // menüde bekleyen görev, okunmamış duyuru ve mesaj
   if (beVar() && DB.storeKod.length) beYukle(); // menüde ve zilde süresi geçen/yaklaşan belgeler
+  if (bvVar() && DB.storeKod.length) bvYukle(); // menüde değerlendirilmeyi bekleyen başvuru sayısı
 }
 function veriCip() {
   const c = document.getElementById('dataChip'); if (!c) return;
@@ -6605,7 +6628,7 @@ async function prTikla(v) {
   if (a === 'satCikar') { S.prE.calisan = S.prE.calisan.filter((k) => k !== b); return render(); }
   if (a === 'kaydet') {
     const E = S.prE; if (!E.ad.trim()) return toast('Adı soyadı yazın'); if (!E.birim) return toast('Birimi seçin'); if (E.yeniGorev && !E.gorev.trim()) return toast('Yeni görevin adını yazın');
-    const r = await prIslem({ islem: 'kaydet', personel: E }, E.id ? 'Personel kaydedildi' : 'Personel eklendi'); if (r) { S.prE = null; S.prSec = r.personel[0].id; } return r && render();
+    const { bv, ...E2 } = E, r = await prIslem({ islem: 'kaydet', personel: E2 }, E.id ? 'Personel kaydedildi' : 'Personel eklendi'); if (r) { S.prE = null; S.prSec = r.personel[0].id; if (bv && BV.veri) await bvIslem({ islem: 'bagla', id: bv, personel: r.personel[0].id }); } return r && render();
   }
   if (a === 'satEkle' || a === 'satHepsi') { const L = prEksik().filter((x) => (a === 'satHepsi' ? S.st === 'all' || inStoreIdx(x.so) : x.i === +b)); if (L.length) { await prIslem({ islem: 'ekle', liste: L.map(prYeniSatici) }, L.length > 1 ? `${L.length} satıcı eklendi` : `${sellerN(L[0].i)} eklendi`); render(); } return; }
   if (a === 'satHaric') { await prIslem({ islem: 'haric', kod: DB.sellerKod[+b] }, `${sellerN(+b)} bir daha sorulmaz`); return render(); }
@@ -7628,6 +7651,341 @@ function beOrnek(P) {
   return { turler: T0, belgeler: L };
 }
 
+// ───────────── İş başvuruları (2026-12-16, kullanıcının isteği) ─────────────
+// Sisteme girilen CV'ler: panelde CV oluşturma (kişi, eğitim, iş deneyimi, beceri, referans) ve/veya PDF ya da resim CV yükleme;
+// durum (yeni → görüşme → işe alındı / olumsuz), puan, görüşme zamanı, değerlendirme notu. CV çıktısı (yazdır / PDF) değerlendirmeyi içermez.
+// Portalda sunucuda (firebase/functions/basvuru.js; işlevler basvurular, basvuruIslem), yalnız yönetici; tanıtımda tarayıcının
+// belleğinde (bv.ornek); GitHub sürümünde Yakında. "Personel olarak ekle" Personel formunu doldurur, kaydedilince başvuru personele bağlanır.
+const BV = { veri: null, yuk: null, hata: '', is: false, dosya: {} };
+const bvVar = () => (CTX.rol ? !!CTX.basvuru : DB?.meta?.ornekTeklif === true);
+const bvKaynak = () => CTX.basvuru || bvYerel;
+const BV_DURUM = { yeni: ['Yeni', 'neutral'], gorusme: ['Görüşmeye çağrıldı', 'warn'], gorusuldu: ['Görüşüldü', 'warn'], beklemede: ['Beklemede', 'neutral'], alindi: ['İşe alındı', 'good'], olumsuz: ['Olumsuz', 'bad'] };
+const BV_ACIK = ['yeni', 'gorusme', 'gorusuldu', 'beklemede'];
+const BV_KAYNAK = ['Mağazaya geldi', 'İş ilanı sitesi', 'Tavsiye', 'Sosyal medya', 'Web sitesi', 'İŞKUR', 'Diğer']; // basvuru.js BV_KAYNAK ile aynı
+const BV_DERECE = ['İlkokul', 'Ortaokul', 'Lise', 'Meslek lisesi', 'Ön lisans', 'Lisans', 'Yüksek lisans', 'Doktora', 'Kurs / sertifika'];
+const bvTag = (b) => `<span class="tag ${BV_DURUM[b.durum]?.[1] || 'neutral'}">${BV_DURUM[b.durum]?.[0] || 'Yeni'}</span>`;
+const bvYildiz = (n) => (n ? `<span class="bv-yil" title="${n} / 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>` : '<span class="muted">—</span>');
+const bvAyYaz = (s) => (!s ? '' : s.length === 4 ? s : `${MON3[+s.slice(5, 7) - 1] || ''} ${s.slice(0, 4)}`);
+const bvAralik = (x) => `${bvAyYaz(x.bas) || '…'} – ${x.devam ? 'devam ediyor' : bvAyYaz(x.bit) || '…'}`;
+const bvCvVar = (b) => !!(b.ozet || b.egitim?.length || b.deneyim?.length || b.beceri || b.dil || b.referans?.length);
+const bvYer = (b) => (b.sube ? prSube(b.sube) : 'Genel başvuru');
+const bvGorusme = (b) => (b.gorusme ? `${fdn(fromIso(b.gorusme.slice(0, 10)))} ${b.gorusme.slice(11, 16)}` : '');
+const bvRozet = () => { if (!BV.veri || !bvVar()) return ''; const n = BV.veri.basvurular.filter((b) => b.durum === 'yeni').length; return n ? `<span class="cnt" title="Değerlendirilmeyi bekleyen başvuru">${n}</span>` : ''; };
+
+function bvYukle() {
+  if (!bvVar() || BV.yuk) return BV.yuk;
+  BV.hata = '';
+  const ilk = !BV.veri;
+  BV.yuk = bvKaynak().yukle().then((v) => { BV.veri = v; }).catch((e) => { console.error(e); BV.hata = tkHata(e); })
+    .finally(() => { BV.yuk = null; if (!DB) return; document.getElementById('nav').innerHTML = navHtml(); if (S.page === 'basvuru' && (ilk || sayfaBos())) render(); if (S.bvMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor() && S.bvMdl.t !== 'form') bvModalCiz(); });
+  return BV.yuk;
+}
+async function bvIslem(d, basari) {
+  if (BV.is) return null;
+  BV.is = true;
+  try {
+    const r = await bvKaynak().islem(d), v = BV.veri;
+    if (r.basvuru) { const i = v.basvurular.findIndex((x) => x.id === r.basvuru.id); if (i >= 0) v.basvurular[i] = r.basvuru; else v.basvurular.push(r.basvuru); }
+    if (r.silinen) v.basvurular = v.basvurular.filter((x) => x.id !== r.silinen);
+    if (basari) toast(basari);
+    document.getElementById('nav').innerHTML = navHtml();
+    return r;
+  } catch (e) { console.error(e); toast(tkHata(e)); return null; }
+  finally { BV.is = false; }
+}
+function pBasvuru() {
+  if (!bvVar()) return pYakinda();
+  const v = BV.veri;
+  if (!v) { if (!BV.hata && !BV.yuk) bvYukle(); return `<div class="card"><div class="card-b">${BV.hata ? `<div class="pnote">${icon('uyari')}<span>Başvurular alınamadı: ${esc(BV.hata)}</span></div><button class="btn" data-bv="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`; }
+  const F = (S.bvF ||= { d: 'acik', poz: '', sube: '' }), q = fold(S.q.bv || ''), T = v.basvurular, bugun = iso(svBugun());
+  const say = (d) => T.filter((b) => b.durum === d).length, acik = T.filter((b) => BV_ACIK.includes(b.durum));
+  const yakin = T.filter((b) => b.durum === 'gorusme' && b.gorusme && b.gorusme.slice(0, 10) >= bugun);
+  const kpis = `<div class="grid g-kpi">${kpi('ekip', 'Başvuru', nf0.format(T.length), `son 30 günde ${nf0.format(T.filter((b) => b.tarih >= iso(svBugun() - 30)).length)} yeni`, { attr: 'data-bv="d:hepsi"' })}${kpi('saat', 'Değerlendirilmeyi bekleyen', nf0.format(say('yeni')), 'durumu “Yeni” olan', { tone: say('yeni') ? 'warn' : '', attr: 'data-bv="d:yeni"' })}${kpi('takvim', 'Görüşme aşamasında', nf0.format(say('gorusme') + say('gorusuldu')), yakin.length ? `${nf0.format(yakin.length)} yaklaşan görüşme` : 'çağrılan ve görüşülen', { attr: 'data-bv="d:gorusme"' })}${kpi('yildiz', 'İşe alınan', nf0.format(say('alindi')), `${nf0.format(say('olumsuz'))} olumsuz`, { tone: 'good', attr: 'data-bv="d:alindi"' })}</div>`;
+  const pozlar = [...new Set(T.map((b) => b.pozisyon).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+  const L = T.filter((b) => (F.d === 'hepsi' ? true : F.d === 'acik' ? BV_ACIK.includes(b.durum) : F.d === 'gorusme' ? ['gorusme', 'gorusuldu'].includes(b.durum) : b.durum === F.d)
+    && (!F.poz || b.pozisyon === F.poz) && (!F.sube || (F.sube === '-' ? !b.sube : b.sube === F.sube))
+    && (!q || fold(`${b.ad} ${b.tel} ${b.eposta} ${b.pozisyon} ${b.sehir} ${bvYer(b)} ${b.kaynak} ${(b.deneyim || []).map((x) => `${x.firma} ${x.gorev}`).join(' ')} ${(b.egitim || []).map((x) => `${x.okul} ${x.bolum}`).join(' ')} ${b.beceri}`).includes(q)));
+  const dk = [['acik', 'Açık başvurular', acik.length], ['hepsi', 'Hepsi', T.length], ...Object.entries(BV_DURUM).map(([k, [l]]) => [k, l, k === 'gorusme' ? say('gorusme') + say('gorusuldu') : say(k)])].filter(([k, , n]) => n || ['acik', 'hepsi'].includes(k) || F.d === k);
+  const sec = (k, bos, L2) => `<select class="sel" data-bvs="${k}" aria-label="${bos}"><option value="">${bos}</option>${L2.map(([x, l]) => `<option value="${esc(x)}" ${F[k] === x ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const cols = [
+    { k: 'ad', l: 'Aday', v: (b) => b.ad, f: (b) => `<b>${esc(b.ad)}</b>${b.tel ? `<br><small class="num">${esc(b.tel)}</small>` : ''}${b.personel ? ' <span class="tag good">Personel</span>' : ''}`, cls: 'pc' },
+    { k: 'poz', l: 'Pozisyon', v: (b) => b.pozisyon || 'zz', f: (b) => `${esc(b.pozisyon || '—')}<br><small class="muted">${esc(bvYer(b))}</small>` },
+    { k: 'tarih', l: 'Başvuru', def: 1, v: (b) => b.tarih + (b.zaman || ''), f: (b) => `${fdn(fromIso(b.tarih))}${b.kaynak ? `<br><small class="muted">${esc(b.kaynak)}</small>` : ''}` },
+    { k: 'durum', l: 'Durum', v: (b) => Object.keys(BV_DURUM).indexOf(b.durum), f: (b) => `${bvTag(b)}${b.gorusme && ['gorusme', 'gorusuldu'].includes(b.durum) ? `<br><small class="num">${bvGorusme(b)}</small>` : ''}` },
+    { k: 'puan', l: 'Puan', v: (b) => b.puan || 0, f: (b) => bvYildiz(b.puan) },
+    { k: 'cv', l: 'CV', ns: 1, f: (b) => `${bvCvVar(b) ? '<span class="tag neutral" title="Panelde oluşturulmuş CV">Oluşturuldu</span> ' : ''}${b.dosyalar?.length ? `<span class="be-dsy" title="${nf0.format(b.dosyalar.length)} dosya">${icon('belge', 14)}${nf0.format(b.dosyalar.length)}</span>` : ''}${!bvCvVar(b) && !b.dosyalar?.length ? '<span class="muted">—</span>' : ''}` },
+  ];
+  return `${kpis}
+  <div class="toolbar"><span class="note">Adayı CV dosyasıyla (PDF ya da fotoğraf) kaydedin ya da CV’sini panelde oluşturun; ikisi birlikte de olur.</span><button class="btn" data-bv="yeni:yukle" style="margin-left:auto">${icon('yukle', 15)}CV yükle</button><button class="btn pri" data-bv="yeni:olustur">${icon('belge', 15)}CV oluştur</button></div>
+  ${card('İş başvuruları', `${nf0.format(L.length)} başvuru · satıra basınca ayrıntı ve CV`, `<div class="toolbar be-suz"><div class="fchips">${dk.map(([k, l, n]) => `<button class="fchip ${F.d === k ? 'on' : ''}" data-bv="d:${k}">${l} <b>${nf0.format(n)}</b></button>`).join('')}</div></div>
+    <div class="toolbar be-suz">${sec('poz', 'Bütün pozisyonlar', pozlar.map((p) => [p, p]))}${sec('sube', 'Bütün mağazalar', [['-', 'Genel başvuru'], ...v.subeler.map((s) => [s.kod, prSube(s.kod)])])}${searchBox('bv', 'Ad, telefon, okul, eski iş yeri…')}</div>
+    ${tbl('bv', cols, L, { per: 25, sonsuz: 1, attr: (b) => `data-bv="ac:${b.id}" data-kb tabindex="0"`, empty: T.length ? 'Bu seçimde başvuru yok' : 'Henüz başvuru yok. “CV yükle” ya da “CV oluştur” ile başlayın.' })}`, { flush: 1 })}
+  <div class="pnote">${icon('bilgi')}<span>Başvuruları yalnız yönetici görür. CV çıktısı (yazdır / PDF) adayın bilgilerini içerir; puan, ücret beklentisi ve değerlendirme notu çıktıya girmez. Adayların kişisel bilgisi için: işe alınmayan adayların başvurularını belli bir süre sonra (ör. 1 yıl) silin; adaya bilgilerinin saklandığını söyleyin (KVKK).</span></div>
+  ${CTX.rol ? '' : `<div class="pnote" style="margin-top:14px">${icon('bilgi')}<span>Bu sürümde adaylar ve CV’ler uydurmadır; eklediğiniz dosyalar yalnız bu tarayıcıda (büyükleri yalnız sayfa açıkken) saklanır.</span></div>`}`;
+}
+
+// Pencere: başvuru ayrıntısı ya da ekleme/düzenleme formu
+function bvAc(id) { S.bvMdl = { t: 'detay', id }; bvModalCiz(true); }
+function bvModalCiz(ilk) {
+  const M = S.bvMdl;
+  if (!M || !BV.veri) return;
+  let h, b;
+  if (M.t === 'form') [h, b] = bvFormHtml(M.E);
+  else { const x = BV.veri.basvurular.find((y) => y.id === M.id); if (!x) { closeDrawer(); return; } [h, b] = bvDetayHtml(x, M); }
+  const dr = document.getElementById('drawer'), db = document.getElementById('db');
+  if (ilk || !dr.classList.contains('open')) { openDrawer(h, b); S.bvMdl = M; dr.classList.add('mdl', 'il'); return; }
+  const y = db.scrollTop;
+  document.getElementById('dh').innerHTML = h + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
+  document.getElementById('dclose').onclick = closeDrawer;
+  db.innerHTML = b; kb(db); db.scrollTop = y;
+}
+// Oluşturulan CV'nin bölümleri (pencerede ve çıktıda aynı sıra)
+function bvCvBolum(b) {
+  const B = [];
+  if (b.ozet) B.push(['Hakkında', `<div class="bv-p">${esc(b.ozet)}</div>`]);
+  if (b.deneyim?.length) B.push(['İş deneyimi', b.deneyim.map((x) => `<div class="bv-k"><div class="bv-ks"><b>${esc(x.gorev || '')}</b>${x.gorev && x.firma ? ' · ' : ''}${esc(x.firma || '')}<span>${bvAralik(x)}</span></div>${x.aciklama ? `<div class="bv-p">${esc(x.aciklama)}</div>` : ''}</div>`).join('')]);
+  if (b.egitim?.length) B.push(['Eğitim', b.egitim.map((x) => `<div class="bv-k"><div class="bv-ks"><b>${esc(x.okul || '')}</b>${x.bolum ? ` · ${esc(x.bolum)}` : ''}${x.derece ? ` <small>(${esc(x.derece)})</small>` : ''}<span>${bvAralik(x)}</span></div></div>`).join('')]);
+  if (b.beceri) B.push(['Beceriler', `<div class="bv-p">${esc(b.beceri)}</div>`]);
+  const ek = [b.dil ? ['Yabancı dil', b.dil] : null, b.ehliyet ? ['Sürücü belgesi', b.ehliyet] : null].filter(Boolean);
+  if (ek.length) B.push(['Diğer bilgiler', ek.map(([l, x]) => `<div class="bv-sat"><span>${l}</span><b>${esc(x)}</b></div>`).join('')]);
+  if (b.referans?.length) B.push(['Referanslar', b.referans.map((x) => `<div class="bv-sat"><span>${esc(x.ad)}</span><b>${esc([x.firma, x.tel].filter(Boolean).join(' · '))}</b></div>`).join('')]);
+  return B;
+}
+function bvDetayHtml(b, M) {
+  const sat = (l, x) => (x ? `<div class="mrow"><span>${l}</span><b>${x}</b></div>` : '');
+  const dosya = (f) => {
+    const u = BV.dosya[`${b.id}|${f.id}`], res = f.uz !== 'pdf';
+    return `<div class="be-f">${res && u ? `<img class="il-th" src="${esc(u)}" alt="${esc(f.ad)}" data-bv="buyut:${f.id}" />` : `<span class="be-fi ${res ? '' : 'pdf'}">${res ? icon('foto', 20) : 'PDF'}</span>`}<div class="il-t"><b>${esc(f.ad)}</b><small>${beBoyut(f.boyut || 0)} · ${ilZaman(f.zaman, 1)}</small></div><div class="be-act">${res && !u ? `<button class="btn sm" data-bv="goster:${f.id}">Göster</button>` : ''}${res ? '' : `<button class="btn sm" data-bv="pdf:${f.id}">Aç</button>`}<button class="btn sm" data-bv="indir:${f.id}">${icon('indir', 14)}İndir</button><button class="btn sm" data-bv="dsil:${f.id}" aria-label="Dosyayı sil">Sil</button></div></div>`;
+  };
+  const yas = b.dogumYili ? dt(svBugun()).getUTCFullYear() - b.dogumYili : 0, B = bvCvBolum(b), per = b.personel && PR.veri?.personel?.find((p) => p.id === b.personel);
+  const buyuk = M.buyuk && BV.dosya[`${b.id}|${M.buyuk}`] ? `<div class="il-buyuk" data-bv="kucult"><img src="${esc(BV.dosya[`${b.id}|${M.buyuk}`])}" alt="CV" /></div>` : '';
+  return [dHead('ekip', b.ad, `${esc(b.pozisyon || 'Pozisyon yazılmamış')} · ${esc(bvYer(b))}`), `<div class="il-gv">
+    <div class="il-tags">${bvTag(b)}${b.puan ? bvYildiz(b.puan) : ''}${b.personel ? `<span class="tag good">Personel listesinde${per ? `: ${esc(per.ad)}` : ''}</span>` : ''}</div>
+    <div class="il-kutu"><h3>Durum</h3><div class="seg bv-seg">${Object.entries(BV_DURUM).map(([k, [l]]) => `<button class="${b.durum === k ? 'on' : ''}" data-bv="durum:${k}">${l}</button>`).join('')}</div></div>
+    <div class="be-bilgi">${sat('Telefon', b.tel ? `<a href="tel:${esc(b.tel.replace(/[^\d+]/g, ''))}">${esc(b.tel)}</a>` : '')}${sat('E-posta', b.eposta ? `<a href="mailto:${esc(b.eposta)}">${esc(b.eposta)}</a>` : '')}${sat('Yaşadığı yer', esc(b.sehir || ''))}${sat('Doğum yılı', b.dogumYili ? `${b.dogumYili} (${yas} yaş)` : '')}${sat('Pozisyon', esc(b.pozisyon || ''))}${sat('Mağaza', esc(bvYer(b)))}${sat('Başvuru günü', fd(fromIso(b.tarih)))}${sat('Nereden', esc(b.kaynak || ''))}${sat('Görüşme', bvGorusme(b))}${sat('Ücret beklentisi', b.beklenti ? tl(b.beklenti) : '')}</div>
+    ${b.not ? `<div class="il-kutu"><h3>Değerlendirme notu <span class="note">yalnız siz görürsünüz</span></h3><div class="il-metin" style="margin:0">${esc(b.not)}</div></div>` : ''}
+    <div class="il-kutu"><h3>CV dosyası <span class="note">${b.dosyalar?.length ? `${nf0.format(b.dosyalar.length)} dosya` : 'yüklenmemiş (isteğe bağlı)'}</span></h3>${(b.dosyalar || []).map(dosya).join('')}
+      ${(b.dosyalar || []).length < 5 ? `<div><label class="btn il-fe">${icon('yukle', 15)}PDF ya da fotoğraf ekle<input type="file" accept="application/pdf,image/*" data-bvfile="detay" multiple hidden /></label></div>` : ''}</div>
+    <div class="il-kutu"><h3>Oluşturulan CV ${B.length ? '' : '<span class="note">bilgi girilmemiş</span>'}</h3>${B.length ? `<div class="bv-cv">${B.map(([t, h]) => `<div class="bv-b"><h4>${t}</h4>${h}</div>`).join('')}</div>` : '<div class="note">Eğitim, iş deneyimi, beceriler … girilince CV burada görünür ve yazdırılabilir.</div>'}
+      <div class="toolbar" style="margin:0">${B.length ? `<button class="btn pri" data-bv="yazdir">${icon('yazici', 15)}CV’yi yazdır / PDF</button>` : ''}<button class="btn" data-bv="duzenle:cv">${B.length ? 'CV’yi düzenle' : 'CV oluştur'}</button></div></div>
+    <div class="toolbar" style="margin:0"><button class="btn" data-bv="duzenle">Bilgileri düzenle</button>${!b.personel && prVar() ? `<button class="btn" data-bv="personel">${icon('ekip', 15)}Personel olarak ekle</button>` : ''}${per ? `<button class="btn" data-bv="perAc">Personel kaydını aç</button>` : ''}<button class="btn" data-bv="sil" style="margin-left:auto">Sil</button></div>
+    ${b.gecmis?.length ? `<details class="il-gecmis"><summary>Geçmiş (${b.gecmis.length})</summary>${b.gecmis.slice().reverse().map((o) => `<div><span class="note">${ilZaman(o.zaman)}</span> ${esc(o.kim || '')}: ${esc(o.metin)}</div>`).join('')}</details>` : ''}</div>${buyuk}`];
+}
+function bvBosForm(cv) {
+  return { ad: '', tel: '', eposta: '', sehir: '', dogumYili: '', pozisyon: '', sube: '', kaynak: '', tarih: iso(svBugun()), durum: 'yeni', puan: 0, gorusme: '', beklenti: '', ozet: '', egitim: cv ? [{}] : [], deneyim: cv ? [{}] : [], beceri: '', dil: '', ehliyet: '', referans: [], not: '', dosyalar: [], cv: !!cv };
+}
+function bvFormHtml(E) {
+  const v = BV.veri, gorevler = (v.gorev || PR_GOREV).map((g) => g.ad);
+  const inp = (k, l, o = {}) => `<label class="ar-f"${o.tam ? ' style="grid-column:1/-1"' : ''}><span>${l}</span><input class="inp" data-bvf="${k}" value="${esc(E[k] ?? '')}"${o.type ? ` type="${o.type}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.list ? ` list="${o.list}"` : ''}${o.ek || ''} /></label>`;
+  const sel = (k, l, L) => `<label class="ar-f"><span>${l}</span><select class="sel" data-bvf="${k}">${L.map(([x, t]) => `<option value="${esc(x)}" ${String(E[k] ?? '') === String(x) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const ta = (k, l, n, ph = '') => `<label class="ar-f" style="grid-column:1/-1"><span>${l}</span><textarea class="inp il-ta" data-bvf="${k}" rows="${n}" placeholder="${esc(ph)}">${esc(E[k] || '')}</textarea></label>`;
+  const sInp = (g, i, k, l, o = {}) => { const x = E[g][i]; return `<label class="ar-f"${o.tam ? ' style="grid-column:1/-1"' : ''}><span>${l}</span>${o.ta ? `<textarea class="inp il-ta" data-bvf="${g}:${i}:${k}" rows="2">${esc(x[k] || '')}</textarea>` : `<input class="inp" data-bvf="${g}:${i}:${k}" value="${esc(x[k] || '')}"${o.type ? ` type="${o.type}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.list ? ` list="${o.list}"` : ''}${o.dis ? ' disabled' : ''} />`}</label>`; };
+  const satir = (g, i, ic) => `<div class="bv-tekrar"><div class="ar-form">${ic}</div><button class="btn sm" data-bv="cikar:${g}:${i}" aria-label="Satırı çıkar">Çıkar</button></div>`;
+  // İş deneyiminde ay (YYYY-AA), eğitimde yıl
+  const ayl = (g, i) => `${g === 'egitim' ? `${sInp(g, i, 'bas', 'Başlangıç (yıl)', { type: 'number', ph: 'ör. 2015' })}${sInp(g, i, 'bit', 'Bitiş (yıl)', { type: 'number', ph: 'ör. 2019', dis: E[g][i].devam })}` : `${sInp(g, i, 'bas', 'Başlangıç (ay)', { type: 'month', ph: 'YYYY-AA' })}${sInp(g, i, 'bit', 'Bitiş (ay)', { type: 'month', ph: 'YYYY-AA', dis: E[g][i].devam })}`}<label class="tku-cb" style="align-self:end;padding-bottom:10px"><input type="checkbox" data-bvf="${g}:${i}:devam" ${E[g][i].devam ? 'checked' : ''} /> ${g === 'egitim' ? 'Devam ediyor' : 'Hâlâ çalışıyor'}</label>`;
+  const cv = E.cv ? `
+    <div class="il-kutu"><h3>Hakkında</h3>${ta('ozet', 'Kısa tanıtım', 3, 'ör. 5 yıllık mobilya satış deneyimi, müşteri ilişkilerinde güçlü…')}</div>
+    <div class="il-kutu"><h3>İş deneyimi <span class="note">en yeniden eskiye</span></h3>${E.deneyim.map((x, i) => satir('deneyim', i, `${sInp('deneyim', i, 'firma', 'İş yeri')}${sInp('deneyim', i, 'gorev', 'Görevi')}${ayl('deneyim', i)}${sInp('deneyim', i, 'aciklama', 'Yaptığı işler', { ta: 1, tam: 1 })}`)).join('')}${E.deneyim.length < 15 ? '<div><button class="btn sm" data-bv="ekle:deneyim">+ İş deneyimi ekle</button></div>' : ''}</div>
+    <div class="il-kutu"><h3>Eğitim</h3>${E.egitim.map((x, i) => satir('egitim', i, `${sInp('egitim', i, 'okul', 'Okul')}${sInp('egitim', i, 'bolum', 'Bölüm')}${sInp('egitim', i, 'derece', 'Düzey', { list: 'bvDerece' })}${ayl('egitim', i)}`)).join('')}${E.egitim.length < 8 ? '<div><button class="btn sm" data-bv="ekle:egitim">+ Eğitim ekle</button></div>' : ''}</div>
+    <div class="il-kutu"><h3>Beceriler ve diğer bilgiler</h3><div class="ar-form">${ta('beceri', 'Beceriler', 2, 'ör. Logo kullanımı, MS Office, ikna, iç mimari çizim')}${inp('dil', 'Yabancı dil', { max: 200, ph: 'ör. İngilizce (orta)' })}${inp('ehliyet', 'Sürücü belgesi', { max: 60, ph: 'ör. B' })}</div></div>
+    <div class="il-kutu"><h3>Referanslar</h3>${E.referans.map((x, i) => satir('referans', i, `${sInp('referans', i, 'ad', 'Adı soyadı')}${sInp('referans', i, 'firma', 'İş yeri / görevi')}${sInp('referans', i, 'tel', 'Telefon', { type: 'tel' })}`)).join('')}${E.referans.length < 5 ? '<div><button class="btn sm" data-bv="ekle:referans">+ Referans ekle</button></div>' : ''}</div>`
+    : `<div class="il-kutu"><h3>CV bilgileri <span class="note">isteğe bağlı</span></h3><div class="note">Adayın CV’si yoksa ya da CV’sini panelde düzenli bir biçimde tutmak isterseniz eğitim, iş deneyimi ve becerilerini yazın; CV’yi yazdırabilir ya da PDF olarak kaydedebilirsiniz.</div><div><button class="btn" data-bv="cvAc">${icon('belge', 15)}CV bilgilerini doldur</button></div></div>`;
+  return [dHead('ekip', E.id ? `${E.ad || 'Başvuru'} · düzenle` : E.cv ? 'CV oluştur' : 'CV yükle', E.id ? 'Değişiklikleri yapıp kaydedin.' : 'Adı soyadı zorunlu; diğer bilgiler isteğe bağlı.'), `<div class="il-form">
+    <datalist id="bvPoz">${gorevler.map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist><datalist id="bvDerece">${BV_DERECE.map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist>
+    <div class="il-kutu"><h3>Aday ve başvuru</h3><div class="ar-form">
+      ${inp('ad', 'Adı soyadı', { max: 80 })}${inp('tel', 'Telefon', { type: 'tel', max: 30 })}${inp('eposta', 'E-posta', { type: 'email', max: 120 })}${inp('sehir', 'Yaşadığı yer (il / ilçe)', { max: 80 })}${inp('dogumYili', 'Doğum yılı', { type: 'number', ek: ' min="1940" max="2015" inputmode="numeric"' })}
+      ${inp('pozisyon', 'Başvurduğu pozisyon', { max: 80, list: 'bvPoz', ph: 'Listeden seçin ya da yazın' })}${sel('sube', 'Mağaza', [['', 'Genel başvuru'], ...v.subeler.map((s) => [s.kod, prSube(s.kod)])])}${sel('kaynak', 'Nereden geldi', [['', 'Seçin'], ...BV_KAYNAK.map((x) => [x, x])])}${inp('tarih', 'Başvuru günü', { type: 'date' })}
+    </div></div>
+    ${E.id ? '' : `<div class="il-kutu"><h3>CV dosyası <span class="note">${E.cv ? 'isteğe bağlı · ' : ''}PDF ya da fotoğraf, en çok 5 dosya, her biri en çok 8 MB</span></h3>${(E.dosyalar || []).map((f, i) => `<div class="be-f"><span class="be-fi ${f.uz === 'pdf' ? 'pdf' : ''}">${f.uz === 'pdf' ? 'PDF' : icon('foto', 20)}</span><div class="il-t"><b>${esc(f.ad)}</b><small>${beBoyut(f.boyut)}</small></div><div class="be-act"><button class="btn sm" data-bv="fsil:${i}">Çıkar</button></div></div>`).join('')}
+      ${(E.dosyalar || []).length < 5 ? `<div><label class="btn il-fe">${icon('yukle', 15)}PDF ya da fotoğraf seç<input type="file" accept="application/pdf,image/*" data-bvfile="form" multiple hidden /></label></div>` : ''}</div>`}
+    ${cv}
+    <div class="il-kutu"><h3>Değerlendirme <span class="note">yalnız siz görürsünüz; CV çıktısına girmez</span></h3><div class="ar-form">
+      ${sel('durum', 'Durum', Object.entries(BV_DURUM).map(([k, [l]]) => [k, l]))}${inp('gorusme', 'Görüşme zamanı', { type: 'datetime-local' })}${sel('puan', 'Puan', [[0, '—'], [1, '★'], [2, '★★'], [3, '★★★'], [4, '★★★★'], [5, '★★★★★']])}${inp('beklenti', 'Ücret beklentisi (TL, aylık net)', { type: 'number', ek: ' min="0" step="500" inputmode="numeric"' })}
+      ${ta('not', 'Değerlendirme notu', 3, 'ör. Görüşmede deneyimi güçlü, hafta sonu çalışabilir.')}
+    </div></div>
+    <div class="toolbar" style="margin:6px 0 0"><button class="btn pri" data-bv="kaydet">${E.id ? 'Kaydet' : 'Başvuruyu kaydet'}</button><button class="btn" data-bv="${E.id ? 'geri' : 'kapat'}">Vazgeç</button></div></div>`];
+}
+function bvAlan(el) {
+  const E = S.bvMdl?.E; if (!E) return;
+  const k = el.dataset.bvf, val = el.type === 'checkbox' ? el.checked : el.value, p = k.split(':');
+  if (p.length === 3) { const x = E[p[0]][+p[1]]; if (!x) return; x[p[2]] = val; if (p[2] === 'devam') { if (val) x.bit = ''; bvModalCiz(); } return; }
+  E[k] = val;
+}
+async function bvDosyaSec(inp) {
+  const M = S.bvMdl, yer = inp.dataset.bvfile, F = [...inp.files];
+  inp.value = '';
+  const okunan = [];
+  for (const f of F) { try { okunan.push(await beDosyaOku(f)); } catch (e) { toast(e.message); } }
+  if (yer === 'form') { M.E.dosyalar = [...(M.E.dosyalar || []), ...okunan].slice(0, 5); return bvModalCiz(); }
+  for (const [i, f] of okunan.entries()) { toast(`Yükleniyor: ${f.ad}${okunan.length > 1 ? ` (${i + 1}/${okunan.length})` : ''}`); const r = await bvIslem({ islem: 'dosyaEkle', id: M.id, ad: f.ad, veri: f.veri }); if (!r) break; const yeni = r.basvuru.dosyalar.at(-1); if (yeni) BV.dosya[`${M.id}|${yeni.id}`] = f.veri; }
+  if (okunan.length) toast('Dosya eklendi');
+  bvModalCiz(); render();
+}
+async function bvDosyaAl(b, fid) {
+  const k = `${b.id}|${fid}`;
+  if (!BV.dosya[k]) BV.dosya[k] = (await bvKaynak().islem({ islem: 'dosya', id: b.id, dosya: fid })).veri;
+  return BV.dosya[k];
+}
+async function bvKaydet() {
+  const E = S.bvMdl.E;
+  if (!E.ad.trim()) return toast('Adayın adını soyadını yazın.');
+  if (E.eposta && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.eposta.trim())) return toast('E-posta adresi geçersiz.');
+  if (!E.id && !E.cv && !(E.dosyalar || []).length && !confirm('CV dosyası seçmediniz. Başvuru dosyasız kaydedilsin mi?')) return;
+  const { dosyalar, cv, ...b } = E;
+  const temiz = (L, k) => L.filter((x) => k.some((y) => String(x[y] || '').trim()));
+  const r = await bvIslem({ islem: 'kaydet', basvuru: { ...b, dogumYili: +b.dogumYili || null, beklenti: +b.beklenti || 0, puan: +b.puan || 0, egitim: temiz(b.egitim, ['okul', 'bolum']), deneyim: temiz(b.deneyim, ['firma', 'gorev']), referans: temiz(b.referans, ['ad']) } });
+  if (!r) return;
+  const id = r.basvuru.id;
+  for (const [i, f] of (dosyalar || []).entries()) {
+    toast(`Dosya yükleniyor: ${f.ad}${dosyalar.length > 1 ? ` (${i + 1}/${dosyalar.length})` : ''}`);
+    const x = await bvIslem({ islem: 'dosyaEkle', id, ad: f.ad, veri: f.veri });
+    if (!x) break;
+    const yeni = x.basvuru.dosyalar.at(-1); if (yeni) BV.dosya[`${id}|${yeni.id}`] = f.veri;
+  }
+  toast(E.id ? 'Başvuru güncellendi' : 'Başvuru kaydedildi');
+  S.bvMdl = { t: 'detay', id }; bvModalCiz(); render();
+}
+// CV çıktısı (yazdır / PDF): adayın bilgileri ve CV bölümleri; değerlendirme, puan, ücret beklentisi girmez
+function bvYazdir(b) {
+  let el = document.getElementById('cikti');
+  if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
+  const ilet = [b.tel, b.eposta, b.sehir, b.dogumYili ? `Doğum yılı ${b.dogumYili}` : ''].filter(Boolean);
+  el.innerHTML = `<div class="ck-cv"><div class="ck-cv-ust"><div class="ck-cv-ad">${esc(b.ad)}</div>${b.pozisyon ? `<div class="ck-cv-poz">${esc(b.pozisyon)}</div>` : ''}${ilet.length ? `<div class="ck-cv-il">${ilet.map(esc).join('<span> · </span>')}</div>` : ''}</div>
+    ${bvCvBolum(b).map(([t, h]) => `<div class="bv-b"><h4>${t}</h4>${h}</div>`).join('')}
+    <div class="ck-alt">${esc(DB.meta.company || '')} · iş başvurusu${b.sube ? ` (${esc(prSube(b.sube))})` : ''} · ${fdn(fromIso(b.tarih))}</div></div>`;
+  document.body.classList.add('yazdir');
+  tkBaslik = document.title; document.title = `CV ${b.ad}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  setTimeout(() => { window.print(); }, 50);
+}
+async function bvTikla(s) {
+  const i = s.indexOf(':'), a = i < 0 ? s : s.slice(0, i), b = i < 0 ? '' : s.slice(i + 1), v = BV.veri, M = S.bvMdl, F = (S.bvF ||= { d: 'acik', poz: '', sube: '' });
+  if (a === 'yenile') { BV.hata = ''; bvYukle(); return render(); }
+  if (!v) return;
+  if (a === 'd') { F.d = b; S.pg.bv = 0; return render(); }
+  if (a === 'ac') return bvAc(b);
+  if (a === 'yeni') { S.bvMdl = { t: 'form', E: bvBosForm(b === 'olustur') }; return bvModalCiz(true); }
+  if (a === 'kapat') return closeDrawer();
+  if (!M) return;
+  if (M.t === 'form') {
+    const E = M.E;
+    if (a === 'kaydet') return bvKaydet();
+    if (a === 'geri') { S.bvMdl = { t: 'detay', id: E.id }; return bvModalCiz(); }
+    if (a === 'cvAc') { E.cv = true; if (!E.deneyim.length) E.deneyim.push({}); if (!E.egitim.length) E.egitim.push({}); return bvModalCiz(); }
+    if (a === 'ekle') { E[b].push({}); return bvModalCiz(); }
+    if (a === 'cikar') { const [g, n] = b.split(':'); E[g].splice(+n, 1); return bvModalCiz(); }
+    if (a === 'fsil') { E.dosyalar.splice(+b, 1); return bvModalCiz(); }
+    return;
+  }
+  const x = v.basvurular.find((y) => y.id === M.id);
+  if (!x) return;
+  if (a === 'durum') { if (x.durum !== b && await bvIslem({ islem: 'durum', id: x.id, durum: b }, `Durum: ${BV_DURUM[b][0]}`)) { bvModalCiz(); render(); } return; }
+  if (a === 'duzenle') {
+    const kopya = JSON.parse(JSON.stringify(x));
+    S.bvMdl = { t: 'form', E: { ...bvBosForm(), ...kopya, dogumYili: x.dogumYili || '', beklenti: x.beklenti || '', dosyalar: [], cv: b === 'cv' || bvCvVar(x) } };
+    if (S.bvMdl.E.cv) { if (!S.bvMdl.E.deneyim.length) S.bvMdl.E.deneyim.push({}); if (!S.bvMdl.E.egitim.length) S.bvMdl.E.egitim.push({}); }
+    return bvModalCiz();
+  }
+  if (a === 'yazdir') return bvYazdir(x);
+  if (a === 'sil') { if (!confirm(`${x.ad} adlı adayın başvurusu silinsin mi? ${x.dosyalar?.length ? 'CV dosyaları da silinir; ' : ''}geri alınamaz.`)) return; if (await bvIslem({ islem: 'sil', id: x.id }, 'Başvuru silindi')) { closeDrawer(); render(); } return; }
+  if (a === 'personel') {
+    const g = (BV.veri.gorev || PR_GOREV).find((y) => fold(y.ad) === fold(x.pozisyon || ''));
+    S.prE = { ad: x.ad, birim: g?.birim || '', gorev: g?.ad || '', sube: x.sube || '', giris: iso(svBugun()), tel: x.tel || '', not: `İş başvurusundan (${fdn(fromIso(x.tarih))})${!g && x.pozisyon ? ` · başvurduğu pozisyon: ${x.pozisyon}` : ''}`, calisan: [], bv: x.id };
+    S.prSec = S.prGv = S.prP = S.prMs = null; S.bvMdl = null; drawerKapat();
+    if (!PR.veri) { const E = S.prE; S.prE = null; await prYukle(); S.prE = E; } // form açıkken yüklenen liste sayfayı yeniden çizmez
+    nav('personel');
+    setTimeout(() => { const el = document.querySelector('[data-prf="pe:ad"]'); el?.closest('.card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80);
+    return toast('Personel formunu kontrol edip kaydedin; başvuru personele bağlanır.');
+  }
+  if (a === 'perAc') { S.bvMdl = null; drawerKapat(); S.prSec = x.personel; S.prE = S.prP = S.prMs = null; return nav('personel'); }
+  if (a === 'dsil') { const f = x.dosyalar.find((y) => y.id === b); if (!f || !confirm(`“${f.ad}” silinsin mi? Geri alınamaz.`)) return; if (await bvIslem({ islem: 'dosyaSil', id: x.id, dosya: b }, 'Dosya silindi')) { bvModalCiz(); render(); } return; }
+  if (a === 'buyut') { M.buyuk = b; return bvModalCiz(); }
+  if (a === 'kucult') { M.buyuk = null; return bvModalCiz(); }
+  const f = x.dosyalar?.find((y) => y.id === b);
+  if (!f) return;
+  if (a === 'goster') { try { await bvDosyaAl(x, b); } catch (e) { toast(tkHata(e)); } return bvModalCiz(); }
+  if (a === 'pdf' || a === 'indir') {
+    const w = a === 'pdf' ? window.open('', '_blank') : null; // açılır pencere engeline takılmasın diye hemen açılır
+    try {
+      const url = URL.createObjectURL(beBlob(await bvDosyaAl(x, b)));
+      if (w) w.location.href = url;
+      else { const l = document.createElement('a'); l.href = url; l.download = f.ad; document.body.append(l); l.click(); l.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    } catch (e) { w?.close(); toast(tkHata(e)); }
+  }
+}
+
+// ── Tanıtım: uydurma adaylar; tarayıcının belleğinde ──
+const BV_BELLEK = {};
+const bvYerel = {
+  oku() { return store.get('bv.ornek', null); },
+  yaz(v) { store.set('bv.ornek', v); },
+  async yukle() {
+    let v = this.oku();
+    if (!v?.basvurular) { v = { basvurular: bvOrnek() }; this.yaz(v); }
+    const ik = await prYerel.yukle();
+    return { basvurular: JSON.parse(JSON.stringify(v.basvurular)), subeler: DB.storeKod.map((kod) => ({ kod, ad: prSube(kod) })), gorev: ik.gorev || PR_GOREV };
+  },
+  async islem(d) {
+    const v = this.oku(), z = new Date().toISOString(), no = () => Math.random().toString(36).slice(2, 12), bul = () => { const b = v.basvurular.find((x) => x.id === d.id); if (!b) throw new Error('Başvuru bulunamadı.'); return b; };
+    const out = (b) => ({ basvuru: JSON.parse(JSON.stringify(b)) }), olay = (b, m) => { b.gecmis = [...(b.gecmis || []), { zaman: z, kim: 'Yönetici', metin: m }]; };
+    if (d.islem === 'dosya') { const k = `${d.id}|${d.dosya}`, u = store.get('bv.d.' + k, null) || BV_BELLEK[k]; if (!u) throw new Error('Bu dosya tanıtımda yalnız eklendiği sırada saklanır; sayfa yenilendiği için silindi.'); return { veri: u }; }
+    let r;
+    if (d.islem === 'kaydet') {
+      const y = d.basvuru;
+      let b = y.id ? v.basvurular.find((x) => x.id === y.id) : null;
+      if (y.id && !b) throw new Error('Başvuru bulunamadı.');
+      if (b) { const eski = b.durum; Object.assign(b, y); olay(b, eski !== y.durum ? `Durum: ${BV_DURUM[y.durum][0]}` : 'Bilgiler güncellendi'); } else v.basvurular.push((b = { ...y, id: no(), dosyalar: [], personel: '', olusturan: 'Yönetici', zaman: z, gecmis: [{ zaman: z, kim: 'Yönetici', metin: 'Başvuru kaydedildi' }] }));
+      r = out(b);
+    } else if (d.islem === 'durum') { const b = bul(); b.durum = d.durum; olay(b, `Durum: ${BV_DURUM[d.durum][0]}`); r = out(b); }
+    else if (d.islem === 'bagla') { const b = bul(); b.durum = 'alindi'; b.personel = d.personel; olay(b, 'Personel listesine eklendi'); r = out(b); }
+    else if (d.islem === 'dosyaEkle') {
+      const b = bul(), f = { id: no(), ad: d.ad, uz: /^data:application\/pdf/.test(d.veri) ? 'pdf' : 'jpg', boyut: Math.round((d.veri.length - 30) * 0.75), zaman: z, kim: 'Yönetici' }, k = `${b.id}|${f.id}`;
+      BV_BELLEK[k] = d.veri;
+      if (d.veri.length < 400e3) store.set('bv.d.' + k, d.veri);
+      b.dosyalar.push(f); olay(b, `Dosya eklendi: ${f.ad}`); r = out(b);
+    } else if (d.islem === 'dosyaSil') { const b = bul(), f = b.dosyalar.find((x) => x.id === d.dosya); b.dosyalar = b.dosyalar.filter((x) => x !== f); try { localStorage.removeItem('satis2.bv.d.' + `${b.id}|${f.id}`); } catch { /* yok */ } olay(b, `Dosya silindi: ${f.ad}`); r = out(b); }
+    else if (d.islem === 'sil') { const b = bul(); for (const f of b.dosyalar) { try { localStorage.removeItem('satis2.bv.d.' + `${b.id}|${f.id}`); } catch { /* yok */ } } v.basvurular = v.basvurular.filter((x) => x !== b); r = { silinen: b.id }; }
+    this.yaz(v);
+    return r;
+  },
+};
+// Tanıtım CV resmi: çizilmiş "taranmış CV" (dışarıdan bir şey yüklenmez)
+function bvOrnekResim(ad) {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 820;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 820);
+  x.fillStyle = '#2b3a55'; x.fillRect(0, 0, 190, 820); x.fillStyle = '#d9dee8'; x.beginPath(); x.arc(95, 110, 55, 0, 7); x.fill();
+  for (let i = 0; i < 9; i++) x.fillRect(30, 220 + i * 30, 90 + ((i * 37) % 40), 8);
+  x.fillStyle = '#2b3a55'; x.font = 'bold 28px sans-serif'; x.fillText(ad.slice(0, 22), 215, 90); x.font = '16px sans-serif'; x.fillStyle = '#64748b'; x.fillText('ÖZGEÇMİŞ · ÖRNEK', 215, 120);
+  x.fillStyle = '#b6bfcc'; for (let i = 0; i < 18; i++) x.fillRect(215, 170 + i * 32 + (i > 8 ? 30 : 0), 240 + ((i * 61) % 120), 9);
+  return c.toDataURL('image/jpeg', 0.6);
+}
+function bvOrnek() {
+  const g = (n) => iso(svBugun() + n), z = (n) => new Date(dt(svBugun() + n).getTime() + 9 * 36e5).toISOString(), M = DB.storeKod.filter((k) => !/merkez/i.test(prSube(k))), mer = DB.storeKod.find((k) => /merkez/i.test(prSube(k))) || '';
+  const L = [];
+  const ekle = (b, dosya) => {
+    const id = 'bv' + L.length, x = { id, tel: `0500 000 ${String(10 + L.length).padStart(2, '0')} ${String(40 + L.length * 3).slice(-2)}`, eposta: '', sehir: 'Bursa', dogumYili: null, sube: '', kaynak: '', durum: 'yeni', puan: 0, gorusme: '', beklenti: 0, ozet: '', egitim: [], deneyim: [], beceri: '', dil: '', ehliyet: '', referans: [], not: '', personel: '', ...b, dosyalar: [], olusturan: 'Yönetici', zaman: z(fromIso(b.tarih) - svBugun()), gecmis: [{ zaman: z(fromIso(b.tarih) - svBugun()), kim: 'Yönetici', metin: 'Başvuru kaydedildi' }] };
+    if (b.durum && b.durum !== 'yeni') x.gecmis.push({ zaman: z(Math.min(0, fromIso(b.tarih) - svBugun() + 3)), kim: 'Yönetici', metin: `Durum: ${BV_DURUM[b.durum][0]}` });
+    if (dosya) { const u = dosya === 'pdf' ? beOrnekPdf(`Ozgecmis - ${x.ad}`) : bvOrnekResim(x.ad), f = { id: 'bf' + L.length, ad: `${x.ad} CV.${dosya === 'pdf' ? 'pdf' : 'jpg'}`, uz: dosya === 'pdf' ? 'pdf' : 'jpg', boyut: Math.round(u.length * 0.75), zaman: x.zaman, kim: 'Yönetici' }; x.dosyalar.push(f); BV_BELLEK[`${id}|${f.id}`] = u; store.set('bv.d.' + `${id}|${f.id}`, u); }
+    L.push(x);
+  };
+  ekle({ ad: 'Defne Aksoylu', pozisyon: 'Satış danışmanı', sube: M[0] || '', kaynak: 'İş ilanı sitesi', tarih: g(-2), eposta: 'defne@example.com', dogumYili: 1998, sehir: 'Bursa',
+    ozet: '4 yıllık perakende satış deneyimi; ev tekstili ve mobilyada müşteriye ürün önerme, kampanya ve kasa işlemleri.', deneyim: [{ firma: 'Örnek Ev Tekstili', gorev: 'Satış danışmanı', bas: '2022-03', devam: true, aciklama: 'Mağaza satışı, sipariş takibi, vitrin düzeni. 2024’te ayın satıcısı (3 kez).' }, { firma: 'Örnek Giyim AVM mağazası', gorev: 'Kasiyer', bas: '2020-06', bit: '2022-02', aciklama: 'Kasa, iade ve değişim işlemleri.' }],
+    egitim: [{ okul: 'Örnek Üniversitesi', bolum: 'Pazarlama', derece: 'Ön lisans', bas: '2016', bit: '2018' }], beceri: 'Müşteri ilişkileri, ikna, MS Office, hızlı klavye', dil: 'İngilizce (temel)', ehliyet: 'B', referans: [{ ad: 'Örnek Yönetici 1', firma: 'Örnek Ev Tekstili · mağaza müdürü', tel: '0500 000 90 01' }] }, 'pdf');
+  ekle({ ad: 'Barış Tanyeri', pozisyon: 'Şoför', sube: mer, kaynak: 'Tavsiye', tarih: g(-4), dogumYili: 1989, sehir: 'Bursa', durum: 'gorusme', gorusme: `${g(2)}T10:30`, puan: 4,
+    deneyim: [{ firma: 'Örnek Lojistik', gorev: 'Kamyonet şoförü', bas: '2017-01', devam: true, aciklama: 'Şehir içi beyaz eşya ve mobilya dağıtımı.' }], egitim: [{ okul: 'Örnek Anadolu Lisesi', derece: 'Lise', bas: '2003', bit: '2007' }], ehliyet: 'C, SRC 4, psikoteknik', not: 'Depodaki sevkiyat sorumlusunun tavsiyesi. Montaj da biliyor.' }, 'jpg');
+  ekle({ ad: 'Ceren Yüceltepe', pozisyon: 'Mağaza müdür yardımcısı', sube: M[1] || '', kaynak: 'Sosyal medya', tarih: g(-6), durum: 'gorusuldu', gorusme: `${g(-1)}T14:00`, puan: 5, beklenti: 42000, dogumYili: 1991,
+    ozet: 'Mobilya perakendesinde 8 yıl; ekip yönetimi, hedef takibi ve stok sayımı.', deneyim: [{ firma: 'Örnek Mobilya Mağazası', gorev: 'Mağaza sorumlusu', bas: '2019-04', bit: '2026-09', aciklama: '6 kişilik ekip, aylık hedef, vardiya planı.' }, { firma: 'Örnek Yatak', gorev: 'Satış danışmanı', bas: '2016-02', bit: '2019-03' }],
+    egitim: [{ okul: 'Örnek Üniversitesi', bolum: 'İşletme', derece: 'Lisans', bas: '2009', bit: '2014' }], beceri: 'Ekip yönetimi, satış raporları, Excel, Logo', dil: 'İngilizce (orta)', ehliyet: 'B', not: 'Çok iyi izlenim. Referansları arandı, olumlu. Ücret beklentisi bütçenin biraz üstünde.' }, 'pdf');
+  ekle({ ad: 'Okan Demirsoy', pozisyon: 'Montajcı', sube: mer, kaynak: 'Mağazaya geldi', tarih: g(-9), durum: 'beklemede', puan: 3, deneyim: [{ firma: 'Örnek Mobilya Montaj', gorev: 'Montaj ustası', bas: '2018-05', bit: '2025-12' }], ehliyet: 'B', not: 'Sezon yoğunlaşınca yeniden aranacak.' });
+  ekle({ ad: 'Gizem Aytaçlı', pozisyon: 'Kasiyer', sube: M[2] || '', kaynak: 'İŞKUR', tarih: g(-1) }, 'jpg');
+  ekle({ ad: 'Tuna Erkılınç', pozisyon: 'Satış danışmanı', sube: M[3] || '', kaynak: 'Web sitesi', tarih: g(-3), dogumYili: 2001, egitim: [{ okul: 'Örnek Meslek Yüksekokulu', bolum: 'Mobilya ve dekorasyon', derece: 'Ön lisans', bas: '2019', bit: '2021' }], deneyim: [{ firma: 'Örnek Dekorasyon', gorev: 'Stajyer', bas: '2021-02', bit: '2021-08' }], beceri: 'Teknik çizim, 3B tasarım programları' });
+  ekle({ ad: 'Melis Kahramanlı', pozisyon: 'Muhasebe', sube: mer, kaynak: 'İş ilanı sitesi', tarih: g(-15), durum: 'olumsuz', puan: 2, not: 'Ön muhasebe deneyimi yetersiz.' }, 'pdf');
+  ekle({ ad: 'Emre Sarıkayalı', pozisyon: 'Depocu', sube: mer, kaynak: 'Tavsiye', tarih: g(-25), durum: 'alindi', puan: 4, deneyim: [{ firma: 'Örnek Depo Hizmetleri', gorev: 'Depo elemanı', bas: '2021-01', bit: '2026-10' }], ehliyet: 'B, forklift', not: 'Ay başında başladı.' });
+  ekle({ ad: 'Selin Okyar', pozisyon: 'Satış danışmanı', sube: M[0] || '', kaynak: 'Mağazaya geldi', tarih: g(-12), durum: 'gorusme', gorusme: `${g(1)}T16:00`, puan: 3 });
+  ekle({ ad: 'Kaan Bilgehan', pozisyon: 'Satış sonrası destek', sube: mer, kaynak: 'Sosyal medya', tarih: g(-40), durum: 'olumsuz', not: 'Görüşmeye gelmedi.' });
+  return L;
+}
+
 
 function ilOlay() {
   const v = IL.veri; if (!v) return [];
@@ -8438,7 +8796,7 @@ function ilOrnek(K) {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form';
+const formAcik = () => (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.bvMdl?.t === 'form';
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
@@ -8502,6 +8860,7 @@ async function yenileBak() {
     if (T.some((x) => x === 'ik' || x === 'vardiya') && PR.veri) await prYukle(); // yemek bedeli vardiya planından sayılır
     if (T.some((x) => x === 'vardiya' || x === 'ik') && VD.veri) await vdYukle();
     if (T.some((x) => x === 'belge' || x === 'ik') && BE.veri) await beYukle(); // personel adı değişince de
+    if (T.some((x) => x === 'basvuru' || x === 'ik') && BV.veri) await bvYukle(); // görev listesi değişince de
     if (T.includes('hedef') && CTX.hedefYukle) { const h = await CTX.hedefYukle(); if (h) { CTX.hedef = h; if (sayfaBos()) yerindeCiz(); else YENI.ortak.add('hedef'); } }
   } catch (e) { console.error('yenileme', e); } finally { YENI.is = false; }
 }
