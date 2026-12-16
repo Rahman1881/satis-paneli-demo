@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+U69KclY9U/JVigds2L45RxCgcQ14HfaVJ0M6ty2OXk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NuRKz+K7H7rbPrSsUgRKEc0qbC6Jv2+HW/CQb7peZeU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -297,6 +297,12 @@ table.am tr.am-yok td.pc { color: var(--muted-fg); }
 table.am tfoot td { position: sticky; bottom: 0; background: var(--card); font-weight: 700; border-top: 2px solid var(--border); }
 table.am tfoot td.pc { z-index: 2; }
 @media (max-width: 600px) { table.am th.pc, table.am td.pc { min-width: 120px; max-width: 150px; } table.am tr.am-s td.pc { padding-left: 16px; } .am-wrap { max-height: 70vh; } }
+.am-sec .card-b { display: grid; gap: 10px; padding: 14px 16px; }
+.am-satir { display: flex; gap: 10px; align-items: flex-start; }
+.am-satir > .note { flex: 0 0 96px; padding-top: 7px; }
+.am-mc:not(.on) { opacity: .6; text-decoration: line-through; }
+.am-mc .dot { margin-right: 6px; }
+@media (max-width: 600px) { .am-satir { flex-direction: column; gap: 4px; } .am-satir > .note { flex: none; padding: 0; } }
 .am-ac { border: 0; background: none; cursor: pointer; width: 20px; padding: 0; margin-right: 4px; color: var(--muted-fg); font-size: 13px; }
 
 /* Araç çubuğu */
@@ -4289,26 +4295,34 @@ function pDepo() {
 
 // ───── Mağaza × ürün ailesi (2026-12-16, kullanıcının isteği): satırda mağaza (toplam) ve altında satıcıları, sütunda aileler;
 // hücrede net satış, altında adet; satılmayan aile ve dönemde hiç satmayan satıcı 0 ile görünür
-const AM = { kapali: new Set() };
+const AM = { kapali: new Set(), haric: new Set(store.get('amHaric', [])), gor: store.get('amGor', 'hepsi') };
+const amKey = (so) => DB.storeKod?.[so] || storeN(so);
+const amGrupAd = (b) => (b === 'Merkez' ? 'Diğer mağazalar' : `${b} mağazaları`);
 function amVeri() {
-  const R = F(), iD = !!DB.iadeDus;
+  const R0 = F(), iD = !!DB.iadeDus, y0 = S.to - 365;
   const isr = (r) => (r.k === 0 ? 1 : r.k === 2 && iD ? -1 : 0); // promosyon sayılmaz; iade (Logo verisi) düşülür
+  // Seçilebilir mağazalar: üstteki süzgece uyan, dönemde ya da son 12 ayda satışı olanlar (satışa göre sıralı)
+  const stT = new Map();
+  for (const r of R0) if (isr(r)) stT.set(r.so, (stT.get(r.so) || 0) + isr(r) * V(r));
+  for (const r of DB.rows) if (r.k === 0 && r.sd > y0 && r.sd <= S.to && inStoreIdx(r.so) && !stT.has(r.so)) stT.set(r.so, 0);
+  const aday = [...stT.keys()].sort((a, b) => stT.get(b) - stT.get(a) || storeN(a).localeCompare(storeN(b), 'tr'));
+  const secili = new Set(aday.filter((so) => !AM.haric.has(amKey(so))));
+  const R = R0.filter((r) => secili.has(r.so));
   const cell = new Map(), put = (k, v, q) => { let x = cell.get(k); if (!x) cell.set(k, (x = { s: 0, q: 0 })); x.s += v; x.q += q; };
   const famT = new Map(), stS = new Map(), satan = new Set();
   for (const r of R) {
     const g = isr(r); if (!g) continue;
     const v = g * V(r), q = g * r.q, se = r.se >= 0 ? r.se : -1;
-    put(`m|${r.so}|${r.fm}`, v, q); put(`m|${r.so}|T`, v, q); put(`s|${r.so}|${se}|${r.fm}`, v, q); put(`s|${r.so}|${se}|T`, v, q); put(`T|${r.fm}`, v, q); put('T|T', v, q);
+    for (const fm of [r.fm, 'T']) { put(`m|${r.so}|${fm}`, v, q); put(`s|${r.so}|${se}|${fm}`, v, q); put(`p|${se}|${fm}`, v, q); put(`T|${fm}`, v, q); }
     famT.set(r.fm, (famT.get(r.fm) || 0) + Math.abs(v) + Math.abs(q));
     if (!stS.has(r.so)) stS.set(r.so, new Set()); stS.get(r.so).add(se);
     if (r.k === 0 && se >= 0) satan.add(se);
   }
   // Sütunlar: dönemde satılan aileler + son 12 ayda (bütün mağazalarda) satılanlar (dönemde satılmasa da 0 ile)
-  const y0 = S.to - 365;
   for (const r of DB.rows) if (r.k === 0 && r.sd > y0 && r.sd <= S.to && !famT.has(r.fm)) famT.set(r.fm, 0);
   const fams = [...famT.entries()].sort((a, b) => (cell.get(`T|${b[0]}`)?.s || 0) - (cell.get(`T|${a[0]}`)?.s || 0) || b[1] - a[1] || famN(a[0]).localeCompare(famN(b[0]), 'tr')).map((e) => e[0]);
   // Satıcılar: dönemde o mağazada satanlar + (satışı yoksa) personel listesindeki satışçılar, o yoksa son 90 günde ağırlıklı o mağazada satanlar
-  const ek = new Map(), ekle = (so, x) => { if (!inStoreIdx(so)) return; if (!ek.has(so)) ek.set(so, []); ek.get(so).push(x); };
+  const ek = new Map(), ekle = (so, x) => { if (!secili.has(so)) return; if (!ek.has(so)) ek.set(so, []); ek.get(so).push(x); };
   let kaynak = '';
   const PV = prVar() ? PR.veri : null;
   if (PV) {
@@ -4328,50 +4342,79 @@ function amVeri() {
     const b = S.to - 90, R9 = DB.rows.filter((r) => r.sd > b && r.sd <= S.to && r.k === 0 && r.se >= 0), main = mainStoreOf(R9);
     for (const [se, l] of main) if (!satan.has(se) && !isAccount(sellerN(se)) && l[0] >= 0) ekle(l[0], { se });
   }
-  // Mağazalar: dönemde satışı olanlar + sıfır satıcısı olanlar + son 12 ayda satışı olanlar (süzgece uyanlar)
-  const stores = new Set([...stS.keys(), ...ek.keys()]);
-  for (const r of DB.rows) if (r.k === 0 && r.sd > y0 && r.sd <= S.to && inStoreIdx(r.so)) stores.add(r.so);
-  const L = [...stores].sort((a, b) => (cell.get(`m|${b}|T`)?.s || 0) - (cell.get(`m|${a}|T`)?.s || 0) || storeN(a).localeCompare(storeN(b), 'tr')).map((so) => {
+  const adS = (x) => (x.se != null ? sellerN(x.se) : x.ad);
+  const L = aday.filter((so) => secili.has(so)).map((so) => {
     const sat = [...(stS.get(so) || [])].map((se) => ({ se, k: `s|${so}|${se}` }));
     sat.sort((a, b) => (cell.get(`${b.k}|T`)?.s || 0) - (cell.get(`${a.k}|T`)?.s || 0));
-    const sifir = (ek.get(so) || []).map((x) => ({ ...x, k: null })).sort((a, b) => (a.se != null ? sellerN(a.se) : a.ad).localeCompare(b.se != null ? sellerN(b.se) : b.ad, 'tr'));
+    const sifir = (ek.get(so) || []).map((x) => ({ ...x, k: null })).sort((a, b) => adS(a).localeCompare(adS(b), 'tr'));
     return { so, k: `m|${so}`, sat: [...sat, ...sifir] };
   });
-  return { R, cell, fams, L, kaynak, isr };
+  // Yalnız satıcılar: kişi başına tek satır (seçili mağazalardaki bütün satışı); mağazaları yanında
+  const kisi = new Map();
+  for (const m of L) for (const x of m.sat) {
+    const id = x.se != null ? 's' + x.se : 'a' + x.ad;
+    let y = kisi.get(id); if (!y) kisi.set(id, (y = { ...x, k: x.se != null && cell.has(`p|${x.se}|T`) ? `p|${x.se}` : null, mag: [] }));
+    if (!y.mag.includes(m.so)) y.mag.push(m.so);
+  }
+  const K = [...kisi.values()].sort((a, b) => (cell.get(`${b.k}|T`)?.s || 0) - (cell.get(`${a.k}|T`)?.s || 0) || adS(a).localeCompare(adS(b), 'tr'));
+  return { R, cell, fams, L, K, kaynak, isr, aday, secili };
 }
 function pMagAile() {
   if (prVar() && !PR.veri && !PR.yuk && !PR.hata) prYukle();
-  const NA = NOAMT(), { R, cell, fams, L, kaynak, isr } = amVeri(), z = { s: 0, q: 0 };
-  const c = (k) => cell.get(k) || z;
+  const NA = NOAMT(), { R, cell, fams, L, K, kaynak, isr, aday, secili } = amVeri(), z = { s: 0, q: 0 }, gor = AM.gor;
+  const c = (k) => (k && cell.get(k)) || z;
   const hucre = (x, t, fn, kalin) => {
     const bos = !x.s && !x.q;
     const ust = NA ? nf0.format(x.q) : tl(x.s), alt = NA ? '' : `<small>${nf0.format(x.q)} adet</small>`;
-    return `<td class="am-h${bos ? ' am-0' : ''}${kalin ? ' am-t' : ''}" ${bos ? '' : drill(t, 'satış kalemleri', fn)}>${bos ? `<span>0</span>${NA ? '' : '<small>0 adet</small>'}` : `<span>${ust}</span>${alt}`}</td>`;
+    return `<td class="am-h${bos ? ' am-0' : ''}${kalin ? ' am-t' : ''}" ${bos || !fn ? '' : drill(t, 'satış kalemleri', fn)}>${bos ? `<span>0</span>${NA ? '' : '<small>0 adet</small>'}` : `<span>${ust}</span>${alt}`}</td>`;
   };
-  const fmF = (fm) => (r) => fm === 'T' || r.fm === fm, satirlar = (f) => () => R.filter((r) => isr(r) && f(r));
+  const FS = [...fams, 'T'], fAd = (fm) => (fm === 'T' ? 'bütün aileler' : famN(fm));
+  const fmF = (fm) => (r) => fm === 'T' || r.fm === fm, satirlar = (f) => () => R.filter((r) => isr(r) && f(r)), seOf = (r) => (r.se >= 0 ? r.se : -1);
   const saticiAd = (x) => (x.se != null ? (x.se >= 0 ? lnk('seller', x.se, sellerN(x.se)) : 'Satıcısı belirtilmemiş') : `${esc(x.ad)}${x.logoYok ? ' <span class="tag neutral">Logo kaydı yok</span>' : ''}`);
-  const body = L.map((m) => {
-    const ac = !AM.kapali.has(m.so), n = m.sat.length;
-    const ust = `<tr class="am-m"><td class="pc"><button class="am-ac" data-am="${m.so}" aria-expanded="${ac}">${ac ? '▾' : '▸'}</button><b>${lnk('store', m.so, storeN(m.so))}</b> <small>${n} satıcı</small></td>${[...fams, 'T'].map((fm) => hucre(c(`${m.k}|${fm}`), `${storeN(m.so)} · ${fm === 'T' ? 'bütün aileler' : famN(fm)}`, satirlar((r) => r.so === m.so && fmF(fm)(r)), fm === 'T')).join('')}</tr>`;
-    if (!ac) return ust;
-    return ust + m.sat.map((x) => `<tr class="am-s${x.k ? '' : ' am-yok'}"><td class="pc">${saticiAd(x)}${x.k ? '' : ' <small class="muted">dönemde satış yok</small>'}</td>${[...fams, 'T'].map((fm) => (x.k ? hucre(c(`${x.k}|${fm}`), `${storeN(m.so)} · ${sellerN(x.se)} · ${fm === 'T' ? 'bütün aileler' : famN(fm)}`, satirlar((r) => r.so === m.so && (r.se >= 0 ? r.se : -1) === x.se && fmF(fm)(r)), fm === 'T') : hucre(z, '', null, fm === 'T'))).join('')}</tr>`).join('');
-  }).join('');
-  const top = `<tr class="am-top"><td class="pc"><b>Toplam</b></td>${[...fams, 'T'].map((fm) => hucre(c(`T|${fm}`), `Bütün mağazalar · ${fm === 'T' ? 'bütün aileler' : famN(fm)}`, satirlar(fmF(fm)), 1)).join('')}</tr>`;
-  const tablo = `<div class="tbl-wrap am-wrap"><table class="am"><thead><tr><th class="pc">Mağaza / satıcı</th>${fams.map((fm) => `<th>${esc(famN(fm))}</th>`).join('')}<th>Toplam</th></tr></thead><tbody>${body}</tbody><tfoot>${top}</tfoot></table></div>`;
+  const satNot = (x) => (x.k ? '' : ' <small class="muted">dönemde satış yok</small>');
+  const satHucre = (x, so) => FS.map((fm) => (x.k ? hucre(c(`${x.k}|${fm}`), `${so != null ? storeN(so) + ' · ' : ''}${x.se != null ? sellerN(x.se) : x.ad} · ${fAd(fm)}`, satirlar((r) => (so == null || r.so === so) && seOf(r) === x.se && fmF(fm)(r)), fm === 'T') : hucre(z, '', null, fm === 'T'))).join('');
+  const magSatir = (m, dugme) => { const ac = !AM.kapali.has(m.so); return `<tr class="am-m"><td class="pc">${dugme ? `<button class="am-ac" data-am="${m.so}" aria-expanded="${ac}">${ac ? '▾' : '▸'}</button>` : ''}<b>${lnk('store', m.so, storeN(m.so))}</b> <small>${m.sat.length} satıcı</small></td>${FS.map((fm) => hucre(c(`${m.k}|${fm}`), `${storeN(m.so)} · ${fAd(fm)}`, satirlar((r) => r.so === m.so && fmF(fm)(r)), fm === 'T')).join('')}</tr>`; };
+  let body;
+  if (gor === 'kisi') body = K.map((x) => `<tr class="am-s am-k${x.k ? '' : ' am-yok'}"><td class="pc">${saticiAd(x)}${satNot(x)}<br><small class="muted">${x.mag.map((so) => esc(storeN(so))).join(', ')}</small></td>${satHucre(x, null)}</tr>`).join('');
+  else if (gor === 'magaza') body = L.map((m) => magSatir(m, false)).join('');
+  else body = L.map((m) => magSatir(m, true) + (AM.kapali.has(m.so) ? '' : m.sat.map((x) => `<tr class="am-s${x.k ? '' : ' am-yok'}"><td class="pc">${saticiAd(x)}${satNot(x)}</td>${satHucre(x, m.so)}</tr>`).join(''))).join('');
+  const topAd = secili.size === aday.length ? 'Bütün mağazalar' : 'Seçili mağazalar';
+  const top = `<tr class="am-top"><td class="pc"><b>Toplam</b></td>${FS.map((fm) => hucre(c(`T|${fm}`), `${topAd} · ${fAd(fm)}`, satirlar(fmF(fm)), 1)).join('')}</tr>`;
+  const ilk = gor === 'kisi' ? 'Satıcı' : gor === 'magaza' ? 'Mağaza' : 'Mağaza / satıcı';
+  const tablo = !L.length ? `<div class="empty" style="padding:28px">Mağaza seçilmedi. Yukarıdan bir mağaza ya da grup seçin.</div>` : `<div class="tbl-wrap am-wrap"><table class="am"><thead><tr><th class="pc">${ilk}</th>${fams.map((fm) => `<th>${esc(famN(fm))}</th>`).join('')}<th>Toplam</th></tr></thead><tbody>${body}</tbody><tfoot>${top}</tfoot></table></div>`;
   const csv = csvBtn('magaza-aile', () => {
-    const bas = ['Mağaza', 'Satıcı', ...fams.flatMap((fm) => (NA ? [`${famN(fm)} adet`] : [`${famN(fm)} tutar`, `${famN(fm)} adet`])), ...(NA ? ['Toplam adet'] : ['Toplam tutar', 'Toplam adet'])];
-    const sat = (a, b, k) => [a, b, ...[...fams, 'T'].flatMap((fm) => { const x = k ? c(`${k}|${fm}`) : z; return NA ? [x.q] : [Math.round(x.s * 100) / 100, x.q]; })];
+    const bas = [...(gor === 'kisi' ? ['Satıcı', 'Mağazalar'] : ['Mağaza', 'Satıcı']), ...fams.flatMap((fm) => (NA ? [`${famN(fm)} adet`] : [`${famN(fm)} tutar`, `${famN(fm)} adet`])), ...(NA ? ['Toplam adet'] : ['Toplam tutar', 'Toplam adet'])];
+    const sat = (a, b, k) => [a, b, ...FS.flatMap((fm) => { const x = c(k ? `${k}|${fm}` : null); return NA ? [x.q] : [Math.round(x.s * 100) / 100, x.q]; })];
     const out = [];
-    for (const m of L) { out.push(sat(storeN(m.so), 'Mağaza toplamı', m.k)); for (const x of m.sat) out.push(sat(storeN(m.so), x.se != null ? sellerN(x.se) : x.ad, x.k)); }
+    if (gor === 'kisi') for (const x of K) out.push(sat(x.se != null ? sellerN(x.se) : x.ad, x.mag.map(storeN).join(', '), x.k));
+    else for (const m of L) { out.push(sat(storeN(m.so), 'Mağaza toplamı', m.k)); if (gor !== 'magaza') for (const x of m.sat) out.push(sat(storeN(m.so), x.se != null ? sellerN(x.se) : x.ad, x.k)); }
     out.push(sat('Toplam', '', 'T'));
     downloadCsv('magaza-aile', bas, out);
   });
-  const hepsi = L.length && L.every((m) => AM.kapali.has(m.so));
+  // Mağaza seçimi: grup düğmeleri (marka) + mağaza mağaza açıp kapatma
+  const grup = [...new Set(aday.map((so) => DB.store[so].brand))].sort((a, b) => (a === 'Merkez') - (b === 'Merkez') || BRANDS.findIndex((x) => x[0] === a) - BRANDS.findIndex((x) => x[0] === b));
+  const ayni = (l) => l.length === secili.size && l.every((so) => secili.has(so));
+  const gBtn = (k, l, on) => `<button class="fchip${on ? ' on' : ''}" data-am="g:${esc(k)}">${esc(l)}</button>`;
+  const secim = aday.length < 2 ? '' : `<div class="card am-sec"><div class="card-b"><div class="am-satir"><span class="note">Mağaza grubu</span><div class="fchips">${gBtn('*', 'Hepsi', secili.size === aday.length)}${grup.length > 1 ? grup.map((b) => gBtn(b, amGrupAd(b), ayni(aday.filter((so) => DB.store[so].brand === b)))).join('') : ''}${gBtn('-', 'Hiçbiri', !secili.size)}</div></div>
+    <div class="am-satir"><span class="note">Mağazalar</span><div class="fchips">${aday.map((so) => `<button class="fchip am-mc${secili.has(so) ? ' on' : ''}" data-am="s:${so}" aria-pressed="${secili.has(so)}"><i class="dot" style="background:${brandColor(DB.store[so].brand)}"></i>${secili.has(so) ? '✓ ' : ''}${esc(storeN(so))}</button>`).join('')}</div></div></div></div>`;
   const not = kaynak === 'personel' ? 'Dönemde hiç satışı olmayan satıcılar personel listesinden (mağazası ve satış görevi) gelir.' : kaynak === 'son90' ? 'Dönemde hiç satışı olmayan satıcılar: son 90 günde ağırlıklı o mağazada satış yapanlar.' : 'Personel listesi yükleniyor…';
+  const gorBtn = (k, l) => `<button class="${gor === k ? 'on' : ''}" data-am="v:${k}">${l}</button>`;
+  const alt = gor === 'kisi' ? `${nf0.format(K.length)} satıcı` : `${nf0.format(L.length)} mağaza`;
   return `
-  <div class="toolbar"><button class="btn" data-am="${hepsi ? 'ac' : 'kapa'}">${hepsi ? 'Bütün satıcıları aç' : 'Yalnız mağaza toplamları'}</button><span class="note">${NA ? 'adet' : `${vatLbl()} · net satış (iade düşülmüş), altında adet`} · hücreye basınca satırlar açılır</span></div>
-  ${card('Mağaza × ürün ailesi', `${nf0.format(L.length)} mağaza · ${nf0.format(fams.length)} aile · satılmayanlar 0`, tablo, { flush: 1, right: csv })}
-  <div class="pnote">${icon('bilgi')}<span>Satıcı satırları yalnız o mağazadaki satışlarını gösterir; iki mağazada satan satıcı iki mağazanın altında da görünür. Sütunlar dönemde ya da son 12 ayda satılan ailelerdir; promosyon (0 TL) sayılmaz. ${not}</span></div>`;
+  ${secim}
+  <div class="toolbar"><div class="seg">${gorBtn('hepsi', 'Mağaza ve satıcılar')}${gorBtn('magaza', 'Yalnız mağazalar')}${gorBtn('kisi', 'Yalnız satıcılar')}</div><span class="note">${NA ? 'adet' : `${vatLbl()} · net satış (iade düşülmüş), altında adet`} · hücreye basınca satırlar açılır</span></div>
+  ${card('Mağaza × ürün ailesi', `${alt} · ${nf0.format(fams.length)} aile · satılmayanlar 0`, tablo, { flush: 1, right: L.length ? csv : '' })}
+  <div class="pnote">${icon('bilgi')}<span>${gor === 'kisi' ? 'Her satıcının seçili mağazalardaki bütün satışı tek satırda; altında sattığı mağazalar yazar.' : 'Satıcı satırları yalnız o mağazadaki satışlarını gösterir; iki mağazada satan satıcı iki mağazanın altında da görünür.'} Sütunlar dönemde ya da son 12 ayda satılan ailelerdir; promosyon (0 TL) sayılmaz. ${not}</span></div>`;
+}
+function amTikla(v) {
+  const { aday } = amVeri(), kaydet = () => store.set('amHaric', [...AM.haric]);
+  if (v.startsWith('v:')) { AM.gor = v.slice(2); store.set('amGor', AM.gor); }
+  else if (v === 'g:*') { for (const so of aday) AM.haric.delete(amKey(so)); kaydet(); }
+  else if (v === 'g:-') { for (const so of aday) AM.haric.add(amKey(so)); kaydet(); }
+  else if (v.startsWith('g:')) { const b = v.slice(2); for (const so of aday) (DB.store[so].brand === b ? AM.haric.delete(amKey(so)) : AM.haric.add(amKey(so))); kaydet(); }
+  else if (v.startsWith('s:')) { const k = amKey(+v.slice(2)); if (AM.haric.has(k)) AM.haric.delete(k); else AM.haric.add(k); kaydet(); }
+  else { const i = +v; if (AM.kapali.has(i)) AM.kapali.delete(i); else AM.kapali.add(i); }
+  render();
 }
 
 function pMatris() {
@@ -5945,7 +5988,7 @@ document.addEventListener('click', (e) => {
   if (d.il != null) return ilTikla(d.il);
   if (d.sort) { const [id, k] = d.sort.split(':'), cur = S.sort[id]; S.sort[id] = { k, d: cur && cur.k === k ? -cur.d : -1 }; S.pg[id] = 0; return render(); }
   if (d.pg) { const [id, n] = d.pg.split(':'); S.pg[id] = (S.pg[id] || 0) + +n; render(); const el = document.querySelector(`[data-pg="${id}:1"]`)?.closest('.card'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-  if (d.am) { if (d.am === 'ac') AM.kapali.clear(); else if (d.am === 'kapa') amVeri().L.forEach((m) => AM.kapali.add(m.so)); else { const i = +d.am; if (AM.kapali.has(i)) AM.kapali.delete(i); else AM.kapali.add(i); } return render(); }
+  if (d.am) return amTikla(d.am);
   if (d.set) { const [k, v] = d.set.split('='); S[k] = v; if (d.gsgun) S.gsGun = +d.gsgun; S.pg = {}; return render(); }
   if (d.vat) { S.vat = d.vat === '1'; store.set('vat', S.vat); return render(); }
   if (d.csv) return CSVS[+d.csv]?.fn();
