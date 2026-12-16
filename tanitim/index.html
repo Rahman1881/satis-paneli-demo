@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DN34OqkmdqcYLjzYT2iWDBdzSXOIANx6Gy5HrhmywN0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wq0sn3+3/IRPeFObUwlTMNSEgNzR6p9ROwERYhbmxeU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1617,7 +1617,7 @@ function pGunluk() {
     ${card('Depolara göre', "Excel'deki günlük sorgu", mini(['Depo', 'Kalem', 'Tutar'], dpm.map((x) => `<tr><td class="pc">${esc(depoN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
     ${card('Ürün ailesine göre', '', mini(['Ürün ailesi', 'Kalem', 'Tutar'], fmm.map((x) => `<tr class="click" ${x.k >= 0 ? `data-open="fam:${x.k}"` : ''}><td>${esc(famN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
   </div>
-  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır · satıra basınca sipariş${DB.hasFno ? ', iade ve iptalde bağlı satış' : ''} ayrıntısı`, tbl('gk', lineCols(), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 }, attr: satirAc }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
+  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır · satıra basınca sipariş${DB.hasFno ? ', iade ve iptalde bağlı satış' : ''} ayrıntısı`, tbl('gk', lineCols().filter((c) => c.k !== 'ic'), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 }, attr: satirAc }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
 }
 
 // Tek ay seçiliyken eğilim görünmez; o ayla biten son 12 ay çizilir
@@ -3491,6 +3491,7 @@ function svDetHtml(M) {
       ${satir('Stok', x ? svStokTag(x) + svUyariTag(M.k) : '<span class="tag good">Hepsi teslim edildi</span>')}${svAcik(M.k) ? satir('Ödeme', svAcikTag(M.k)) : ''}
     </div></div>
     ${h?.uyari ? `<div class="pnote">${icon('uyari')}<span><b>Stok uyarısına rağmen alındı:</b> ${esc(h.uyariKim || '')}, ${svZaman(h.uyariZaman)}${h.neden ? ` · neden: ${esc(h.neden)}` : ''}</span></div>` : ''}
+    <div class="toolbar" style="margin:0"><button class="btn" data-open="fa:${faK(r0)}">${icon('fatura', 15)}Siparişin bütün ayrıntısı</button></div>
     <div class="card"><div class="card-h"><h2>Siparişteki ürünler</h2><span>${nf0.format(rows.length)} kalem${P.length < rows.length ? ` · ${nf0.format(P.length)} bekliyor` : ''}</span></div><div class="card-b" style="display:grid;gap:8px">
       ${rows.map((r) => `<div class="sv-durak"><div class="sv-dh"><div class="grow"><b>${nf0.format(r.ok ? r.q : svKal(r))} × ${esc(prodN(r.pr))}</b><br><small class="muted">${esc(DB.prod[r.pr].code)} · ${esc(famN(r.fm))}${!r.ok && svKal(r) < r.q ? ` · siparişte ${nf0.format(r.q)}, ${nf0.format(r.q - svKal(r))} tanesi teslim edildi` : ''}</small></div><div>${r.ok ? `<span class="tag good">Teslim edildi</span>${r.dd >= 0 ? `<br><small>${fdn(r.dd)}</small>` : ''}` : svKalemTag(r)}</div></div>${r.ok ? '' : `<div>${svStkAcik(r)}</div>`}</div>`).join('')}
     </div></div>
