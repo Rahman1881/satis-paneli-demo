@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-anQG3GLYgCFC7IMvlRwP+UJXkKc4x4D41z/jbUs+vU0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-62PvSWdW/f+OSR7KS2A+mIyZuRINQFNzzAUkGpyQ0RI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1386,7 +1386,7 @@ const LINE_COLS = [
   ['Satış tarihi', (r) => fdn(r.sd)], ['Fatura no', (r) => (r.fn >= 0 ? DB.fno[r.fn] : ''), 'fno'], ['Mağaza', (r) => storeN(r.so)], ['Satıcı', (r) => sellerN(r.se)],
   ['Stok no', (r) => DB.prod[r.pr].code], ['Ürün', (r) => prodN(r.pr)], ['Ürün ailesi', (r) => famN(r.fm)], ['Depo', (r) => depoN(r.dp)], ['İl', (r) => ilN(r.il)], ['İlçe', (r) => ilceN(r.ic)],
   ['Miktar', (r) => r.q], ['Tutar (KDV hariç)', (r) => r.n, 'tutar'], ["Tutar (KDV'li)", (r) => r.g, 'tutar'], ['Ödeme şekli', (r) => (r.pm >= 0 ? DB.pay[r.pm].raw : ''), 'odeme'],
-  ['Tür', (r) => KIND[r.k]], ['Teslim durumu', (r) => (r.ok ? 'Teslim edildi' : 'Teslim edilmedi')], ['Teslim tarihi', (r) => (r.dd >= 0 ? fdn(r.dd) : '')], ['Stok durumu', (r) => (r.sk == null ? '' : SKN[r.sk])],
+  ['Tür', (r) => (ipMi(r) ? 'İptal' : KIND[r.k])], ['Teslim durumu', (r) => (r.ok ? 'Teslim edildi' : 'Teslim edilmedi')], ['Teslim tarihi', (r) => (r.dd >= 0 ? fdn(r.dd) : '')], ['Stok durumu', (r) => (r.sk == null ? '' : SKN[r.sk])],
   ['Müşteri', (r) => musOf(r.mu)?.[0] || '', 'mus'], ['Telefon', (r) => musOf(r.mu)?.[1] || '', 'mus'], ['Telefon 2', (r) => musOf(r.mu)?.[2] || '', 'mus'], ['E-posta', (r) => musOf(r.mu)?.[3] || '', 'mus'],
   ['Fatura adresi', (r) => musOf(r.mu)?.[4] || '', 'mus'], ['Teslim alacak kişi', (r) => musOf(r.mu)?.[5] || '', 'mus'], ['Teslim adresi', (r) => musAdr(r.mu), 'mus'],
 ];
@@ -1395,7 +1395,7 @@ const KIND = ['Satış', 'Promosyon', 'İade'];
 const SKN = ['Stok yok', 'Kısmi stok', 'Stok var'];
 const linesCsv = (name, fn) => csvBtn(name, () => { const C = lineColsOn(); downloadCsv(name, C.map((c) => c[0]), fn().map((r) => C.map((c) => c[1](r)))); });
 function statusTag(r) {
-  if (r.k === 2) return '<span class="tag bad">İade</span>';
+  if (r.k === 2) return ipMi(r) ? '<span class="tag bad" data-tip="Teslim edilmeden iptal edilen satış">İptal</span>' : '<span class="tag bad">İade</span>'; // iptal bilgisi olan veride ayrı (v36.1)
   if (r.ok) return '<span class="tag good">Teslim edildi</span>';
   if (isLate(r)) return '<span class="tag bad">Gecikmiş</span>';
   return '<span class="tag warn">Bekliyor</span>';
@@ -1454,7 +1454,7 @@ const lineCols = () => [
   { k: 'ic', l: 'İlçe', v: (r) => ilceN(r.ic), f: (r) => lnk('ilce', r.ic, ilceN(r.ic)) },
   { k: 'q', l: 'Adet', r: 1, v: (r) => r.q, f: (r) => nf0.format(r.q) },
   { k: 'v', l: 'Tutar', r: 1, v: (r) => V(r), f: (r) => (r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))) },
-  { k: 'ok', l: 'Durum', v: (r) => (r.k === 2 ? 0 : r.ok ? 3 : isLate(r) ? 1 : 2), f: statusTag },
+  { k: 'ok', l: 'Durum', v: (r) => (r.k === 2 ? (ipMi(r) ? 0.5 : 0) : r.ok ? 3 : isLate(r) ? 1 : 2), f: statusTag },
 ].filter((c) => !(c.k === 'v' && NOAMT()));
 
 // ───────────── Öneriler (Excel'deki elle yazılan sayfanın otomatik hâli) ─────────────
