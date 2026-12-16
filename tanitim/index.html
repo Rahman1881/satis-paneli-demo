@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lGw1jybuHjaK/K5j2VjvZy6+EyBCYSCyG5kW0lsGn3Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jSE0sTYUQNsyGoYkdAHAzpxgr8d0tvkbkIEyN1APSH4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1402,7 +1402,7 @@ function tbl(id, cols, rows, o = {}) {
     : per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
   return `<div class="tbl-wrap"><table${sonsuz ? ` data-tbl="${id}"` : ''}><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${pager}`;
 }
-// Aşağı kaydırdıkça yüklenen tablolar (Günlük rapor → Günün satış kalemleri; 2026-12-15, müşterinin isteği)
+// Aşağı kaydırdıkça yüklenen tablolar (Günlük rapor → Günün satış kalemleri, 2026-12-15, müşterinin isteği; Sevkiyat planı listesi, 2026-12-16, kullanıcının isteği)
 const TBL_EK = new Map();
 const dahaYazi = (n, t) => `${nf0.format(n)} / ${nf0.format(t)} satır · aşağı kaydırdıkça yenileri gelir`;
 function tabloDaha(id) {
@@ -3345,7 +3345,7 @@ function svKesilen(V) {
   ];
   const csv = csvBtn('teslim-faturalari', () => downloadCsv('teslim-faturalari', ['Teslim günü', 'Teslim faturası', 'Satış faturası', 'Satış günü', 'Mağaza', 'Satıcı', ...(DB.hasMus ? ['Müşteri', 'Telefon'] : []), 'Ürün', 'Adet', 'Kalan kalem'],
     L.flatMap((x) => x.kal.map(([p, n]) => [fdn(x.gun), x.tno, x.fno, fdn(x.r0.sd), storeN(x.r0.so), sellerN(x.r0.se), ...(DB.hasMus ? [musOf(x.r0.mu)?.[0] || '', musTel(x.r0.mu)] : []), prodN(p), n, x.bek]))));
-  return card('Faturası kesilen teslimatlar', `${nf0.format(L.length)} teslim faturası · ${nf0.format(L.reduce((a, x) => a + adet(x), 0))} adet`, `<div class="sv-ust">${searchBox('svk', 'Fatura no, müşteri, ürün…')}<div class="sv-suz"><span class="sv-ar"><small class="muted">Teslim günü</small><input class="inp" type="date" data-bind="svKBas" value="${esc(bas)}" aria-label="İlk gün" /><span>–</span><input class="inp" type="date" data-bind="svKBit" value="${esc(bit)}" aria-label="Son gün" /></span></div><small class="muted">Ürün teslim edilince Logo’da ayrı bir teslim faturası kesilir; numarası satış faturasınınkinden farklıdır. Son 60 gün görünür.</small></div>${tbl('svk', cols, L, { per: 25, empty: 'Bu günlerde kesilen teslim faturası yok' })}`, { flush: 1, right: csv });
+  return card('Faturası kesilen teslimatlar', `${nf0.format(L.length)} teslim faturası · ${nf0.format(L.reduce((a, x) => a + adet(x), 0))} adet`, `<div class="sv-ust">${searchBox('svk', 'Fatura no, müşteri, ürün…')}<div class="sv-suz"><span class="sv-ar"><small class="muted">Teslim günü</small><input class="inp" type="date" data-bind="svKBas" value="${esc(bas)}" aria-label="İlk gün" /><span>–</span><input class="inp" type="date" data-bind="svKBit" value="${esc(bit)}" aria-label="Son gün" /></span></div><small class="muted">Ürün teslim edilince Logo’da ayrı bir teslim faturası kesilir; numarası satış faturasınınkinden farklıdır. Son 60 gün görünür.</small></div>${tbl('svk', cols, L, { per: 25, sonsuz: 1, empty: 'Bu günlerde kesilen teslim faturası yok' })}`, { flush: 1, right: csv });
 }
 // Teslim bekleyen faturalar (bekleyen kalemleriyle); planlanan teslim gününe göre kova
 function svGruplar(P) {
@@ -3517,7 +3517,7 @@ function svKayitlar() {
     ...(DB.hasMus ? [{ k: 'm', l: 'Müşteri', v: (y) => y.mus, f: (y) => esc(y.mus || '—'), cls: 'pc' }] : []),
     { k: 'u', l: 'Stok uyarısı', v: (y) => y.f.uyari?.length || 0, f: (y) => (y.f.uyari ? svUyariYaz(y.f.uyari) + (y.x.neden ? `<small>Neden: <b>${esc(y.x.neden)}</b></small>` : '') : '<span class="muted">—</span>'), cls: 'pc' },
   ];
-  return card('Kayıtlar', `${nf0.format(L.length)} kayıt · son ${nf0.format(k.L.length)} işlem · satıra basınca sipariş detayı`, `<div class="sv-ust">${searchBox('svy', 'Kişi, fatura no, müşteri, araç…')}${chips('svKy', [['all', 'Hepsi', A.length], ['uyari', 'Stok uyarısına rağmen yapılanlar', uy.length]])}</div>${tbl('svy', cols, L, { per: 25, sort: { k: 'z', d: -1 }, attr: (y) => `data-sv="det:${esc(y.ak)}"`, empty: 'Kayıt yok' })}`, { flush: 1,
+  return card('Kayıtlar', `${nf0.format(L.length)} kayıt · son ${nf0.format(k.L.length)} işlem · satıra basınca sipariş detayı`, `<div class="sv-ust">${searchBox('svy', 'Kişi, fatura no, müşteri, araç…')}${chips('svKy', [['all', 'Hepsi', A.length], ['uyari', 'Stok uyarısına rağmen yapılanlar', uy.length]])}</div>${tbl('svy', cols, L, { per: 25, sonsuz: 1, sort: { k: 'z', d: -1 }, attr: (y) => `data-sv="det:${esc(y.ak)}"`, empty: 'Kayıt yok' })}`, { flush: 1,
     right: csvBtn('sevkiyat-kayitlari', () => downloadCsv('sevkiyat-kayitlari', ['Zaman', 'Kim', 'İşlem', 'Araç · gün', 'Fatura no', 'Mağaza', ...(DB.hasMus ? ['Müşteri'] : []), 'Stok uyarısı', 'Neden'], L.map((y) => [svZaman(y.x.zaman), y.x.kim || '', svKayitAd(y.x), svKayitYer(y.x), y.f.fno, y.r0 ? storeN(y.r0.so) : y.f.sube, ...(DB.hasMus ? [y.mus] : []), (y.f.uyari || []).map((u) => `${u.gerek} × ${svKodAd(u.stok)}: ${SV_TUR[u.tur]?.[0] || ''}${u.eksik < u.gerek ? ` (${u.eksik} eksik)` : ''}`).join(' | '), y.x.neden || '']))) });
 }
 // Stok uyarısı: havuza ya da araca alınırken; devam edilirse kayda geçer
@@ -3674,7 +3674,7 @@ function pSevk() {
     <button class="btn" data-sv="hepsiniSec" ${L.length ? '' : 'disabled'}>Listedekileri seç${L.length > SV_MAX ? ` (ilk ${SV_MAX})` : ''}</button>${sec.size ? '<button class="btn" data-sv="temizle">Seçimi kaldır</button>' : ''}${havuzda ? `<button class="btn" data-sv="havuzCikar" ${sec.size ? '' : 'disabled'}>Havuzdan çıkar</button><button class="btn pri" data-sv="ataAc" ${sec.size ? '' : 'disabled'}>${icon('kamyon', 15)}Araca ata…</button>` : `<button class="btn pri" data-sv="havuzEkle" ${sec.size ? '' : 'disabled'}>Havuza al</button>`}</div>` : '';
   const sekme = `<div class="seg sv-sek">${[['bek', '1. Teslim bekleyenler', T0.length - nHavuz], ['havuz', '2. Havuz', nHavuz], ...(DB.hasTf ? [['tes', 'Faturası kesilen teslimatlar', null]] : []), ['kay', 'Kayıtlar', null]].map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" data-sv="tab:${k}">${l}${n != null ? ` <b>${nf0.format(n)}</b>` : ''}</button>`).join('')}</div>`;
   const liste = tab === 'tes' ? svKesilen(V) : tab === 'kay' ? svKayitlar() : card(havuzda ? 'Havuz' : 'Teslim bekleyenler', `${nf0.format(L.length)} fatura · ${havuzda ? 'araca atanmayı bekliyor' : 'henüz havuza alınmamış'}${yaz ? ' · satıra tıklayınca seçilir' : ''}`,
-    `<div class="sv-ust">${searchBox('svq', DB.hasMus ? 'Müşteri, telefon, adres, fatura no, ürün…' : 'Fatura no, ürün…')}${kovaCip}${gecCip}${secimler}${ilceCip}</div>${tbl('svl', cols, L, { per: 25, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : (x) => `data-sv="det:${esc(x.ak)}"`, empty: havuzda && !A.length ? 'Havuz boş. Teslim bekleyenler listesinden fatura seçip “Havuza al” deyin.' : 'Bu süzgeçlerle fatura yok' })}${secBar}`, { flush: 1 });
+    `<div class="sv-ust">${searchBox('svq', DB.hasMus ? 'Müşteri, telefon, adres, fatura no, ürün…' : 'Fatura no, ürün…')}${kovaCip}${gecCip}${secimler}${ilceCip}</div>${tbl('svl', cols, L, { per: 25, sonsuz: 1, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : (x) => `data-sv="det:${esc(x.ak)}"`, empty: havuzda && !A.length ? 'Havuz boş. Teslim bekleyenler listesinden fatura seçip “Havuza al” deyin.' : 'Bu süzgeçlerle fatura yok' })}${secBar}`, { flush: 1 });
   const gec90 = T0.filter((x) => x.kova === 'gec' && -x.fark >= 90).length;
   const kpis = `<div class="grid g-kpi">
     ${kpi('takvim', 'Planlanmayı bekleyen', nf0.format(T0.length), `${nf0.format(T0.filter((x) => x.hazir).length)} faturanın stoğu hazır · ${nf0.format(nHavuz)} havuzda`, { attr: 'data-sv="filtre:all:0"' })}
