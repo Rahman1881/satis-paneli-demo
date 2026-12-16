@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-62PvSWdW/f+OSR7KS2A+mIyZuRINQFNzzAUkGpyQ0RI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DN34OqkmdqcYLjzYT2iWDBdzSXOIANx6Gy5HrhmywN0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1617,7 +1617,7 @@ function pGunluk() {
     ${card('Depolara göre', "Excel'deki günlük sorgu", mini(['Depo', 'Kalem', 'Tutar'], dpm.map((x) => `<tr><td class="pc">${esc(depoN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
     ${card('Ürün ailesine göre', '', mini(['Ürün ailesi', 'Kalem', 'Tutar'], fmm.map((x) => `<tr class="click" ${x.k >= 0 ? `data-open="fam:${x.k}"` : ''}><td>${esc(famN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
   </div>
-  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır`, tbl('gk', lineCols(), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 } }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
+  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır · satıra basınca sipariş${DB.hasFno ? ', iade ve iptalde bağlı satış' : ''} ayrıntısı`, tbl('gk', lineCols(), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 }, attr: satirAc }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
 }
 
 // Tek ay seçiliyken eğilim görünmez; o ayla biten son 12 ay çizilir
@@ -4149,12 +4149,12 @@ function pTeslimat() {
     ${hasSk ? card('Depoda stok durumu', 'planlanan teslim deposunda', bars(SKB.map(([l, v, c]) => { const x = P.filter((r) => r.sk === v); return { name: l, v: x.length, extra: NOAMT() ? '' : tlc(sumV(x)), color: c, attr: drill(`Teslim bekleyen · ${l}`, 'stok durumuna göre', () => x) }; }), { fmt: (v) => nf0.format(v) + ' kalem' }))
       : card('Bekleme süresi', 'satıştan bu yana geçen gün', bars(B.map(([l, a, b], i) => { const x = P.filter((r) => age(r) >= a && age(r) <= b); return { name: l, v: x.length, extra: NOAMT() ? '' : tlc(sumV(x)), color: ['var(--c4)', 'var(--c2)', 'var(--c3)', '#e07a00', 'var(--c5)'][i], attr: drill(`Teslim bekleyen · ${l}`, 'bekleme süresine göre', () => x) }; }), { fmt: (v) => nf0.format(v) + ' kalem' }))}
   </div>
-  ${hazir.length ? card('Teslime hazır faturalar', `${nf0.format(hazir.length)} fatura · bekleyen bütün ürünlerinin stoğu planlanan depoda var`, tbl('hz', hcols, hazir, { per: 15, attr: (x) => drill(`Fatura ${DB.fno[x.fn]}`, `${storeN(x.so)}${DB.hasMus && x.rows[0].mu >= 0 ? ' · ' + musN(x.rows[0].mu) : ''} · bekleyen kalemler`, () => x.rows) }), { flush: 1, right: csvBtn('teslime-hazir', () => downloadCsv('teslime-hazir', ['Fatura no', ...(DB.hasMus ? ['Müşteri', 'Telefon', 'Teslim adresi'] : []), 'Mağaza', 'Satış tarihi', 'Planlanan teslim', 'Kalem', ...(NOAMT() ? [] : ['Tutar'])], hazir.map((x) => [DB.fno[x.fn], ...(DB.hasMus ? [musOf(x.rows[0].mu)?.[0] || '', musTel(x.rows[0].mu), musAdr(x.rows[0].mu)] : []), storeN(x.so), fdn(x.sd), x.dd >= 0 ? fdn(x.dd) : '', x.rows.length, ...(NOAMT() ? [] : [sumV(x.rows)])]))) }) : ''}
+  ${hazir.length ? card('Teslime hazır faturalar', `${nf0.format(hazir.length)} fatura · bekleyen bütün ürünlerinin stoğu planlanan depoda var`, tbl('hz', hcols, hazir, { per: 15, attr: (x) => `data-open="fa:${x.so}|${x.fn}"` }), { flush: 1, right: csvBtn('teslime-hazir', () => downloadCsv('teslime-hazir', ['Fatura no', ...(DB.hasMus ? ['Müşteri', 'Telefon', 'Teslim adresi'] : []), 'Mağaza', 'Satış tarihi', 'Planlanan teslim', 'Kalem', ...(NOAMT() ? [] : ['Tutar'])], hazir.map((x) => [DB.fno[x.fn], ...(DB.hasMus ? [musOf(x.rows[0].mu)?.[0] || '', musTel(x.rows[0].mu), musAdr(x.rows[0].mu)] : []), storeN(x.so), fdn(x.sd), x.dd >= 0 ? fdn(x.dd) : '', x.rows.length, ...(NOAMT() ? [] : [sumV(x.rows)])]))) }) : ''}
   <div class="grid g-2e">
     ${hasSk ? card('Bekleme süresi', 'satıştan bu yana geçen gün', bars(B.map(([l, a, b], i) => { const x = P.filter((r) => age(r) >= a && age(r) <= b); return { name: l, v: x.length, extra: NOAMT() ? '' : tlc(sumV(x)), color: ['var(--c4)', 'var(--c2)', 'var(--c3)', '#e07a00', 'var(--c5)'][i], attr: drill(`Teslim bekleyen · ${l}`, 'bekleme süresine göre', () => x) }; }), { fmt: (v) => nf0.format(v) + ' kalem' })) : ''}
     ${card('Mağazalara göre bekleyen', NOAMT() ? 'kalem' : 'tutar', bars(st.map((x) => ({ name: storeN(x.k), v: NOAMT() ? x.pd : x.pv, extra: NOAMT() ? '' : `${nf0.format(x.pd)} kalem`, color: brandColor(DB.store[x.k]?.brand), attr: drill(`${storeN(x.k)} · teslim bekleyen`, 'bekleyen kalemler', () => P.filter((r) => r.so === x.k)) })), NOAMT() ? { fmt: (v) => nf0.format(v) + ' kalem' } : {}))}
   </div>
-  ${card('Bekleyen siparişler', `${nf0.format(set.length)} kalem · ${tut(set)}`, `<div class="toolbar" style="padding:0 20px 12px">${chips('tf', [['all', 'Hepsi', P.length], ['late', 'Tarihi geçmiş', late.length], ['old', '90 günden eski', old.length], ['nodepo', 'Depo atanmamış', nodepo.length], ['nodate', 'Tarih yok', nodate.length], ...(hasSk ? [['ready', 'Stoğu var', P.filter((r) => r.sk === 2).length], ['nostock', 'Stoğu yok', P.filter((r) => r.sk === 0).length]] : [])])}</div>${tbl('tl', cols, set, { per: 25 })}`, { flush: 1, right: linesCsv('teslim-bekleyen', () => set) })}
+  ${card('Bekleyen siparişler', `${nf0.format(set.length)} kalem · ${tut(set)}`, `<div class="toolbar" style="padding:0 20px 12px">${chips('tf', [['all', 'Hepsi', P.length], ['late', 'Tarihi geçmiş', late.length], ['old', '90 günden eski', old.length], ['nodepo', 'Depo atanmamış', nodepo.length], ['nodate', 'Tarih yok', nodate.length], ...(hasSk ? [['ready', 'Stoğu var', P.filter((r) => r.sk === 2).length], ['nostock', 'Stoğu yok', P.filter((r) => r.sk === 0).length]] : [])])}</div>${tbl('tl', cols, set, { per: 25, attr: satirAc })}`, { flush: 1, right: linesCsv('teslim-bekleyen', () => set) })}
   ${card('Ürün ailesine göre teslim süresi', 'teslim edilen kalemler', `<div class="tbl-wrap"><table><thead><tr><th>Ürün ailesi</th><th class="r">Teslim edilen</th><th class="r">Ortalama</th><th class="r">Orta değer</th><th class="r">Aynı gün</th><th class="r">Bekleyen</th></tr></thead><tbody>${famRows.map((f) => `<tr class="click" data-open="fam:${f.k}"><td><b>${esc(famN(f.k))}</b></td><td class="r num">${nf0.format(f.n)}</td><td class="r num">${gun(f.avg)}</td><td class="r num">${f.med} gün</td><td class="r num">${pct(f.same, 0)}</td><td class="r num">${nf0.format(f.pd)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 })}`;
 }
 
@@ -4355,6 +4355,8 @@ function showIade(r) {
       ${gunFark != null && gunFark >= 0 ? satir(ipt ? 'Ne kadar sonra iptal' : 'Ne kadar sonra iade', gunFark === 0 ? 'aynı gün' : gun(gunFark)) : ''}
     </div></div>
     ${card(`${ipt ? 'Bu faturada geri alınanlar' : 'Bu iade faturasındaki kalemler'}`, `${nf0.format(fatura.length)} kalem${fatura.some((x) => ipMi(x) !== ipt) ? ' · iade ve iptal karışık' : ''}`, iaKalemTablo(fatura, (x) => `${iaTag(x)}${x !== r ? '' : ' <small class="muted">seçilen</small>'}`), { flush: 1 })}
+    ${satis.length ? `<div class="toolbar" style="margin:0 0 12px"><button class="btn pri" data-open="fa:${faK(s0)}">${icon('fatura', 15)}Bağlı satışın bütün ayrıntısı</button></div>` : ''}
+    ${satis.length && DB.storeKod.length ? (() => { const L = svNotlar(svAnahtar(s0.so, s0.fn), s0.mu); return L.length ? `<div class="card"><div class="card-h"><h2>Satışın notları</h2></div><div class="card-b" style="display:grid;gap:8px">${L.map((n) => `<div class="sv-nt"><small class="muted">${n.logo ? 'Sipariş notu' : `Müşteri notu${n.kim ? ' · ' + esc(n.kim) : ''}`}</small><div style="white-space:pre-wrap"><b>${esc(n.metin)}</b></div></div>`).join('')}</div></div>` : ''; })() : ''}
     ${satis.length ? card(`Bağlı olduğu satış · ${esc(ip.no)}`, `${fd(s0.sd)} · ${esc(storeN(s0.so))} · ${esc(sellerN(s0.se))}${odeme ? ' · ' + esc(odeme) : ''}`, iaKalemTablo(satis, satDurum) + (tf.length ? `<div class="pnote" style="margin:12px 18px">${icon('kamyon')}<span>Teslim faturaları: ${tf.map((t) => `<b class="num">${esc(t.tno)}</b> (${fdn(t.gun)})`).join(', ')}</span></div>` : ''), { flush: 1 })
       : ip.no ? `<div class="pnote">${icon('bilgi')}<span>Asıl satış faturası <b class="num">${esc(ip.no)}</b> panel verisinde yok: ${aso < 0 && ip.sube ? 'başka bir mağazanın faturası (sizin verinizde değil) ya da ' : ''}panelin başladığı tarihten (${fd(D_ilk())}) eski olabilir.</span></div>` : ''}
     ${diger.length ? card('Aynı satışa bağlı diğer iade ve iptaller', `${nf0.format(diger.length)} kalem`, `<div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Fatura</th><th>Ürün</th><th class="r">Adet</th>${NOAMT() ? '' : '<th class="r">Tutar</th>'}<th>Tür</th></tr></thead><tbody>${diger.map((x) => `<tr class="click" ${iaAttr(x)}><td class="num">${fdn(x.sd)}</td><td class="num">${x.fn >= 0 ? esc(DB.fno[x.fn]) : '—'}</td><td class="pc">${esc(prodN(x.pr))}</td><td class="r num">${nf0.format(x.q)}</td>${NOAMT() ? '' : `<td class="r num">${tl(V(x))}</td>`}<td>${iaTag(x)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 }) : ''}`);
@@ -4377,6 +4379,83 @@ function showIpf(x) {
     ${card('İptal edilen faturanın kalemleri', `${nf0.format(x.kal.length)} kalem`, `<div class="tbl-wrap"><table><thead><tr><th>Ürün</th><th class="r">Adet</th></tr></thead><tbody>${x.kal.map(([p, n]) => `<tr><td class="pc">${lnk('prod', p, prodN(p))}<br><small>${esc(DB.prod[p]?.code || '')}</small></td><td class="r num">${nf0.format(n)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 })}
     ${yeni.length ? card(`Yerine kesilen fatura · ${esc(x.yeni[1])}`, `${fd(yeni[0].sd)} · ${esc(storeN(yeni[0].so))} · ${esc(sellerN(yeni[0].se))}`, iaKalemTablo(yeni, statusTag), { flush: 1 }) : x.yeni?.[1] ? `<div class="pnote">${icon('bilgi')}<span>Yeni fatura <b class="num">${esc(x.yeni[1])}</b> panel verisinde bulunamadı.</span></div>` : ''}`);
 }
+
+// ───────────── Sipariş (fatura) ayrıntısı (v36.2, 2026-12-16, kullanıcının isteği: "siparişin üzerine basınca bütün detayları açılmalı") ─────────────
+// Satış satırına basınca: faturanın bütün kalemleri (teslim, stok, iade/iptal durumu), müşteri, ödeme, tutar, teslim faturaları,
+// sipariş notu ve müşteri notları, sevkiyat planındaki yeri, bağlı iade ve iptaller, yerine kesildiği iptal fatura, satışa dönen teklif.
+// Anahtar: "şube sırası|fatura sırası" (fatura no olan veri) ya da "o<sipariş sırası>" (Excel sürümü: tahmini sipariş).
+const faK = (r) => (r.fn >= 0 ? `${r.so}|${r.fn}` : `o${r.ord}`);
+// Satış satırı → sipariş ayrıntısı; iade satırı → iade/iptal ayrıntısı (fatura no olan veride)
+const satirAc = (r) => (r.k === 2 ? (DB.hasFno ? iaAttr(r) : '') : `data-open="fa:${faK(r)}"`);
+function faSatirlar(k) {
+  if (k[0] === 'o') {
+    if (DB._ord?.r !== DB.rows) { const m = new Map(); for (const r of DB.rows) if (r.k !== 2) (m.get(r.ord) || m.set(r.ord, []).get(r.ord)).push(r); DB._ord = { r: DB.rows, m }; }
+    return DB._ord.m.get(+k.slice(1)) || [];
+  }
+  const [so, fn] = k.split('|').map(Number);
+  return (iaDizin().fx.get(`${so}|${DB.fno[fn]}`) || []).filter((r) => r.k !== 2);
+}
+// Satış kalemlerinden hangisi iade/iptal edildi: aynı ürünün bağlı iade adedi kadar (showIade ile aynı kural)
+function faGeriDurum(bagli) {
+  const geri = new Map(); for (const x of bagli) { const g = geri.get(x.pr) || { q: 0, ip: false }; g.q += x.q; g.ip ||= ipMi(x); geri.set(x.pr, g); }
+  const kalan = new Map([...geri].map(([p, g]) => [p, g.q]));
+  return (x) => {
+    const k = kalan.get(x.pr) || 0;
+    if (k > 0 && x.k !== 1) { kalan.set(x.pr, k - x.q); const ad = geri.get(x.pr).ip ? ['warn', 'İptal edildi'] : ['bad', 'İade edildi']; return `<span class="tag ${ad[0]}">${ad[1]}${k < x.q ? ` (${nf0.format(k)} adet)` : ''}</span>`; }
+    return null;
+  };
+}
+const faNotVar = () => DB.hasFno && DB.storeKod.length > 0 && canSee('sevk') && !PAGE.sevk?.y;
+function showSiparis(k) {
+  const R = faSatirlar(k).slice().sort((a, b) => a.k - b.k || a.ok - b.ok || V(b) - V(a));
+  if (!R.length) return toast('Sipariş bulunamadı');
+  const r0 = R[0], fno = r0.fn >= 0 ? DB.fno[r0.fn] : '', ak = fno && DB.storeKod.length ? svAnahtar(r0.so, r0.fn) : '', m = DB.hasMus && r0.mu >= 0 ? musOf(r0.mu) : null;
+  const X = iaDizin(), bagli = ak ? (X.bag.get(ak) || []).slice().sort((a, b) => a.sd - b.sd) : [], geriD = faGeriDurum(bagli);
+  const tut = !NOAMT(), odm = tut && !noPay(), S0 = R.filter((r) => r.k === 0), top = sumV(S0), adet = R.reduce((a, r) => a + r.q, 0);
+  const P = R.filter(isPend), late = P.filter(isLate), tes = R.filter((r) => r.ok);
+  const plan = [...new Set(P.filter((r) => r.dd >= 0).map((r) => r.dd))].sort((a, b) => a - b), tgun = [...new Set(tes.filter((r) => r.dd >= 0).map((r) => r.dd))].sort((a, b) => a - b);
+  const odemeler = odm ? [...new Set(R.filter((r) => r.pm >= 0).map((r) => DB.pay[r.pm].raw))] : [];
+  const tf = ak ? DB.tf.filter((t) => t.k === ak) : [], ipf = ak && DB.ipf ? DB.ipf.filter((x) => x.yeni && x.yeni[0] === DB.storeKod[r0.so] && x.yeni[1] === fno) : [];
+  const satir = (l, v) => (v ? `<div class="mrow"><span>${l}</span><b>${v}</b></div>` : '');
+  const durum = P.length === 0 ? '<span class="tag good">Hepsi teslim edildi</span>' : tes.length ? `<span class="tag warn">Kısmen teslim · ${nf0.format(tes.length)}/${nf0.format(R.length)} kalem</span>` : late.length ? '<span class="tag bad">Gecikmiş</span>' : '<span class="tag warn">Teslim bekliyor</span>';
+  // Notlar: sipariş notu (Logo açıklaması) + panelde yazılan müşteri notları (sevkiyat planı okununca)
+  const notAc = ak && faNotVar();
+  if (notAc && !SV.veri && !SV.yuk && !SV.hata) svYukle().then(() => { if (S.faAcik === k && document.getElementById('drawer').classList.contains('open')) showSiparisYenile(k); });
+  const notlar = ak ? (DB.sn.size || SV.veri ? svNotlar(ak, r0.mu) : []) : [];
+  const yer = ak && SV.veri ? svPlanStok().yer.get(ak) : '', hv = ak && SV.veri ? svHavuzK(ak) : null;
+  // Bu satışa dönen teklif (teklifteki telefon + ürün; Teklifler sayfası okunduysa)
+  const tekl = TK.veri ? (TK.veri.teklifler || []).filter((t) => tkSatis(t)?.guclu && tkSatis(t).R.some((x) => R.includes(x))) : [];
+  const kalemTablo = `<div class="tbl-wrap"><table><thead><tr><th>Ürün</th><th class="r">Adet</th>${tut ? '<th class="r">Tutar</th>' : ''}<th>Depo · teslim</th><th>Durum</th></tr></thead><tbody>${R.map((r) => {
+    const g = geriD(r), dep = `${r.dp < 0 ? '<span class="tag warn">Depo atanmamış</span>' : lnk('depo', r.dp, depoN(r.dp))}<br><small>${r.ok ? (r.dd >= 0 ? `teslim ${fdn(r.dd)}` : 'teslim edildi') : r.dd >= 0 ? `planlanan ${fdn(r.dd)}` : 'teslim günü yok'}</small>`;
+    return `<tr><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${esc(DB.prod[r.pr].code)} · ${esc(famN(r.fm))}</small></td><td class="r num">${nf0.format(r.q)}</td>${tut ? `<td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td>` : ''}<td class="pc">${dep}</td><td>${g || statusTag(r)}${!r.ok && r.sk != null ? ' ' + skTag(r) : ''}</td></tr>`;
+  }).join('')}</tbody>${tut && R.length > 1 ? `<tfoot><tr><td><b>Toplam</b></td><td class="r num"><b>${nf0.format(adet)}</b></td><td class="r num"><b>${tl(top)}</b></td><td></td><td></td></tr></tfoot>` : ''}</table></div>`;
+  openDrawer(dHead('fatura', fno ? `Sipariş · ${fno}` : 'Sipariş (tahmini)', `${esc(storeN(r0.so))} · ${fd(r0.sd)}${m ? ' · ' + esc(m[0] || '') : ''}`), `
+    ${fno ? '' : `<div class="pnote" style="margin-bottom:12px">${icon('bilgi')}<span>Bu veride fatura numarası yok: aynı gün, aynı mağaza, aynı satıcı ve aynı adrese yapılan satışlar tek sipariş sayıldı.</span></div>`}
+    <div class="card"><div class="card-b mbilgi">
+      ${satir('Fatura', fno ? `<span class="num">${esc(fno)}</span> · ${fdn(r0.sd)}` : fdn(r0.sd))}
+      ${satir('Mağaza · satıcı', `${lnk('store', r0.so, storeN(r0.so))} · ${r0.se >= 0 ? lnk('seller', r0.se, sellerN(r0.se)) : '—'}`)}
+      ${m ? satir('Müşteri', `${musLnk(r0.mu)}${m[7] ? ` <small class="muted">no ${esc(m[7])}</small>` : ''}`) + satir('Telefon', [m[1], m[2]].filter(Boolean).map(arTel).join(' · ')) + satir('E-posta', m[3] ? `<a href="mailto:${esc(m[3])}">${esc(m[3])}</a>` : '') + satir('Fatura adresi', esc(m[4] || '')) + satir('Teslim alacak kişi', esc(m[5] || '')) + satir('Teslim adresi', esc(m[6] || '')) : ''}
+      ${satir('Yer', r0.ic >= 0 || r0.il >= 0 ? `${r0.ic >= 0 ? lnk('ilce', r0.ic, ilceN(r0.ic)) : ''}${r0.il >= 0 ? `${r0.ic >= 0 ? ' / ' : ''}${esc(ilN(r0.il))}` : ''}` : '')}
+      ${tut ? satir('Tutar', `${tl(top)} <small class="muted">${vatLbl()}</small>`) : ''}
+      ${satir('Kalem · adet', `${nf0.format(R.length)} kalem · ${nf0.format(adet)} adet${R.some((r) => r.k === 1) ? ` · ${nf0.format(R.filter((r) => r.k === 1).length)} promosyon` : ''}`)}
+      ${satir('Ödeme', odemeler.map(esc).join(', ') + (ak && svAcik(ak) ? svAcikTag(ak) : ''))}
+      ${m && DB.borclu?.has(m[7]) ? satir('Cari hesap', `<span class="tag bad">Borçlu</span>${DB.borclu.get(m[7]) != null ? ' ' + tl(DB.borclu.get(m[7])) : ''}`) : ''}
+      ${satir('Teslim durumu', durum)}
+      ${satir('Planlanan teslim', P.length ? plan.map(fdn).join(', ') || 'tarih yok' : '')}
+      ${satir('Teslim edildi', tgun.map(fdn).join(', '))}
+      ${satir('Teslim faturası', tf.map((t) => `<span class="num">${esc(t.tno)}</span> · ${fdn(t.gun)}`).join('<br>'))}
+      ${satir('Sevkiyat planı', yer ? esc(yer) : hv ? 'Havuzda (araca atanmayı bekliyor)' : '')}
+      ${bagli.length ? satir('İade · iptal', `${bagli.some((x) => !ipMi(x)) ? `<span class="tag bad">${nf0.format(bagli.filter((x) => !ipMi(x)).length)} iade</span> ` : ''}${bagli.some(ipMi) ? `<span class="tag warn">${nf0.format(bagli.filter(ipMi).length)} iptal</span>` : ''}`) : ''}
+      ${ipf.length ? satir('Yerine kesildiği fatura', ipf.map((x) => `<span class="lnk num" data-open="ipf:${DB.ipf.indexOf(x)}">${esc(x.no)}</span> <small class="muted">iptal edildi ${fdn(x.sd)}</small>`).join('<br>')) : ''}
+      ${tekl.length ? satir('Teklif', tekl.map((t) => `<span class="num">${esc(t.no)}</span> · ${fdn(fromIso(t.tarih))}${t.satici ? ` · ${esc(t.satici)}` : ''}`).join('<br>') + ' <small class="muted">bu satışa döndü</small>') : ''}
+    </div></div>
+    ${card('Siparişteki ürünler', `${nf0.format(R.length)} kalem${P.length ? ` · ${nf0.format(P.length)} teslim bekliyor` : ''}`, kalemTablo, { flush: 1, right: linesCsv(`siparis-${fileOf(fno || fd(r0.sd))}`, () => R) })}
+    ${ak ? `<div class="card"><div class="card-h"><h2>Notlar</h2><span>${notAc ? `<button class="btn sm" data-sv="not:${esc(ak)}">${notlar.some((n) => !n.logo) ? 'Hepsi · not ekle' : '+ Not'}</button>` : ''}</span></div><div class="card-b" style="display:grid;gap:8px">${notlar.length ? notlar.map((n) => `<div class="sv-nt"><small class="muted">${n.logo ? 'Sipariş notu (Logo’daki açıklama)' : `Müşteri notu${n.kim ? ' · ' + esc(n.kim) : ''}${n.zaman ? ' · ' + svZaman(n.zaman) : ''}${n.fno && n.fno !== fno ? ` · fatura ${esc(n.fno)}` : ''}`}</small><div style="white-space:pre-wrap"><b>${esc(n.metin)}</b></div></div>`).join('') : `<span class="muted">${notAc && SV.yuk ? 'Notlar yükleniyor…' : 'Bu siparişte not yok'}</span>`}</div></div>` : ''}
+    ${bagli.length ? card('Bu satışa bağlı iade ve iptaller', `${nf0.format(bagli.length)} kalem · satıra basınca iade ayrıntısı`, `<div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Fatura</th><th>Ürün</th><th class="r">Adet</th>${tut ? '<th class="r">Tutar</th>' : ''}<th>Tür</th></tr></thead><tbody>${bagli.map((x) => `<tr class="click" ${iaAttr(x)}><td class="num">${fdn(x.sd)}</td><td class="num">${x.fn >= 0 ? esc(DB.fno[x.fn]) : '—'}</td><td class="pc">${esc(prodN(x.pr))}${x.ip?.neden ? `<br><small>Neden: ${esc(x.ip.neden)}</small>` : ''}${x.ip?.ac ? `<br><small>${esc(x.ip.ac)}</small>` : ''}</td><td class="r num">${nf0.format(x.q)}</td>${tut ? `<td class="r num">${tl(V(x))}</td>` : ''}<td>${iaTag(x)}</td></tr>`).join('')}</tbody></table></div>`, { flush: 1 }) : ''}
+    <div class="toolbar" style="margin:0">${m ? `<button class="btn" data-open="mus:${r0.mu}">${icon('ekip', 15)}Müşterinin bütün alışverişleri</button>` : ''}${ak && faNotVar() && P.length ? `<button class="btn" data-sv="det:${esc(ak)}">${icon('kamyon', 15)}Sevkiyat ayrıntısı</button>` : ''}</div>`);
+  S.faAcik = k; // notlar sonradan gelirse pencere yenilenir (başka pencere açılınca openDrawer siler)
+}
+const showSiparisYenile = (k) => { const db = document.getElementById('db'), y = db.scrollTop; showSiparis(k); db.scrollTop = y; };
 
 // ───────────── İptaller (2026-12-14, müşterinin isteği) ─────────────
 // İki kaynak: (1) teslim edilmeden geri alınan satış satırları (r.ip.v; iade faturasıyla kapanır, net satıştan zaten düşülür),
@@ -4710,7 +4789,7 @@ function pFatura() {
     ${kpi('uyari', 'Gecikmiş', nf0.format(cnt((x) => x.late)), 'planlanan teslim günü geçmiş kalemi olan', { tone: cnt((x) => x.late) ? 'bad' : '', attr: 'data-set="fDur=gec"' })}
     ${kpi('iade', 'İade faturası', nf0.format(cnt((x) => x.iade)), NOAMT() ? '' : tl(A.filter((x) => x.iade).reduce((a, x) => a + x.v, 0)), { attr: 'data-set="fDur=iade"' })}
   </div>
-  ${card('Faturalar', `${nf0.format(L.length)} fatura · tıklayınca içeriği`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('fatura', DB.hasMus ? 'Fatura no, müşteri, telefon, ürün…' : 'Fatura no, ürün, satıcı…')}${chips('fDur', [['all', 'Hepsi', A.length], ['bek', 'Teslim bekliyor', cnt((x) => x.dur === 1 || x.dur === 2)], ['kis', 'Kısmen', cnt((x) => x.dur === 2)], ['tes', 'Teslim edildi', cnt((x) => x.dur === 3)], ['gec', 'Gecikmiş', cnt((x) => x.late)], ['iade', 'İade', cnt((x) => x.iade)]])}</div>${tbl('ft', cols, L, { per: 20, attr: (x) => drill(`Fatura ${DB.fno[x.fn]}`, `${storeN(x.so)} · ${fd(x.sd)}${DB.hasMus && x.mu >= 0 ? ' · ' + musN(x.mu) : ''} · ${FDUR[x.dur].toLocaleLowerCase('tr')}`, () => x.rows) })}`, { flush: 1, right: csv })}`;
+  ${card('Faturalar', `${nf0.format(L.length)} fatura · tıklayınca içeriği`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('fatura', DB.hasMus ? 'Fatura no, müşteri, telefon, ürün…' : 'Fatura no, ürün, satıcı…')}${chips('fDur', [['all', 'Hepsi', A.length], ['bek', 'Teslim bekliyor', cnt((x) => x.dur === 1 || x.dur === 2)], ['kis', 'Kısmen', cnt((x) => x.dur === 2)], ['tes', 'Teslim edildi', cnt((x) => x.dur === 3)], ['gec', 'Gecikmiş', cnt((x) => x.late)], ['iade', 'İade', cnt((x) => x.iade)]])}</div>${tbl('ft', cols, L, { per: 20, attr: (x) => (x.iade ? iaAttr(x.rows[0]) : `data-open="fa:${x.so}|${x.fn}"`) })}`, { flush: 1, right: csv })}`;
 }
 
 function pKalem() {
@@ -4721,7 +4800,7 @@ function pKalem() {
   if (q) R = R.filter((r) => lineText(r).includes(q));
   const A = F(), n = (k) => A.filter((r) => r.k === k).length;
   return `
-  ${card('Satış kalemleri', `${nf0.format(R.length)} satır${NOAMT() ? '' : ` · tutarı ${tlc(sumV(R.filter((r) => r.k === 0)))}`}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('kalem', DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}${chips('kType', [['all', 'Hepsi', A.length], ['0', 'Satış', n(0)], ['1', 'Promosyon', n(1)], ['2', 'İade', n(2)]])}${chips('kDel', [['all', 'Her durum'], ['done', 'Teslim edildi'], ['pend', 'Bekliyor'], ['late', 'Gecikmiş']])}</div>${tbl('kl', lineCols(), R, { per: 50 })}`, { flush: 1, right: linesCsv('satis-kalemleri', () => R) })}`;
+  ${card('Satış kalemleri', `${nf0.format(R.length)} satır${NOAMT() ? '' : ` · tutarı ${tlc(sumV(R.filter((r) => r.k === 0)))}`}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('kalem', DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}${chips('kType', [['all', 'Hepsi', A.length], ['0', 'Satış', n(0)], ['1', 'Promosyon', n(1)], ['2', 'İade', n(2)]])}${chips('kDel', [['all', 'Her durum'], ['done', 'Teslim edildi'], ['pend', 'Bekliyor'], ['late', 'Gecikmiş']])}</div>${tbl('kl', lineCols(), R, { per: 50, attr: satirAc })}`, { flush: 1, right: linesCsv('satis-kalemleri', () => R) })}`;
 }
 
 function quality() {
@@ -4785,7 +4864,7 @@ function openDrawer(head, body) {
   cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.faAcik = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
@@ -4794,14 +4873,14 @@ function closeDrawer() {
   drawerKapat();
   if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
 }
-function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.faAcik = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
   const R = d.fn().slice().sort((a, b) => b.sd - a.sd || V(b) - V(a)), T = tot(R), lim = 300;
-  openDrawer(dHead('liste', d.t, `${esc(d.sub)} · ${nf0.format(R.length)} satır${DB.hasFno && R.some((r) => r.k === 2) ? ' · iadeye basınca bağlı satış' : ''}`), `
+  openDrawer(dHead('liste', d.t, `${esc(d.sub)} · ${nf0.format(R.length)} satır · satıra basınca ayrıntı`), `
     <div class="grid g-kpi">${kpi('ciro', 'Tutar', tlc(T.s + T.rt), `${T.rt ? `iade ${tlc(T.rt)} dahil · ` : ''}${vatLbl()}`)}${kpi('kutu', 'Adet', nf0.format(T.q + T.pq + T.rq), `${nf0.format(T.pd)} kalem teslim bekliyor`)}</div>
-    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th><th class="r">Tutar</th><th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr${r.k === 2 && DB.hasFno ? ` class="click" ${iaAttr(r)}` : ''}><td class="num">${fdn(r.sd)}</td><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${r.mu >= 0 ? ` · ${musLnk(r.mu)}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td><td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td><td>${statusTag(r)}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th><th class="r">Tutar</th><th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr${satirAc(r) ? ` class="click" ${satirAc(r)}` : ''}><td class="num">${fdn(r.sd)}</td><td class="pc">${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${r.mu >= 0 ? ` · ${musLnk(r.mu)}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td><td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td><td>${statusTag(r)}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
     <div>${linesCsv(d.t.replace(/[^\p{L}\p{N}]+/gu, '-').toLocaleLowerCase('tr'), () => R)}</div>`);
 }
 
@@ -4825,7 +4904,7 @@ function showMus(i) {
       ${DB.borclu?.has(m[7]) ? satir('Cari hesap', `<span class="tag bad">Borçlu</span>${DB.borclu.get(m[7]) != null ? ' ' + tl(DB.borclu.get(m[7])) : ''}`) : ''}
       ${!m[1] && !m[2] && !m[3] && !m[4] && !m[6] ? '<div class="empty">Logo’da bu müşterinin iletişim bilgisi yok</div>' : ''}
     </div></div>
-    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th>${NOAMT() ? '' : '<th class="r">Tutar</th>'}<th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr><td class="num">${fdn(r.sd)}${r.fn >= 0 ? `<br><small>${esc(DB.fno[r.fn])}</small>${DB.storeKod.length && ilkF(r) ? `<br><button class="btn sm" data-sv="not:${esc(svAnahtar(r.so, r.fn))}">Notlar</button>` : ''}` : ''}</td><td class="pc">${r.k !== 2 && ilkF2(r) && DB.sn.get(svAnahtar(r.so, r.fn))?.[0] ? `<small class="sv-nt">Sipariş notu: <b>${esc(DB.sn.get(svAnahtar(r.so, r.fn))[0])}</b></small>` : ''}${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${!r.ok && r.k !== 2 ? ` · ${r.dd >= 0 ? 'planlanan ' + fdn(r.dd) : 'tarih yok'} · ${lnk('depo', r.dp, depoN(r.dp))}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td>${NOAMT() ? '' : `<td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td>`}<td>${statusTag(r)}${r.sk != null && !r.ok ? ' ' + skTag(r) : ''}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th>${NOAMT() ? '' : '<th class="r">Tutar</th>'}<th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr${satirAc(r) ? ` class="click" ${satirAc(r)}` : ''}><td class="num">${fdn(r.sd)}${r.fn >= 0 ? `<br><small>${esc(DB.fno[r.fn])}</small>${DB.storeKod.length && ilkF(r) ? `<br><button class="btn sm" data-sv="not:${esc(svAnahtar(r.so, r.fn))}">Notlar</button>` : ''}` : ''}</td><td class="pc">${r.k !== 2 && ilkF2(r) && DB.sn.get(svAnahtar(r.so, r.fn))?.[0] ? `<small class="sv-nt">Sipariş notu: <b>${esc(DB.sn.get(svAnahtar(r.so, r.fn))[0])}</b></small>` : ''}${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${!r.ok && r.k !== 2 ? ` · ${r.dd >= 0 ? 'planlanan ' + fdn(r.dd) : 'tarih yok'} · ${lnk('depo', r.dp, depoN(r.dp))}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td>${NOAMT() ? '' : `<td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td>`}<td>${statusTag(r)}${r.sk != null && !r.ok ? ' ' + skTag(r) : ''}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
     <div>${linesCsv('musteri-' + fileOf(m[0] || 'adsiz'), () => R)}</div>`);
 }
 
@@ -4996,7 +5075,7 @@ function blkPending(id, R, o = {}) {
   let side = '';
   if (o.by && P.length) { const min = o.by.link === 'depo' ? -1 : 0, m = list(by(P, o.by.key), (a) => a.pd).slice(0, 8); side = card(o.by.title, 'bekleyen kalem', bars(m.map((x) => ({ name: o.by.name(x.k), v: x.pd, extra: tlc(x.pv), color: o.by.color ? o.by.color(x.k) : 'var(--c2)', attr: x.k >= min ? `data-open="${o.by.link}:${x.k}"` : '' })), { fmt: (v) => nf0.format(v) + ' kalem' })); }
   return `<div class="grid ${side ? 'g-3' : 'g-2e'}">${aging}${blkLead(R)}${side}</div>
-  ${P.length ? card('Teslim bekleyen kalemler', `${nf0.format(P.length)} kalem · tutarı ${tlc(sumV(P))}`, tbl(id, pendCols(o.hide), P, { per: 20 }), { flush: 1, right: linesCsv(o.file || 'teslim-bekleyen', () => P) }) : ''}`;
+  ${P.length ? card('Teslim bekleyen kalemler', `${nf0.format(P.length)} kalem · tutarı ${tlc(sumV(P))}`, tbl(id, pendCols(o.hide), P, { per: 20, attr: satirAc }), { flush: 1, right: linesCsv(o.file || 'teslim-bekleyen', () => P) }) : ''}`;
 }
 function blkReturns(id, R, hide = []) {
   const I0 = R.filter((r) => r.k === 2), T = tot(R), cols = lineCols().filter((c) => c.k !== 'ok' && !hide.includes(c.k)), o = { per: 10, ...(DB.hasFno ? { attr: iaAttr } : {}) };
@@ -5009,7 +5088,7 @@ function blkReturns(id, R, hide = []) {
 }
 function blkLines(id, R, hide, file) {
   const q = fold(S.q[id] || ''), rows = q ? R.filter((r) => lineText(r).includes(q)) : R;
-  return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols().filter((c) => !hide.includes(c.k)), rows, { per: 25 })}`, { flush: 1, right: linesCsv(file, () => rows) });
+  return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols().filter((c) => !hide.includes(c.k)), rows, { per: 25, attr: satirAc })}`, { flush: 1, right: linesCsv(file, () => rows) });
 }
 const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLocaleLowerCase('tr');
 
@@ -5667,6 +5746,7 @@ function openKey(o) {
   if (t === 'mus' && musOf(n)) return showMus(n);
   if (t === 'ia' && IAR[n]) return showIade(IAR[n]);
   if (t === 'ipf' && DB.ipf?.[n]) return showIpf(DB.ipf[n]);
+  if (t === 'fa') return showSiparis(v);
 }
 const KB = '.lnk, tr.click, .bar-row.click, div[data-open], div[data-page], span[data-open], span[data-page]';
 function kb(root = document) { root.querySelectorAll(KB).forEach((el) => { if (el.hasAttribute('tabindex')) return; el.tabIndex = 0; el.dataset.kb = ''; if (el.tagName !== 'TR') el.setAttribute('role', 'button'); }); }
