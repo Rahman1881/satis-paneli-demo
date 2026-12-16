@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NuRKz+K7H7rbPrSsUgRKEc0qbC6Jv2+HW/CQb7peZeU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1MiIA8T5cZgoeQiSr9ID/K1CICzWcsXjL9h7SDF/DU8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -297,6 +297,27 @@ table.am tr.am-yok td.pc { color: var(--muted-fg); }
 table.am tfoot td { position: sticky; bottom: 0; background: var(--card); font-weight: 700; border-top: 2px solid var(--border); }
 table.am tfoot td.pc { z-index: 2; }
 @media (max-width: 600px) { table.am th.pc, table.am td.pc { min-width: 120px; max-width: 150px; } table.am tr.am-s td.pc { padding-left: 16px; } .am-wrap { max-height: 70vh; } }
+.am-sag { display: flex; gap: 8px; flex-wrap: wrap; }
+body.am-kilit { overflow: hidden; }
+.am-tam { position: fixed; inset: 0; z-index: 50; color: var(--fg); font-size: 14px; background: var(--bg); display: flex; flex-direction: column; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+.am-tam-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.am-tam-b { flex: 1 1 240px; min-width: 0; display: grid; }
+.am-tam-b small { color: var(--muted-fg); font-size: 12px; }
+.am-tam .am-wrap { flex: 1; max-height: none; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.am-tam .am-wrap.am-tasma { overflow-x: auto; }
+.am-tam table.am { width: 100%; font-size: 14px; }
+.am-tam table.am th, .am-tam table.am td { padding: .35em .45em; }
+.am-tam table.am thead th { white-space: normal; vertical-align: bottom; hyphens: auto; line-height: 1.2; }
+.am-tam table.am th.pc, .am-tam table.am td.pc { min-width: 0; max-width: none; width: 11em; }
+.am-tam table.am td.am-h small { font-size: .82em; }
+.am-tam table.am tr.am-s td.pc { padding-left: 1.6em; }
+.am-tam .am-ac { width: 1.3em; font-size: 1em; }
+.am-tam table.am th, .am-tam table.am td { font-size: inherit; }
+.am-tam table.am thead th, .am-tam table.am td.pc small { font-size: .92em; }
+.am-ipucu { display: none; color: var(--warn, #b45309); font-size: 12px; }
+.am-tam.am-sigmadi .am-ipucu { display: block; }
+.am-tam table.am .tag { font-size: .85em; padding: 1px 6px; }
+.am-tam table.am td.pc small { font-size: .85em; }
 .am-sec .card-b { display: grid; gap: 10px; padding: 14px 16px; }
 .am-satir { display: flex; gap: 10px; align-items: flex-start; }
 .am-satir > .note { flex: 0 0 96px; padding-top: 7px; }
@@ -1047,6 +1068,7 @@ const I = {
   saat: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   ara: '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>',
   kapat: '<path d="M18 6L6 18M6 6l12 12"/>',
+  tamekran: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
   sol: '<path d="M15 18l-6-6 6-6"/>',
   sag: '<path d="M9 18l6-6-6-6"/>',
@@ -4295,7 +4317,7 @@ function pDepo() {
 
 // ───── Mağaza × ürün ailesi (2026-12-16, kullanıcının isteği): satırda mağaza (toplam) ve altında satıcıları, sütunda aileler;
 // hücrede net satış, altında adet; satılmayan aile ve dönemde hiç satmayan satıcı 0 ile görünür
-const AM = { kapali: new Set(), haric: new Set(store.get('amHaric', [])), gor: store.get('amGor', 'hepsi') };
+const AM = { tam: false, kapali: new Set(), haric: new Set(store.get('amHaric', [])), gor: store.get('amGor', 'hepsi') };
 const amKey = (so) => DB.storeKod?.[so] || storeN(so);
 const amGrupAd = (b) => (b === 'Merkez' ? 'Diğer mağazalar' : `${b} mağazaları`);
 function amVeri() {
@@ -4361,11 +4383,12 @@ function amVeri() {
 }
 function pMagAile() {
   if (prVar() && !PR.veri && !PR.yuk && !PR.hata) prYukle();
+  setTimeout(amCiz, 0);
   const NA = NOAMT(), { R, cell, fams, L, K, kaynak, isr, aday, secili } = amVeri(), z = { s: 0, q: 0 }, gor = AM.gor;
   const c = (k) => (k && cell.get(k)) || z;
   const hucre = (x, t, fn, kalin) => {
     const bos = !x.s && !x.q;
-    const ust = NA ? nf0.format(x.q) : tl(x.s), alt = NA ? '' : `<small>${nf0.format(x.q)} adet</small>`;
+    const ust = NA ? nf0.format(x.q) : AM.tam ? nf0.format(Math.round(x.s)) : tl(x.s), alt = NA ? '' : `<small>${nf0.format(x.q)} adet</small>`;
     return `<td class="am-h${bos ? ' am-0' : ''}${kalin ? ' am-t' : ''}" ${bos || !fn ? '' : drill(t, 'satış kalemleri', fn)}>${bos ? `<span>0</span>${NA ? '' : '<small>0 adet</small>'}` : `<span>${ust}</span>${alt}`}</td>`;
   };
   const FS = [...fams, 'T'], fAd = (fm) => (fm === 'T' ? 'bütün aileler' : famN(fm));
@@ -4403,10 +4426,38 @@ function pMagAile() {
   return `
   ${secim}
   <div class="toolbar"><div class="seg">${gorBtn('hepsi', 'Mağaza ve satıcılar')}${gorBtn('magaza', 'Yalnız mağazalar')}${gorBtn('kisi', 'Yalnız satıcılar')}</div><span class="note">${NA ? 'adet' : `${vatLbl()} · net satış (iade düşülmüş), altında adet`} · hücreye basınca satırlar açılır</span></div>
-  ${card('Mağaza × ürün ailesi', `${alt} · ${nf0.format(fams.length)} aile · satılmayanlar 0`, tablo, { flush: 1, right: L.length ? csv : '' })}
+  ${card('Mağaza × ürün ailesi', `${alt} · ${nf0.format(fams.length)} aile · satılmayanlar 0`, AM.tam ? '<div class="empty" style="padding:28px">Tablo tam ekranda açık.</div>' : tablo, { flush: 1, right: L.length ? `<span class="am-sag"><button class="btn" data-am="tam">${icon('tamekran', 15)}Tam ekran</button>${csv}</span>` : '' })}
+  ${(AM.html = AM.tam && L.length ? `<div class="am-tam" role="dialog" aria-label="Mağaza × ürün ailesi, tam ekran"><div class="am-tam-h"><div class="am-tam-b"><b>Mağaza × ürün ailesi</b><small>${esc(periodText())} · ${alt} · ${NA ? 'adet' : `${vatLbl()} · tutarlar ₺, altında adet`}</small><small class="am-ipucu">Ekran dar, tablo sığmadı: yana kaydırın ya da telefonu yan çevirin.</small></div><div class="seg">${gorBtn('hepsi', 'Mağaza ve satıcılar')}${gorBtn('magaza', 'Yalnız mağazalar')}${gorBtn('kisi', 'Yalnız satıcılar')}</div>${csv}<button class="btn" data-am="tamkapa">${icon('kapat', 15)}Kapat</button></div>${tablo}</div>` : '') && ''}
   <div class="pnote">${icon('bilgi')}<span>${gor === 'kisi' ? 'Her satıcının seçili mağazalardaki bütün satışı tek satırda; altında sattığı mağazalar yazar.' : 'Satıcı satırları yalnız o mağazadaki satışlarını gösterir; iki mağazada satan satıcı iki mağazanın altında da görünür.'} Sütunlar dönemde ya da son 12 ayda satılan ailelerdir; promosyon (0 TL) sayılmaz. ${not}</span></div>`;
 }
+function amCiz() {
+  let k = document.getElementById('amTamKap');
+  if (!k) { if (!AM.tam) return; k = document.createElement('div'); k.id = 'amTamKap'; document.body.appendChild(k); }
+  const h = AM.tam && S.page === 'magaile' ? AM.html || '' : '';
+  if (k.innerHTML !== h || !h) k.innerHTML = h;
+  if (h) amSigdir();
+}
+function amSigdir() {
+  const w = document.querySelector('.am-tam .am-wrap'), t = w?.querySelector('table');
+  if (!t) return;
+  let f = 14; t.style.fontSize = f + 'px';
+  while (t.scrollWidth > w.clientWidth + 1 && f > 7) { f -= 0.5; t.style.fontSize = f + 'px'; }
+  const tas = t.scrollWidth > w.clientWidth + 1;
+  w.classList.toggle('am-tasma', tas); w.closest('.am-tam').classList.toggle('am-sigmadi', tas);
+}
+function amTam(ac) {
+  AM.tam = !!ac;
+  document.body.classList.toggle('am-kilit', AM.tam);
+  try {
+    if (AM.tam && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (!AM.tam && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  } catch {}
+  if (S.page === 'magaile') render(); else amCiz();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && AM.tam) amTam(false); else if (AM.tam) setTimeout(amSigdir, 50); });
+window.addEventListener('resize', () => { if (AM.tam) amSigdir(); });
 function amTikla(v) {
+  if (v === 'tam' || v === 'tamkapa') return amTam(v === 'tam');
   const { aday } = amVeri(), kaydet = () => store.set('amHaric', [...AM.haric]);
   if (v.startsWith('v:')) { AM.gor = v.slice(2); store.set('amGor', AM.gor); }
   else if (v === 'g:*') { for (const so of aday) AM.haric.delete(amKey(so)); kaydet(); }
@@ -5871,6 +5922,7 @@ try { history.scrollRestoration = 'manual'; } catch {}
 const curHash = () => (S.page === 'kart' ? `k/${S.card.t}/${S.card.i}` : S.page);
 function sayfaGir() { for (const id of ['view', 'phead']) { const el = document.getElementById(id); el.classList.remove('gir'); void el.offsetWidth; el.classList.add('gir'); } }
 function nav(h, push = true, geri = null) {
+  if (AM.tam && String(h || '') !== 'magaile') amTam(false);
   // Pencere kapatılırken geri adımı sürüyorsa yeni sayfa onun ardından açılır
   if (geriYut) { bekleyenNav = [h, push]; return; }
   if (push) konumKaydet();
@@ -6032,6 +6084,7 @@ document.addEventListener('input', (e) => {
   const n = document.getElementById('q-' + id); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && AM.tam && !document.querySelector('.drawer.open')) amTam(false);
   if (e.key === 'Escape') { closeDrawer(); closeMenu(); document.getElementById('gres').classList.remove('open'); }
   if (/^(tkuQ|tkHizli)$/.test(e.target.id) || e.target.dataset?.tkk) tkTus(e);
   if (e.target.id === 'msYaz' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ilGonder(); }
