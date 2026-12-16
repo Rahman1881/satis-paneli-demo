@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RjknqKY/voqbvPnrHu2JlsPwN7P1Eg9u2Mkdu47qetE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lGw1jybuHjaK/K5j2VjvZy6+EyBCYSCyG5kW0lsGn3Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4276,7 +4276,7 @@ function pIade() {
     ${kpi('ciro', 'İade oranı', pct(T.retRate), 'iade / (satış + iade)', { tone: T.retRate > 0.05 ? 'bad' : '' })}
     ${kpi('kutu', 'İade edilen ürün çeşidi', nf0.format(bp.length), bp[0] ? `en çok: ${esc(prodN(bp[0].k).slice(0, 26))}` : '')}
   </div>
-  ${card('Aylık iade', 'çubuk: tutar · çizgi: iade oranı', colChart(ms.map((m) => ({ label: MON3[m.k % 12], v: m.rt, line: Math.min(1, m.retRate * 10), tip: `<b>${monthLabel(m.k)}</b><br>İade ${tl(m.rt)}<br>Oran ${pct(m.retRate)}` })), { values: 1, color: 'var(--c5)', lineLbl: (t) => pct(t / 10, 1).replace(/,0$/, ''), legend: '<span><i class="dot" style="background:var(--c5)"></i>İade tutarı</span><span><i class="dot" style="background:var(--c3)"></i>İade oranı (sağ eksen)</span>' }))}
+  ${card('Aylık iade', 'çubuk: tutar · çizgi: iade oranı', colChart(ms.map((m) => ({ label: MON3[m.k % 12], v: m.rt, line: Math.min(1, m.retRate * 10), tip: `<b>${monthLabel(m.k)}</b><br>İade ${tl(m.rt)}<br>Oran ${pct(m.retRate)}`, attr: m.rt ? drill(`${monthLabel(m.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => monthOf(r.sd) === m.k)) : '' })), { values: 1, color: 'var(--c5)', lineLbl: (t) => pct(t / 10, 1).replace(/,0$/, ''), legend: '<span><i class="dot" style="background:var(--c5)"></i>İade tutarı</span><span><i class="dot" style="background:var(--c3)"></i>İade oranı (sağ eksen)</span>' }))}
   <div class="grid g-2e">
     ${card('Ürün ailesine göre', 'tutar · iade oranı', bars(bf.map((x) => ({ name: famN(x.k), v: x.rt, extra: `oran ${pct(x.retRate)}`, color: 'var(--c5)', attr: drill(`${famN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.fm === x.k)) }))))}
     ${card('Mağazaya göre', 'tutar · iade oranı', bars(bs.map((x) => ({ name: storeN(x.k), v: x.rt, extra: `oran ${pct(x.retRate)}`, color: brandColor(DB.store[x.k]?.brand), attr: drill(`${storeN(x.k)} · iadeler`, 'iade satırları', () => I2.filter((r) => r.so === x.k)) }))))}
@@ -4426,7 +4426,7 @@ function pIptal() {
     ${DB.store.length > 1 ? card('Mağazaya göre', 'iptal tutarı · satışa oranı', cubuk(grup((r) => r.so), storeN, (k) => brandColor(DB.store[k]?.brand))) : ''}
     ${DB.seller.length > 1 ? card('Satıcıya göre', 'ilk 10 · iptal tutarı', cubuk(grup((r) => r.se), sellerN)) : ''}
     ${card('Ürün ailesine göre', 'ilk 10 · iptal tutarı', cubuk(grup((r) => r.fm), famN))}
-    ${card('Aylık iptal', vatLbl(), colChart([...ay.values()].sort((a, b) => a.k - b.k).slice(-13).map((m) => ({ label: MON3[m.k % 12], v: m.v, tip: `<b>${monthLabel(m.k)}</b><br>${tl(m.v)}<br>${nf0.format(m.n)} kalem` })), { values: 1, color: 'var(--c5)' }))}
+    ${card('Aylık iptal', vatLbl(), colChart([...ay.values()].sort((a, b) => a.k - b.k).slice(-13).map((m) => ({ label: MON3[m.k % 12], v: m.v, tip: `<b>${monthLabel(m.k)}</b><br>${tl(m.v)}<br>${nf0.format(m.n)} kalem`, attr: drill(`${monthLabel(m.k)} · iptaller`, 'iptal satırları', () => A.filter((r) => monthOf(r.sd) === m.k)) })), { values: 1, color: 'var(--c5)' }))}
   </div>
   ${card('İptal edilen satışlar', `${nf0.format(L.length)} kalem · teslim edilmeden geri alınan · tıklayınca bağlı satış`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptal', DB.hasMus ? 'Fatura no, müşteri, ürün, satıcı…' : 'Fatura no, ürün, satıcı…')}${NV ? chips('ipF', [['all', 'Hepsi', A.length], ['eksik', 'Bilgisi eksik', ek.length]]) : ''}</div>${tbl('ip', cols, L, { per: 20, empty: 'Bu dönemde iptal edilen satış yok', attr: iaAttr })}`, { flush: 1, right: csv })}
   ${card('İptal edilen faturalar', `${nf0.format(L2.length)} fatura · tıklayınca kalemleri ve yeni fatura`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('iptalf', 'Fatura no, müşteri, ürün…')}${chips('ipY', [['all', 'Hepsi', FA.length], ['yok', 'Yenisi kesilmemiş', FA.length - yeni.length], ['var', 'Yenisi kesilmiş', yeni.length]])}</div>${tbl('ipf', cols2, L2, { per: 20, empty: 'Bu dönemde iptal edilen fatura yok', attr: (x) => `data-open="ipf:${DB.ipf.indexOf(x)}"` })}`, { flush: 1, right: csv2 })}`;
