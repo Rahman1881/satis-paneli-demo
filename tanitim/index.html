@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QS6vr/9qEmVGm+Grn1jn78NWiSYuCfbDqtMCmDSvCD8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yjQPC2rvt2WgwZfecuXV1th8Exa72/AEijnqHb4odYk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5245,7 +5245,7 @@ function blkGroup(id, R, key, o) {
     { k: 'retRate', l: 'İade', r: 1, f: (x) => (x.rt ? pct(x.retRate) : '—') },
     { k: 'pd', l: 'Bekleyen', r: 1, f: (x) => (x.pd ? nf0.format(x.pd) : '—') },
   ];
-  return card(o.title, `${nf0.format(m.length)} ${o.unit} · ${vatLbl()}`, tbl(id, cols, m, { per: o.per || 0, attr: o.link ? (x) => (x.k >= min ? `data-open="${o.link}:${x.k}"` : '') : null }), { flush: 1, right: o.right });
+  return card(o.title, `${nf0.format(m.length)} ${o.unit} · ${vatLbl()}`, tbl(id, cols, m, { per: o.per || 0, sonsuz: 1, attr: o.link ? (x) => (x.k >= min ? `data-open="${o.link}:${x.k}"` : '') : null }), { flush: 1, right: o.right });
 }
 function gBars(R, key, nameF, link, o = {}) {
   const f = o.qty ? (a) => a.q : (a) => a.s, min = link === 'depo' ? -1 : 0;
@@ -5305,10 +5305,10 @@ function blkPending(id, R, o = {}) {
   let side = '';
   if (o.by && P.length) { const min = o.by.link === 'depo' ? -1 : 0, m = list(by(P, o.by.key), (a) => a.pd).slice(0, 8); side = card(o.by.title, 'bekleyen kalem', bars(m.map((x) => ({ name: o.by.name(x.k), v: x.pd, extra: tlc(x.pv), color: o.by.color ? o.by.color(x.k) : 'var(--c2)', attr: x.k >= min ? `data-open="${o.by.link}:${x.k}"` : '' })), { fmt: (v) => nf0.format(v) + ' kalem' })); }
   return `<div class="grid ${side ? 'g-3' : 'g-2e'}">${aging}${blkLead(R)}${side}</div>
-  ${P.length ? card('Teslim bekleyen kalemler', `${nf0.format(P.length)} kalem · tutarı ${tlc(sumV(P))}`, tbl(id, pendCols(o.hide), P, { per: 20, attr: satirAc }), { flush: 1, right: linesCsv(o.file || 'teslim-bekleyen', () => P) }) : ''}`;
+  ${P.length ? card('Teslim bekleyen kalemler', `${nf0.format(P.length)} kalem · tutarı ${tlc(sumV(P))}`, tbl(id, pendCols(o.hide), P, { per: 20, sonsuz: 1, attr: satirAc }), { flush: 1, right: linesCsv(o.file || 'teslim-bekleyen', () => P) }) : ''}`;
 }
 function blkReturns(id, R, hide = []) {
-  const I0 = R.filter((r) => r.k === 2), T = tot(R), cols = lineCols().filter((c) => c.k !== 'ok' && !hide.includes(c.k)), o = { per: 10, ...(DB.hasFno ? { attr: iaAttr } : {}) };
+  const I0 = R.filter((r) => r.k === 2), T = tot(R), cols = lineCols().filter((c) => c.k !== 'ok' && !hide.includes(c.k)), o = { per: 20, sonsuz: 1, ...(DB.hasFno ? { attr: iaAttr } : {}) };
   const ac = DB.hasFno ? ' · tıklayınca bağlı satış' : '';
   if (!ipVar()) return card('İade satırları', I0.length ? `${nf0.format(I0.length)} kalem · ${tlc(T.rt)} · iade oranı ${pct(T.retRate)}${ac}` : '', I0.length ? tbl(id, cols, I0, o) : '<div class="empty">Bu dönemde iade yok</div>', { flush: 1 });
   // İade ile iptal ayrı (2026-12-15, kullanıcının isteği): iptal = teslim edilmeden geri alınan satış (ipMi)
@@ -5585,7 +5585,7 @@ function cProdCo(i, R, B) {
   const fams = [...C.fm.entries()].map(([k, s]) => ({ k, v: s.size })).sort((a, b) => b.v - a.v).slice(0, 8);
   return `<div class="pnote">${icon('bilgi')}${hint(ORD_HINT)}<span>Aynı siparişe giren ürünler. ${DB.hasFno ? 'Sipariş, Logo’daki fatura numarasıdır.' : 'Sipariş, veride fatura numarası olmadığı için tahminidir; Logo bağlanınca fatura numarasından kesinleşir.'}</span></div>
   <div class="grid g-kpi">${kpi('fatura', 'Bu ürünün siparişi', nf0.format(C.N), `${nf0.format(C.rows.length)} farklı ürünle birlikte alındı`)}${kpi('kutu', 'Tek başına alınan', pct(C.alone / N, 0), `${nf0.format(C.alone)} sipariş`)}${kpi('sepet', 'Bu siparişlerin sepeti', tlc(bsk), `${dl(bsk, TB.basket)} <span class="note">genel ${tlc(TB.basket)}</span>`)}</div>
-  <div class="grid g-2">${card('Birlikte alınan ürünler', 'en sık ilk 100', tbl('cp-co', cols, C.rows.slice(0, 100), { per: 15, attr: (x) => `data-open="prod:${x.k}"` }), { flush: 1 })}${card('Birlikte alınan aileler', 'bu ürünün siparişlerindeki payı', fams.length ? bars(fams.map((f) => ({ name: famN(f.k), v: f.v / N, extra: `${nf0.format(f.v)} sipariş`, attr: f.k >= 0 ? `data-open="fam:${f.k}"` : '' })), { fmt: (v) => pct(v, 0), max: 1 }) : '<div class="empty">Hep tek başına alınmış</div>')}</div>`;
+  <div class="grid g-2">${card('Birlikte alınan ürünler', 'en sık ilk 100', tbl('cp-co', cols, C.rows.slice(0, 100), { per: 15, sonsuz: 1, attr: (x) => `data-open="prod:${x.k}"` }), { flush: 1 })}${card('Birlikte alınan aileler', 'bu ürünün siparişlerindeki payı', fams.length ? bars(fams.map((f) => ({ name: famN(f.k), v: f.v / N, extra: `${nf0.format(f.v)} sipariş`, attr: f.k >= 0 ? `data-open="fam:${f.k}"` : '' })), { fmt: (v) => pct(v, 0), max: 1 }) : '<div class="empty">Hep tek başına alınmış</div>')}</div>`;
 }
 function cProdFiyat(i, R) {
   const S0 = R.filter((r) => r.k === 0 && r.q > 0);
