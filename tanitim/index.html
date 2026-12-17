@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VA7C+nQbC9uvtBvJkH5F7/WhTLKVCC7cZnW8f03ZL48='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HJZFQG1tOzuGxfhheUVp+iEAAR+sVmXW1vSm7Fz1KAw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -669,6 +669,12 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 /* Hedef */
 .goal { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr) 150px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
 .goal:last-child { border-bottom: 0; }
+details.gsat { border-bottom: 1px solid var(--border); padding: 0 0 12px; margin-top: -4px; }
+details.gsat:last-child { border-bottom: 0; }
+details.gsat summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0 8px; }
+details.gsat summary .note { font-weight: 400; margin-left: 6px; }
+details.gsat table.sik tfoot td { white-space: normal; }
+@media (max-width: 760px) { details.gsat table.sik tfoot { display: none; } }
 .gbar { position: relative; height: 14px; background: var(--muted); border-radius: 99px; }
 .gbar .done { position: absolute; inset: 0 auto 0 0; background: var(--primary); border-radius: 99px; transition: width .6s; }
 .gbar .proj { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 35%, transparent) 0 6px, color-mix(in srgb, var(--primary) 18%, transparent) 6px 12px); border-radius: 99px; transition: width .6s; }
@@ -5513,10 +5519,21 @@ const grupGorunur = (x) => x.ids.some(inStoreIdx);
 const hedefTag = (r, partial) => (r == null ? '<span class="tag neutral">Hedef girilmedi</span>' : r >= 1 ? `<span class="tag good">${partial ? 'Hedefe ulaşıyor' : 'Hedef tuttu'}</span>` : r >= 0.9 ? '<span class="tag warn">Sınırda</span>' : '<span class="tag bad">Geride</span>');
 const hedefBar = (x, partial) => { const mx = Math.max(x.target || 0, x.proj, 1), w = (v) => clamp((v / mx) * 100, 0, 100); return `<div class="gbar" data-tip="${esc(`<b>${x.ad}</b><br>Şu an ${tl(x.done)}<br>${partial ? `Ay sonu tahmini ${tl(x.proj)}<br>` : ''}${x.target ? `Hedef ${tl(x.target)}` : 'Hedef girilmedi'}`)}">${partial ? `<div class="proj" style="width:${w(x.proj)}%"></div>` : ''}<div class="done" style="width:${w(x.done)}%${x.renk ? `;background:${x.renk}` : ''}"></div>${x.target ? `<div class="mark" style="left:${w(x.target)}%"></div>` : ''}</div>`; };
 const periodMonths = () => DB.months.filter((m) => monthEnd(m) >= S.from && monthStart(m) <= S.to);
+// Mağaza kartı → Hedef: her ayın altında o mağazanın (ortak hedefte grubun) satıcı hedefleri (2026-12-17, kullanıcının isteği)
+function satHedef(g, acik) {
+  const L = (g.sat || []).filter((s) => s.done > 0 || s.target || s.kesin).sort((a, b) => (b.target || 0) - (a.target || 0) || b.done - a.done);
+  if (!L.length) return '';
+  const p = g.partial, pv = L.some(primVar), hn = L.filter((s) => s.target), tut = hn.filter((s) => (p ? s.r : s.rn) >= 1).length;
+  const td = (l, h, r) => `<td${r ? ' class="r num"' : ''} data-l="${l}">${h}</td>`, th = (l, r) => `<th${r ? ' class="r"' : ''}>${l}</th>`;
+  const st = hn.reduce((a, s) => a + s.target, 0), sd = L.reduce((a, s) => a + s.done, 0), sp = L.reduce((a, s) => a + s.proj, 0);
+  const satir = (s) => `<tr>${td('Satıcı', `<b>${lnk('seller', s.i, sellerN(s.i))}</b>`)}${td('Hedef', s.target ? tl(s.target) : '<span class="muted">girilmedi</span>', 1)}${td(p ? 'Şu an' : 'Gerçekleşen', tl(s.done), 1)}${td('Gerçekleşme', s.rn == null ? '—' : `<b>${pct(s.rn, 0)}</b>`, 1)}${p ? td('Ay sonu tahmini', `${tl(s.proj)}${s.r == null ? '' : `<br><small>${pct(s.r, 0)}</small>`}`, 1) : ''}${td('Durum', s.target ? hedefTag(p ? s.r : s.rn, p) : '<span class="tag neutral">Hedef yok</span>')}${pv ? td(p ? 'Şu anki prim' : 'Prim', primVar(s) ? `<b>${tl(s.prim)}</b>${s.kesin ? ' <span class="tag good">kesin</span>' : p && s.target ? `<br><small>ay sonu ${tl(s.primT)}</small>` : ''}` : '—', 1) : ''}</tr>`;
+  const ozet = `${L.length} satıcı${hn.length ? ` · hedefi girilen ${hn.length}, ${p ? 'tutturacak gibi görünen' : 'tutan'} ${tut}` : ' · satıcı hedefi girilmedi'}`;
+  return `<details class="gsat"${acik ? ' open' : ''}><summary>Satıcı hedefleri <span class="note">${ozet}</span></summary><div class="tbl-wrap"><table class="sik"><thead><tr>${th('Satıcı')}${th('Hedef', 1)}${th(p ? 'Şu an' : 'Gerçekleşen', 1)}${th('Gerçekleşme', 1)}${p ? th('Ay sonu tahmini', 1) : ''}${th('Durum')}${pv ? th(p ? 'Şu anki prim' : 'Prim', 1) : ''}</tr></thead><tbody>${L.map(satir).join('')}</tbody>${L.length > 1 ? `<tfoot><tr><td>Satıcılar toplamı${g.target && st ? `<br><small>mağaza hedefi ${tl(g.target)}${Math.abs(g.target - st) >= 100 ? ` · ${g.target > st ? 'satıcılara dağıtılmayan' : 'satıcı hedefleri fazla'} ${tl(Math.abs(g.target - st))}` : ''}</small>` : ''}</td><td class="r num">${st ? tl(st) : '—'}</td><td class="r num">${tl(sd)}</td><td class="r num">${st ? pct(sd / st, 0) : '—'}</td>${p ? `<td class="r num">${tl(sp)}</td>` : ''}<td></td>${pv ? `<td class="r num">${tl(L.reduce((a, s) => a + (primVar(s) ? s.prim : 0), 0))}</td>` : ''}</tr></tfoot>` : ''}</table></div></details>`;
+}
 function cStoreHedef(i) {
   const rows = periodMonths().map((m) => { const G = goalsFor(m); return { m, partial: G.partial, dDone: G.dDone, ...G.g.get(i) }; }).reverse().filter((x) => x.ids);
   const full = rows.filter((x) => !x.partial && x.target), hitN = full.filter((x) => x.r >= 1).length, cur = rows.find((x) => x.partial), ortak = rows[0]?.ids.length > 1 || /\+/.test(rows[0]?.ad || '');
-  const body = rows.map((g) => `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} gün geçti` : 'tamamlandı'}</div></div><div>${hedefBar(g, g.partial)}<div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}</span><span>${hedefTag(g.r, g.partial)} ${g.r == null ? '' : pct(g.r, 0)}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${g.target ? tl(g.target) : '—'}</b></div></div>`).join('');
+  const body = rows.map((g, n) => `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} gün geçti` : 'tamamlandı'}</div></div><div>${hedefBar(g, g.partial)}<div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}</span><span>${hedefTag(g.r, g.partial)} ${g.r == null ? '' : pct(g.r, 0)}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${g.target ? tl(g.target) : '—'}</b></div></div>${satHedef(g, n === 0)}`).join('');
   return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi tutan ay', `${hitN} / ${full.length}`, 'hedefi girilmiş, tamamlanmış aylar', { tone: full.length && hitN / full.length >= 0.5 ? 'good' : 'warn' })}${cur?.target ? kpi('saat', `${MONTHS[cur.m % 12]} tahmini`, pct(cur.r, 0), `${tlc(cur.proj)} / hedef ${tlc(cur.target)}`, { tone: cur.r >= 1 ? 'good' : cur.r >= 0.9 ? 'warn' : 'bad' }) : ''}${kpi('ciro', 'Ortalama gerçekleşme', full.length ? pct(full.reduce((a, x) => a + x.r, 0) / full.length, 0) : '—', 'hedefi girilmiş, tamamlanmış aylarda')}</div>
   ${card('Aylık hedefler', `KDV dahil · çizgi hedef, çizgili bölüm ay sonu tahmini${ortak ? ` · ortak hedef: ${esc(rows[0].ad)}` : ''}`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
 }
