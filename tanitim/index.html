@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jxf3vVgKrBSyWtnafRacaJa1KyCiwfvSos/SmNFi1ic='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VA7C+nQbC9uvtBvJkH5F7/WhTLKVCC7cZnW8f03ZL48='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -715,7 +715,10 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 12px; z-index: 80; opacity: 0; transition: opacity .1s; max-width: 260px; }
 .tip.show { opacity: 1; }
 .donut-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.donut-leg { display: grid; gap: 8px; flex: 1; min-width: 170px; }
+.donut-leg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; flex: 1 1 220px; min-width: 0; } /* yer yetmezse pastanın altına iner; satırlar kartın dışına taşmaz (2026-12-17) */
+.donut-leg b, .donut-leg small { flex: none; white-space: nowrap; }
+.donut-wrap { container-type: inline-size; }
+@container (max-width: 480px) { .donut-wrap > svg { width: 112px; height: 112px; } .donut-wrap { gap: 14px; } }
 .donut-leg div { display: flex; gap: 8px; align-items: center; }
 .donut-leg .dtop { border-top: 1px solid var(--border); padding-top: 8px; font-weight: 600; }
 .donut-leg span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1408,7 +1411,7 @@ function donut(parts, size = 160, stroke = 24) {
 }
 function donutBlock(parts, fmt = tlc, size = 150) {
   const total = parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1;
-  return `<div class="donut-wrap">${donut(parts.map((p) => ({ ...p, fmt })), size, 22)}<div class="donut-leg">${parts.map((p) => `<div ${p.attr || ''} style="${p.attr ? 'cursor:pointer' : ''}"><i class="dot" style="background:${p.color}"></i><span>${esc(p.label)}</span><b class="num">${fmt(p.v)}</b><small class="muted num" style="width:46px;text-align:right">${pct(p.v / total, 0)}</small></div>`).join('')}${parts.length > 1 ? `<div class="dtop"><span>Toplam</span><b class="num">${fmt(parts.reduce((a, p) => a + p.v, 0))}</b><small style="width:46px"></small></div>` : ''}</div></div>`;
+  return `<div class="donut-wrap">${donut(parts.map((p) => ({ ...p, fmt })), size, 22)}<div class="donut-leg">${parts.map((p) => `<div ${p.attr || ''} style="${p.attr ? 'cursor:pointer' : ''}"><i class="dot" style="background:${p.color}"></i><span data-tip="${esc(p.label)}">${esc(p.label)}</span><b class="num">${fmt(p.v)}</b><small class="muted num" style="width:38px;text-align:right">${pct(p.v / total, 0)}</small></div>`).join('')}${parts.length > 1 ? `<div class="dtop"><span>Toplam</span><b class="num">${fmt(parts.reduce((a, p) => a + p.v, 0))}</b><small style="width:38px"></small></div>` : ''}</div></div>`;
 }
 // Eksen tepesi: 4 eşit aralık, her aralık yuvarlak sayı (ör. 60, 10 Mn)
 const niceMax = (m) => { if (m <= 0) return 1; const st = m / 4, p = 10 ** Math.floor(Math.log10(st)), x = st / p; return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((k) => k >= x - 1e-9) * p * 4; };
