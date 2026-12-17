@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vxfa9o634KEum0GN6tI1z5IsbDmU61Nj+GBlqgE89TI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5EMhiHKnkKsRgdJMP/JXMsOvf/YqX7Z+BblIY075AGo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -6350,7 +6350,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.id === 'msYaz' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ilGonder(); }
   if (e.target.id === 'asYaz' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); asGonder(); }
   // Sunum açıkken ok tuşları slayt değiştirir
-  if (S.page === 'asistan' && AS.sek === 'sunum' && SN.acik?.veri && !SN.form && !/input|textarea|select/i.test(e.target.tagName || '') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+  if (S.page === 'asistan' && AS.sek === 'sunum' && SN.acik?.veri && !/input|textarea|select/i.test(e.target.tagName || '') && !e.altKey && !e.metaKey && !e.ctrlKey) {
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); snGit(SN.i + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); snGit(SN.i - 1); }
   }
@@ -8774,7 +8774,9 @@ function asTikla(a) {
 // geçen ayın, 1 Ocak'ta geçen yılın sunumu; istenince istenen dönemin. Seslendirme tarayıcının kendi Türkçe sesiyle (speechSynthesis;
 // dışarı bir şey gitmez). Tanıtımda örnek sunumlar kurulumda hazırlanır (araclar/tanitim.mjs → meta.ornekSunum; yorumlar hazır kalıp).
 const SN = { sesler: new Map(), audio: null, sesYuk: false, liste: null, yuk: false, hata: '', acik: null, acYuk: false, i: 0, oynat: false, tok: 0, form: false, yap: false, sahip: false, uretir: false, acGrup: new Set() };
-const SN_TUR = { haftalik: 'Haftalık', aylik: 'Aylık', yillik: 'Yıllık', ozel: 'İstenen' };
+const SN_TUR = { haftalik: 'Haftalık', aylik: 'Aylık', yillik: 'Yıllık' };
+const snSimdi = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace(' ', 'T');
+const SN_ACIK = 'Sunumlar kendiliğinden hazırlanır: her Pazartesi saat 09:00’da geçen haftanın, her ayın 1’inde saat 10:00’da geçen ayın, her yıl 1 Ocak’ta saat 11:00’de geçen yılın.';
 const SN_AD = { kapak: 'Kapak', ozet: 'Özet', hedef: 'Hedef', magazalar: 'Mağazalar', gidis: 'Satışın gidişi', aileler: 'Ürün aileleri', urunler: 'En çok satan ürünler', saticilar: 'Satıcılar', iade: 'İade ve iptal', teslim: 'Teslimat', dikkat: 'Öne çıkanlar ve riskler', oneriler: 'Öneriler' };
 const snVar = () => (CTX.rol ? !!AS.durum?.sunum : DB?.meta?.ornekTeklif === true);
 const snOrnek = () => DB?.meta?.ornekSunum || [];
@@ -8790,7 +8792,7 @@ async function snListeYukle() {
   if (S.page === 'asistan' && AS.sek === 'sunum') { if (once !== SN.uretir && !document.fullscreenElement) render(); else snCiz(true); }
 }
 async function snAc(id) {
-  snDur(); SN.form = false; AS.mListe = false;
+  snDur(); AS.mListe = false;
   if (SN.acik?.id !== id) snSeslerBosalt();
   if (!CTX.rol) { const x = snOrnek().find((s) => s.id === id); if (x) { SN.acik = { ...x, durum: 'hazir' }; SN.i = 0; } return snCiz(true); }
   SN.acYuk = true; SN.acik = { id }; snCiz(true);
@@ -8804,6 +8806,7 @@ async function snSil(id) {
   catch (e) { toast(e?.message || 'Silinemedi'); }
 }
 function snDurumYazi(s) {
+  if (s.durum === 'hazir' && s.yayin && s.yayin > snSimdi()) return `${s.yayin.slice(11, 16)}’da yayınlanacak`;
   if (s.durum === 'hazir') return SN.sahip && s.dolar ? `${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(s.dolar)} $` : '';
   if (s.durum === 'hata') return 'hazırlanamadı';
   return 'hazırlanıyor';
@@ -8812,12 +8815,12 @@ function snListeHtml() {
   if (CTX.rol && !SN.liste) return '<div class="asx-bos muted">Yükleniyor…</div>';
   const q = fold((AS.ara || '').trim()), L = snListe().filter((s) => !q || fold(`${SN_TUR[s.tur]} ${s.ad} ${s.baslik}`).includes(q));
   const hata = SN.hata ? `<div class="asx-bos">${esc(SN.hata)} <button class="btn sm" data-sn="yenile">Yeniden dene</button></div>` : '';
-  if (!L.length) return hata || `<div class="asx-bos muted">${q ? 'Bu aramaya uyan sunum yok.' : 'Henüz sunum yok. Sunumlar her sabah kendiliğinden hazırlanır: dünün, Pazartesi geçen haftanın, ayın 1’inde geçen ayın, yılbaşında geçen yılın.'}</div>`;
+  if (!L.length) return hata || `<div class="asx-bos muted">${q ? 'Bu aramaya uyan sunum yok.' : `Henüz sunum yok. ${SN_ACIK}`}</div>`;
   return hata + Object.keys(SN_TUR).map((t) => {
     const G = L.filter((s) => s.tur === t); if (!G.length) return '';
     const tum = SN.acGrup.has(t) || q, M = tum ? G : G.slice(0, 6);
     return `<div class="asx-g">${esc(SN_TUR[t])}</div>` + M.map((s) => {
-      const on = SN.acik?.id === s.id, hazir = s.durum === 'hazir', sil = CTX.rol && (SN.sahip || s.benim);
+      const on = SN.acik?.id === s.id, hazir = s.durum === 'hazir', sil = CTX.rol && SN.sahip;
       return `<div class="asx-k sn-k${on ? ' on' : ''}${hazir ? '' : ' bekle'}" ${hazir ? `data-sn="ac:${esc(s.id)}" role="button" tabindex="0" data-kb` : ''} title="${esc(`${s.baslik} · ${s.ad}`)}"><span class="t">${esc(s.ad)}</span>${snDurumYazi(s) ? `<small class="sn-ks">${esc(snDurumYazi(s))}</small>` : ''}${sil ? `<span class="asx-ki"><button class="asx-kb" data-sn="sil:${esc(s.id)}" title="Sil" aria-label="Sil">${icon('cop', 14)}</button></span>` : ''}</div>`;
     }).join('') + (G.length > M.length ? `<button class="btn sm sn-daha" data-sn="grup:${t}">${nf0.format(G.length - M.length)} sunum daha</button>` : '');
   }).join('');
@@ -9003,57 +9006,22 @@ function snYazdir() {
   setTimeout(() => { window.print(); }, 50);
 }
 
-// ── Sunum hazırla (istenen dönem) ──
-function snFormHtml() {
-  const b = iso(svBugun()), gAy = iso(monthStart(monthOf(svBugun()) - 1)).slice(0, 7), y0 = +iso(DB.minDay).slice(0, 4), y1 = +b.slice(0, 4);
-  const yillar = []; for (let y = y1; y >= y0; y--) yillar.push(y);
-  const F = SN.form === true ? (SN.form = { tur: 'aylik' }) : SN.form, t = F.tur;
-  const alan = t === 'haftalik' ? `<label class="fld"><span>Haftanın bir günü</span><input class="inp" type="date" id="snGun" value="${iso(svBugun() - 7)}" max="${b}"><small class="muted">O haftanın Pazartesi–Pazar günleri alınır</small></label>`
-      : t === 'aylik' ? `<label class="fld"><span>Ay</span><input class="inp" type="month" id="snAy" value="${gAy}" max="${b.slice(0, 7)}"></label>`
-        : t === 'yillik' ? `<label class="fld"><span>Yıl</span><select class="inp" id="snYil">${yillar.map((y) => `<option${y === y1 - 1 ? ' selected' : ''}>${y}</option>`).join('')}</select></label>`
-          : `<label class="fld"><span>Başlangıç</span><input class="inp" type="date" id="snBas" value="${iso(Math.max(DB.minDay, svBugun() - 30))}" max="${b}"></label><label class="fld"><span>Bitiş</span><input class="inp" type="date" id="snBit" value="${dun}" max="${b}"></label>`;
-  return `<div class="sn-form"><h3>${icon('ai', 18)} Sunum hazırla</h3>
-    <div class="seg">${Object.entries({ haftalik: 'Hafta', aylik: 'Ay', yillik: 'Yıl', ozel: 'Özel aralık' }).map(([k, a]) => `<button class="${k === t ? 'on' : ''}" data-sn="ftur:${k}" ${SN.yap ? 'disabled' : ''}>${a}</button>`).join('')}</div>
-    <div class="sn-fa">${alan}</div>
-    <p class="muted">Rakamlar ve grafikler paneldeki hesaplardan gelir; yapay zekâ yalnız yorumları ve seslendirme metnini yazar. Hazırlanması 1–2 dakika sürer.${SN.sahip ? ' Tahmini maliyet: 0,10–0,30 $ (Claude Opus 5.5, hemen).' : ''}</p>
-    <div class="sn-fb"><button class="btn pri" data-sn="yapGonder" ${SN.yap ? 'disabled' : ''}>${SN.yap ? 'Hazırlanıyor…' : 'Hazırla'}</button><button class="btn" data-sn="vazgec" ${SN.yap ? 'disabled' : ''}>Vazgeç</button></div>
-    ${SN.yap ? '<div class="as-yaziyor"><i></i><i></i><i></i> <span class="muted">Sunum hazırlanıyor; bu sayfadan ayrılabilirsiniz, hazır olunca listede görünür.</span></div>' : ''}</div>`;
-}
-async function snYap() {
-  if (SN.yap) return;
-  const t = SN.form?.tur, v = (id) => document.getElementById(id)?.value || '';
-  const gun = (s) => Date.parse(`${s}T00:00:00Z`), isoU = (ms) => new Date(ms).toISOString().slice(0, 10);
-  let bas, bit;
-  if (t === 'haftalik') { const g = v('snGun'); if (g) { const d = gun(g), dow = (new Date(d).getUTCDay() + 6) % 7; bas = isoU(d - dow * 864e5); bit = isoU(d + (6 - dow) * 864e5); } }
-  else if (t === 'aylik') { const m = v('snAy'); if (m) { bas = `${m}-01`; bit = isoU(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)); } }
-  else if (t === 'yillik') { const y = v('snYil'); bas = `${y}-01-01`; bit = `${y}-12-31`; }
-  else { bas = v('snBas'); bit = v('snBit'); }
-  if (!bas || !bit) return toast('Dönemi seçin');
-  if (bit < bas) [bas, bit] = [bit, bas];
-  SN.yap = true; snCiz();
-  try {
-    const r = await CTX.asistan.sunum({ islem: 'yap', tur: t, bas, bit });
-    SN.yap = false; SN.form = false; SN.liste = null; await snListeYukle(); await snAc(r.id); toast('Sunum hazır');
-  } catch (e) { SN.yap = false; snCiz(); toast(e?.message || 'Sunum hazırlanamadı'); }
-}
-
 function snSagHtml() {
-  const s = SN.acik, ac = s?.veri && !SN.form;
-  const bas = `<div class="asx-bas"><button class="btn sm asx-lb" data-as="liste" aria-label="Sunumlar">${icon('liste', 15)}<span>Sunumlar</span></button><b class="asx-ad">${esc(SN.form ? 'Sunum hazırla' : ac ? `${SN_TUR[s.tur] || ''} sunum · ${s.veri.ad}` : 'Sunumlar')}</b>
+  const s = SN.acik, ac = s?.veri;
+  const bas = `<div class="asx-bas"><button class="btn sm asx-lb" data-as="liste" aria-label="Sunumlar">${icon('liste', 15)}<span>Sunumlar</span></button><b class="asx-ad">${esc(ac ? `${SN_TUR[s.tur] || ''} sunum · ${s.veri.ad}` : 'Sunumlar')}</b>
     <span class="asx-sag">${ac && SN.sahip && s.dolar ? `<small class="muted sn-mal">${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(s.dolar)} $ · ${esc(s.model || '')}${s.sesAd ? ` · ses ${esc(s.sesAd)}` : ''}</small>` : ''}${ac && CTX.rol && SN.sahip && !snGoogleSes(s) ? `<button class="btn sm" data-sn="sesYap" ${SN.sesYuk ? 'disabled' : ''} title="Bu sunumu Google sesiyle seslendir (yaklaşık 0,15 $)">${icon('ses', 14)}<span>${SN.sesYuk ? 'Ses hazırlanıyor…' : 'Sesi üret'}</span></button>` : ''}${ac ? `<button class="btn sm" data-sn="pdf" title="PDF ya da yazıcı (her slayt bir sayfa)">${icon('yazici', 14)}<span>PDF</span></button>` : ''}</span></div>`;
-  if (SN.form) return bas + `<div class="sn-govde">${snFormHtml()}</div>`;
   if (SN.acYuk) return bas + '<div class="sn-govde"><div class="as-bos"><span class="muted">Sunum açılıyor…</span></div></div>';
   if (ac) return bas + `<div class="sn-govde">${snGorHtml()}</div>`;
   const son = snListe().find((x) => x.durum === 'hazir');
-  return bas + `<div class="sn-govde"><div class="as-bos">${icon('ai', 30)}<b>Sesli satış sunumları</b><span class="muted">Günlük, haftalık, aylık ve yıllık sunumlar kendiliğinden hazırlanır: her sabah dünün, Pazartesi geçen haftanın, ayın 1’inde geçen ayın, yılbaşında geçen yılın. Rakamlar ve grafikler paneldeki hesaplardan gelir; yorumları ve seslendirme metnini yapay zekâ yazar. “Sesli oynat” deyince sunum kendi kendine anlatılır.</span>
-    <div class="sn-fb">${son ? `<button class="btn pri" data-sn="ac:${esc(son.id)}">${icon('oynat', 14)}Son sunumu aç</button>` : ''}${!CTX.rol || SN.uretir ? `<button class="btn" data-sn="yeni">${icon('arti', 14)}Sunum hazırla</button>` : ''}</div>
-    ${CTX.rol && SN.sahip && !SN.uretir ? '<span class="as-bilgi muted">Yeni sunum hazırlamak için yönetim sayfasında asistanı açın ve anahtarı girin.</span>' : ''}${!CTX.rol ? '<span class="as-bilgi muted">Tanıtımda yapay zekâ bağlı değildir: örnek sunumlar aynı hesaplarla hazırlandı, yorumlar hazır kalıpla yazıldı. Sesli okuma tarayıcının kendi Türkçe sesiyle çalışır.</span>' : ''}</div></div>`;
+  return bas + `<div class="sn-govde"><div class="as-bos">${icon('ai', 30)}<b>Sesli satış sunumları</b><span class="muted">${SN_ACIK} Rakamlar ve grafikler paneldeki hesaplardan gelir; yorumları ve seslendirme metnini yapay zekâ yazar. “Sesli oynat” deyince sunum kendi kendine anlatılır.</span>
+    <div class="sn-fb">${son ? `<button class="btn pri" data-sn="ac:${esc(son.id)}">${icon('oynat', 14)}Son sunumu aç</button>` : ''}</div>
+    ${CTX.rol && SN.sahip && !SN.uretir ? '<span class="as-bilgi muted">Sunumların hazırlanması için yönetim sayfasında asistanı açın ve anahtarı girin.</span>' : ''}${!CTX.rol ? '<span class="as-bilgi muted">Tanıtımda yapay zekâ bağlı değildir: örnek sunumlar aynı hesaplarla hazırlandı, yorumlar hazır kalıpla yazıldı. Sesli okuma tarayıcının kendi Türkçe sesiyle çalışır.</span>' : ''}</div></div>`;
 }
 function snCiz(tam) {
   if (S.page !== 'asistan' || AS.sek !== 'sunum') return;
   const e = document.getElementById('snSag'); if (!e) return render();
   // Tam ekrandaki gösterim yerinde güncellenir (yeniden çizilirse tam ekran kapanır)
-  if (document.fullscreenElement && document.getElementById('snIc') && SN.acik?.veri && !SN.form && !SN.acYuk) snGuncelle();
+  if (document.fullscreenElement && document.getElementById('snIc') && SN.acik?.veri && !SN.acYuk) snGuncelle();
   else e.innerHTML = snSagHtml();
   const x = document.querySelector('.asx'); if (x) x.classList.toggle('liste-ac', !!AS.mListe);
   if (tam) asListeCiz();
@@ -9070,10 +9038,6 @@ function snTikla(a) {
   if (k === 'sesYap') return snSesYap();
   if (k === 'grup') { SN.acGrup.add(v); return asListeCiz(); }
   if (k === 'yenile') { SN.liste = null; asListeCiz(); return snListeYukle(); }
-  if (k === 'yeni') { if (!CTX.rol) return toast('Tanıtımda örnek sunumlar hazır; gerçek panelde istediğiniz dönem için hazırlanır'); snDur(); SN.form = true; AS.mListe = false; return snCiz(); }
-  if (k === 'ftur') { SN.form = { tur: v }; return snCiz(); }
-  if (k === 'vazgec') { SN.form = false; return snCiz(); }
-  if (k === 'yapGonder') return snYap();
 }
 
 function pAsistan() {
@@ -9089,7 +9053,7 @@ function pAsistan() {
   if (CTX.rol && !sn && !AS.liste && !AS.listeYuk) setTimeout(asListeYukle, 0);
   if (CTX.rol && sn && !SN.liste && !SN.yuk) setTimeout(snListeYukle, 0);
   const sek = sohbet && sunum ? `<div class="seg asx-sek"><button class="${sn ? '' : 'on'}" data-as="sek:sohbet">${icon('mesaj', 14)}Sohbet</button><button class="${sn ? 'on' : ''}" data-as="sek:sunum">${icon('oynat', 14)}Sunumlar</button></div>` : '';
-  const yeni = sn ? (!CTX.rol || SN.uretir ? `<button class="btn sm pri" data-sn="yeni" title="İstediğiniz dönem için sunum hazırla">${icon('arti', 14)}Hazırla</button>` : '') : `<button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button>`;
+  const yeni = sn ? '' : `<button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button>`;
   const sag = sn ? `<section class="card asx-r sn-r" id="snSag">${snSagHtml()}</section>`
     : `<section class="card as asx-r"><div class="asx-bas" id="asBas">${asBasHtml()}</div><div class="as-akis" id="asAkis">${asAkisHtml()}</div>
       <div class="ms-yaz"><textarea class="inp" id="asYaz" rows="1" maxlength="1500" ${CTX.rol ? `placeholder="${AS.akis.length ? 'Bu konuşmaya devam edin…' : 'Sorunuzu yazın… (ör. Geçen ayın satış raporunu hazırla)'}"` : 'placeholder="Örneklerden seçin" disabled'} title="Enter gönderir, Shift + Enter alt satıra geçer"></textarea><button class="btn pri" data-as="sor" aria-label="Sor" ${AS.yuk || AS.acYuk || !CTX.rol ? 'disabled' : ''}>${icon('gonder', 16)}<span class="ms-gt">Sor</span></button></div>
