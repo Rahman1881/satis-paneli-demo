@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xTn4ISrrCgZfmI789Djw5KPfmHynVV2pizs5uiJU/Uo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eFTAxaNKoyqo8I3dYKdOQ2V1YStYcXEBhctr+Z2Z0LE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -580,7 +580,7 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 @keyframes asNok { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 .as-hata { align-self: stretch; }
 @media (max-width: 760px) { .as { height: max(420px, calc(100vh - 230px)); } .as .ms-m { max-width: 100%; } .as-akis { padding: 12px; } }
-/* Rapor asistanı ekranı (2026-12-17): solda konuşmalar, sağda sohbet; sayfa başlığı yok */
+/* Yapay Zekâ Asistanı ekranı (2026-12-17): solda konuşmalar, sağda sohbet; sayfa başlığı yok */
 .as-sayfa .phead { display: none; }
 .as-sayfa .view { padding: 16px 20px; height: calc(100dvh - 60px); min-height: 520px; display: flex; flex-direction: column; gap: 12px; }
 .as-sayfa .view > * { flex: none; }
@@ -1084,7 +1084,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
       <div class="grow"></div>
       <span class="chip live" id="dataChip"></span>
       <button class="icon-btn zil" id="zilBtn" data-ss="zil" title="Bildirimler" aria-label="Bildirimler" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="zilSay" hidden></span></button>
-      <button class="icon-btn as-btn" id="asBtn" data-page="asistan" title="Rapor asistanı" aria-label="Rapor asistanı" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg></button>
+      <button class="icon-btn as-btn" id="asBtn" data-page="asistan" title="Yapay Zekâ Asistanı" aria-label="Yapay Zekâ Asistanı" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg></button>
       <button class="icon-btn" id="themeBtn" title="Açık / koyu tema" aria-label="Tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
       <div class="me"><div class="av" style="background:#1e9bd7">SY</div><div class="me-t"><b>Satış yönetimi</b><small id="meCo"></small></div></div>
     </header>
@@ -1217,8 +1217,8 @@ const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 // ───────────── Menü: ana başlıklar ve alt sayfalar ─────────────
 // Sayfa: [anahtar, ad, ikon, açıklama, yakında]. Yakında olanlar menüde etiketle görünür; sayfası ne olacağını ve ne gerektiğini anlatır (YAKINDA).
 const NAV = [
-  // Rapor asistanı kendi başına bir bölüm (2026-12-17, kullanıcının isteği): menünün en üstünde tek düğme, sayfası tam ekran
-  { g: 'asistan', l: 'Rapor asistanı', ic: 'ai', tek: 1, p: [['asistan', 'Rapor asistanı', 'ai', 'Panele soru yazın; rakamlarla cevap ve indirilebilir rapor', 1]] },
+  // Yapay Zekâ Asistanı kendi başına bir bölüm (2026-12-17, kullanıcının isteği): menünün en üstünde tek düğme, sayfası tam ekran
+  { g: 'asistan', l: 'Yapay Zekâ Asistanı', ic: 'ai', tek: 1, p: [['asistan', 'Yapay Zekâ Asistanı', 'ai', 'Panele soru yazın; rakamlarla cevap ve indirilebilir rapor', 1]] },
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat, iade ve iptal tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['magaile', 'Mağaza × aile', 'matris', 'Ürün aileleri mağaza mağaza ve satıcı satıcı; satılmayanlar 0'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['iptal', 'İptaller', 'kapat', 'Teslim edilmeden iptal edilen satışlar, iptal edilen faturalar ve nedenleri'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
@@ -6020,7 +6020,7 @@ const curPage = () => (S.page === 'kart' ? CT[S.card.t].parent : S.page);
 const kidsOf = (g) => g.p.filter(([k]) => canSee(k));
 // Satış danışmanının karnesi kendi satıcı kartıdır
 const pageTarget = (k) => (k === 'ekip' && CTX.rol === 'satici' && DB.seller.length ? `data-open="seller:0"` : `data-page="${k}"`);
-// Tek sayfalık bölüm (Rapor asistanı): grup başlığı yerine doğrudan sayfaya giden düğme
+// Tek sayfalık bölüm (Yapay Zekâ Asistanı): grup başlığı yerine doğrudan sayfaya giden düğme
 function navTek(g, cp) {
   const [k, l, ic, , y] = kidsOf(g)[0];
   return `<div class="grp tek"><button class="grp-h tek${cp === k ? ' cur' : ''}${y ? ' y' : ''}" ${pageTarget(k)} title="${esc(l)}">${icon(ic)}<span class="gl">${esc(l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}</button></div>`;
@@ -6047,7 +6047,7 @@ function render() {
   const pg = PAGE[curPage()];
   DRILL = []; CSVS = [];
   S.open.add(pg.g.g);
-  // Rapor asistanı kendi ekranıdır: sayfa başlığı ve süzgeç yok, konuşma listesi + sohbet ekranı kaplar
+  // Yapay Zekâ Asistanı kendi ekranıdır: sayfa başlığı ve süzgeç yok, konuşma listesi + sohbet ekranı kaplar
   document.body.classList.toggle('as-sayfa', S.page === 'asistan' && !pg.y);
   { const ab = document.getElementById('asBtn'); if (ab) ab.hidden = !!PAGE.asistan?.y || S.page === 'asistan'; }
   document.getElementById('nav').innerHTML = navHtml();
@@ -8139,7 +8139,7 @@ async function bvIslem(d, basari) {
   } catch (e) { console.error(e); toast(tkHata(e)); return null; }
   finally { BV.is = false; }
 }
-// ───────────── Rapor asistanı (2026-12-17, kullanıcının isteği) ─────────────
+// ───────────── Yapay Zekâ Asistanı (2026-12-17, kullanıcının isteği) ─────────────
 // Soru Claude'a gider (portalda sunucunun `asistan` işlevi, firebase/functions/asistan.js; model Claude Sonnet 5.5).
 // Claude veriyi görmez: istediği sorguları (araçları) bu tarayıcı kendi verisiyle çalıştırır (asArac) ve yalnız küçük özetleri gönderir.
 // Tarayıcıda yalnız kişinin rolünün verisi olduğu için herkes yalnız kendi verisini sorar. Müşteri adı, telefonu, adresi hiçbir araçta yoktur.
@@ -8532,7 +8532,7 @@ function asSonucSatirlar(s) {
 }
 function asXlsx(B) {
   const ad = asRaporAdi(B), firma = DB.meta.company || '', simdi = new Date();
-  const R = [[{ v: ad, s: 'T' }], [{ v: [firma, `Rapor asistanı · ${simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })} · son veri günü ${fd(DB.maxDay)}`].filter(Boolean).join(' · '), s: 'k' }], []];
+  const R = [[{ v: ad, s: 'T' }], [{ v: [firma, `Yapay Zekâ Asistanı · ${simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })} · son veri günü ${fd(DB.maxDay)}`].filter(Boolean).join(' · '), s: 'k' }], []];
   const sayfalar = [{ ad: 'Rapor', sut: [], satir: R }];
   B.forEach((b, n) => {
     if (B.length > 1 || b.soru) R.push([{ v: B.length > 1 ? `Soru ${n + 1}: ${b.soru}` : `Soru: ${b.soru}`, s: 'b' }], []);
@@ -8593,7 +8593,7 @@ function asYazdir(i) {
   const ad = asRaporAdi(B), simdi = new Date();
   el.innerHTML = `<div class="ck-as"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div class="ck-k">${esc(ad)}</div></div><div class="ck-sag"><div class="ck-baslik">RAPOR</div><div>${esc(simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</div><div class="ck-k">Son veri günü ${esc(fd(DB.maxDay))}</div></div></div>
     ${B.map((b, n) => `<div class="ck-as-b">${b.soru ? `<div class="ck-as-s"><span>${B.length > 1 ? `Soru ${n + 1}` : 'Soru'}</span>${esc(b.soru)}</div>` : ''}<div class="ck-as-c">${asMd(b.cevap)}</div>${b.adimlar.length ? `<div class="ck-as-k">Kullanılan sorgular: ${b.adimlar.map((a) => esc(asAdimDuz(a.ad, a.girdi))).join(' · ')}</div>` : ''}</div>`).join('')}
-    <div class="ck-alt">${esc(DB.meta.company || '')} · rapor asistanı · rakamlar paneldeki verilerden hesaplanmıştır</div></div>`;
+    <div class="ck-alt">${esc(DB.meta.company || '')} · Yapay Zekâ Asistanı · rakamlar paneldeki verilerden hesaplanmıştır</div></div>`;
   document.body.classList.add('yazdir');
   tkBaslik = document.title; document.title = asDosyaAdi(B);
   setTimeout(() => { window.print(); }, 50);
@@ -8665,10 +8665,10 @@ function pAsistan() {
   const d = AS.durum;
   if (CTX.rol && !d) return `<div class="card"><div class="card-b"><div class="empty">Yükleniyor…</div></div></div>`;
   // Müşteriye ayar, anahtar ve maliyet söylenmez (yalnız sahip görür; sunucu da yalnız sahibe gönderir)
-  if (CTX.rol && (d.hata || !d.izinli)) return card('Rapor asistanı', '', `<div class="pnote">${icon('bilgi')}<span>${esc(d.hata ? `Asistanın durumu alınamadı: ${d.hata}` : !d.sahip ? 'Rapor asistanı şu an kullanılamıyor.' : !d.acik ? 'Asistan kapalı. Yönetim sayfasındaki “Rapor asistanı” bölümünden açabilirsiniz.' : 'Anahtar girilmedi. Yönetim sayfasındaki “Rapor asistanı” bölümünden girin.')}</span></div>${d.sahip ? '<a class="btn" href="/yonetim/" style="margin-top:12px">Yönetim sayfası</a>' : ''}`);
+  if (CTX.rol && (d.hata || !d.izinli)) return card('Yapay Zekâ Asistanı', '', `<div class="pnote">${icon('bilgi')}<span>${esc(d.hata ? `Asistanın durumu alınamadı: ${d.hata}` : !d.sahip ? 'Yapay Zekâ Asistanı şu an kullanılamıyor.' : !d.acik ? 'Asistan kapalı. Yönetim sayfasındaki “Yapay Zekâ Asistanı” bölümünden açabilirsiniz.' : 'Anahtar girilmedi. Yönetim sayfasındaki “Yapay Zekâ Asistanı” bölümünden girin.')}</span></div>${d.sahip ? '<a class="btn" href="/yonetim/" style="margin-top:12px">Yönetim sayfası</a>' : ''}`);
   if (CTX.rol && !AS.liste && !AS.listeYuk) setTimeout(asListeYukle, 0);
   return `<div class="asx${AS.mListe ? ' liste-ac' : ''}">
-    <aside class="card asx-l"><div class="asx-lh">${icon('ai', 18)}<b>Rapor asistanı</b><button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button></div>
+    <aside class="card asx-l"><div class="asx-lh">${icon('ai', 18)}<b>Yapay Zekâ Asistanı</b><button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button></div>
       <label class="search asx-ara">${icon('ara', 15)}<input id="asAra" placeholder="Konuşmalarda ara" value="${esc(AS.ara || '')}" autocomplete="off"></label>
       <div class="asx-liste" id="asListe">${asListeHtml()}</div></aside>
     <section class="card as asx-r"><div class="asx-bas" id="asBas">${asBasHtml()}</div><div class="as-akis" id="asAkis">${asAkisHtml()}</div>
