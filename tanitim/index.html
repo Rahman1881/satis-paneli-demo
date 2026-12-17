@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HJZFQG1tOzuGxfhheUVp+iEAAR+sVmXW1vSm7Fz1KAw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YHSsKpVaFuxovCn4dLTsPXNiZdisDuPycPyoaZk4BPs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5186,7 +5186,7 @@ const CT = {
     tabs: [['ozet', 'Özet', 'ozet'], ['ekip', 'Satış ekibi', 'ekip'], ['urun', 'Ürünler', 'kutu'], ['teslim', 'Teslimat', 'kamyon'], ['musteri', 'Müşteri ve ödeme', 'kart'], ['hedef', 'Hedef', 'hedef'], ['gorev', 'Görevler', 'gorev'], ['kalem', 'Satış kalemleri', 'liste']],
     badge: (i) => badge('magaza', stColor(i)) },
   seller: { l: 'Satıcı', parent: 'ekip', key: (r) => r.se, name: (i) => sellerN(i), len: () => DB.seller.length,
-    tabs: [['ozet', 'Özet', 'ozet'], ['urun', 'Ürünler', 'kutu'], ['musteri', 'Müşteri ve ödeme', 'kart'], ['teslim', 'Teslimat', 'kamyon'], ['prim', 'Prim', 'hedef'], ['kalem', 'Satış kalemleri', 'liste']],
+    tabs: [['ozet', 'Özet', 'ozet'], ['urun', 'Ürünler', 'kutu'], ['musteri', 'Müşteri ve ödeme', 'kart'], ['teslim', 'Teslimat', 'kamyon'], ['prim', 'Hedef ve prim', 'hedef'], ['kalem', 'Satış kalemleri', 'liste']],
     badge: (i) => avatar(sellerN(i), 56) },
   prod: { l: 'Ürün', parent: 'urun', key: (r) => r.pr, name: (i) => prodN(i), len: () => DB.prod.length,
     tabs: [['ozet', 'Özet', 'ozet'], ['fiyat', 'Fiyat', 'ciro'], ['birlikte', 'Birlikte alınanlar', 'sepet'], ['teslim', 'Teslimat ve iade', 'kamyon'], ['kalem', 'Satış kalemleri', 'liste']],
@@ -5537,11 +5537,22 @@ function cStoreHedef(i) {
   return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi tutan ay', `${hitN} / ${full.length}`, 'hedefi girilmiş, tamamlanmış aylar', { tone: full.length && hitN / full.length >= 0.5 ? 'good' : 'warn' })}${cur?.target ? kpi('saat', `${MONTHS[cur.m % 12]} tahmini`, pct(cur.r, 0), `${tlc(cur.proj)} / hedef ${tlc(cur.target)}`, { tone: cur.r >= 1 ? 'good' : cur.r >= 0.9 ? 'warn' : 'bad' }) : ''}${kpi('ciro', 'Ortalama gerçekleşme', full.length ? pct(full.reduce((a, x) => a + x.r, 0) / full.length, 0) : '—', 'hedefi girilmiş, tamamlanmış aylarda')}</div>
   ${card('Aylık hedefler', `KDV dahil · çizgi hedef, çizgili bölüm ay sonu tahmini${ortak ? ` · ortak hedef: ${esc(rows[0].ad)}` : ''}`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
 }
+// Satıcı kartı: ay ay kişisel hedef ve gerçekleşen (2026-12-17, kullanıcının isteği). Hesap goalsFor (Hedef ve prim sayfasıyla aynı).
+const satAylar = (i) => periodMonths().map((m) => { const G = goalsFor(m), s = G.sg.get(i); return s ? { m, partial: G.partial, dDone: G.dDone, dAll: G.dAll, ...s, ad: sellerN(i) } : null; }).filter(Boolean).reverse();
+const satHedefSatir = (g) => `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} / ${g.dAll} gün geçti` : 'tamamlandı'}${g.g ? ` · ${esc(g.g.ad)}` : ''}</div></div><div>${hedefBar(g, g.partial)}<div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tl(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tl(g.proj)}</b>` : ''}${g.need ? ` · kalan ${g.dAll - g.dDone} günde günde <b class="num">${tl(g.need)}</b> gerekli` : ''}</span><span>${hedefTag(g.target ? (g.partial ? g.r : g.rn) : null, g.partial)} ${g.rn == null ? '' : `${pct(g.rn, 0)}${g.partial && g.r != null ? ` · tahmin ${pct(g.r, 0)}` : ''}`}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${g.target ? tl(g.target) : '—'}</b></div></div>`;
+function satHedefKart(i) {
+  if (isAccount(sellerN(i))) return '';
+  const A = satAylar(i), g = A[0];
+  if (!g) return '';
+  return card('Hedef ve gerçekleşen', `${monthLabel(g.m)} · KDV dahil · çizgi hedef${g.partial ? ', çizgili bölüm ay sonu tahmini' : ''}`, satHedefSatir(g), { right: `<button class="btn" data-ctab="prim">Ay ay hedef ve prim${icon('ok2', 15)}</button>` });
+}
 function cSellerPrim(i) {
   if (isAccount(sellerN(i))) return `<div class="pnote">${icon('bilgi')}<span>Bu bir şirket hesabı; prim hesaplanmaz.</span></div>`;
   const rows = periodMonths().map((mo) => { const G = goalsFor(mo); return { mo, partial: G.partial, s: G.sg.get(i) }; }), H = rows.filter((x) => primVar(x.s) && (x.s.target || x.s.prim)), tam = H.filter((x) => !x.partial && x.s.target), sum = H.reduce((a, x) => a + x.s.prim, 0), tut = tam.filter((x) => x.s.rn >= 1).length;
   const tb = rows.slice().reverse().map(({ mo, partial, s }) => `<tr><td><b>${monthLabel(mo)}</b>${partial ? ' <span class="tag neutral">devam ediyor</span>' : ''}</td><td>${s?.g ? esc(s.g.ad) : '—'}</td><td class="r num">${s ? tl(s.done) : '—'}</td><td class="r num">${s?.target ? tl(s.target) : '<span class="muted">girilmedi</span>'}</td><td class="r num">${s?.rn == null ? '—' : pct(s.rn, 0)}</td><td>${primVar(s) ? `${s.oran ? `<b>${bindeYaz(s.oran)}</b> · ` : ''}<small>${esc(s.neden)}${s.elle ? ' · tutarı yönetici belirledi' : ''}</small>` : '—'}</td><td class="r num"><b>${primVar(s) ? tl(s.prim) : '—'}</b>${s?.kesin ? ' <span class="tag good">kesinleşti</span>' : ''}${partial && s?.target ? `<br><small>ay sonu tahmini ${tl(s.primT)}</small>` : ''}</td></tr>`).join('');
+  const A = satAylar(i);
   return `<div class="grid g-kpi">${kpi('hedef', 'Dönem primi', tl(sum), `hedefi girilmiş ${H.length} ay`, { tone: 'good' })}${kpi('yildiz', 'Kendi hedefini tuttuğu ay', `${tut} / ${tam.length}`, 'hedefi girilmiş, tamamlanmış aylar')}${kpi('ciro', 'Aylık ortalama prim', tl(H.length ? sum / H.length : 0), 'hedefi girilmiş aylarda')}</div>
+  ${card('Aylık hedef ve gerçekleşen', 'KDV dahil net satış · çizgi hedef, çizgili bölüm ay sonu tahmini', A.length ? A.map(satHedefSatir).join('') : '<div class="empty">Dönemde ay yok</div>')}
   ${H.length > 1 ? card('Aylık prim', 'KDV dahil satıştan', colChart(H.map(({ mo, partial, s }) => ({ label: MON3[mo % 12], v: s.prim, dim: partial, tip: `<b>${monthLabel(mo)}</b><br>Prim ${tl(s.prim)}<br>${s.neden}` })), { values: 1, color: 'var(--c4)', h: 200 })) : ''}
   ${card('Ay ay prim', 'KDV dahil net satış × oran; hedefi girilmemiş ayda prim hesaplanmaz', `<div class="tbl-wrap"><table><thead><tr><th>Ay</th><th>Mağaza</th><th class="r">Satış</th><th class="r">Hedef</th><th class="r">Gerçekleşme</th><th>Oran</th><th class="r">Prim</th></tr></thead><tbody>${tb}</tbody></table></div>`, { flush: 1, right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
 }
@@ -5639,6 +5650,7 @@ function vSeller(tab, i, R, B) {
     ${kpiPend(T, R)}
     ${ipVar() ? `${kpi('iade', 'İade', tlc(T.rt - T.it), `oran ${pct(T.iadeRate)} · ekip ${pct(TT.iadeRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}${kpi('iade', 'İptal', tlc(T.it), `oran ${pct(T.iptRate)} · ekip ${pct(TT.iptRate)}`, { tone: T.iptRate > TT.iptRate ? 'bad' : 'warn', hint: IPT_HINT })}` : kpi('iade', 'İade', tlc(T.rt), `oran ${pct(T.retRate)} · ekip ${pct(TT.retRate)}`, { tone: 'warn', attr: 'data-ctab="musteri"' })}
   </div>
+  ${satHedefKart(i)}
   <div class="grid g-2">${blkMonthly(R)}${st.length > 1 ? card('Mağazalara göre', 'net satış', donutBlock(st.map((x) => ({ label: storeN(x.k), v: x.s, color: magRenk(x.k), attr: `data-open="store:${x.k}"` })), tlc, 130)) : blkWeek(R)}</div>
   <div class="grid g-2e">${blkMix(R, B.filter((r) => r.se >= 0), (r) => r.fm, famN, { title: 'Ürün ailesi karışımı', col: 'Ürün ailesi', here: 'bu satıcı', cmp: 'bütün ekip', cmpCol: 'Bütün ekip', link: 'fam', n: 8 })}${blkTopProd(R)}</div>
   <div class="grid g-2e">${st.length > 1 ? blkWeek(R) : blkPay(R)}${blkRegion(R, 8)}</div>`;
@@ -5939,6 +5951,7 @@ function render() {
     document.getElementById('phead').innerHTML = cardHead();
     document.getElementById('view').innerHTML = pKart();
     document.title = `${CT[t].name(i)} · ${CT[t].l} kartı`;
+    { const nv = document.querySelector('.ctabbar .tabs'), on = nv?.querySelector('.tab.on'); if (on) { const d = on.getBoundingClientRect().left - nv.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > nv.clientWidth) nv.scrollLeft += d - 8; } } // seçili sekme dar ekranda görünür kalsın
     return bindPage();
   }
   const usesPer = !NOPER.includes(S.page) && !pg.y && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
