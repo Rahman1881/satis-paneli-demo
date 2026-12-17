@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C6dMLXctGvsirFt2J+OPjJn6Pmj7H9jwPHY6yUl62RU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-By/nih0W/zwzmB171yjCchRU3vsAqMbVkW6Vvx8TnmQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -878,6 +878,9 @@ label.field { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted-fg)
 .kural b { color: var(--fg); }
 .oran th small { font-weight: 400; white-space: normal; }
 .oran .inp { width: 64px; }
+.oran-not { margin: 0 0 10px; padding: 9px 12px; border-radius: 8px; background: var(--muted); font-size: 13px; color: var(--muted-fg); }
+.oran-not b { color: var(--fg); }
+.oran-b { font-weight: 500; font-size: 11px; color: var(--muted-fg); }
 .sel.sm { height: 32px; font-size: 12.5px; max-width: 210px; }
 .rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; height: 36px; cursor: pointer; }
@@ -2331,10 +2334,10 @@ function pHedef() {
     ...(partial ? [{ k: 'topT', l: 'Ay sonu tahmini', r: 1, v: (x) => x.mpT + sp(x, 'primT'), f: (x) => tl(x.mpT + sp(x, 'primT')) }] : []),
   ];
   const gen = ben ? oranOf(K, ss[0]?.g?.k) : K.genel; // danışman kendi mağazasının oranlarını görür
-  const ro = edK ? '' : ' readonly', et = (a) => a.replace('%E', `%${K.esik}`), OR = ben ? ORANLAR.filter((o) => o[0][0] === 's') : ORANLAR;
+  const ro = edK ? '' : ' readonly', et = (a) => a.replace('%E', `%${K.esik}`).replace('%K', K.kendi ? 'mağaza ve kendi hedefi tutunca' : 'mağaza hedefi tutunca'), OR = ben ? ORANLAR.filter((o) => o[0][0] === 's') : ORANLAR;
   const oranInp = (k, f, v, ph) => `<input class="inp sm" data-oran="${esc(k)}:${f}" value="${v == null ? '' : String(v).replace('.', ',')}" placeholder="${String(ph ?? '').replace('.', ',')}" inputmode="decimal"${ro} />`;
   const grAll = hedefGruplari(K).filter((x) => !/^merkez/i.test(x.ad) && (tum || gk.has(x.k))), tek = grAll.filter((x) => x.ids.length === 1);
-  const oranT = `<div class="tbl-wrap"><table class="oran"><thead><tr><th>Mağaza</th>${OR.map((o) => `<th class="r">${o[1]}<br><small>${et(o[2])}</small></th>`).join('')}${edK ? '<th>Ortak hedef</th>' : ''}</tr></thead><tbody>
+  const oranT = `<p class="oran-not">Kutulardaki sayılar <b>bindedir</b>: 2 = binde 2 (1.000 TL satışta 2 TL), 10 = %1. Başlıktaki yüzde, hedefin ne kadarının tuttuğudur.</p><div class="tbl-wrap"><table class="oran"><thead><tr><th>Mağaza</th>${OR.map((o) => `<th class="r">${o[1]} <span class="oran-b">binde</span><br><small>${et(o[2])}</small></th>`).join('')}${edK ? '<th>Ortak hedef</th>' : ''}</tr></thead><tbody>
     <tr><td>${ben ? '<b>Oranlarınız</b>' : '<b>Genel</b><br><small>kendi oranı yazılmamış mağazalar</small>'}</td>${OR.map((o) => `<td class="r">${oranInp('genel', o[0], gen[o[0]])}</td>`).join('')}${edK ? '<td></td>' : ''}</tr>
     ${(ben ? [] : grAll).map((x) => `<tr><td><b>${esc(x.ad)}</b></td>${OR.map((o) => `<td class="r">${oranInp(x.k, o[0], K.oran[x.k]?.[o[0]], K.genel[o[0]])}</td>`).join('')}${edK ? `<td>${x.ids.length > 1 ? `<button class="btn sm" data-ayir="${esc(x.k)}">Ayır</button>` : `<select class="sel sm" data-ortak="${esc(x.k)}" aria-label="${esc(x.ad)} ortak hedef"><option value="">ayrı hedef</option>${grAll.filter((y) => y.k !== x.k).map((y) => `<option value="${esc(y.k)}">${esc(y.ad)} ile ortak</option>`).join('')}</select>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   const kuralMetni = `<ul class="kural"><li>Satışlar, hedefler ve primler KDV dahil net satıştandır (iadeler düşülür, promosyonlar 0 TL’dir).</li>${ben ? '' : '<li><b>Mağaza müdürü:</b> mağaza hedefinin gerçekleşmesine göre oranını alır; oran mağazanın bütün cirosuyla çarpılır.</li>'}<li><b>Satıcı:</b> kendi hedefinin gerçekleşmesine göre oranını alır; oran kendi bütün satışıyla çarpılır. ${K.kendi ? 'Hem mağaza hedefi hem kendi hedefi tutarsa' : 'Mağaza hedefi tutarsa (kendi hedefi tutmasa da)'} bunların yerine ${ben || !Object.values(K.oran).some((o) => o.s1 != null) ? bindeYaz(gen.s1) : 'tablodaki son oranı'} alır.</li><li>Hedefi girilmemiş mağazada ve satıcıda prim hesaplanmaz.</li><li>Ay sonunda yönetici tutarları gözden geçirip ayı kapatır; kapanan ayın primi oran ya da hedef sonradan değişse de aynı kalır.</li></ul>`;
@@ -5369,7 +5372,8 @@ const span = (R) => { let a = Infinity, b = -Infinity; for (const r of R) { if (
 //   { hedef: { 'YYYY-AA.1': { m: { şube: TL }, s: { çalışan: TL }, y: { çalışan: şube } } }, kural: { esik, kendi, genel, oran: { şube: {…} }, ortak: { şube: anaŞube } } }
 // Hedefler, ciro ve prim her zaman KDV dahildir (müşterinin prim Excel'i gibi; üstteki KDV düğmesinden etkilenmez). Oranlar bindedir.
 const KURAL0 = { esik: 70, kendi: true, genel: { m70: 2, m100: 3, s70: 6, s100: 8, s1: 10 } };
-const ORANLAR = [['m70', 'Müdür', 'mağaza hedefi %E'], ['m100', 'Müdür', 'mağaza hedefi %100'], ['s70', 'Satıcı', 'kendi hedefi %E'], ['s100', 'Satıcı', 'kendi hedefi %100'], ['s1', 'Satıcı', 'mağaza ve kendi hedefi %100']];
+// Başlıktaki yüzde hedefin ne kadarının tuttuğudur; kutudaki sayı bindedir (kullanıcı "%100" yazısını oran sandı, 2026-12-18).
+const ORANLAR = [['m70', 'Müdür', 'mağaza hedefinde %E ve üstü'], ['m100', 'Müdür', 'mağaza hedefi tutunca (%100)'], ['s70', 'Satıcı', 'kendi hedefinde %E ve üstü'], ['s100', 'Satıcı', 'kendi hedefi tutunca (%100)'], ['s1', 'Satıcı', '%K']];
 const SHARED = () => !!CTX.hedef;
 const canEditGoals = () => !SHARED() || !!CTX.hedefKaydet;
 const ORNEK = () => !CTX.hedef && DB.meta?.ornekTeklif === true; // tanıtım: hedefler örnek olsun diye kendiliğinden dolar
