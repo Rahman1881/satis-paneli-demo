@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/0A7OcQGj8lyEWwhR1j5mMKWknDMMTmqRzb6tYIOxKc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GmKIGV3GI3AqdK8ze9JO6+gH/pFC43vvBWCCQvY1X7Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -8311,7 +8311,7 @@ function asAkisHtml() {
 function asAltHtml() {
   const d = AS.durum || {};
   const p = [];
-  if (CTX.rol && d.gunluk) p.push(`Bugün ${nf0.format(d.bugun || 0)} / ${nf0.format(d.gunluk)} soru`);
+  // Müşteriye sayaç ve maliyet gösterilmez (2026-12-17, kullanıcının isteği); günlük sınır dolarsa sunucunun iletisi görünür. Yalnız sahip görür:
   if (CTX.rol && d.sahip && AS.dolar) p.push(`bu konuşma ~${AS.dolar < 0.01 ? '0,01' : new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(AS.dolar)} $`);
   if (d.buAy != null && d.aylikDolar) p.push(`bu ay ${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(d.buAy)} / ${nf0.format(d.aylikDolar)} $`);
   return `<span class="muted">${p.join(' · ')}</span>${AS.akis.length ? `<button class="btn" data-as="yeni" ${AS.yuk ? 'disabled' : ''}>Yeni konuşma</button>` : ''}`;
