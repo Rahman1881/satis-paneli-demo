@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5EMhiHKnkKsRgdJMP/JXMsOvf/YqX7Z+BblIY075AGo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S1ZoTcKGF6QGtMzQw4ssY2ZcFpAtmDTWGegZwMVqCPk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -687,16 +687,6 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .sn-kapak p { font-size: 1.2em; max-width: 34em; opacity: .95; margin: 0; }
 .sn-kh { position: absolute; left: 4em; bottom: 2em; font-size: .8em; opacity: .85; display: flex; align-items: center; gap: .5em; }
 .sn-kh svg { width: 1.2em; height: 1.2em; }
-.sn-form { max-width: 560px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 14px; }
-.sn-form h3 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 17px; }
-.sn-form h3 svg { color: var(--primary); width: 18px; height: 18px; }
-.sn-form .seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }
-.sn-form p { margin: 0; font-size: 13px; line-height: 1.5; }
-.sn-fa { display: flex; gap: 12px; flex-wrap: wrap; }
-.sn-form .fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; min-width: 180px; }
-.sn-fb { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.sn-fb .btn svg { width: 14px; height: 14px; }
-.sn-form .sn-fb { justify-content: flex-start; }
 
 .as-ey { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .as-ey .btn svg { width: 14px; height: 14px; }
@@ -1046,7 +1036,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   @page { size: A4; margin: 0; }
   html:has(body.yazdir), body.yazdir { background: #fff !important; color: #000 !important; }
   body.yazdir #cikti { display: block; color: #000; background: #fff; font: 11pt/1.45 Inter, system-ui, sans-serif; padding: 14mm 15mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body.yazdir #cikti *:not(.snw, .snw *) { color: inherit; background: transparent; box-shadow: none; text-shadow: none; }
+  body.yazdir #cikti :where(*:not(.snw, .snw *)) { color: inherit; background: transparent; box-shadow: none; text-shadow: none; }
   body.yazdir #cikti:has(.ck-sn) { padding: 0; }
   @page sn { size: A4 landscape; margin: 0; }
   #cikti .ck-sn .sn-sayfa { page: sn; width: 297mm; height: 209mm; display: flex; align-items: center; justify-content: center; break-after: page; }
@@ -6350,7 +6340,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.id === 'msYaz' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ilGonder(); }
   if (e.target.id === 'asYaz' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); asGonder(); }
   // Sunum açıkken ok tuşları slayt değiştirir
-  if (S.page === 'asistan' && AS.sek === 'sunum' && SN.acik?.veri && !/input|textarea|select/i.test(e.target.tagName || '') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+  if (S.page === 'asistan' && AS.sek === 'sunum' && SN.acik?.veri && !/input|textarea|select/i.test(e.target.tagName || '') && !e.altKey && !e.metaKey && !e.ctrlKey && !document.getElementById('drawer').classList.contains('open') && !document.getElementById('gres').classList.contains('open')) {
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); snGit(SN.i + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); snGit(SN.i - 1); }
   }
@@ -8770,10 +8760,10 @@ function asTikla(a) {
 }
 // ───────────── Sunumlar (2026-12-17, kullanıcının isteği: "günlük, haftalık, aylık, yıllık sunumlar; sesli sunum") ─────────────
 // Rakamları ve grafik verisini sunucu hesaplar (firebase/functions/sunum.js; panelin hesabının aynısı), yapay zekâ (Claude Opus 5.5)
-// yalnız başlıkları, maddeleri ve seslendirme metnini yazar. Kendiliğinden: her sabah dünün, Pazartesi geçen haftanın, ayın 1'inde
-// geçen ayın, 1 Ocak'ta geçen yılın sunumu; istenince istenen dönemin. Seslendirme tarayıcının kendi Türkçe sesiyle (speechSynthesis;
-// dışarı bir şey gitmez). Tanıtımda örnek sunumlar kurulumda hazırlanır (araclar/tanitim.mjs → meta.ornekSunum; yorumlar hazır kalıp).
-const SN = { sesler: new Map(), audio: null, sesYuk: false, liste: null, yuk: false, hata: '', acik: null, acYuk: false, i: 0, oynat: false, tok: 0, form: false, yap: false, sahip: false, uretir: false, acGrup: new Set() };
+// yalnız başlıkları, maddeleri ve seslendirme metnini yazar. Yalnız kendiliğinden (v40.3): Pazartesi geçen haftanın, ayın 1'inde
+// geçen ayın, 1 Ocak'ta geçen yılın sunumu; elle istenmez. Seslendirme sunucuda üretilen Google sesiyle (v40.1; seslendirme metni
+// Google'a gider), yoksa tarayıcının Türkçe sesiyle (speechSynthesis). Tanıtımda örnek sunumlar kurulumda hazırlanır (araclar/tanitim.mjs → meta.ornekSunum; yorumlar hazır kalıp).
+const SN = { sesler: new Map(), audio: null, sesYuk: false, liste: null, yuk: false, hata: '', acik: null, acYuk: false, i: 0, oynat: false, tok: 0, sahip: false, uretir: false, acGrup: new Set() };
 const SN_TUR = { haftalik: 'Haftalık', aylik: 'Aylık', yillik: 'Yıllık' };
 const snSimdi = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace(' ', 'T');
 const SN_ACIK = 'Sunumlar kendiliğinden hazırlanır: her Pazartesi saat 09:00’da geçen haftanın, her ayın 1’inde saat 10:00’da geçen ayın, her yıl 1 Ocak’ta saat 11:00’de geçen yılın.';
@@ -8788,7 +8778,7 @@ async function snListeYukle() {
   try { const r = await CTX.asistan.sunum({ islem: 'liste' }); SN.liste = r.sunumlar || []; SN.sahip = !!r.sahip; SN.uretir = !!r.uretir; }
   catch (e) { SN.hata = e?.message || 'Sunumlar alınamadı'; SN.liste ||= []; }
   SN.yuk = false;
-  // "Hazırla" düğmesi sol başlıktadır: hazırlama izni ilk kez öğrenilince bütün ekran yeniden çizilir
+  // Sahibe "asistanı açın" notu sol başlıktadır: izin ilk kez öğrenilince bütün ekran yeniden çizilir
   if (S.page === 'asistan' && AS.sek === 'sunum') { if (once !== SN.uretir && !document.fullscreenElement) render(); else snCiz(true); }
 }
 async function snAc(id) {
@@ -8796,8 +8786,14 @@ async function snAc(id) {
   if (SN.acik?.id !== id) snSeslerBosalt();
   if (!CTX.rol) { const x = snOrnek().find((s) => s.id === id); if (x) { SN.acik = { ...x, durum: 'hazir' }; SN.i = 0; } return snCiz(true); }
   SN.acYuk = true; SN.acik = { id }; snCiz(true);
-  try { const r = await CTX.asistan.sunum({ islem: 'ac', id }); if (SN.acik?.id === id) { SN.acik = r; SN.i = 0; } }
-  catch (e) { toast(e?.message || 'Sunum açılamadı'); SN.acik = null; }
+  // Arada başka sunum açıldıysa bu cevap (ya da hatası) onu bozmaz
+  try {
+    const r = await CTX.asistan.sunum({ islem: 'ac', id });
+    if (SN.acik?.id !== id) return;
+    SN.acik = r; SN.i = 0;
+    // İlk slaydın sesi önden iner: "Sesli oynat"a basınca hemen çalar (Safari tıklamadan uzak çalmaya izin vermiyor)
+    snSesUrl(r, snSlaytlar()[0]);
+  } catch (e) { if (SN.acik?.id !== id) return; toast(e?.message || 'Sunum açılamadı'); SN.acik = null; }
   SN.acYuk = false; snCiz(true);
 }
 async function snSil(id) {
@@ -8926,7 +8922,9 @@ function snGit(j) {
 }
 function snTam() {
   const e = document.getElementById('snIc'); if (!e) return;
-  if (document.fullscreenElement) document.exitFullscreen?.(); else e.requestFullscreen?.().catch(() => toast('Tam ekran açılamadı'));
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else if (!e.requestFullscreen) toast('Bu cihazda tam ekran yok; telefonu yan çevirerek izleyebilirsiniz');
+  else e.requestFullscreen().catch(() => toast('Tam ekran açılamadı'));
 }
 document.addEventListener('fullscreenchange', () => { if (document.getElementById('snKont')) document.getElementById('snKont').innerHTML = snKontHtml(); });
 // Türkçe ses: önce doğal/gelişmiş sesler, sonra Google, sonra herhangi biri. Uzun metin cümle cümle okunur (bazı tarayıcılar uzun okumayı keser).
@@ -8943,7 +8941,8 @@ function snSesUrl(s, sid) {
   if (s.sesDosya) return Promise.resolve(s.sesDosya[sid] || null);
   if (!CTX.rol || !s.ses?.slayt?.includes(sid)) return Promise.resolve(null);
   const k = `${s.id}|${sid}`;
-  if (!SN.sesler.has(k)) SN.sesler.set(k, CTX.asistan.sunum({ islem: 'sesAl', id: s.id, slayt: sid }).then((r) => URL.createObjectURL(new Blob([Uint8Array.from(atob(r.mp3), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' }))).catch(() => null));
+  // İnemeyen ses saklanmaz: bir sonraki istekte yeniden denenir (o an tarayıcının sesi okur)
+  if (!SN.sesler.has(k)) SN.sesler.set(k, CTX.asistan.sunum({ islem: 'sesAl', id: s.id, slayt: sid }).then((r) => URL.createObjectURL(new Blob([Uint8Array.from(atob(r.mp3), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' }))).catch(() => { SN.sesler.delete(k); return null; }));
   return SN.sesler.get(k);
 }
 function snSeslerBosalt() { for (const p of SN.sesler.values()) p.then((u) => u && URL.revokeObjectURL(u)); SN.sesler.clear(); }
@@ -8976,7 +8975,10 @@ function snKonus() {
       return;
     }
     if (!window.speechSynthesis) return hata();
-    const metin = y.konusma || y.baslik || SN_AD[id], ses = snSes(), P = metin.match(/[^.!?…]+[.!?…]*\s*/g) || [metin];
+    const metin = y.konusma || y.baslik || SN_AD[id], ses = snSes();
+    // Bu slaydın Google sesi yok ve cihazda Türkçe ses de yok: yabancı sesle okunmaz, slayt 5 saniye gösterilip geçilir
+    if (!ses) { basladi = true; setTimeout(sonra, 5000); return; }
+    const P = metin.match(/[^.!?…]+[.!?…]*\s*/g) || [metin];
     P.forEach((p, j) => {
       const u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'tr-TR'; if (ses) u.voice = ses; u.rate = 1;
       // Okuma başlamazsa (tarayıcı izin vermedi, ses yok) sunum ilerlemez: durur ve söyler
@@ -9015,7 +9017,7 @@ function snSagHtml() {
   const son = snListe().find((x) => x.durum === 'hazir');
   return bas + `<div class="sn-govde"><div class="as-bos">${icon('ai', 30)}<b>Sesli satış sunumları</b><span class="muted">${SN_ACIK} Rakamlar ve grafikler paneldeki hesaplardan gelir; yorumları ve seslendirme metnini yapay zekâ yazar. “Sesli oynat” deyince sunum kendi kendine anlatılır.</span>
     <div class="sn-fb">${son ? `<button class="btn pri" data-sn="ac:${esc(son.id)}">${icon('oynat', 14)}Son sunumu aç</button>` : ''}</div>
-    ${CTX.rol && SN.sahip && !SN.uretir ? '<span class="as-bilgi muted">Sunumların hazırlanması için yönetim sayfasında asistanı açın ve anahtarı girin.</span>' : ''}${!CTX.rol ? '<span class="as-bilgi muted">Tanıtımda yapay zekâ bağlı değildir: örnek sunumlar aynı hesaplarla hazırlandı, yorumlar hazır kalıpla yazıldı. Sesli okuma tarayıcının kendi Türkçe sesiyle çalışır.</span>' : ''}</div></div>`;
+    ${CTX.rol && SN.sahip && !SN.uretir ? '<span class="as-bilgi muted">Sunumların hazırlanması için yönetim sayfasında asistanı açın ve anahtarı girin.</span>' : ''}${!CTX.rol ? '<span class="as-bilgi muted">Tanıtımda yapay zekâ bağlı değildir: örnek sunumlar aynı hesaplarla hazırlandı, yorumlar hazır kalıpla yazıldı. Sesli anlatım önceden üretilmiş Google sesiyle çalışır.</span>' : ''}</div></div>`;
 }
 function snCiz(tam) {
   if (S.page !== 'asistan' || AS.sek !== 'sunum') return;
@@ -10168,7 +10170,7 @@ function ilOrnek(K) {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false };
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'asistan' && AS.yuk) || (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.bvMdl?.t === 'form';
+const formAcik = () => (S.page === 'asistan' && (AS.yuk || (AS.sek === 'sunum' && (SN.oynat || !!document.fullscreenElement)))) || (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.bvMdl?.t === 'form';
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
