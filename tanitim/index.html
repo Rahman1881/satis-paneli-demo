@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YHSsKpVaFuxovCn4dLTsPXNiZdisDuPycPyoaZk4BPs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QS6vr/9qEmVGm+Grn1jn78NWiSYuCfbDqtMCmDSvCD8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5318,7 +5318,7 @@ function blkReturns(id, R, hide = []) {
 }
 function blkLines(id, R, hide, file) {
   const q = fold(S.q[id] || ''), rows = q ? R.filter((r) => lineText(r).includes(q)) : R;
-  return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols().filter((c) => !hide.includes(c.k)), rows, { per: 25, attr: satirAc })}`, { flush: 1, right: linesCsv(file, () => rows) });
+  return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols().filter((c) => !hide.includes(c.k)), rows, { per: 25, sonsuz: 1, attr: satirAc })}`, { flush: 1, right: linesCsv(file, () => rows) });
 }
 const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLocaleLowerCase('tr');
 
