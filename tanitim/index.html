@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0zIwv+iX3QoecFQ1IQbFy1H4yKNaQjbykCcAUJRjf/Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LI/CduUQkZmFlI2PhG/UzJYF8BcLmc9sWxY5qqbb1Bs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2447,6 +2447,8 @@ const tkListeTop = (t) => t.kalemler.reduce((a, k) => a + k.adet * (k.liste > 0 
 const tkInd = (t) => { const l = tkListeTop(t); return l > 0 ? 1 - tkTop(t) / l : 0; };
 const tkDurum = (t) => (t.durum === 'verildi' && fromIso(t.tarih) + (+t.gecerlilik || 15) < fromIso(bugunIso()) ? 'sure' : t.durum);
 const tkTag = (t) => { const [l, c] = TK_DURUM[tkDurum(t)] || [t.durum, 'neutral']; return `<span class="tag ${c}">${esc(l)}</span>`; };
+// Ortak hedefli mağazaların müdürünün mağazaları (sunucu dosyaya meta.subeler yazar; sıra numaraları)
+const magazaGrubum = () => (DB.meta?.subeler || []).map((k) => DB.storeKod?.indexOf(k)).filter((i) => i >= 0);
 const tkSo = (t) => { const i = t.sube ? DB.storeKod.indexOf(t.sube) : -1; return i >= 0 ? i : DB.store.findIndex((s) => s.name === t.magaza); };
 // Satışa dönüş: müşterinin telefonu teklif gününden sonraki 180 gün içinde bir satışta geçiyor mu? Aynı ürün ya da aynı
 // modelin başka rengi satıldıysa "satışa döndü"; müşteri yalnız başka ürün aldıysa ayrıca gösterilir.
@@ -2598,11 +2600,12 @@ const tkKaydetTaslak = () => store.set(tkAnahtar('tkTaslak'), S.tkE);
 function tkEditor() {
   const E = S.tkE, I = tkIndeks(), yaz = tkYazar(), kayitli = !!E.id, eski = kayitli ? TK.veri.teklifler.find((x) => x.id === E.id) : null;
   const ro = yaz ? '' : ' disabled';
-  // Mağaza ve danışman: mağaza müdüründe mağaza, danışmanda ikisi de sabit
-  const soSel = tkSo(E), magSabit = CTX.rol === 'magaza' || CTX.rol === 'satici';
+  // Mağaza ve danışman: mağaza müdüründe mağaza, danışmanda ikisi de sabit. Ortak hedefli mağazaların müdürü (meta.subeler)
+  // grubundaki mağazalardan birini seçer (2026-12-17)
+  const soSel = tkSo(E), magGrup = magazaGrubum(), magSabit = (CTX.rol === 'magaza' && magGrup.length < 2) || CTX.rol === 'satici';
   const sats = (() => { const m = new Map(); for (const r of DB.rows) if (r.k === 0 && r.se >= 0 && (soSel < 0 || r.so === soSel) && r.sd >= DB.maxDay - 365) m.set(r.se, (m.get(r.se) || 0) + 1); return [...m.keys()].sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr')); })();
   const seSel = E.calisan ? DB.sellerKod.indexOf(E.calisan) : DB.seller.indexOf(E.satici);
-  const magHtml = magSabit ? `<div class="tkh-v">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`;
+  const magHtml = magSabit ? `<div class="tkh-v">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => (CTX.rol === 'magaza' && !magGrup.includes(i) ? '' : `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`)).join('')}</select>`;
   // Teklifi veren: girişli portalda her zaman teklifi açan kişi (sunucu da böyle yazar), seçilemez.
   // Girişsiz sürümde (GitHub, tanıtım) kim olduğu bilinmediği için listeden seçilir.
   const satHtml = CTX.ben ? `<div class="tkh-v">${esc(E.satici || '—')}${E.verenRol ? ` <small class="muted">· ${esc(TK_VEREN[E.verenRol] || '')}</small>` : ''}</div>` : `<select class="sel" data-tkf="se"${ro} aria-label="Satış danışmanı"><option value="-1">Danışman seçin…</option>${[...new Set([...(seSel >= 0 ? [seSel] : []), ...sats])].map((i) => `<option value="${i}" ${i === seSel ? 'selected' : ''}>${esc(sellerN(i))}</option>`).join('')}</select>`;
@@ -8188,7 +8191,7 @@ function asArac(ad, girdi) {
 // İlk sorunun başına eklenen panel bilgisi (Claude bugünü, veri aralığını, mağazaları ve kişinin yetkisini buradan bilir)
 function asBaglam() {
   const aileler = [...new Set(DB.rows.filter((r) => r.k === 0 && r.sd >= DB.maxDay - 365).map((r) => r.fm))].map(famN).sort((a, b) => a.localeCompare(b, 'tr'));
-  const yetki = CTX.rol === 'satici' ? 'satış danışmanı; yalnız kendi satışlarını görür' : CTX.rol === 'magaza' ? 'mağaza müdürü; yalnız kendi mağazasını görür' : CTX.rol === 'sevkiyat' ? 'sevkiyat; tutar ve ödeme bilgisi yok' : (CTX.rolAdi || 'yönetici') + '; bütün mağazaları görür';
+  const yetki = CTX.rol === 'satici' ? 'satış danışmanı; yalnız kendi satışlarını görür' : CTX.rol === 'magaza' ? (magazaGrubum().length > 1 ? `mağaza müdürü; yalnız kendi mağazalarını görür (${magazaGrubum().map(storeN).join(', ')})` : 'mağaza müdürü; yalnız kendi mağazasını görür') : CTX.rol === 'sevkiyat' ? 'sevkiyat; tutar ve ödeme bilgisi yok' : (CTX.rolAdi || 'yönetici') + '; bütün mağazaları görür';
   return ['[Panel bilgisi]',
     `Bugün: ${iso(svBugun())}. Son satış verisi: ${iso(DB.maxDay)}. Veri ${iso(DB.minDay)} gününden başlıyor.`,
     `Kullanıcının yetkisi: ${yetki}.${noPay() || NOAMT() ? ' Ödeme şekli bilgisi yok.' : ''}${DB.stok ? '' : ' Stok bilgisi yok.'}`,
