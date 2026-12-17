@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r7hsNy2ML1KgusftyLc6XGU9s7EZ+JptBUuqgFN5eyg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jxf3vVgKrBSyWtnafRacaJa1KyCiwfvSos/SmNFi1ic='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -263,6 +263,24 @@ tbody tr:last-child td { border-bottom: 0; }
 tfoot td { font-weight: 700; border-top: 1px solid var(--border); border-bottom: 0; background: var(--muted); }
 td.wrap { white-space: normal; min-width: 220px; max-width: 360px; }
 td.pc { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+/* Sık tablo (o.sik): yana kaymaz, yazılar alt satıra iner; dar ekranda her satır küçük kart (Günlük rapor, 2026-12-17) */
+table.sik th { padding: 8px 7px; }
+table.sik td { padding: 8px 7px; white-space: normal; overflow-wrap: break-word; font-size: 13px; line-height: 1.35; vertical-align: top; }
+table.sik td.pc { max-width: none; overflow: visible; }
+table.sik td.r { white-space: nowrap; }
+table.sik td small { font-size: 11.5px; }
+table.sik th:first-child, table.sik td:first-child { padding-left: 16px; }
+table.sik th:last-child, table.sik td:last-child { padding-right: 16px; }
+@media (max-width: 760px) {
+  table.sik thead { display: none; }
+  table.sik, table.sik tbody { display: block; }
+  table.sik tr { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  table.sik td { display: block; border: 0; padding: 0 !important; flex: 1 1 26%; min-width: 0; text-align: left !important; }
+  table.sik td[data-l="Adet"] { flex: 0 0 auto; }
+  table.sik td::before { content: attr(data-l); display: block; font-size: 10.5px; font-weight: 600; color: var(--muted-fg); text-transform: uppercase; letter-spacing: .02em; }
+  table.sik td[data-l="Ürün"] { flex-basis: 100%; }
+  table.sik td.empty::before { content: none; }
+}
 td.mus { white-space: normal; min-width: 170px; max-width: 260px; }
 .mbilgi { display: grid; gap: 9px; }
 .mrow { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 13.5px; }
@@ -1459,14 +1477,14 @@ function tbl(id, cols, rows, o = {}) {
   // sonsuz: sayfa sayfa değil, aşağı kaydırdıkça yenileri eklenir (S.pg = yüklenen parti sayısı − 1; geri gelince aynı kadar satır açılır)
   const sonsuz = !!(o.sonsuz && per), n0 = sonsuz ? Math.min(sorted.length, per * (pg + 1)) : 0, bas = sonsuz ? 0 : pg * per;
   const shown = sonsuz ? sorted.slice(0, n0) : per ? sorted.slice(pg * per, pg * per + per) : sorted;
-  const satir = (r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}">${c.f ? c.f(r, i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`;
+  const satir = (r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}"${o.sik ? ` data-l="${esc(c.l)}"` : ''}>${c.f ? c.f(r, i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`;
   if (sonsuz) TBL_EK.set(id, { sorted, satir, per });
   const th = cols.map((c) => `<th class="${c.r ? 'r ' : ''}${c.ns ? '' : 'sort'}" ${c.ns ? '' : `data-sort="${id}:${c.k}"`}>${c.l}${c.hint ? ' ' + hint(c.hint) : ''}${!c.ns && c.k === s.k ? `<span class="ar">${s.d < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
   const body = shown.length ? shown.map((r, i) => satir(r, bas + i)).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(o.empty || 'Kayıt yok')}</td></tr>`;
   const foot = o.foot ? `<tfoot><tr>${o.foot.map((f, i) => `<td class="${cols[i]?.r ? 'r num' : ''}">${f}</td>`).join('')}</tr></tfoot>` : '';
   const pager = sonsuz ? (sorted.length > n0 ? `<div class="pager tbl-daha" data-daha="${id}"><span>${dahaYazi(n0, sorted.length)}</span><button class="btn" data-daha-btn="${id}">Daha fazla göster</button></div>` : sorted.length > per ? `<div class="pager"><span>Hepsi gösteriliyor · ${nf0.format(sorted.length)} satır</span></div>` : '')
     : per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
-  return `<div class="tbl-wrap"><table${sonsuz ? ` data-tbl="${id}"` : ''}><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${pager}`;
+  return `<div class="tbl-wrap"><table${sonsuz ? ` data-tbl="${id}"` : ''}${o.sik ? ' class="sik"' : ''}><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${foot}</table></div>${pager}`;
 }
 // Aşağı kaydırdıkça yüklenen tablolar (Günlük rapor → Günün satış kalemleri, 2026-12-15, müşterinin isteği; Sevkiyat planı listesi, 2026-12-16, kullanıcının isteği)
 const TBL_EK = new Map();
@@ -1666,7 +1684,7 @@ function pGunluk() {
     ${card('Depolara göre', "Excel'deki günlük sorgu", mini(['Depo', 'Kalem', 'Tutar'], dpm.map((x) => `<tr><td class="pc">${esc(depoN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
     ${card('Ürün ailesine göre', '', mini(['Ürün ailesi', 'Kalem', 'Tutar'], fmm.map((x) => `<tr class="click" ${x.k >= 0 ? `data-open="fam:${x.k}"` : ''}><td>${esc(famN(x.k))}</td><td class="r num">${nf0.format(x.l + x.pl)}</td><td class="r num">${tl(x.s)}</td></tr>`)), { flush: 1 })}
   </div>
-  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır · satıra basınca sipariş${DB.hasFno ? ', iade ve iptalde bağlı satış' : ''} ayrıntısı`, tbl('gk', lineCols().filter((c) => c.k !== 'ic'), D0, { per: 25, sonsuz: 1, sort: { k: 'v', d: -1 }, attr: satirAc }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
+  ${card('Günün satış kalemleri', `${nf0.format(D0.length)} satır · satıra basınca sipariş${DB.hasFno ? ', iade ve iptalde bağlı satış' : ''} ayrıntısı`, tbl('gk', lineCols().filter((c) => c.k !== 'ic' && c.k !== 'sd'), D0, { per: 25, sonsuz: 1, sik: 1, sort: { k: 'v', d: -1 }, attr: satirAc }), { flush: 1, right: linesCsv(`satis-${iso(d)}`, () => D0) })}`;
 }
 
 // Tek ay seçiliyken eğilim görünmez; o ayla biten son 12 ay çizilir
