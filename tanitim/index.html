@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xiBYZ6r3w7WkTT2Q9S1761o/Y41v6ZrTnkCLQya81NA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xTn4ISrrCgZfmI789Djw5KPfmHynVV2pizs5uiJU/Uo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1084,7 +1084,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
       <div class="grow"></div>
       <span class="chip live" id="dataChip"></span>
       <button class="icon-btn zil" id="zilBtn" data-ss="zil" title="Bildirimler" aria-label="Bildirimler" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="zilSay" hidden></span></button>
-      <button class="icon-btn as-btn" id="asBtn" data-page="asistan" title="Rapor asistanı" aria-label="Rapor asistanı" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg></button>
+      <button class="icon-btn as-btn" id="asBtn" data-page="asistan" title="Rapor asistanı" aria-label="Rapor asistanı" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg></button>
       <button class="icon-btn" id="themeBtn" title="Açık / koyu tema" aria-label="Tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
       <div class="me"><div class="av" style="background:#1e9bd7">SY</div><div class="me-t"><b>Satış yönetimi</b><small id="meCo"></small></div></div>
     </header>
@@ -1177,6 +1177,7 @@ const I = {
   ciro: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   sepet: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
   fatura: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  ai: '<path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/>',
   yildiz: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>',
   uyari: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   saat: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -1217,7 +1218,7 @@ const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 // Sayfa: [anahtar, ad, ikon, açıklama, yakında]. Yakında olanlar menüde etiketle görünür; sayfası ne olacağını ve ne gerektiğini anlatır (YAKINDA).
 const NAV = [
   // Rapor asistanı kendi başına bir bölüm (2026-12-17, kullanıcının isteği): menünün en üstünde tek düğme, sayfası tam ekran
-  { g: 'asistan', l: 'Rapor asistanı', ic: 'yildiz', tek: 1, p: [['asistan', 'Rapor asistanı', 'yildiz', 'Panele soru yazın; rakamlarla cevap ve indirilebilir rapor', 1]] },
+  { g: 'asistan', l: 'Rapor asistanı', ic: 'ai', tek: 1, p: [['asistan', 'Rapor asistanı', 'ai', 'Panele soru yazın; rakamlarla cevap ve indirilebilir rapor', 1]] },
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat, iade ve iptal tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['magaile', 'Mağaza × aile', 'matris', 'Ürün aileleri mağaza mağaza ve satıcı satıcı; satılmayanlar 0'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['iptal', 'İptaller', 'kapat', 'Teslim edilmeden iptal edilen satışlar, iptal edilen faturalar ve nedenleri'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
@@ -8604,7 +8605,7 @@ async function asKopyala(i) {
 
 function asAkisHtml() {
   if (AS.acYuk) return '<div class="as-bos"><span class="muted">Konuşma açılıyor…</span></div>';
-  if (!AS.akis.length) return `<div class="as-bos">${icon('yildiz', 30)}<b>Panelinize soru sorun</b><span class="muted">Asistan cevabı paneldeki rakamlardan hazırlar; isterseniz rapor olarak yazar, Excel ya da PDF olarak indirirsiniz. Örnekler:</span><div class="as-ornek">${AS_ORNEK.map((q, i) => (CTX.rol || i < 5 ? `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>` : '')).join('')}</div>
+  if (!AS.akis.length) return `<div class="as-bos">${icon('ai', 30)}<b>Panelinize soru sorun</b><span class="muted">Asistan cevabı paneldeki rakamlardan hazırlar; isterseniz rapor olarak yazar, Excel ya da PDF olarak indirirsiniz. Örnekler:</span><div class="as-ornek">${AS_ORNEK.map((q, i) => (CTX.rol || i < 5 ? `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>` : '')).join('')}</div>
     <span class="as-bilgi muted">Rakamlar paneldeki hesaplardan gelir; müşteri adı, telefonu ve adresi asistana gitmez. ${CTX.rol ? 'Yalnız sizin panelinizdeki veri sorulabilir.' : 'Tanıtımda yapay zekâ bağlı değildir: örnek sorular aynı sorgularla hesaplanır, cevap hazır kalıpla yazılır.'} Önemli kararlarda ilgili sayfadan kontrol edin.</span></div>`;
   return AS.akis.map((x, i) => {
     if (x.t === 'ben') return `<div class="ms-m ben"><div class="b">${esc(x.metin)}</div></div>`;
@@ -8667,7 +8668,7 @@ function pAsistan() {
   if (CTX.rol && (d.hata || !d.izinli)) return card('Rapor asistanı', '', `<div class="pnote">${icon('bilgi')}<span>${esc(d.hata ? `Asistanın durumu alınamadı: ${d.hata}` : !d.sahip ? 'Rapor asistanı şu an kullanılamıyor.' : !d.acik ? 'Asistan kapalı. Yönetim sayfasındaki “Rapor asistanı” bölümünden açabilirsiniz.' : 'Anahtar girilmedi. Yönetim sayfasındaki “Rapor asistanı” bölümünden girin.')}</span></div>${d.sahip ? '<a class="btn" href="/yonetim/" style="margin-top:12px">Yönetim sayfası</a>' : ''}`);
   if (CTX.rol && !AS.liste && !AS.listeYuk) setTimeout(asListeYukle, 0);
   return `<div class="asx${AS.mListe ? ' liste-ac' : ''}">
-    <aside class="card asx-l"><div class="asx-lh">${icon('yildiz', 18)}<b>Rapor asistanı</b><button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button></div>
+    <aside class="card asx-l"><div class="asx-lh">${icon('ai', 18)}<b>Rapor asistanı</b><button class="btn sm pri" data-as="yeni" title="Yeni konuşma">${icon('arti', 14)}Yeni</button></div>
       <label class="search asx-ara">${icon('ara', 15)}<input id="asAra" placeholder="Konuşmalarda ara" value="${esc(AS.ara || '')}" autocomplete="off"></label>
       <div class="asx-liste" id="asListe">${asListeHtml()}</div></aside>
     <section class="card as asx-r"><div class="asx-bas" id="asBas">${asBasHtml()}</div><div class="as-akis" id="asAkis">${asAkisHtml()}</div>
