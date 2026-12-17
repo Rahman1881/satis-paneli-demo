@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LI/CduUQkZmFlI2PhG/UzJYF8BcLmc9sWxY5qqbb1Bs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/0A7OcQGj8lyEWwhR1j5mMKWknDMMTmqRzb6tYIOxKc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1196,7 +1196,7 @@ const YAKINDA = {
   iptal: [['Teslim edilmeden iptal edilen satışlar ve tümden iptal edilen faturalar', 'İptal nedeni ve açıklaması; eksik yazılanlar işaretlenir', 'Mağaza ve satıcı bazında iptal oranı'], 'İptal kayıtları Logo bağlantısıyla gelir (portalda). Bu sürümün Excel raporunda iptal bilgisi yok.'],
   fatura: [['Fatura fatura liste: mağaza, satıcı, müşteri, tarih, tutar, kalem sayısı', 'Faturanın içeriği ve teslim durumu'], 'Fatura numarası Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda fatura numarası yok.'],
   y_sirket: [['Grubun ayrı şirket olarak çalışan mağaza ve depolarının satış, stok ve cari bilgisi', 'Şirket seçimi: tek şirket ya da grup toplamı'], 'Logo’dan grubun diğer şirketini okuma yetkisi (istendi).'],
-  asistan: [['Panele soru yazarak rapor isteme (ör. “geçen ay en çok satan 10 ürün”, “bu ay hedefe göre hangi mağaza geride”)', 'Yapay zekâ (Claude) cevabı paneldeki rakamlardan tablo ve kısa yorumla yazar'], 'Girişli portalda açıktır (yönetici yapay zekâ anahtarını girer ve hangi yetkilerin kullanacağını seçer).'],
+  asistan: [['Panele soru yazarak rapor isteme (ör. “geçen ay en çok satan 10 ürün”, “bu ay hedefe göre hangi mağaza geride”)', 'Asistan cevabı paneldeki rakamlardan tablo ve kısa yorumla yazar'], 'Ek hizmet olarak açılır.'],
 };
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
 const YAKINDA_EK = {
@@ -8312,7 +8312,7 @@ function asAltHtml() {
   const d = AS.durum || {};
   const p = [];
   if (CTX.rol && d.gunluk) p.push(`Bugün ${nf0.format(d.bugun || 0)} / ${nf0.format(d.gunluk)} soru`);
-  if (CTX.rol && AS.dolar) p.push(`bu konuşma ~${AS.dolar < 0.01 ? '0,01' : new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(AS.dolar)} $`);
+  if (CTX.rol && d.sahip && AS.dolar) p.push(`bu konuşma ~${AS.dolar < 0.01 ? '0,01' : new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(AS.dolar)} $`);
   if (d.buAy != null && d.aylikDolar) p.push(`bu ay ${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(d.buAy)} / ${nf0.format(d.aylikDolar)} $`);
   return `<span class="muted">${p.join(' · ')}</span>${AS.akis.length ? `<button class="btn" data-as="yeni" ${AS.yuk ? 'disabled' : ''}>Yeni konuşma</button>` : ''}`;
 }
@@ -8340,11 +8340,12 @@ function pAsistan() {
   if (CTX.rol && !AS.durum && !AS.durumYuk) asDurumYukle();
   const d = AS.durum;
   if (CTX.rol && !d) return `<div class="card"><div class="card-b"><div class="empty">Yükleniyor…</div></div></div>`;
-  if (CTX.rol && (d.hata || !d.izinli || !d.anahtar)) return card('Rapor asistanı', '', `<div class="pnote">${icon('bilgi')}<span>${esc(d.hata ? `Asistanın durumu alınamadı: ${d.hata}` : !d.acik ? 'Rapor asistanı yönetici tarafından kapatıldı.' : !d.izinli ? 'Rapor asistanı sizin yetkinize henüz açılmadı. Yöneticiniz yönetim sayfasından açabilir.' : CTX.rol === 'yonetici' ? 'Yapay zekâ anahtarı henüz girilmedi. Yönetim sayfasındaki “Rapor asistanı (yapay zekâ)” bölümünden Claude Console’da oluşturduğunuz anahtarı girin.' : 'Rapor asistanı henüz kurulmadı (yönetici anahtarı girecek).')}</span></div>${d.hata ? '<button class="btn" data-as="durum" style="margin-top:12px">Yeniden dene</button>' : ''}`);
+  // Müşteriye ayar, anahtar ve maliyet söylenmez (yalnız sahip görür; sunucu da yalnız sahibe gönderir)
+  if (CTX.rol && (d.hata || !d.izinli)) return card('Rapor asistanı', '', `<div class="pnote">${icon('bilgi')}<span>${esc(d.hata ? `Asistanın durumu alınamadı: ${d.hata}` : !d.sahip ? 'Rapor asistanı şu an kullanılamıyor.' : !d.acik ? 'Asistan kapalı. Yönetim sayfasındaki “Rapor asistanı” bölümünden açabilirsiniz.' : 'Anahtar girilmedi. Yönetim sayfasındaki “Rapor asistanı” bölümünden girin.')}</span></div>${d.sahip ? '<a class="btn" href="/yonetim/" style="margin-top:12px">Yönetim sayfası</a>' : ''}`);
   return `<div class="card as"><div class="as-akis" id="asAkis">${asAkisHtml()}</div>
     <div class="ms-yaz"><textarea class="inp" id="asYaz" rows="1" maxlength="1500" ${CTX.rol ? 'placeholder="Sorunuzu yazın… (ör. Geçen ay en çok satan 5 ürün ailesi)"' : 'placeholder="Yukarıdaki örneklerden seçin" disabled'} title="Enter gönderir, Shift + Enter alt satıra geçer"></textarea><button class="btn pri" data-as="sor" aria-label="Sor" ${AS.yuk || !CTX.rol ? 'disabled' : ''}>${icon('gonder', 16)}<span class="ms-gt">Sor</span></button></div></div>
   <div class="as-alt" id="asAlt">${asAltHtml()}</div>
-  <div class="pnote" style="margin-top:12px">${icon('bilgi')}<span>Asistan rakamları paneldeki hesaplardan alır; yapay zekâya yalnız özetler gider, müşteri adı, telefonu ve adresi gitmez. ${CTX.rol ? `Yalnız sizin panelinizdeki veriyi sorabilir. Model: ${esc(d.model || 'Claude Sonnet 5.5')}.` : 'Tanıtımda yapay zekâ bağlı değildir: örnek sorular aynı sorgularla hesaplanır, cevap hazır kalıpla yazılır.'} Yapay zekâ yanılabilir; önemli kararlarda ilgili sayfadan kontrol edin. Sorgunun adına basınca hesapladığı rakamlar açılır.</span></div>`;
+  <div class="pnote" style="margin-top:12px">${icon('bilgi')}<span>Asistan rakamları paneldeki hesaplardan alır; yapay zekâya yalnız özetler gider, müşteri adı, telefonu ve adresi gitmez. ${CTX.rol ? `Yalnız sizin panelinizdeki veriyi sorabilir.${d.sahip ? ` Model: ${esc(d.model || '')}.` : ''}` : 'Tanıtımda yapay zekâ bağlı değildir: örnek sorular aynı sorgularla hesaplanır, cevap hazır kalıpla yazılır.'} Yapay zekâ yanılabilir; önemli kararlarda ilgili sayfadan kontrol edin. Sorgunun adına basınca hesapladığı rakamlar açılır.</span></div>`;
 }
 
 function pBasvuru() {
