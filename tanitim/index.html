@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T6O5xoVn9f+6S5ehwxhXOAZ6DDN+if3uhL5Mn0/JSi4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OFEx+UfWBEBm6/O2qy0aHZmo2VQ05WsA4JrBlynt5jg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -473,6 +473,8 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .seg.gv-seg { flex: 0 1 auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg.gv-seg button { white-space: nowrap; }
 @media (max-width: 719px) { .seg.gv-seg { max-width: calc(100vw - 32px); } }
+/* Dar telefonda (320–480 px) sekme düğmeleri alt satıra iner; sayfa yana kaymaz */
+@media (max-width: 480px) { .seg, .seg.gv-seg, .il-kutu .seg, .il-hed .seg { flex-wrap: wrap; max-width: 100%; overflow-x: visible; } .seg button { white-space: normal; } .toolbar { flex-wrap: wrap; min-width: 0; } }
 .il-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); flex: none; }
 .il-ic.bad { background: var(--bad-bg); color: var(--bad); }
 .il-ic.warn { background: var(--warn-bg); color: var(--warn); }
@@ -5441,7 +5443,9 @@ const bindeYaz = (x) => (!x ? '0' : x % 10 === 0 ? `%${nf0.format(x / 10)}` : `b
 async function hedefKaydet(d, m, mesaj) {
   if (!canEditGoals()) return toast(hedefYenile() ? HEDEF_HATA : 'Hedefleri ve oranları yönetici belirler');
   const g = {}, kodla = (tur, x, f) => Object.fromEntries(Object.entries(x || {}).map(([i, v]) => [kodOf(tur, +i), f(v)]));
-  if (d.m || d.s || d.y) Object.assign(g, { anahtar: goalKey(m), m: kodla('m', d.m, (v) => (v > 0 ? Math.round(v) : null)), s: kodla('s', d.s, (v) => (v > 0 ? Math.round(v) : null)), y: kodla('s', d.y, (v) => v || null) });
+  // Satıcının değeri ana koduna yazılır, diğer kodlarındaki eski değer silinir (okuma bütün kodlara bakar; silinen hedef geri gelmesin)
+  const kodlaS = (x, f) => Object.fromEntries(Object.entries(x || {}).flatMap(([i, v]) => { const k = kodOf('s', +i); return [[k, f(v)], ...seKodlar(+i).filter((o) => o !== k).map((o) => [o, null])]; }));
+  if (d.m || d.s || d.y) Object.assign(g, { anahtar: goalKey(m), m: kodla('m', d.m, (v) => (v > 0 ? Math.round(v) : null)), s: kodlaS(d.s, (v) => (v > 0 ? Math.round(v) : null)), y: kodlaS(d.y, (v) => v || null) });
   if (['m', 's', 'y'].some((k) => g[k] && 'null' in g[k])) return toast('Bu kaydın Logo kodu yok; kaydedilemedi');
   if (d.kural) g.kural = d.kural;
   try {
@@ -6657,7 +6661,8 @@ function prPay(p, m) {
   return b < a ? 0 : (b - a + 1) / (me - ms + 1);
 }
 const prMudur = (p) => /^\s*mağaza müdürü?\s*$/i.test(p.gorev || ''); // müdür yardımcısı müdür primi almaz
-const prIdx = (p) => (p.calisan || []).map((k) => seIdx(k)).filter((i) => i >= 0);
+// Bir kişinin iki Logo kodu aynı satıcıya çıkar: satıcı bir kez sayılır (prim iki kez toplanmasın)
+const prIdx = (p) => [...new Set((p.calisan || []).map((k) => seIdx(k)).filter((i) => i >= 0))];
 // Prim (Hedef ve prim sayfasıyla aynı hesap); bitmemiş ayda ay sonu tahmini
 function prPrim(p, m) {
   if (m > monthOf(DB.maxDay) || m < monthOf(DB.minDay) || !prPay(p, m)) return 0;
@@ -10299,11 +10304,12 @@ const sayfaBos = () => !geriYut && !yaziyor() && !formAcik() && !document.getEle
 // Yeni dosyada ad listelerinin sırası değişebilir; açık kart, süzgeç ve tarayıcı geçmişi sıra numarası tuttuğu için eskiler
 // yerinde kalır, yeni gelenler sona eklenir.
 const SIRA_AD = { depo: 0, fam: 1, prod: 2, store: 6, seller: 7, il: 8, ilce: 9 }, SIRA_KOD = { store: ['storeKod'], seller: ['sellerKod', 'sellerKodlar'] };
+// Satıcılar adla eşleşir (adla birleştikleri için ad tekildir; ana kodları değişse de sıra kalır), mağazalar koduyla
 function siraKoru(E, P, parcalar) {
   const M = {};
   for (const ad of Object.keys(SIRA_AD)) {
     const kod = SIRA_KOD[ad];
-    const anahtarlar = (X) => { const say = new Map(); return (X[ad] || []).map((x, i) => { const k = String(ad === 'prod' ? x[0] : (kod && X[kod[0]]?.[i]) || x), n = say.get(k) || 0; say.set(k, n + 1); return k + '#' + n; }); };
+    const anahtarlar = (X) => { const say = new Map(); return (X[ad] || []).map((x, i) => { const k = String(ad === 'prod' ? x[0] : (kod && ad !== 'seller' && X[kod[0]]?.[i]) || x), n = say.get(k) || 0; say.set(k, n + 1); return k + '#' + n; }); };
     const eski = new Map(anahtarlar(E).map((k, i) => [k, i])), L = (E[ad] || []).slice(), K = (kod || []).filter((p) => P[p]).map((p) => [p, (E[p] || []).slice()]);
     M[ad] = anahtarlar(P).map((k, i) => { const j = eski.get(k) ?? L.length; L[j] = P[ad][i]; for (const [p, Y] of K) Y[j] = P[p][i]; return j; });
     P[ad] = L; for (const [p, Y] of K) P[p] = Y;
