@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gN7dN37ZKcwzLE7fSTV0ES3RV6cz+qZxZ0MzLJ0j9VI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n5k4aaZi66MbG3o3xKv/T5sgW+hVpZKm89F5F8dbW0I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -4486,7 +4486,7 @@ function pTeslimat() {
     ...(DB.borclu?.size ? [{ k: 'cari', l: 'Cari', v: (x) => (DB.borclu.has(musOf(x.rows[0].mu)?.[7]) ? 1 : 0), f: (x) => (DB.borclu.has(musOf(x.rows[0].mu)?.[7]) ? '<span class="tag bad">Borçlu · önce tahsilat</span>' : '<span class="tag good">Borçsuz · teslim edilebilir</span>') }] : []),
   ];
   return `
-  <div class="pnote">${icon('bilgi')}<span>Gün hesapları son veri günü (${fd(DB.maxDay)}) esas alınarak yapıldı. Teslim edilmemiş kalemlerin hepsi listelenir (seçili dönemden bağımsız${DB.firstDay < DB.minDay ? `; en eskisi ${fd(Math.min(...P.map((r) => r.sd), DB.maxDay))}` : ''}); teslim süresi ve oranı seçili döneme göredir.${hasSk ? ' Stok durumu: planlanan teslim deposundaki stok, bekleyen satışlara satış tarihi sırasıyla ayrıldı (ürünü önce satın alan önce alır).' : ''}</span></div>
+  <div class="pnote">${icon('bilgi')}<span>Gün hesapları ${raporGun() === DB.maxDay ? 'son veri günü' : 'bugün'} (${fd(raporGun())}) esas alınarak yapıldı. Teslim edilmemiş kalemlerin hepsi listelenir (seçili dönemden bağımsız${DB.firstDay < DB.minDay ? `; en eskisi ${fd(Math.min(...P.map((r) => r.sd), DB.maxDay))}` : ''}); teslim süresi ve oranı seçili döneme göredir.${DB.meta?.eskiKapanis ? ` ${esc(fd(fromIso(DB.meta.eskiKapanis)))} tarihinden önceki açık emanetler kapanmış sayılır (Logo kendi raporunda bunları kapanmış sayıyor; kapatan kayıt servisten okunamıyor).` : ''}${hasSk ? ' Stok durumu: planlanan teslim deposundaki stok, bekleyen satışlara satış tarihi sırasıyla ayrıldı (ürünü önce satın alan önce alır).' : ''}</span></div>
   <div class="grid g-kpi">
     ${kpi('kamyon', 'Teslim bekleyen', nf0.format(P.length) + ' kalem', tut(P), { attr: 'data-set="tf=all"' })}
     ${kpi('uyari', 'Tarihi geçmiş', nf0.format(late.length), tut(late), { tone: 'bad', attr: 'data-set="tf=late"' })}
