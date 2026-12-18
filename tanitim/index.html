@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U3Nd3PcNUQNTMjgxkwD/ZAV8bNu0zhEV3t8EUcQU5Zk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T6O5xoVn9f+6S5ehwxhXOAZ6DDN+if3uhL5Mn0/JSi4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1470,12 +1470,14 @@ function load(P) {
   D.pay = P.pay.map(payInfo);
   // Logo verisinde fatura numarası var (a[14]): sipariş sayısı kesin. Eski raporda yok: aynı gün + mağaza + satıcı + adres tek sipariş.
   D.fno = P.fno || []; D.hasFno = D.fno.length > 0;
-  D.storeKod = P.storeKod || []; D.sellerKod = P.sellerKod || [];
+  D.storeKod = P.storeKod || []; D.sellerKod = P.sellerKod || []; D.sellerKodlar = P.sellerKodlar || [];
+  // Satıcı adıyla birleşir; Logo kişiye mağaza başına ayrı kod açar. Kodlardan herhangi biri satıcıyı bulur (seIdx).
+  D.seIx = new Map(); D.sellerKod.forEach((k, i) => { for (const c of [k, ...(D.sellerKodlar[i] || [])]) if (c && !D.seIx.has(c)) D.seIx.set(c, i); });
   // Sipariş notu: 'şube kodu|fatura no' → [not, notta ödeme bekleniyor mu]; kesilen teslim faturaları
   D.sn = new Map((P.sn || []).map((x) => [x[0] + '|' + x[1], [x[2] || '', !!x[3]]]));
   D.tf = (P.tf || []).map(([sube, fno, tno, gun, kal]) => ({ k: sube + '|' + fno, sube, fno, tno, gun, kal })); D.hasTf = !!P.tf;
   // İptal edilen faturalar (P.ipf): satışa girmezler; [şube kodu, no, satış günü, iptal günü, satıcı kodu, KDV hariç×100, KDV dahil×100, [[ürün, adet]], müşteri, yeni fatura [şube, no], satıcı adı]
-  D.ipf = P.ipf ? P.ipf.map((x) => ({ so: D.storeKod.indexOf(x[0]), no: x[1], sat: x[2], sd: x[3], se: x[4] ? D.sellerKod.indexOf(x[4]) : -1, sn: nice(x[10] || ''), n: x[5] / 100, g: x[6] / 100, kal: x[7] || [], mu: x[8] || '', yeni: x[9] || null })) : null;
+  D.ipf = P.ipf ? P.ipf.map((x) => ({ so: D.storeKod.indexOf(x[0]), no: x[1], sat: x[2], sd: x[3], se: x[4] ? D.seIx.get(x[4]) ?? -1 : -1, sn: nice(x[10] || ''), n: x[5] / 100, g: x[6] / 100, kal: x[7] || [], mu: x[8] || '', yeni: x[9] || null })) : null;
   // Müşteri (Logo verisi, a[16] → P.mus): [ad, telefon, telefon2, e-posta, fatura adresi, teslim alacak kişi, teslim adresi, müşteri no]
   D.mus = (P.mus || []).map((m) => (Array.isArray(m) ? m.map((x) => (x == null ? null : String(x))) : [])); D.hasMus = D.mus.length > 0;
   const gq = document.getElementById('gq'); if (gq) gq.placeholder = D.hasMus ? 'Müşteri, telefon, ürün, satıcı ara…' : 'Ürün, satıcı, mağaza, ilçe ara…';
@@ -2709,7 +2711,7 @@ function tkKisi() {
   const m = new Map(), son = S.to >= DB.maxDay ? Infinity : S.to;
   for (const t of TK.veri.teklifler) {
     const d = fromIso(t.tarih); if (t.durum === 'onay' || d < S.from || d > son || !(S.st === 'all' || inStoreIdx(tkSo(t)))) continue;
-    const i = t.calisan ? DB.sellerKod.indexOf(t.calisan) : t.verenRol ? -1 : DB.seller.indexOf(t.satici); if (i < 0) continue;
+    const i = t.calisan ? seIdx(t.calisan) : t.verenRol ? -1 : DB.seller.indexOf(t.satici); if (i < 0) continue;
     let a = m.get(i); if (!a) m.set(i, (a = { n: 0, tutar: 0, kabul: 0, sat: 0, satTutar: 0, telsiz: 0 }));
     a.n++; a.tutar += tkTop(t); if (t.durum === 'kabul') a.kabul++; if (!telKey(t.musteri?.tel)) a.telsiz++;
     const s = tkSatis(t); if (s?.guclu) { a.sat++; a.satTutar += s.tutar; }
@@ -2816,7 +2818,7 @@ function tkSayfaSablon() {
 // Teklif ekranı: S.tkE taslaktır (kaydedilmemiş değişiklikler tarayıcıda da saklanır)
 const TK_VEREN = { satici: 'Satış danışmanı', magaza: 'Mağaza müdürü', yonetici: 'Yetkili', merkez: 'Yetkili' };
 function tkTaslak(t) {
-  const ben = CTX.ben || {}, so = ben.sube ? DB.storeKod.indexOf(ben.sube) : /^\d+$/.test(S.st) ? +S.st : -1, se = ben.calisan ? DB.sellerKod.indexOf(ben.calisan) : -1;
+  const ben = CTX.ben || {}, so = ben.sube ? DB.storeKod.indexOf(ben.sube) : /^\d+$/.test(S.st) ? +S.st : -1, se = ben.calisan ? seIdx(ben.calisan) : -1;
   return { musteri: { ad: '', tel: '', eposta: '' }, kalemler: [], indirimler: [], gecerlilik: 15, not: '', serisonu: false, sube: so >= 0 ? DB.storeKod[so] || '' : '', magaza: so >= 0 ? storeN(so) : '', calisan: se >= 0 ? DB.sellerKod[se] || '' : ben.calisan || '', satici: se >= 0 ? sellerN(se) : ben.ad || '', verenRol: CTX.ben ? CTX.rol : '', ...(t || {}), _degisti: !t };
 }
 const tkKaydetTaslak = () => store.set(tkAnahtar('tkTaslak'), S.tkE);
@@ -2827,7 +2829,7 @@ function tkEditor() {
   // grubundaki mağazalardan birini seçer (2026-12-17)
   const soSel = tkSo(E), magGrup = magazaGrubum(), magSabit = (CTX.rol === 'magaza' && magGrup.length < 2) || CTX.rol === 'satici';
   const sats = (() => { const m = new Map(); for (const r of DB.rows) if (r.k === 0 && r.se >= 0 && (soSel < 0 || r.so === soSel) && r.sd >= DB.maxDay - 365) m.set(r.se, (m.get(r.se) || 0) + 1); return [...m.keys()].sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr')); })();
-  const seSel = E.calisan ? DB.sellerKod.indexOf(E.calisan) : DB.seller.indexOf(E.satici);
+  const seSel = E.calisan ? seIdx(E.calisan) : DB.seller.indexOf(E.satici);
   const magHtml = magSabit ? `<div class="tkh-v">${esc(E.magaza || '—')}</div>` : `<select class="sel" data-tkf="so"${ro} aria-label="Mağaza"><option value="-1">Mağaza seçin…</option>${DB.store.map((s, i) => (CTX.rol === 'magaza' && !magGrup.includes(i) ? '' : `<option value="${i}" ${i === soSel ? 'selected' : ''}>${esc(s.name)}</option>`)).join('')}</select>`;
   // Teklifi veren: girişli portalda her zaman teklifi açan kişi (sunucu da böyle yazar), seçilemez.
   // Girişsiz sürümde (GitHub, tanıtım) kim olduğu bilinmediği için listeden seçilir.
@@ -5413,7 +5415,10 @@ const SHARED = () => !!CTX.rol || !!CTX.hedef;
 const hedefEksik = () => SHARED() && CTX.rol !== 'sevkiyat' && !CTX.hedef;
 const HEDEF_HATA = 'Hedef ve prim bilgileri alınamadı. Kayıt kapalı. Bağlantı yeniden denenecek.';
 const hedefUyari = () => `<div role="alert" class="pnote">${icon('uyari')}<span>${HEDEF_HATA}</span></div>`;
-const canEditGoals = () => !SHARED() || (!!CTX.hedef && !!CTX.hedefKaydet);
+const canEditGoals = () => !SHARED() || (!!CTX.hedef && !CTX.hedefBayat && !!CTX.hedefKaydet);
+// Hedef yeniden alınamadıysa son alınan ekranda kalır, kayıt kapanır, portal yeniden dener (giris.js degisimBak)
+const hedefYenile = () => hedefEksik() || !!CTX.hedefBayat;
+function hedefAl(h) { if (h) { CTX.hedef = h; CTX.hedefBayat = false; } else if (CTX.hedef) CTX.hedefBayat = true; else CTX.hedef = null; }
 async function hedefOnayla(d) {
   const r = await CTX.hedefKaydet(d);
   if (r?.ok !== true || (d.islem && !r.kapanan)) throw new Error('Sunucudan kayıt onayı alınamadı.');
@@ -5426,11 +5431,15 @@ const goalKey = (m) => `${ymOf(m)}.1`;
 const hdAnahtar = () => (DB.meta?.ornekTeklif ? 'hedef2.ornek' : 'hedef2');
 const hedefVeri = () => (SHARED() ? (CTX.hedef || {}) : store.get(hdAnahtar(), {}));
 const kodOf = (tur, i) => (tur === 's' ? DB.sellerKod : DB.storeKod)[i] ?? (SHARED() ? null : String(i));
+const seIdx = (k) => (k ? DB.seIx?.get(k) ?? -1 : -1);
+const seKodlar = (i) => [...new Set([DB.sellerKod[i], ...(DB.sellerKodlar?.[i] || [])].filter(Boolean))];
+// Satıcının hedefi ya da mağaza seçimi ilk kodunda, yoksa diğer kodlarından birinde yazılı olabilir
+const seDeger = (o, i) => { if (!o) return undefined; for (const k of seKodlar(i)) if (o[k] != null) return o[k]; return o[kodOf('s', i)]; };
 const kuralOf = (H = hedefVeri()) => ({ ...KURAL0, ...(H.kural || {}), genel: { ...KURAL0.genel, ...(H.kural?.genel || {}) }, oran: H.kural?.oran || {}, ortak: H.kural?.ortak || {} });
 const bindeYaz = (x) => (!x ? '0' : x % 10 === 0 ? `%${nf0.format(x / 10)}` : `binde ${String(x).replace('.', ',')}`);
 // Kaydet: d = { m: {mağazaSırası: TL}, s: {satıcıSırası: TL|null}, y: {satıcıSırası: şubeKodu}, kural }
 async function hedefKaydet(d, m, mesaj) {
-  if (!canEditGoals()) return toast(hedefEksik() ? HEDEF_HATA : 'Hedefleri ve oranları yönetici belirler');
+  if (!canEditGoals()) return toast(hedefYenile() ? HEDEF_HATA : 'Hedefleri ve oranları yönetici belirler');
   const g = {}, kodla = (tur, x, f) => Object.fromEntries(Object.entries(x || {}).map(([i, v]) => [kodOf(tur, +i), f(v)]));
   if (d.m || d.s || d.y) Object.assign(g, { anahtar: goalKey(m), m: kodla('m', d.m, (v) => (v > 0 ? Math.round(v) : null)), s: kodla('s', d.s, (v) => (v > 0 ? Math.round(v) : null)), y: kodla('s', d.y, (v) => v || null) });
   if (['m', 's', 'y'].some((k) => g[k] && 'null' in g[k])) return toast('Bu kaydın Logo kodu yok; kaydedilemedi');
@@ -5629,11 +5638,11 @@ function goalsFor(m) {
     }
     // Satıcının mağazası: yöneticinin seçtiği (bu ay ya da daha önceki son seçim); yoksa bu ay en çok sattığı mağaza
     const yer = {}; for (const k of Object.keys(H.hedef || {}).filter((k) => k.endsWith('.1') && k <= goalKey(m)).sort()) Object.assign(yer, H.hedef[k].y || {});
-    const sg = new Map(), sira = new Map(DB.seller.map((_, i) => [kodOf('s', i), i]));
+    const sg = new Map(), sira = new Map(DB.seller.flatMap((_, i) => [[kodOf('s', i), i], ...seKodlar(i).map((k) => [k, i])]));
     for (const i of new Set([...ss.keys(), ...Object.keys(X.s || {}).map((k) => sira.get(k)).filter((k) => k != null)])) {
       if (isAccount(sellerN(i))) continue;
-      const kod = kodOf('s', i), x = grOf.get(yer[kod]) || grOf.get(kodOf('m', (main.get(i) || [-1])[0])) || null;
-      const s = { i, g: x, ...olc(T?.s?.[kod] ?? ss.get(i)?.s ?? 0, X.s?.[kod] > 0 ? X.s[kod] : null) };
+      const x = grOf.get(seDeger(yer, i)) || grOf.get(kodOf('m', (main.get(i) || [-1])[0])) || null, hv = seDeger(X.s, i);
+      const s = { i, g: x, ...olc(seDeger(T?.s, i) ?? ss.get(i)?.s ?? 0, hv > 0 ? hv : null) };
       sg.set(i, s); if (x) x.sat.push(s);
     }
     if (ORNEK()) for (const x of gr) { const L = x.sat.filter((s) => s.done > 0); if (x.target && !x.sat.some((s) => s.target)) for (const s of L) Object.assign(s, olc(s.done, Math.round(x.target / L.length))); }
@@ -5684,7 +5693,7 @@ function pkListe(m) {
     L.push({ k, t, kod, i: t === 's' ? x.i : g.i, g, ad, mud: t === 'm' ? mudur(g) : null, done: x.done, target: x.target ?? null, rn: x.rn, oran, neden, hesap, prim: y ? y.prim : n == null || Number.isNaN(n) ? hesap : n, hata: !y && Number.isNaN(n), not: y ? y.not || '' : d.not || '', canli: x.canli });
   };
   if (kp) for (const y of kp.satir) {
-    const x = y.t === 's' ? G.sg.get(DB.sellerKod.indexOf(y.kod)) ?? G.sg.get(+y.kod) : G.g.get(DB.storeKod.indexOf(y.kod)) ?? G.g.get(+y.kod), g = [...G.g.values()].find((z) => z.k === y.grup) || { k: y.grup, ad: y.grupAd || '—', ids: [], i: -1 };
+    const x = y.t === 's' ? G.sg.get(seIdx(y.kod)) ?? G.sg.get(+y.kod) : G.g.get(DB.storeKod.indexOf(y.kod)) ?? G.g.get(+y.kod), g = [...G.g.values()].find((z) => z.k === y.grup) || { k: y.grup, ad: y.grupAd || '—', ids: [], i: -1 };
     ekle(y.t, y.kod, { i: x?.i ?? -1, done: y.done, target: y.target, rn: y.target ? y.done / y.target : null, canli: x?.canli }, g, y.ad, y.oran, y.neden, y.hesap);
   } else {
     const gr = new Set(G.L);
@@ -5746,7 +5755,7 @@ function pkYaz(inp) {
 }
 let pkIs = false;
 async function pkIslem(d, mesaj) {
-  if (!canEditGoals()) { toast(hedefEksik() ? HEDEF_HATA : 'Primleri yönetici kapatır'); return false; }
+  if (!canEditGoals()) { toast(hedefYenile() ? HEDEF_HATA : 'Primleri yönetici kapatır'); return false; }
   if (pkIs) return false; pkIs = true;
   try {
     const r = SHARED() ? await hedefOnayla(d) : { kapanan: pkYerel(d) }, H = hedefVeri(), kapanan = { ...(H.kapanan || {}), [d.ay]: r.kapanan };
@@ -6648,7 +6657,7 @@ function prPay(p, m) {
   return b < a ? 0 : (b - a + 1) / (me - ms + 1);
 }
 const prMudur = (p) => /^\s*mağaza müdürü?\s*$/i.test(p.gorev || ''); // müdür yardımcısı müdür primi almaz
-const prIdx = (p) => (p.calisan || []).map((k) => DB.sellerKod.indexOf(k)).filter((i) => i >= 0);
+const prIdx = (p) => (p.calisan || []).map((k) => seIdx(k)).filter((i) => i >= 0);
 // Prim (Hedef ve prim sayfasıyla aynı hesap); bitmemiş ayda ay sonu tahmini
 function prPrim(p, m) {
   if (m > monthOf(DB.maxDay) || m < monthOf(DB.minDay) || !prPay(p, m)) return 0;
@@ -6665,7 +6674,7 @@ const prPasif = (kod) => !!kod && !!PR.veri?.personel.some((p) => !p.aktif && (p
 // Son 60 günde satışı olup personel listesinde bulunmayan satıcılar
 function prEksik() {
   const R = DB.rows.filter((r) => r.k === 0 && r.se >= 0 && r.sd > DB.maxDay - 60), bagli = new Set([...PR.veri.personel.flatMap((p) => p.calisan || []), ...(PR.veri.haric || [])]), main = mainStoreOf(R);
-  return list(by(R, (r) => r.se)).filter((x) => x.s > 0 && DB.sellerKod[x.k] && !bagli.has(DB.sellerKod[x.k]) && !isAccount(sellerN(x.k))).map((x) => ({ i: x.k, s: x.s, so: (main.get(x.k) || [-1])[0] }));
+  return list(by(R, (r) => r.se)).filter((x) => x.s > 0 && DB.sellerKod[x.k] && !seKodlar(x.k).some((k) => bagli.has(k)) && !isAccount(sellerN(x.k))).map((x) => ({ i: x.k, s: x.s, so: (main.get(x.k) || [-1])[0] }));
 }
 const prYeniSatici = (x) => ({ ad: sellerN(x.i), birim: 'Satış', gorev: 'Satış danışmanı', sube: DB.storeKod[x.so] || '', giris: '', tel: '', not: '', calisan: [DB.sellerKod[x.i]] });
 const prInp = (k, v, l, o = {}) => `<label class="ar-f"><span>${l}</span><input class="inp" ${o.type ? `type="${o.type}"` : ''} data-prf="${k}" value="${esc(v ?? '')}" ${o.max ? `maxlength="${o.max}"` : ''} ${o.inputmode ? `inputmode="${o.inputmode}"` : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} /></label>`;
@@ -6687,13 +6696,13 @@ function prGorevHtml() {
 }
 function prForm(E) {
   const bagli = new Set(PR.veri.personel.filter((p) => p.id !== E.id).flatMap((p) => p.calisan || [])), main = mainStoreOf(DB.rows);
-  const sat = DB.seller.map((_, i) => i).filter((i) => DB.sellerKod[i] && !bagli.has(DB.sellerKod[i]) && !E.calisan.includes(DB.sellerKod[i]) && !isAccount(sellerN(i))).sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr'));
+  const sat = DB.seller.map((_, i) => i).filter((i) => DB.sellerKod[i] && !seKodlar(i).some((k) => bagli.has(k) || E.calisan.includes(k)) && !isAccount(sellerN(i))).sort((a, b) => sellerN(a).localeCompare(sellerN(b), 'tr'));
   return card(E.id ? `${esc(E.ad || 'Personel')} · bilgileri düzenle` : 'Yeni personel', 'ad ve birim zorunlu', `<div class="ar-form">
     ${prInp('pe:ad', E.ad, 'Adı soyadı', { max: 80 })}${prSel('pe:birim', E.birim, [['', 'Seçin'], ...PR_BIRIM.map((x) => [x, x])], 'Birim')}${prGorevSec(E)}
     ${prSel('pe:sube', E.sube, prMagazalar(), 'Mağaza (maaşı buranın gideri)')}${prInp('pe:giris', E.giris, 'İşe giriş', { type: 'date' })}${prInp('pe:tel', E.tel, 'Telefon', { type: 'tel', max: 30 })}
     ${prSel('pe:satici', '', [['', E.calisan.length ? 'Başka kayıt ekle…' : 'Satıcı değil'], ...sat.map((i) => { const s = (main.get(i) || [-1])[0]; return [DB.sellerKod[i], `${sellerN(i)}${s >= 0 ? ' · ' + storeN(s) : ''}`]; })], 'Logo’daki satıcı kaydı')}
     <label class="ar-f" style="grid-column:1/-1"><span>Not</span><input class="inp" data-prf="pe:not" value="${esc(E.not || '')}" maxlength="500" /></label>
-  </div>${E.calisan.length ? `<div class="sv-suz" style="margin-top:10px"><span class="note">Bağlı satıcı kaydı:</span>${E.calisan.map((k) => { const i = DB.sellerKod.indexOf(k); return `<span class="tag neutral">${esc(i >= 0 ? sellerN(i) : k)}</span><button class="btn" data-pr="satCikar:${esc(k)}">Bağı kaldır</button>`; }).join('')}</div>` : ''}
+  </div>${E.calisan.length ? `<div class="sv-suz" style="margin-top:10px"><span class="note">Bağlı satıcı kaydı:</span>${E.calisan.map((k) => { const i = seIdx(k); return `<span class="tag neutral">${esc(i >= 0 ? sellerN(i) : k)}</span><button class="btn" data-pr="satCikar:${esc(k)}">Bağı kaldır</button>`; }).join('')}</div>` : ''}
   <div class="sv-suz" style="margin-top:12px"><button class="btn pri" data-pr="kaydet">Kaydet</button><button class="btn" data-pr="vazgec">Vazgeç</button></div>`);
 }
 function pPersonel() {
@@ -10289,15 +10298,15 @@ function yaziyor() {
 const sayfaBos = () => !geriYut && !yaziyor() && !formAcik() && !document.getElementById('drawer').classList.contains('open') && !String(window.getSelection() || '') && Date.now() - YENI.son > 2000;
 // Yeni dosyada ad listelerinin sırası değişebilir; açık kart, süzgeç ve tarayıcı geçmişi sıra numarası tuttuğu için eskiler
 // yerinde kalır, yeni gelenler sona eklenir.
-const SIRA_AD = { depo: 0, fam: 1, prod: 2, store: 6, seller: 7, il: 8, ilce: 9 }, SIRA_KOD = { store: 'storeKod', seller: 'sellerKod' };
+const SIRA_AD = { depo: 0, fam: 1, prod: 2, store: 6, seller: 7, il: 8, ilce: 9 }, SIRA_KOD = { store: ['storeKod'], seller: ['sellerKod', 'sellerKodlar'] };
 function siraKoru(E, P, parcalar) {
   const M = {};
   for (const ad of Object.keys(SIRA_AD)) {
     const kod = SIRA_KOD[ad];
-    const anahtarlar = (X) => { const say = new Map(); return (X[ad] || []).map((x, i) => { const k = String(ad === 'prod' ? x[0] : (kod && X[kod]?.[i]) || x), n = say.get(k) || 0; say.set(k, n + 1); return k + '#' + n; }); };
-    const eski = new Map(anahtarlar(E).map((k, i) => [k, i])), L = (E[ad] || []).slice(), K = kod && P[kod] ? (E[kod] || []).slice() : null;
-    M[ad] = anahtarlar(P).map((k, i) => { const j = eski.get(k) ?? L.length; L[j] = P[ad][i]; if (K) K[j] = P[kod][i]; return j; });
-    P[ad] = L; if (K) P[kod] = K;
+    const anahtarlar = (X) => { const say = new Map(); return (X[ad] || []).map((x, i) => { const k = String(ad === 'prod' ? x[0] : (kod && X[kod[0]]?.[i]) || x), n = say.get(k) || 0; say.set(k, n + 1); return k + '#' + n; }); };
+    const eski = new Map(anahtarlar(E).map((k, i) => [k, i])), L = (E[ad] || []).slice(), K = (kod || []).filter((p) => P[p]).map((p) => [p, (E[p] || []).slice()]);
+    M[ad] = anahtarlar(P).map((k, i) => { const j = eski.get(k) ?? L.length; L[j] = P[ad][i]; for (const [p, Y] of K) Y[j] = P[p][i]; return j; });
+    P[ad] = L; for (const [p, Y] of K) P[p] = Y;
   }
   const cev = (ad, i) => (i >= 0 ? M[ad][i] : i);
   for (const X of [P, ...parcalar]) for (const a of X.r) for (const ad in SIRA_AD) a[SIRA_AD[ad]] = cev(ad, a[SIRA_AD[ad]]);
@@ -10312,7 +10321,7 @@ function veriDegistir({ P, parcalar, hedef }) {
   const { per, from, to } = S, sonGun = DB.maxDay, sec = new Set([...(S.svSec || [])].map((k) => { const [so, fn] = k.split('|'); return svAnahtar(+so, +fn); }));
   siraKoru(SAMPLE_P, P, parcalar);
   for (const Q of parcalar) parcaKat(P, Q);
-  if (CTX.hedefYukle) CTX.hedef = hedef;
+  if (CTX.hedefYukle) hedefAl(hedef);
   SAMPLE_P = P; load(P);
   if (S.day === sonGun) S.day = null; // son güne bakıyorsa yeni son güne geçer
   if (S.hm === monthOf(sonGun)) S.hm = null;
@@ -10346,7 +10355,7 @@ async function yenileBak() {
     if (T.some((x) => x === 'basvuru' || x === 'ik') && BV.veri) await bvYukle(); // görev listesi değişince de
     if (T.includes('hedef') && CTX.hedefYukle) {
       const eski = CTX.hedef;
-      CTX.hedef = await CTX.hedefYukle().catch(() => null);
+      hedefAl(await CTX.hedefYukle().catch(() => null));
       if (eski !== CTX.hedef) { if (sayfaBos()) yerindeCiz(); else YENI.ortak.add('hedef'); }
     }
   } catch (e) { console.error('yenileme', e); } finally { YENI.is = false; }
