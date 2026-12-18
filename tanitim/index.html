@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n5k4aaZi66MbG3o3xKv/T5sgW+hVpZKm89F5F8dbW0I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t1sRbmXYUwFGuVxmU9sUH2E4kiQg9YpgV3zvKVXs4f4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -160,6 +160,11 @@ body.locked .app { visibility: hidden; }
 .card-b.flush { padding: 12px 0 0; }
 .grid { display: grid; gap: 16px; }
 .g-kpi { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+.ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.op { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--c3); border-radius: 10px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.op:hover { background: var(--muted); }
+.op.warn { border-left-color: #e07a00; } .op.bad { border-left-color: var(--bad); }
+.op b { font-size: 22px; min-width: 2ch; } .op span { display: flex; flex-direction: column; font-weight: 600; } .op small { font-weight: 400; color: var(--muted-fg); }
 .g-kpi.k7 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } /* iade + iptal ayrı: 7 kutu tek sırada */
 .g-kpi.k8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* depo kartı: 8 kutu, 4 + 4 */
 .g-2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
@@ -1406,7 +1411,7 @@ const YAKINDA_EK = {
   gorev: ['Yeni görevin telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   duyuru: ['Yeni duyurunun telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   mesaj: ['Mesajla fotoğraf ve dosya gönderme', 'Yeni mesajın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
-  ozet: ['Operasyon özeti: teklif, görev, değerlendirme, araç ve belge durumu (o bölümler açıldıkça)'],
+  ozet: ['Operasyon özetinde QR müşteri değerlendirmesi (QR değerlendirme açılınca)'],
   hedef: ['Hedefin gerisinde kalınca uyarı'],
   stok: ['Seçilen ürünleri teklife ya da sevk talebine çevirme', 'Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
   teslimat: ['İl il bekleyen dağılımı', 'Emanet satışların ayrı raporu (Emanet raporu)'],
@@ -1552,11 +1557,19 @@ function setPeriod(key, a, b) {
   else if (key === 'all') { S.from = DB.minDay; S.to = DB.maxDay; }
   else if (key === '30' || key === '90') { S.to = DB.maxDay; S.from = Math.max(DB.minDay, DB.maxDay - +key + 1); }
   else if (key.startsWith('m:')) { const m = +key.slice(2); S.from = Math.max(DB.minDay, monthStart(m)); S.to = Math.min(DB.maxDay, monthEnd(m)); }
+  // Dün, bu hafta (Pazartesi'den), bu çeyrek: rapor gününe göre (portalda bugün, tanıtımda son veri günü); özel aralıkla aynı süzgeç
+  else if (key === 'dun' || key === 'hafta' || key === 'ceyrek') { const [a0, b0] = kisaAralik(key); S.from = clamp(a0, DB.minDay, DB.maxDay); S.to = clamp(b0, DB.minDay, DB.maxDay); if (S.from > S.to) S.from = S.to; }
   else { S.from = clamp(a ?? S.from, DB.minDay, DB.maxDay); S.to = clamp(b ?? S.to, DB.minDay, DB.maxDay); if (S.from > S.to) [S.from, S.to] = [S.to, S.from]; }
 }
 // Açılışta içinde bulunulan ay seçilidir (müşterinin isteği, 2026-12-14). Verisi güncellenmeyen GitHub sürümünde yılbaşından beri:
 // orada son ay yalnız birkaç gündür.
 const buAyVar = () => !!CTX.rol || DB.meta?.ornekTeklif === true;
+function kisaAralik(key) {
+  const g = raporGun();
+  if (key === 'dun') return [g - 1, g - 1];
+  if (key === 'hafta') return [g - ((dt(g).getUTCDay() + 6) % 7), g];
+  const m = monthOf(g); return [monthStart(m - (m % 3)), g]; // çeyrek: Ocak, Nisan, Temmuz, Ekim
+}
 const acilisDonemi = () => (buAyVar() ? 'm:' + monthOf(DB.maxDay) : 'ytd');
 const tekAy = () => monthOf(S.from) === monthOf(S.to);
 function inStoreIdx(i) {
@@ -1573,6 +1586,9 @@ function prevRange() {
   if (S.per.startsWith('m:')) { const m = +S.per.slice(2) - 1, a = monthStart(m); if (a < DB.minDay) return null; const b = S.to === monthEnd(m + 1) ? monthEnd(m) : Math.min(monthEnd(m), a + S.to - S.from);
     return [a, b, b === monthEnd(m) ? monthLabel(m) : monthLabel(m) + ' ilk ' + (b - a + 1) + ' gün']; }
   if (S.per === 'ytd' || S.per === 'all') return null;
+  if (S.per === 'dun') return S.from - 1 < DB.minDay ? null : [S.from - 7, S.from - 7, 'geçen haftanın aynı günü'];
+  if (S.per === 'hafta') return S.from - 7 < DB.minDay ? null : [S.from - 7, S.to - 7, 'geçen haftanın aynı günleri'];
+  if (S.per === 'ceyrek') { const m = monthOf(S.from) - 3, a = monthStart(m); if (a < DB.minDay) return null; const b = Math.min(monthStart(m + 3) - 1, a + S.to - S.from); return [a, b, b === monthStart(m + 3) - 1 ? 'önceki çeyrek' : `önceki çeyreğin ilk ${b - a + 1} günü`]; }
   const len = S.to - S.from + 1, a = S.from - len; if (a < DB.minDay) return null; return [a, S.from - 1, `önceki ${len} gün`];
 }
 function periodText() { return S.from === S.to ? fd(S.from) : `${fd(S.from).replace(/ \d{4}$/, dt(S.from).getUTCFullYear() === dt(S.to).getUTCFullYear() ? '' : '$&')} – ${fd(S.to)}`; }
@@ -1844,6 +1860,11 @@ function insights(R) {
   // Veri kalitesi
   const q1 = R.filter((r) => r.dp < 0).length, q2 = R.filter((r) => r.fm < 0).length, q3 = R.filter((r) => r.k !== 2 && r.dd < 0).length;
   if (q1 + q2 + q3) push('Veri kalitesi', 'uyari', 'warn', 'Eksik alanlar var', `${nf0.format(q1)} kalemde depo, ${nf0.format(q2)} kalemde ürün ailesi, ${nf0.format(q3)} kalemde teslim tarihi boş. Bu alanlar Logo'da doldurulursa raporlar daha isabetli olur.`, 'yukle');
+  // Hedef (YAPILACAKLAR 58): ayın geçen günlerine göre beklenen satışın %10'dan fazla gerisinde kalan mağaza ve danışmanlar
+  const HG = hedefGeri();
+  if (HG?.m.length) push('Hedef', 'hedef', 'bad', `${nf0.format(HG.m.length)} mağaza bu ayın hedef temposunun gerisinde`, `${HG.gun}. gün itibarıyla beklenen satışın gerisinde: ${HG.m.slice(0, 5).map((x) => `${x.ad} (%${Math.round(x.oran * 100)})`).join(', ')}${HG.m.length > 5 ? ' …' : ''}. Yüzde, bugüne kadar olması gerekenin ne kadarının yapıldığıdır.`, 'hedef');
+  if (HG?.s.length) push('Hedef', 'ekip', 'warn', CTX.rol === 'satici' ? 'Kişisel hedefinizin temposunun gerisindesiniz' : `${nf0.format(HG.s.length)} satış danışmanı kişisel hedef temposunun gerisinde`, `${HG.gun}. gün itibarıyla: ${HG.s.slice(0, 6).map((x) => `${x.ad} (%${Math.round(x.oran * 100)})`).join(', ')}${HG.s.length > 6 ? ' …' : ''}.`, 'hedef');
+
   return out;
 }
 const insHtml = (x) => `<div class="ins ${x.tone}"><div class="ii">${icon(x.ic, 16)}</div><div><b>${esc(x.t)}</b><p>${esc(x.p)}</p>${x.go ? `<button class="go" data-page="${x.go}">${esc(PAGE[x.go].l)}${icon('ok2', 13)}</button>` : ''}</div></div>`;
@@ -1851,6 +1872,16 @@ const insHtml = (x) => `<div class="ins ${x.tone}"><div class="ii">${icon(x.ic, 
 // ───────────── Sayfalar ─────────────
 // Genel bakışta hedef: son veri ayında mağaza mağaza hedefe ne kaldı, günde ne gerekiyor, bu tempoyla ay nerede biter
 // (Hedef ve prim sayfasıyla aynı hesap; seçili dönemden bağımsız, mağaza süzgecine uyar)
+// Hedef gerisi (58): bu ay, beklenen (hedef × geçen gün ÷ ayın günü) satışın %10'dan fazla gerisinde kalanlar. Eksik ya da eski veriyle
+// üretilmez: hedef alınamadıysa ya da bayatsa, veri 2 günden eskiyse, ayın ilk 5 günündeyse ya da ay bittiyse null.
+function hedefGeri(esik = 0.9) {
+  if (hedefEksik() || CTX.hedefBayat || CTX.rol === 'sevkiyat' || raporGun() - DB.maxDay > 2) return null;
+  const m = monthOf(DB.maxDay), G = goalsFor(m); if (!G.partial || G.dDone < 5) return null;
+  const pay = G.dDone / G.dAll, geri = (x) => (x.target ? x.done / (x.target * pay) : null);
+  const M = CTX.rol === 'satici' ? [] : G.L.filter((x) => grupGorunur(x) && x.target).map((x) => ({ ad: x.ad, oran: geri(x) })).filter((x) => x.oran < esik).sort((a, b) => a.oran - b.oran);
+  const Sx = [...G.sg.values()].filter((x) => x.target && (CTX.rol === 'satici' || !x.g || grupGorunur(x.g))).map((x) => ({ ad: CTX.rol === 'satici' ? 'Kişisel hedefim' : sellerN(x.i), oran: geri(x) })).filter((x) => x.oran < esik).sort((a, b) => a.oran - b.oran);
+  return { m: M, s: Sx, gun: G.dDone };
+}
 function hedefTempo() {
   if (hedefEksik()) return '';
   const m = monthOf(DB.maxDay), G = goalsFor(m), kalanGun = G.dAll - G.dDone, ben = CTX.rol === 'satici';
@@ -1878,6 +1909,42 @@ function hedefTempo() {
       : `Ay tamamlandı: ${kim.toLocaleLowerCase('tr')}hedefin ${pct(tr, 0)} kadarı yapıldı.`;
   return card(baslik, `${monthLabel(m)} · KDV dahil`, `<div class="note" style="padding:0 20px 12px">${ozet}</div>${tbl('oh', cols, L, { attr: (x) => (ben ? '' : `data-open="store:${x.i}"`), foot: L.length > 1 ? ['Toplam', '', tl(top('done')), tH ? tl(tH) : '—', tl(top('kalan')), ...(G.partial ? [tl(top('done') / G.dDone), tl(top('need')), tl(top('proj'))] : []), tr == null ? '' : `${hedefTag(tr, G.partial)} ${pct(tr, 0)}`] : null })}`, { flush: 1, right: sag });
 }
+// Operasyon özeti (YAPILACAKLAR 57): rolün gördüğü bölümlerden dikkat isteyen sayılar; basınca ilgili sayfa açılır.
+// Bölüm bilgisi henüz okunmadıysa okunur (teklif, sevkiyat/araç), gelince genel bakış yeniden çizilir. Hepsi sıfırsa kart çıkmaz.
+const opGorur = (k) => canSee(k) && !PAGE[k]?.y;
+// Görev, belge, izin, başvuru bilgisi sonradan gelince genel bakıştaki özet yerinde yenilenir (kişi bir şey yazmıyorsa)
+const ozetTazele = () => { if (DB && S.page === 'ozet' && sayfaBos()) yerindeCiz(); };
+function opsOzet() {
+  const O = [], bug = svBugun(), ekle = (sayfa, ad, n, alt, ton) => { if (n > 0) O.push({ sayfa, ad, n, alt, ton }); };
+  if (opGorur('teklif')) {
+    if (!TK.veri && !TK.hata && !TK.yuk) tkYukle();
+    const L = (TK.veri?.teklifler || []).filter((t) => S.st === 'all' || inStoreIdx(tkSo(t)));
+    ekle('teklif', CTX.rol === 'yonetici' || !CTX.rol ? 'Onay bekleyen teklif' : 'Onaya gönderilen teklif', L.filter((t) => t.durum === 'onay').length, 'yönetici onayı gerekiyor', 'warn');
+    const bit = L.filter((t) => tkDurum(t) === 'verildi' && fromIso(t.tarih) + (+t.gecerlilik || 15) - fromIso(bugunIso()) <= 3);
+    ekle('teklif', 'Süresi dolmak üzere', bit.length, 'açık teklif · 3 gün içinde', '');
+  }
+  if (ilVar() && IL.veri && opGorur('gorev')) {
+    const G = IL.veri.gorevler || [];
+    ekle('gorev', 'Geciken görev', G.filter(gvGec).length, 'son günü geçti', 'bad');
+    ekle('gorev', 'Bekleyen görevim', G.filter(gvBekler).length, 'cevabınızı bekliyor', '');
+  }
+  if (opGorur('arac')) {
+    if (!SV.veri && !SV.hata && !SV.yuk) svYukle();
+    const A = (SV.veri?.araclar || []).filter((a) => a.aktif !== false);
+    if (A.some((a) => a.belgeler)) { const u = A.map(arUyari); ekle('arac', 'Araç belgesi', u.reduce((t, x) => t + x.gecmis.length + x.yakin.length, 0), (() => { const g = u.reduce((t, x) => t + x.gecmis.length, 0); return g ? `${g} süresi geçmiş · diğerleri 30 gün içinde bitiyor` : '30 gün içinde bitiyor'; })(), u.some((x) => x.gecmis.length) ? 'bad' : 'warn'); }
+    ekle('arac', 'Bakımı yaklaşan araç', A.filter((a) => { const b = a.sonrakiBakim || {}; return (b.tarih && fromIso(b.tarih) - bug <= 30) || (b.km && a.km && +a.km >= +b.km - 500); }).length, 'tarihi 30 gün içinde ya da km’si dolmak üzere', 'warn');
+  }
+  if (beVar() && BE.veri) {
+    if (opGorur('belge')) ekle('belge', 'Firma ve mağaza belgesi', beUyar('firma').length, 'süresi geçmiş ya da yaklaşıyor', beUyar('firma').some((b) => beDurum(b) === 'gecti') ? 'bad' : 'warn');
+    if (opGorur('ozluk')) ekle('ozluk', 'Personel belgesi', beUyar('personel').length, 'süresi geçmiş ya da yaklaşıyor', 'warn');
+  }
+  if (opGorur('hedef')) { const HG = hedefGeri(); if (HG) ekle('hedef', 'Hedef temposunun gerisinde', HG.m.length + HG.s.length, `${HG.m.length ? `${HG.m.length} mağaza` : ''}${HG.m.length && HG.s.length ? ' · ' : ''}${HG.s.length ? `${HG.s.length} danışman` : ''} · beklenenin %10’dan fazla altında`, 'bad'); }
+  if (vdVar() && VD.veri && opGorur('vardiya')) ekle('vardiya', 'Karar bekleyen izin', vdBekleyen().length, 'onay ya da red', 'warn');
+  if (bvVar() && BV.veri && opGorur('basvuru')) ekle('basvuru', 'Yeni iş başvurusu', BV.veri.basvurular.filter((b) => b.durum === 'yeni').length, 'değerlendirilmedi', '');
+  if (!O.length) return '';
+  return card('Operasyon özeti', 'bugün dikkat isteyenler · basınca ilgili sayfa açılır', `<div class="ops">${O.map((o) => `<button class="op ${o.ton}" data-page="${o.sayfa}"><b>${nf0.format(o.n)}</b><span>${esc(o.ad)}<small>${esc(o.alt)}</small></span></button>`).join('')}</div>`);
+}
+
 function pOzet() {
   const R = F(), T = tot(R), pr = prevRange(), TP = pr ? tot(Fr(pr[0], pr[1])) : null;
   const acik = DB.rows.filter((r) => inStore(r) && isPend(r)), TA = tot(acik), late = acik.filter(isLate).length; // teslim bekleyen, Teslim bekleyenler sayfası gibi dönemden bağımsız
@@ -1896,6 +1963,7 @@ function pOzet() {
     ${ipVar() ? `${kpi('iade', 'İade', tlc(T.rt - T.it), `iade oranı ${pct(T.iadeRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}${kpi('iade', 'İptal', tlc(T.it), `iptal oranı ${pct(T.iptRate)}`, { tone: 'warn', attr: 'data-page="iptal"', hint: IPT_HINT })}` : kpi('iade', 'İade', tlc(T.rt), `iade oranı ${pct(T.retRate)}`, { tone: 'warn', attr: 'data-page="iade"' })}
   </div>
   ${hedefTempo()}
+  ${opsOzet()}
   <div class="grid g-2">
     ${gunluk ? card('Gün gün satış', `${monthLabel(monthOf(S.from))} · ${vatLbl()} · güne tıklayınca günlük rapor açılır`, colChart(Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).map((d) => { const a = gunluk.get(d); return { label: String(dt(d).getUTCDate()), v: Math.max(0, a?.s || 0), attr: `data-day="${d}"`, tip: `<b>${fd(d)}, ${WD[dow(d)]}</b><br>${a ? `${tl(a.s)} · ${nf0.format(a.orders)} sipariş` : 'satış yok'}` }; }))) : card('Aylık satış', `${vatLbl()} · çizgi: teslim oranı · aya tıklayınca dönem o ay olur`, colChart(ms.map((m) => ({ label: MON3[m.k % 12] + (m.k === lastM && monthEnd(m.k) > DB.maxDay ? '*' : ''), v: m.s, line: m.rate, attr: `data-month="${m.k}"`, dim: m.k === lastM && monthEnd(m.k) > DB.maxDay, tip: `<b>${monthLabel(m.k)}</b><br>Net ${tl(m.s)}<br>${nf0.format(m.orders)} sipariş · teslim oranı ${pct(m.rate)}` })), { values: 1, legend: `<span><i class="dot" style="background:var(--c1)"></i>Net satış</span><span><i class="dot" style="background:var(--c3)"></i>Teslim oranı</span>${ms.some((m) => m.k === lastM && monthEnd(m.k) > DB.maxDay) ? `<span>* ${MONTHS[lastM % 12]} henüz ${DB.maxDay - monthStart(lastM) + 1} gün</span>` : ''}` }))}
     ${card('Mağazalar', 'net satış · tıklayınca mağaza kartı', st.length ? donutBlock(st.map((s) => ({ label: storeN(s.k), v: s.s, color: magRenk(s.k), attr: `data-open="store:${s.k}"` })), tlc, 150) : '<div class="empty">Bu süzgeçte veri yok</div>')}
@@ -2575,7 +2643,7 @@ function tkYukle() {
   if (TK.yuk) return TK.yuk;
   TK.hata = '';
   TK.yuk = tkKaynak().yukle().then((v) => { TK.veri = v; }).catch((e) => { console.error(e); TK.hata = tkHata(e); })
-    .finally(() => { TK.yuk = null; if (S.page === 'teklif' || ((S.page === 'ekip' || (S.page === 'kart' && S.card.t === 'seller')) && !ssYaziyor())) render(); });
+    .finally(() => { TK.yuk = null; if (S.page === 'teklif' || S.page === 'ozet' || ((S.page === 'ekip' || (S.page === 'kart' && S.card.t === 'seller')) && !ssYaziyor())) render(); });
   return TK.yuk;
 }
 async function tkIslem(d, basari) {
@@ -3605,7 +3673,7 @@ function svYukle() {
   if (SV.yuk) return SV.yuk;
   SV.hata = '';
   SV.yuk = svKaynak().yukle().then((v) => { SV.veri = { araclar: [], havuz: [], notlar: [], ...v }; SV.ps = SV.kayit = null; }).catch((e) => { console.error(e); SV.hata = tkHata(e); })
-    .finally(() => { SV.yuk = null; if (svSayfa()) render(); });
+    .finally(() => { SV.yuk = null; if (svSayfa() || S.page === 'ozet') render(); });
   return SV.yuk;
 }
 async function svIslem(d, basari) {
@@ -6273,7 +6341,7 @@ function filtersHtml() {
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
-  const opts = [...(bu ? [['m:' + sa, `Bu ay · ${monthLabel(sa)}${gunY(sa)}`]] : []), ['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['y:dun', 'Dün · yakında', 1], ['y:hafta', 'Bu hafta · yakında', 1], ['y:ceyrek', 'Bu çeyrek · yakında', 1], ...DB.months.slice().reverse().filter((m) => !bu || m !== sa).map((m) => ['m:' + m, monthLabel(m) + gunY(m)]), ['custom', 'Özel aralık…']];
+  const opts = [...(bu ? [['m:' + sa, `Bu ay · ${monthLabel(sa)}${gunY(sa)}`]] : []), ['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['dun', 'Dün'], ['hafta', 'Bu hafta'], ['ceyrek', 'Bu çeyrek'], ...DB.months.slice().reverse().filter((m) => !bu || m !== sa).map((m) => ['m:' + m, monthLabel(m) + gunY(m)]), ['custom', 'Özel aralık…']];
   const brands = [...new Set(DB.store.map((s) => s.brand))].filter((b) => b !== 'Merkez');
   return `<div class="filters">
     ${usesPer ? `<select class="sel" id="perSel" aria-label="Dönem">${opts.map(([v, l, y]) => `<option value="${v}" ${S.per === v ? 'selected' : ''}${y ? ' disabled' : ''}>${l}</option>`).join('')}</select>${S.per === 'custom' ? `<input class="dinp" type="date" id="cFrom" value="${iso(S.from)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Başlangıç" /><input class="dinp" type="date" id="cTo" value="${iso(S.to)}" min="${iso(DB.minDay)}" max="${iso(DB.maxDay)}" aria-label="Bitiş" />` : ''}` : ''}
@@ -7702,7 +7770,7 @@ function vdYukle(h) {
   if (!vdVar() || VD.yuk) return VD.yuk;
   VD.hata = '';
   VD.yuk = vdKaynak().yukle(h ? { hafta: iso(h) } : S.vdH ? { hafta: iso(S.vdH) } : {}).then((v) => { VD.veri = v; }).catch((e) => { console.error(e); VD.hata = tkHata(e); })
-    .finally(() => { VD.yuk = null; if (!DB) return; if (S.page === 'vardiya' && !formAcik()) render(); else document.getElementById('nav').innerHTML = navHtml(); });
+    .finally(() => { VD.yuk = null; if (!DB) return; if (S.page === 'vardiya' && !formAcik()) render(); else { document.getElementById('nav').innerHTML = navHtml(); ozetTazele(); } });
   return VD.yuk;
 }
 async function vdIslem(d, basari) {
@@ -8089,7 +8157,7 @@ function beYukle() {
   BE.hata = '';
   const ilk = !BE.veri;
   BE.yuk = beKaynak().yukle().then((v) => { BE.veri = v; beHesap(); }).catch((e) => { console.error(e); BE.hata = tkHata(e); })
-    .finally(() => { BE.yuk = null; if (!DB) return; ilNav(); if (['belge', 'ozluk'].includes(S.page) && (ilk || sayfaBos())) render(); if (S.beMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor()) beModalCiz(); });
+    .finally(() => { BE.yuk = null; if (!DB) return; ilNav(); ozetTazele(); if (['belge', 'ozluk'].includes(S.page) && (ilk || sayfaBos())) render(); if (S.beMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor()) beModalCiz(); });
   return BE.yuk;
 }
 async function beIslem(d, basari) {
@@ -8441,7 +8509,7 @@ function bvYukle() {
   BV.hata = '';
   const ilk = !BV.veri;
   BV.yuk = bvKaynak().yukle().then((v) => { BV.veri = v; }).catch((e) => { console.error(e); BV.hata = tkHata(e); })
-    .finally(() => { BV.yuk = null; if (!DB) return; document.getElementById('nav').innerHTML = navHtml(); if (S.page === 'basvuru' && (ilk || sayfaBos())) render(); if (S.bvMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor() && S.bvMdl.t !== 'form') bvModalCiz(); });
+    .finally(() => { BV.yuk = null; if (!DB) return; document.getElementById('nav').innerHTML = navHtml(); ozetTazele(); if (S.page === 'basvuru' && (ilk || sayfaBos())) render(); if (S.bvMdl && document.getElementById('drawer').classList.contains('open') && !yaziyor() && S.bvMdl.t !== 'form') bvModalCiz(); });
   return BV.yuk;
 }
 async function bvIslem(d, basari) {
@@ -9659,7 +9727,7 @@ function ilYukle() {
   IL.hata = '';
   const ilk = !IL.veri;
   IL.yuk = ilKaynak().yukle().then((v) => { IL.veri = v; ilYeniBak(); }).catch((e) => { console.error(e); IL.hata = tkHata(e); })
-    .finally(() => { IL.yuk = null; if (DB) ilCizBak(ilk); });
+    .finally(() => { IL.yuk = null; if (DB) { ilCizBak(ilk); ozetTazele(); } });
   return IL.yuk;
 }
 // Yeni bilgi gelince: menü sayıları; sayfa boştaysa yerinde çizilir; mesajda yalnız liste ve konuşma yenilenir
