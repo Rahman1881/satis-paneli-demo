@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dS8VbfiGHW2bXLFeQRoV2zoBgvjBT0unK7suG+5Nn0I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bg9D7OALfA9z2mIXz4jQEkZOk0skNOIcGhDVbTbzIaM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1367,7 +1367,7 @@ const NAV = [
   { g: 'gider', l: 'Giderler', ic: 'cuzdan', p: [['gider', 'Gider özeti', 'cuzdan', 'Bütün giderler: mağaza, personel, araç, genel; satışa oranı ve ay ay değişimi'], ['gidekle', 'Gider ekle', 'fatura', 'Tek tek giderler ve her ay kendiliğinden gelen düzenli giderler'], ['gidmag', 'Mağaza gideri', 'magaza', 'Kira, elektrik, su, doğalgaz, temizlik, tamirat: mağaza mağaza'], ['gidper', 'Personel gideri', 'ekip', 'Maaş, prim, yemek kendiliğinden; SGK, yol ve diğerleri'], ['gidarac', 'Araç gideri', 'kamyon', 'Araç araç yakıt, bakım, sigorta, muayene, ceza'], ['gidkalem', 'Gider kalemleri', 'liste', 'Gider türlerini tanımlama, adını değiştirme, kaldırma']] },
   { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, sözleşme …: bitiş tarihleri, hatırlatma, dosyalar'], ['basvuru', 'İş başvuruları', 'ekip', 'Gelen CV’ler, CV oluşturma, PDF ya da fotoğraf CV; görüşme ve sonuç']] },
   { g: 'iletisim', l: 'Görev ve iletişim', ic: 'mesaj', p: [['gorev', 'Görevler', 'gorev', 'Kişiye, mağazaya ya da birime görev; cevap, fotoğraf ve onay'], ['duyuru', 'Duyurular', 'duyuru', 'Merkezden ve mağaza müdüründen duyuru; kimin okuduğu'], ['mesaj', 'Mesajlar', 'mesaj', 'Kişiden kişiye ve gruba mesaj'], ['y_anket', 'QR değerlendirme', 'qr', 'Müşteri QR kodu okutup mağazayı değerlendirir', 1], ['belge', 'Belge takibi', 'belge', 'Firma ve mağaza belgeleri: sözleşme, ruhsat, sigorta; bitiş tarihi ve dosyalar'], ['y_mobil', 'Mobil uygulama', 'telefon', 'Telefon ve bilgisayar uygulaması, bildirimler', 1]] },
-  { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Siparişler', 'fatura', 'Sipariş sipariş liste: resmi fatura no, içerik, ödeme, teslim durumu'], ['y_sirket', 'Grup şirketleri', 'sirket', 'Grubun ayrı şirket olarak çalışan mağaza ve depoları', 1]] },
+  { g: 'veri', l: 'Veri', ic: 'veri', p: [['kalem', 'Satış kalemleri', 'liste', "Bütün satırlar: ara, süz, Excel'e aktar"], ['yukle', 'Veri kaynağı', 'veri', 'Verinin nereden ve ne zaman geldiği, veri kalitesi'], ['fatura', 'Siparişler', 'fatura', 'Sipariş sipariş liste: resmi fatura no, içerik, ödeme, teslim durumu']] },
 ];
 const PAGE = {};
 NAV.forEach((g) => g.p.forEach(([k, l, ic, sub, y]) => (PAGE[k] = { k, l, ic, sub, g, y: !!y })));
@@ -1399,7 +1399,6 @@ const YAKINDA = {
   serisonu: [['Satılabilir stoktan seçilen ürünlere yüzde indirim', 'Güncel liste fiyatı, kampanya fiyatı ve ürünün hangi depoda olduğu', 'Mağazalara bildirim; stoğu biten ürün için uyarı', 'PDF ve geçmiş'], 'Depo stoğu Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda stok yok.'],
   iptal: [['Teslim edilmeden iptal edilen satışlar ve tümden iptal edilen siparişler', 'İptal nedeni ve açıklaması; eksik yazılanlar işaretlenir', 'Mağaza ve satıcı bazında iptal oranı'], 'İptal kayıtları Logo bağlantısıyla gelir (portalda). Bu sürümün Excel raporunda iptal bilgisi yok.'],
   fatura: [['Sipariş sipariş liste: mağaza, satıcı, müşteri, tarih, tutar, kalem sayısı, resmi fatura no', 'Siparişin içeriği ve teslim durumu'], 'Sipariş numarası Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda sipariş numarası yok.'],
-  y_sirket: [['Grubun ayrı şirket olarak çalışan mağaza ve depolarının satış, stok ve cari bilgisi', 'Şirket seçimi: tek şirket ya da grup toplamı'], 'Girişli portalda grubun ikinci şirketinin mağazası ek bir mağaza olarak görünür (Bütün mağazalar’da ve mağaza seçiminde). Ayrı şirket seçimi ve şirket toplamları için karar gerekiyor.'],
   asistan: [['Panele soru yazarak rapor isteme (ör. “geçen ay en çok satan 10 ürün”, “bu ay hedefe göre hangi mağaza geride”)', 'Asistan cevabı paneldeki rakamlardan tablo ve kısa yorumla yazar'], 'Ek hizmet olarak açılır.'],
 };
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
@@ -1435,7 +1434,7 @@ const canSee = (k) => {
   if (!r || r === 'yonetici') return true;
   if (['personel', 'maas', 'yemek', 'gider', 'ozluk', 'basvuru'].includes(k) || /^gid/.test(k)) return false; // maaş, özlük ve aday bilgisi içerir
   if (r === 'muhasebe') return true;
-  if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar', 'y_sirket'].includes(k);
+  if (r === 'magaza') return !['odeme', 'kasa', 'cari', 'y_kar'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
 };
 // Kartlar: sevkiyat tutarsız veri aldığı için kart açmaz; satış danışmanı mağaza kartı açmaz (verisi yalnız kendi satışları)
