@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SdQVCfRmZotkfHcm+1dQy8XSFBj12mZRwdE5RB/5t9I='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0BVqZMi/RQeVWdCvMAifB+bpUeNg8GvB1L5FAOUrXlk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -168,6 +168,8 @@ body.locked .app { visibility: hidden; }
 .op b { font-size: 22px; min-width: 2ch; } .op span { display: flex; flex-direction: column; font-weight: 600; } .op small { font-weight: 400; color: var(--muted-fg); }
 .g-kpi.k7 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } /* iade + iptal ayrı: 7 kutu tek sırada */
 .g-kpi.k8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* depo kartı: 8 kutu, 4 + 4 */
+/* 7 kutuda büyük tutar kutuya sığsın: yazı kutunun genişliğine göre küçülür */
+@media (min-width: 720px) { .g-kpi.k7 > .kpi { container-type: inline-size; } .g-kpi.k7 > .kpi .val { font-size: clamp(15px, 14cqw, 23px); } }
 .g-2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .g-2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1007,6 +1009,14 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .demo-card .lnk { background: none; border: 0; padding: 0; color: var(--primary); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
 .demo-me { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .demo-cip { background: var(--warn-bg); color: var(--warn); }
+.demo-hesap { position: relative; flex: none; }
+.demo-menu { position: absolute; right: 0; top: calc(100% + 8px); width: max-content; min-width: 230px; max-width: calc(100vw - 32px); background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); padding: 6px; z-index: 60; display: grid; }
+.demo-menu[hidden] { display: none; }
+.demo-menu .bas { padding: 8px 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; display: grid; gap: 2px; }
+.demo-menu .bas small { color: var(--muted-fg); font-size: 12px; }
+.demo-menu button { padding: 9px 10px; border-radius: 8px; border: 0; background: none; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; }
+.demo-menu button:hover, .demo-menu button:focus-visible { background: var(--muted); outline: none; }
+.demo-yon { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); z-index: 200; }
 
 /* ───── Ekran boyları ───── */
 @media (max-width: 1280px) {
@@ -10867,8 +10877,23 @@ async function demoAc(PD, rol) {
   start(P, demoCtx(DEMO));
   const me = document.querySelector('.top .me');
   if (me) {
-    me.outerHTML = `<span class="chip demo-cip" data-tip="Bütün rakamlar ve adlar uydurmadır">Demo</span><button class="me demo-me" type="button" id="demoRolBtn" title="Başka bir rolle bak"><div class="av" style="background:#1e9bd7">${esc(initials(R.ad))}</div><div class="me-t"><b>${esc(R.ad)}</b><small>${esc(DEMO_ROL[rol])} · rolü değiştir</small></div></button>`;
-    document.getElementById('demoRolBtn').onclick = () => { sessionStorage.removeItem('demo.rol'); location.href = location.pathname; };
+    // Gerçek portaldaki hesap menüsü gibi: yöneticide Yönetim, herkeste rol değiştirme
+    me.outerHTML = `<span class="chip demo-cip" data-tip="Bütün rakamlar ve adlar uydurmadır">Demo</span><div class="demo-hesap"><button class="me demo-me" type="button" id="demoHesap" aria-label="Hesap menüsü" aria-haspopup="menu" aria-expanded="false"><div class="av" style="background:#1e9bd7">${esc(initials(R.ad))}</div><div class="me-t"><b>${esc(R.ad)}</b><small>${esc(DEMO_ROL[rol])}</small></div></button>
+      <div class="demo-menu" id="demoMenu" role="menu" hidden><div class="bas"><b>${esc(R.ad)}</b><small>${esc(DEMO_ROL[rol])}</small></div>${rol === 'yonetici' ? '<button type="button" role="menuitem" id="demoYonBtn">Yönetim: kullanıcılar ve Logo</button>' : ''}<button type="button" role="menuitem" id="demoRolBtn">Başka bir rolle bak</button></div></div>`;
+    const dugme = document.getElementById('demoHesap'), menu = document.getElementById('demoMenu'), ac = (v) => { menu.hidden = !v; dugme.setAttribute('aria-expanded', String(v)); };
+    dugme.onclick = (e) => { e.stopPropagation(); ac(menu.hidden); };
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) ac(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { ac(false); dugme.focus(); } });
+    window.demoRolSec = () => { sessionStorage.removeItem('demo.rol'); location.href = location.pathname; };
+    document.getElementById('demoRolBtn').onclick = window.demoRolSec;
+    const yb = document.getElementById('demoYonBtn');
+    if (yb) yb.onclick = () => {
+      ac(false);
+      if (!PD.yonetim) { location.href = 'yonetim/'; return; }
+      // İnternetsiz kopya tek dosyadır: yönetim sayfası sayfanın içinden, bütün ekranı kaplayan çerçevede açılır
+      const f = document.createElement('iframe'); f.className = 'demo-yon'; f.title = 'Yönetim'; f.srcdoc = PD.yonetim;
+      window.demoYonetimKapat = () => { f.remove(); dugme.focus(); }; document.body.append(f);
+    };
   }
 }
 async function boot() {
