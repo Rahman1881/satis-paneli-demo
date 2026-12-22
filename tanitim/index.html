@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9aCh7ikJNxw+mQM8wX/j//6yYTepdMYbabxUt82xv2g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DzEo8uaN08BhSja68tHEWEbfKajYCteN4350w3Azhus='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -500,6 +500,13 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .il-tags:empty { display: none; }
 .il-metin { white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.55; }
 .il-metin.sm { font-size: 13px; margin-top: 6px; }
+.ta-yol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ta-yol li { border-top: 3px solid var(--border); padding-top: 8px; color: var(--muted-fg); font-size: 13px; overflow-wrap: anywhere; } .ta-yol li b, .ta-yol li small { display: block; } .ta-yol li small { font-size: 11.5px; margin-top: 2px; }
+.ta-yol li.ok { border-top-color: var(--primary); } .ta-yol li.ok b { color: var(--fg); }
+.ta-l { display: grid; gap: 8px; } .ta-s { display: grid; grid-template-columns: minmax(0, 1fr) 70px minmax(180px, 260px) auto; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.ta-s b { display: block; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; } .ta-s small, .ta-uy small { color: var(--muted-fg); font-size: 12px; } .ta-s .sel, .ta-s .inp.tk-say { min-width: 0; width: 100%; } .ta-s .tag { justify-self: start; }
+.st-sec { flex: 1 1 100%; max-height: 156px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 4px 20px; } .st-sec label { display: flex; gap: 8px; align-items: center; font-size: 13px; } .st-sec span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-sec .inp.tk-say { width: 58px; }
+@media (max-width: 640px) { .ta-yol { grid-template-columns: 1fr; gap: 4px; } .ta-yol li { border-top: 0; border-left: 3px solid var(--border); padding: 2px 0 4px 10px; } .ta-yol li.ok { border-left-color: var(--primary); } .ta-s { grid-template-columns: minmax(0, 1fr) 70px auto; } .ta-s > div { grid-column: 1 / -1; order: -2; } .ta-s .sel, .ta-s .tag { order: -1; } }
 .il-kutu { display: grid; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
 .il-kutu h3 { margin: 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .il-kutu h3 .note { font-weight: 500; }
@@ -1295,7 +1302,7 @@ const gun = (n) => (n == null ? '—' : nf1.format(n).replace(/,0$/, '') + ' gü
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const title = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/(^|[\s(\/.-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr'));
 const NOV = /^[b-df-hj-np-tv-zçğşB-DF-HJ-NP-TV-ZÇĞŞ]{2,4}$/;
-const nice = (s) => String(s ?? '').trim().split(/(\s+|[()\/.,-])/).map((w) => (NOV.test(w) ? w.toLocaleUpperCase('tr') : title(w))).join('').replace(/\s+/g, ' ');
+const nice = (s) => String(s ?? '').trim().split(/(\s+|[()\/.,-])/).map((w) => (NOV.test(w) ? w.toLocaleUpperCase('tr') : title(w))).join('').replace(/\s+/g, ' ').replace(/ıng(?=$|\s)/g, 'ing').replace(/(^|\s)Avm(?=$|\s)/g, '$1AVM'); // İngilizce “-ing” ve AVM kısaltması
 const fold = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/â/g, 'a');
 const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr');
 const PALETTE = ['#1f4e79', '#1e9bd7', '#2e9d53', '#c27c0e', '#7c5cc4', '#d0457a', '#0f8b8d', '#5b6b80'];
@@ -1402,7 +1409,7 @@ const NAV = [
   { g: 'genel', l: 'Genel', ic: 'ozet', p: [['ozet', 'Genel bakış', 'ozet', 'Satış, sipariş, teslimat, iade ve iptal tek ekranda'], ['gunluk', 'Günlük rapor', 'takvim', 'Seçilen günün mağaza, depo ve ürün ailesi dökümü'], ['trend', 'Aylık trend', 'trend', 'Ay ay satış, teslimat ve iade'], ['donem', 'Dönem kıyası', 'kiyas', 'Seçtiğiniz ayları, çeyrekleri ya da yılları yan yana karşılaştırın'], ['oneri', 'Uyarılar ve öneriler', 'ampul', 'Veriden çıkan uyarılar ve fırsatlar; her güncellemede yeniden hesaplanır']] },
   { g: 'satis', l: 'Satış', ic: 'magaza', p: [['magaza', 'Mağazalar', 'magaza', 'Mağaza bazında satış, sepet, teslimat ve ekip'], ['kesin', 'Kesinleşen satış', 'okd', 'Teslim edilmiş, iade edilmemiş satış: teslim gününe göre'], ['teklif', 'Teklifler', 'fatura', 'Müşteriye teklif: şablon, kolay renk seçimi, çıktı, satışa dönüş'], ['ekip', 'Satıcı karnesi', 'ekip', 'Ciro, fatura, sepet, iade; genel ve mağaza içi sıra'], ['magaile', 'Mağaza × aile', 'matris', 'Ürün aileleri mağaza mağaza ve satıcı satıcı; satılmayanlar 0'], ['hedef', 'Hedef ve prim', 'hedef', 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim'], ['iade', 'İadeler', 'iade', 'Geri gelen ürünler ve iade oranları'], ['iptal', 'İptaller', 'kapat', 'Teslim edilmeden iptal edilen satışlar, iptal edilen siparişler ve nedenleri'], ['bolge', 'Bölgeler', 'pin', 'Müşterilerin il ve ilçe dağılımı'], ['y_indirim', 'İndirimler', 'yuzde', 'Verilen indirimler ve anlaşmalı firma satışları', 1]] },
   { g: 'urun', l: 'Ürün', ic: 'kutu', p: [['aile', 'Ürün aileleri', 'katman', 'Aile bazında satış, teslimat ve pay'], ['urun', 'Ürünler', 'kutu', 'Bütün ürünler: arama ve ürün kartı'], ['promo', 'Promosyonlar', 'hediye', '0 TL verilen ürünler; satışa ve sipariş sayısına katılmaz'], ['kiyas', 'Ürün kıyası', 'kiyas', 'Ürünleri yan yana: satış, fiyat, iade, stok'], ['y_koleksiyon', 'Koleksiyon raporu', 'katman', 'Mağaza mağaza koleksiyon (seri) satışı', 1], ['serisonu', 'Seri sonu', 'yuzde', 'İndirimli seri sonu ürünleri: kampanya fiyatı, hangi depoda, geçmiş']] },
-  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır siparişler'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: genel özet, termin, il il, komple hazır müşteriler'], ['sevk', 'Sevkiyat planı', 'takvim', 'Siparişleri günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
+  { g: 'stok', l: 'Stok ve sevkiyat', ic: 'kamyon', p: [['stok', 'Satılabilir stok', 'depo', 'Depodaki stok, teslim bekleyen satışlar ve satılabilir miktar'], ['teslimat', 'Teslim bekleyenler', 'kamyon', 'Planlanan teslim günü, stok durumu, teslime hazır siparişler'], ['depo', 'Depolar', 'depo', 'Depo bazında satış ve teslim durumu'], ['matris', 'Depo × ürün ailesi', 'matris', 'Çapraz tablo; koyu renk yüksek değer'], ['emanet', 'Emanet raporu', 'kutu', 'İleri teslim (emanet) satışlar: genel özet, termin, il il, komple hazır müşteriler'], ['talep', 'Ürün talepleri', 'kutu', 'Diğer mağazadan ya da merkezden ürün isteme; onay, hazırlık ve teslim'], ['sevk', 'Sevkiyat planı', 'takvim', 'Siparişleri günlere ve araçlara dağıtma, durak durumu, teslim formu'], ['arac', 'Araçlar', 'kamyon', 'Araç listesi, belgeler (muayene, sigorta), bakım, şoför ve seferler'], ['y_fabrika', 'Fabrika bekleyen', 'fabrika', 'Fabrikaya verilmiş, henüz gelmemiş siparişler', 1]] },
   { g: 'finans', l: 'Finans', ic: 'kart', p: [['odeme', 'Ödeme şekilleri', 'kart', 'Kart, nakit, havale ve açık hesap dağılımı'], ['kasa', 'Kasa ve gün sonu', 'cuzdan', 'Gün, hafta, ay ya da dönem: mağaza mağaza tahsilat, iade ve kasa hareketleri'], ['cari', 'Borçlu müşteriler', 'fatura', 'Açık hesap borcu, tahsilatlar, teslimden önce tahsil edilecekler'], ['y_kar', 'Maliyet ve kârlılık', 'ciro', 'Ürün, aile ve mağaza bazında brüt kâr', 1]] },
   { g: 'gider', l: 'Giderler', ic: 'cuzdan', p: [['gider', 'Gider özeti', 'cuzdan', 'Bütün giderler: mağaza, personel, araç, genel; satışa oranı ve ay ay değişimi'], ['gidekle', 'Gider ekle', 'fatura', 'Tek tek giderler ve her ay kendiliğinden gelen düzenli giderler'], ['gidmag', 'Mağaza gideri', 'magaza', 'Kira, elektrik, su, doğalgaz, temizlik, tamirat: mağaza mağaza'], ['gidper', 'Personel gideri', 'ekip', 'Maaş, prim, yemek kendiliğinden; SGK, yol ve diğerleri'], ['gidarac', 'Araç gideri', 'kamyon', 'Araç araç yakıt, bakım, sigorta, muayene, ceza'], ['gidkalem', 'Gider kalemleri', 'liste', 'Gider türlerini tanımlama, adını değiştirme, kaldırma']] },
   { g: 'personel', l: 'Personel', ic: 'ekip', p: [['personel', 'Personel listesi', 'ekip', 'Birim, görev, mağaza, işe giriş ve kıdem; ayrılanlar pasif'], ['maas', 'Maaş ve prim', 'cuzdan', 'Ay ay maaş ve prim listesi, maaş girişi'], ['yemek', 'Yemek bedeli', 'cuzdan', 'Kime, hangi günler, ne kadar; ay sonu ödeme listesi ve geçmişi'], ['vardiya', 'Vardiya ve izin', 'saat', 'Haftalık çalışma planı, izinler, borç ve alacak saat'], ['ozluk', 'Personel belgeleri', 'belge', 'Sağlık raporu, ehliyet, sözleşme …: bitiş tarihleri, hatırlatma, dosyalar'], ['basvuru', 'İş başvuruları', 'ekip', 'Gelen CV’ler, CV oluşturma, PDF ya da fotoğraf CV; görüşme ve sonuç']] },
@@ -1439,20 +1446,21 @@ const YAKINDA = {
   serisonu: [['Satılabilir stoktan seçilen ürünlere yüzde indirim', 'Güncel liste fiyatı, kampanya fiyatı ve ürünün hangi depoda olduğu', 'Mağazalara bildirim; stoğu biten ürün için uyarı', 'PDF ve geçmiş'], 'Depo stoğu Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda stok yok.'],
   iptal: [['Teslim edilmeden iptal edilen satışlar ve tümden iptal edilen siparişler', 'İptal nedeni ve açıklaması; eksik yazılanlar işaretlenir', 'Mağaza ve satıcı bazında iptal oranı'], 'İptal kayıtları Logo bağlantısıyla gelir (portalda). Bu sürümün Excel raporunda iptal bilgisi yok.'],
   fatura: [['Sipariş sipariş liste: mağaza, satıcı, müşteri, tarih, tutar, kalem sayısı, resmi fatura no', 'Siparişin içeriği ve teslim durumu'], 'Sipariş numarası Logo’dan gelince açılır (portalda). Bu sürümün Excel raporunda sipariş numarası yok.'],
+  talep: [['Diğer mağazanın ya da merkezin deposundan ürün isteme', 'Onay, hazırlık, yola çıkış ve teslimin tek kayıtta izlenmesi', 'Aynı ürün iki kez istenince uyarı'], 'Girişli portalda, depo stoğu Logo’dan gelince açılır.'],
   asistan: [['Panele soru yazarak rapor isteme (ör. “geçen ay en çok satan 10 ürün”, “bu ay hedefe göre hangi mağaza geride”)', 'Asistan cevabı paneldeki rakamlardan tablo ve kısa yorumla yazar'], 'Ek hizmet olarak açılır.'],
 };
 // Gerçek sayfaların altında: o sayfaya yakında eklenecekler
 const YAKINDA_EK = {
-  sevk: ['Mağazalar arası sevk talebi ve onayı', 'Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
+  sevk: ['Sefer atanınca şoföre bildirim; şoförün durakları telefondan işaretlemesi (Mobil uygulama ile)', 'Durakları en kısa yola göre sıralama'],
   arac: ['Araçların anlık konumu ve günlük rotası (şoförün telefonundan, mobil uygulama ile)', 'Sefer atanınca şoföre, belge ya da bakım günü yaklaşınca sorumluya bildirim', 'Belgelerin taranmış kopyasını (PDF, fotoğraf) yükleme', 'Kilometre başına masraf'],
-  teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)', 'Kabul edilen teklifin sevkiyat talebine bağlanması'],
+  teklif: ['Mobil uygulamadan teklif girişi; yeni teklif ve durum değişikliğinde bildirim', 'Henüz hiç satılmamış ve stokta olmayan renk seçenekleri (Logo ürün kartından bütün renkler)'],
   serisonu: ['Yeni kampanyanın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   gorev: ['Yeni görevin telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   duyuru: ['Yeni duyurunun telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   mesaj: ['Mesajla fotoğraf ve dosya gönderme', 'Yeni mesajın telefona bildirim olarak gelmesi (Mobil uygulama ile)'],
   ozet: ['Operasyon özetinde QR müşteri değerlendirmesi (QR değerlendirme açılınca)'],
   hedef: ['Hedefin gerisinde kalınca uyarı'],
-  stok: ['Seçilen ürünleri teklife ya da sevk talebine çevirme', 'Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
+  stok: ['Marka kırılımı', 'En az ve en çok stok seviyesi; altına düşünce uyarı', 'Logo’daki rezerve ve sipariş miktarının da düşülmesi'],
   teslimat: ['İl il bekleyen dağılımı', 'Emanet satışların ayrı raporu (Emanet raporu)'],
   kalem: ['Firma logolu Excel ve PDF çıktısı'],
   emanet: ['Fabrika bekleyenle eşleştirme (fabrikanın sipariş servisi bağlanınca): her açık kalemin fabrikadan gelip gelmediği, termini, eşleşmeyen satırlar'],
@@ -1468,8 +1476,8 @@ let CTX = {};
 let DEMO = null;
 const SUNUCU = () => !!CTX.rol && !DEMO;
 const ROL_SAYFA = {
-  sevkiyat: ['stok', 'teslimat', 'depo', 'matris', 'emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'gorev', 'duyuru', 'mesaj', 'vardiya', 'y_mobil', 'asistan'],
-  satici: ['ozet', 'gunluk', 'trend', 'donem', 'kesin', 'ekip', 'hedef', 'iade', 'iptal', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'serisonu', 'stok', 'teslimat', 'sevk', 'emanet', 'gorev', 'duyuru', 'mesaj', 'vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura', 'asistan'],
+  sevkiyat: ['stok', 'talep', 'teslimat', 'depo', 'matris', 'emanet', 'sevk', 'arac', 'y_fabrika', 'kalem', 'yukle', 'fatura', 'gorev', 'duyuru', 'mesaj', 'vardiya', 'y_mobil', 'asistan'],
+  satici: ['ozet', 'gunluk', 'trend', 'donem', 'kesin', 'ekip', 'hedef', 'iade', 'iptal', 'aile', 'urun', 'promo', 'kiyas', 'teklif', 'serisonu', 'stok', 'talep', 'teslimat', 'sevk', 'emanet', 'gorev', 'duyuru', 'mesaj', 'vardiya', 'y_mobil', 'kalem', 'yukle', 'fatura', 'asistan'],
 };
 const ODEMESIZ = ['magaza', 'satici', 'sevkiyat'];
 const canSee = (k) => {
@@ -1588,7 +1596,7 @@ function load(P) {
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)], ['asistan', !(SUNUCU() ? CTX.asistan : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ['talep', !D.stok || !D.storeKod.length || !(CTX.rol ? CTX.talep : D.meta?.ornekTeklif)], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)], ['asistan', !(SUNUCU() ? CTX.asistan : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -1996,6 +2004,7 @@ function opsOzet() {
   }
   if (opGorur('hedef')) { const HG = hedefGeri(); if (HG) ekle('hedef', 'Hedef temposunun gerisinde', HG.m.length + HG.s.length, `${HG.m.length ? `${HG.m.length} mağaza` : ''}${HG.m.length && HG.s.length ? ' · ' : ''}${HG.s.length ? `${HG.s.length} danışman` : ''} · beklenenin %10’dan fazla altında`, 'bad'); }
   if (vdVar() && VD.veri && opGorur('vardiya')) ekle('vardiya', 'Karar bekleyen izin', vdBekleyen().length, 'onay ya da red', 'warn');
+  if (taVar() && TA.veri && opGorur('talep')) ekle('talep', 'Ürün talebi', TA.veri.talepler.filter((t) => taBekler(t) && (S.st === 'all' || inStoreIdx(DB.storeKod.indexOf(t.isteyen)) || inStoreIdx(DB.storeKod.indexOf(t.gonderen)))).length, CTX.rol === 'yonetici' || !CTX.rol ? 'onay bekliyor' : 'sizden işlem bekliyor', 'warn');
   if (bvVar() && BV.veri && opGorur('basvuru')) ekle('basvuru', 'Yeni iş başvurusu', BV.veri.basvurular.filter((b) => b.durum === 'yeni').length, 'değerlendirilmedi', '');
   if (!O.length) return '';
   return card('Operasyon özeti', 'bugün dikkat isteyenler · basınca ilgili sayfa açılır', `<div class="ops">${O.map((o) => `<button class="op ${o.ton}" data-page="${o.sayfa}"><b>${nf0.format(o.n)}</b><span>${esc(o.ad)}<small>${esc(o.alt)}</small></span></button>`).join('')}</div>`);
@@ -3006,7 +3015,7 @@ function tkEditor() {
   const bas = `<div class="tkw-bas"><h2>${kayitli ? `Teklif ${esc(E.no)} ${tkTag(eski || E)}` : 'Yeni teklif'}${E._degisti && kayitli ? ' <span class="tag warn">kaydedilmedi</span>' : ''}</h2>
       <div class="tk-btns">${dBtn}${yaz && E.kalemler.length ? '<button class="btn sm" data-tk="sablonYap">Şablon yap</button>' : ''}${kayitli && yaz ? '<button class="btn sm" data-tk="sil">Sil</button>' : ''}<button class="btn sm" data-tk="kapat">Kapat</button><button class="btn sm" data-tk="yazdir">${icon('yazici', 15)}${yaz && (E._degisti || !kayitli) ? 'Kaydet ve yazdır' : 'Yazdır'}</button>${yaz ? '<button class="btn sm pri" data-tk="kaydet">Kaydet</button>' : ''}</div></div>
     ${E._sablonAd != null ? `<div class="tkw-ek"><input class="inp tk-yazi" data-tkf="_sablonAd" value="${esc(E._sablonAd)}" placeholder="Şablonun adı (ör. Salon takımı)" maxlength="80" aria-label="Şablon adı" /><button class="btn sm pri" data-tk="sablonKaydet">Şablonu kaydet</button><button class="btn sm" data-tk="sablonVazgec">Vazgeç</button></div>` : ''}
-    ${sat ? `<div class="tkw-ek"><span>${sat.guclu ? 'Bu teklif <b>satışa dönmüş görünüyor</b>' : 'Müşteri tekliften sonra <b>başka ürün</b> almış'}: ${tkSatisHucre(eski).replace('<br>', ' · ')}</span></div>` : ''}`;
+    ${sat ? `<div class="tkw-ek"><span>${sat.guclu ? 'Bu teklif <b>satışa dönmüş görünüyor</b>' : 'Müşteri tekliften sonra <b>başka ürün</b> almış'}: ${tkSatisHucre(eski).replace('<br>', ' · ')}</span></div>` : ''}${taTeklifHtml(eski)}`;
   const ust = `<div class="tkh">
     ${alan('Ad soyad', `<input class="inp tk-yazi" id="tkAd" data-tkf="musteri.ad" value="${esc(E.musteri.ad)}" maxlength="120" autocomplete="off"${DB.hasMus && yaz ? ' placeholder="yazın, kayıtlıysa seçin"' : ''}${ro} /><div class="tk-onerb"></div>`, 'tkAd')}
     ${alan('Telefon', `<input class="inp tk-yazi" id="tkTel" data-tkf="musteri.tel" value="${esc(E.musteri.tel)}" maxlength="40" inputmode="tel" autocomplete="off"${ro} /><div class="tk-onerb"></div>`, 'tkTel')}
@@ -3407,9 +3416,9 @@ const ssZaman = (t) => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/I
 // Zil: seri sonu kampanyaları + görev, duyuru, mesaj (ilOlay). İletişimde "son bakış" bu cihazda tutulur (zil.gor.<uid>).
 function ssZil() {
   const b = document.getElementById('zilBtn'); if (!b) return;
-  const kamp = ssVar() && !!SS.veri, il = ilVar() && !!IL.veri, be = beVar() && !!BE.veri;
+  const kamp = ssVar() && !!SS.veri, il = ilVar() && !!IL.veri, be = (beVar() && !!BE.veri) || (taVar() && !!TA.veri);
   b.hidden = !kamp && !il && !be;
-  const n = b.hidden ? 0 : (kamp ? ssOlay().filter((o) => o.yeni).length : 0) + (il ? ilOlay().filter((o) => o.yeni).length : 0) + (be ? beOlay().filter((o) => o.yeni).length : 0), s = document.getElementById('zilSay');
+  const n = b.hidden ? 0 : (kamp ? ssOlay().filter((o) => o.yeni).length : 0) + (il ? ilOlay().filter((o) => o.yeni).length : 0) + (be ? [...beOlay(), ...taOlay()].filter((o) => o.yeni).length : 0), s = document.getElementById('zilSay');
   s.hidden = !n; s.textContent = n > 99 ? '99+' : n;
   b.setAttribute('aria-label', n ? `Bildirimler: ${n} yeni` : 'Bildirimler');
 }
@@ -3422,19 +3431,21 @@ function zilIzinHtml() {
   return `<div class="pnote" style="margin-bottom:12px">${icon('zil')}<span>Panel başka bir sekmedeyken de yeni görev, duyuru ve mesajları ekranın köşesinde görmek için <button class="lnkbtn" data-il="izin">bilgisayar bildirimlerini açın</button>.</span></div>`;
 }
 function ssBildirim() {
-  const K = ssVar() && SS.veri ? ssOlay() : [], I = [...(ilVar() && IL.veri ? ilOlay() : []), ...beOlay()], nK = K.filter((o) => o.yeni).length, n = nK + I.filter((o) => o.yeni).length;
+  const K = ssVar() && SS.veri ? ssOlay() : [], I = [...(ilVar() && IL.veri ? ilOlay() : []), ...beOlay(), ...taOlay()], nK = K.filter((o) => o.yeni).length, n = nK + I.filter((o) => o.yeni).length;
   const T = [...K.map((o) => ({ t: o.t, h: ssOlayHtml([o]) })), ...I.map((o) => ({ t: o.t, h: ilOlayHtml(o) }))].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 80);
   openDrawer(dHead('zil', 'Bildirimler', n ? `${nf0.format(n)} yeni bildirim` : 'Yeni bildirim yok'), `${zilIzinHtml()}<div class="card"><div class="card-b">${T.map((x) => x.h).join('') || `<div class="empty">Henüz bildirim yok. ${I.length || ilVar() ? 'Size verilen görevler, cevaplar, duyurular ve mesajlar' : 'Yeni seri sonu kampanyaları ve stoğu biten kampanya ürünleri'} burada görünür.</div>`}</div></div>`);
   if (nK) ssIslem({ islem: 'okundu', zaman: K[0].t });
-  if (IL.veri || BE.veri) { store.set(zilGorK(), new Date().toISOString()); ssZil(); }
+  if (IL.veri || BE.veri || TA.veri) { store.set(zilGorK(), new Date().toISOString()); ssZil(); }
 }
 
 // Satılabilir stokta işaretlenen ürünler (stok no)
 const ssSec = () => (S.ssSec ||= new Set());
-const ssKutu = (kod) => (ssIx().has(kod) ? '<input type="checkbox" checked disabled title="Zaten kampanyada" aria-label="Zaten kampanyada" />' : `<input type="checkbox" data-sss="${esc(kod)}" ${ssSec().has(kod) ? 'checked' : ''} aria-label="Kampanya için seç" />`);
+const ssKutu = (kod) => `<input type="checkbox" data-sss="${esc(kod)}" ${ssSec().has(kod) ? 'checked' : ''} aria-label="Ürünü seç" />`;
+// Stokta seçilenler: adetleriyle teklife, ürün talebine; yöneticide seri sonu kampanyasına
+const stSecer = () => ssYazar() || stTeklifVar() || (taVar() && taYazar());
 function ssSecBar() {
-  const n = ssSec().size;
-  return `<div class="sv-secbar" id="ssBar"><b>${nf0.format(n)} ürün seçili</b>${n ? '' : '<small class="muted">seri sonu kampanyası için kutucukları işaretleyin</small>'}<span class="grow"></span>${n ? '<button class="btn" data-ss="temizle">Seçimi temizle</button>' : ''}<button class="btn pri" data-ss="yeni" ${n ? '' : 'disabled'}>${icon('yuzde', 15)}Seri sonu kampanyası yap</button></div>`;
+  const L = [...ssSec()], n = L.length, I = tkIndeks();
+  return `<div class="sv-secbar" id="ssBar">${n ? `<div class="st-sec">${L.map((k) => `<label><span>${esc(DB.prod[I.kodIx.get(k)]?.name || k)}</span><input class="inp tk-say" data-sta="${esc(k)}" value="${stAdet(k)}" inputmode="numeric" aria-label="Adet" /></label>`).join('')}</div>` : ''}<b>${nf0.format(n)} ürün seçili</b>${n ? '' : '<small class="muted">işlem yapmak için ürünlerin kutucuğunu işaretleyin</small>'}<span class="grow"></span>${n ? `<button class="btn" data-ss="temizle">Seçimi temizle</button>${ssYazar() ? `<button class="btn" data-ss="yeni">${icon('yuzde', 15)}Seri sonu kampanyası yap</button>` : ''}${taVar() && taYazar() ? `<button class="btn" data-ta="stok">${icon('kutu', 15)}Diğer depodan iste</button>` : ''}${stTeklifVar() ? '<button class="btn pri" data-ss="stTeklif">Teklif ver</button>' : ''}` : ''}</div>`;
 }
 const ssSayi = (v) => { const n = parseFloat(String(v).trim().replace('%', '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : null; };
 // Kampanya taslağındaki ürünün bilgisi: önce sunucudaki özet, yoksa (henüz kampanyada değilse) paneldeki stok
@@ -3568,10 +3579,12 @@ async function ssAct(v) {
   if (a === 'git') { closeDrawer(); S.ssSek = 'acik'; S.ssK = b; S.ssE = null; return S.page === 'serisonu' ? render() : go('serisonu'); }
   if (a === 'pdf') return ssYazdir(b);
   if (a === 'teklif') return ssTeklif(b);
+  if (a === 'stTeklif') return stTeklif();
+  if (a === 'temizle') { S.ssSec = new Set(); S.stAdet = {}; return render(); }
   if (!ssYazar()) return;
   const kal = (kod) => ({ kod, ad: ssUrun(kod)?.[0] || kod, indirim: null });
   const ac = (e) => { S.ssE = e; S.q.ssek = ''; if (S.page === 'serisonu') { render(); window.scrollTo({ top: 0 }); } else go('serisonu'); };
-  if (a === 'temizle') { S.ssSec = new Set(); return render(); }
+  if (a === 'yeni' && ![...ssSec()].some((k) => !ssIx().has(k))) return toast('Seçtiğiniz ürünler zaten açık bir kampanyada.');
   if (a === 'yeni') return ac({ id: null, ad: '', indirim: null, bit: '', not: '', kalemler: [...ssSec()].filter((k) => !ssIx().has(k)).map(kal) });
   const K = SS.veri.kampanyalar.find((x) => x.id === b);
   if (a === 'duzenle' && K) return ac({ id: K.id, ad: K.ad, indirim: K.indirim, bit: K.bit, not: K.not, kalemler: K.kalemler.map((x) => ({ kod: x.kod, ad: x.ad, indirim: x.indirim ?? null })) });
@@ -3621,6 +3634,361 @@ function ssYazdir(id) {
   document.body.classList.add('yazdir');
   tkBaslik = document.title; document.title = `Seri sonu ${k.ad}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   setTimeout(() => { window.print(); }, 50);
+}
+
+// ───────────── Ürün talepleri (2026-12-22, YAPILACAKLAR 66 + 69) ─────────────
+// Mağaza, diğer mağazanın ya da merkezin deposundan ürün ister; onay, hazırlık, yola çıkış ve teslim tek kayıtta izlenir.
+// Stoktan seçilen ürünlerden, kabul edilen tekliften ya da elle açılır. Portalda sunucuda (firebase/functions/talep.js; işlevler
+// talepler, talepIslem); tanıtım ve demoda tarayıcının belleğinde (taYerel). Kurallar iki yerde aynıdır: birlikte değiştir.
+// Logo'ya yazılmaz (depo transferi Logo'da ayrıca kesilir); fiyat ve müşteri bilgisi yoktur.
+const TA = { veri: null, yuk: null, hata: '', is: false, u: {}, depo: [], yerel: null, sonOlay: null };
+const taVar = () => !!DB?.stok && !!DB.storeKod?.length && (CTX.rol ? !!CTX.talep : DB.meta?.ornekTeklif === true);
+const taKaynak = () => CTX.talep || (TA.yerel ||= taYerel({ rol: 'yonetici', uid: 'yerel', subeler: [], ad: 'Yönetici' }));
+const TA_DURUM = { bekliyor: ['Onay bekliyor', 'warn'], onay: ['Onaylandı', ''], hazir: ['Hazır', ''], yolda: ['Yolda', ''], teslim: ['Teslim alındı', 'good'], red: ['Reddedildi', 'bad'], iptal: ['İptal edildi', 'neutral'] };
+const TA_ACIK = ['bekliyor', 'onay', 'hazir', 'yolda'];
+const TA_GECIS = { onay: ['bekliyor'], red: ['bekliyor', 'onay'], hazir: ['onay'], yolda: ['onay', 'hazir'], teslim: ['hazir', 'yolda'], iptal: ['bekliyor', 'onay', 'hazir'] };
+function taTaraf(k, t) {
+  if (k.rol === 'yonetici') return { gonderen: true, isteyen: true };
+  if (k.rol === 'sevkiyat') return { gonderen: !!t.merkez, isteyen: !!t.isteyenMerkez };
+  const v = (s) => (k.subeler || []).includes(s);
+  return { gonderen: k.rol === 'magaza' && v(t.gonderen), isteyen: ['magaza', 'satici'].includes(k.rol) && v(t.isteyen) };
+}
+const taBen = () => TA.veri?.ben || { rol: '', subeler: [] };
+function taYapar(t, durum, k = taBen()) {
+  if (!TA_GECIS[durum]?.includes(t.durum)) return false;
+  const y = taTaraf(k, t);
+  if (durum === 'teslim') return y.isteyen;
+  if (durum === 'iptal') return y.isteyen && (k.rol !== 'satici' || !!t.olusturan?.benim);
+  if (durum === 'yolda') return y.gonderen || k.rol === 'sevkiyat';
+  return y.gonderen;
+}
+const taKalan = (k) => k.onay ?? k.adet;
+const taYer = (kod, ad) => { const i = DB.storeKod.indexOf(kod); return i >= 0 ? storeN(i) : nice(ad || kod); };
+const taDepoAd = (d) => nice(d);
+const taTag = (t) => { const [l, c] = TA_DURUM[t.durum] || [t.durum, 'neutral']; return `<span class="tag ${c}">${esc(l)}</span>`; };
+const taAdet = (t) => t.kalemler.reduce((a, k) => a + taKalan(k), 0);
+// Benden iş bekleyen: onay, hazırlık, yola çıkarma, teslim alma. Yöneticide yalnız onay (diğer adımları mağazalar yürütür).
+const taBekler = (t) => (taBen().rol === 'yonetici' ? t.durum === 'bekliyor' : (t.durum === 'bekliyor' && taYapar(t, 'onay')) || (t.durum === 'onay' && taYapar(t, 'hazir')) || (t.durum === 'hazir' && taYapar(t, 'yolda')) || (t.durum === 'yolda' && taYapar(t, 'teslim')));
+const taRozet = () => { if (!TA.veri || !taVar()) return ''; const n = TA.veri.talepler.filter(taBekler).length; return n ? `<span class="cnt" title="Sizden işlem bekleyen ürün talebi">${n}</span>` : ''; };
+const taYazar = () => (TA.veri ? !!TA.veri.yazar : taVar() && CTX.rol !== 'muhasebe');
+const taTekliften = (id) => (TA.veri?.talepler || []).filter((t) => t.teklif?.id === id && !['red', 'iptal'].includes(t.durum));
+// Bildirim zili: talebin son hareketi (kendi yaptığım hariç), yalnız beni ilgilendirense
+function taOlay() {
+  if (!TA.veri || !taVar()) return [];
+  const k = taBen(), gor = zilGor(), L = [];
+  for (const t of TA.veri.talepler) {
+    const g = t.gecmis.at(-1), y = taTaraf(k, t); if (!g || g.benim) continue;
+    const ilgili = k.rol === 'yonetici' ? t.durum === 'bekliyor' : ['bekliyor', 'teslim', 'iptal'].includes(t.durum) ? y.gonderen : y.isteyen || (k.rol === 'sevkiyat' && t.durum === 'hazir');
+    if (!ilgili) continue;
+    L.push({ t: g.t, ic: 'kutu', bas: t.durum === 'bekliyor' ? `${taYer(t.isteyen, t.isteyenAd)} ürün istiyor` : `Ürün talebi ${t.no}: ${TA_DURUM[t.durum][0].toLocaleLowerCase('tr')}`, metin: `${taYer(t.gonderen, t.gonderenAd)} → ${taYer(t.isteyen, t.isteyenAd)} · ${taUrunler(t)}`, git: `ta:${t.id}`, kotu: t.durum === 'red', yeni: g.t > gor });
+  }
+  return L;
+}
+const taUrunler = (t, n = 2) => t.kalemler.slice(0, n).map((k) => `${k.ad} (${nf0.format(taKalan(k))})`).join(', ') + (t.kalemler.length > n ? ` ve ${t.kalemler.length - n} ürün daha` : '');
+function taYukle() {
+  if (!taVar() || TA.yuk) return TA.yuk;
+  TA.hata = '';
+  const ilk = !TA.veri;
+  TA.yuk = taKaynak().yukle().then((v) => {
+    TA.veri = v;
+    const L = taOlay(), son = TA.sonOlay; TA.sonOlay = L.reduce((m, o) => (o.t > m ? o.t : m), son || '');
+    if (son != null) { const Y = L.filter((o) => o.yeni && o.t > son); if (Y.length) { toast(`${Y[0].bas}${Y.length > 1 ? ` (ve ${Y.length - 1} bildirim daha)` : ''}`); if (document.hidden) Y.slice(0, 3).forEach(zilMasaustu); } }
+  }).catch((e) => { console.error(e); TA.hata = tkHata(e); }).finally(() => {
+    TA.yuk = null; if (!DB) return; ilNav(); ozetTazele();
+    if ((S.page === 'talep' && (ilk || sayfaBos())) || (S.page === 'teklif' && ilk && !yaziyor())) render();
+    if (S.taMdl?.t === 'detay' && document.getElementById('drawer').classList.contains('open') && !yaziyor()) taModalCiz();
+  });
+  return TA.yuk;
+}
+async function taIslem(d, basari) {
+  if (TA.is) return null;
+  TA.is = true;
+  try {
+    const r = await taKaynak().islem(d);
+    if (r.talepler && TA.veri) { for (const t of r.talepler) { const i = TA.veri.talepler.findIndex((x) => x.id === t.id); if (i >= 0) TA.veri.talepler[i] = t; else TA.veri.talepler.unshift(t); } ilNav(); }
+    if (basari && r.talepler) toast(basari);
+    return r;
+  } catch (e) { console.error(e); toast(tkHata(e)); if (d.islem === 'durum') setTimeout(taYukle, 0); return null; }
+  finally { TA.is = false; }
+}
+// Ürünlerin bütün depolardaki yeri (mağazanın dosyasında diğer mağazaların deposu yoktur; sunucudan gelir)
+async function taStok(d) { const r = await taKaynak().islem({ islem: 'ara', ...d }); TA.depo = r.depo; Object.assign(TA.u, r.u); return r; }
+// [{ depo, sube, sat }]: satılabiliri olan depolar, çoktan aza; merkez önce
+const taDepolar = (kod) => { const mrk = new Set((TA.veri?.subeler || []).filter((s) => s.merkez).map((s) => s.kod)); return (TA.u[kod]?.[3] || []).map(([i, q, b]) => ({ depo: TA.depo[i][0], sube: TA.depo[i][1], sat: Math.max(0, q - b) })).filter((x) => x.sat > 0 && x.sube).sort((a, b) => mrk.has(b.sube) - mrk.has(a.sube) || b.sat - a.sat); };
+const taSat = (kod, depo) => taDepolar(kod).find((x) => x.depo === depo)?.sat || 0;
+const taIsteyenler = () => { const k = taBen(), L = TA.veri?.subeler || []; return k.rol === 'yonetici' ? L : k.rol === 'sevkiyat' ? L.filter((s) => s.merkez) : L.filter((s) => k.subeler.includes(s.kod)); };
+
+function pTalep() {
+  if (!TA.veri) {
+    if (TA.hata) return `<div class="card"><div class="card-b"><p>${esc(TA.hata)}</p><button class="btn" data-ta="yenile">Yeniden dene</button></div></div>`;
+    taYukle();
+    return '<div class="card"><div class="empty">Ürün talepleri yükleniyor…</div></div>';
+  }
+  const k = taBen(), yer = (kod) => S.st === 'all' || inStoreIdx(DB.storeKod.indexOf(kod));
+  const H = TA.veri.talepler.filter((t) => yer(t.isteyen) || yer(t.gonderen)), A = H.filter((t) => TA_ACIK.includes(t.durum)), G = H.filter((t) => !TA_ACIK.includes(t.durum));
+  S.taSek = S.taSek === 'gecmis' ? 'gecmis' : 'acik'; S.taF ||= 'hepsi';
+  const L0 = S.taSek === 'acik' ? A : G, iki = ['magaza', 'sevkiyat'].includes(k.rol);
+  const F_ = { hepsi: L0, ben: L0.filter(taBekler), isteyen: L0.filter((t) => taTaraf(k, t).isteyen), gonderen: L0.filter((t) => taTaraf(k, t).gonderen) };
+  if (!F_[S.taF] || (!iki && ['isteyen', 'gonderen'].includes(S.taF)) || (S.taSek === 'gecmis' && S.taF === 'ben')) S.taF = 'hepsi';
+  const q = fold(S.q.talep || '');
+  const R = F_[S.taF].filter((t) => !q || fold(`${t.no} ${t.teklif?.no || ''} ${taYer(t.isteyen, t.isteyenAd)} ${taYer(t.gonderen, t.gonderenAd)} ${t.kalemler.map((x) => `${x.ad} ${x.kod}`).join(' ')}`).includes(q));
+  const cols = [
+    { k: 'no', l: 'Talep', v: (t) => t.no, f: (t) => `<b>${esc(t.no)}</b>${taBekler(t) ? ' <span class="tag warn">sizi bekliyor</span>' : ''}<br><small>${ssZaman(t.zaman)} · ${esc(t.olusturan.ad)}${t.teklif ? ` · teklif ${esc(t.teklif.no)}` : ''}</small>` },
+    { k: 'is', l: 'İsteyen', v: (t) => taYer(t.isteyen, t.isteyenAd), f: (t) => esc(taYer(t.isteyen, t.isteyenAd)) },
+    { k: 'go', l: 'Gönderen', v: (t) => taYer(t.gonderen, t.gonderenAd), f: (t) => esc(taYer(t.gonderen, t.gonderenAd)) },
+    { k: 'ur', l: 'Ürünler', v: (t) => t.kalemler[0].ad, f: (t) => esc(taUrunler(t)), cls: 'pc' },
+    { k: 'ad', l: 'Adet', r: 1, v: taAdet, f: (t) => nf0.format(taAdet(t)) },
+    { k: 'du', l: 'Durum', v: (t) => Object.keys(TA_DURUM).indexOf(t.durum), f: taTag },
+    { k: 'gu', l: 'Son hareket', def: 1, v: (t) => t.guncelleme, f: (t) => `<span class="num">${ssZaman(t.guncelleme)}</span><br><small>${esc(t.gecmis.at(-1).kim)}</small>` },
+  ];
+  const csv = csvBtn('urun-talepleri', () => downloadCsv('urun-talepleri', ['Talep no', 'Açılış', 'Açan', 'İsteyen', 'Gönderen', 'Depo', 'Stok no', 'Ürün', 'İstenen', 'Onaylanan', 'Durum', 'Teklif no', 'Son hareket'], R.flatMap((t) => t.kalemler.map((x) => [t.no, ssZaman(t.zaman), t.olusturan.ad, taYer(t.isteyen, t.isteyenAd), taYer(t.gonderen, t.gonderenAd), taDepoAd(x.depo), x.kod, x.ad, x.adet, x.onay ?? '', TA_DURUM[t.durum][0], t.teklif?.no || '', ssZaman(t.guncelleme)]))));
+  return `<div class="pnote">${icon('bilgi')}<span>Diğer bir mağazanın ya da merkezin deposundaki ürünü buradan isteyin. Talebi ürünü gönderecek mağazanın müdürü, merkez deposunda sevkiyat onaylar; yönetici hepsini onaylayabilir. <b>Panel Logo’ya kayıt yazmaz:</b> depolar arası transfer Logo’da ayrıca kesilmelidir.</span></div>
+  <div class="toolbar tk-ust">${segBtns('taSek', [['acik', `Açık (${A.length})`], ['gecmis', `Geçmiş (${G.length})`]])}${taYazar() ? `<button class="btn pri" data-ta="yeni">${icon('kutu', 15)}Yeni talep</button>` : ''}</div>
+  ${card(S.taSek === 'acik' ? 'Açık talepler' : 'Tamamlanan, reddedilen ve iptal edilenler', `${nf0.format(R.length)} talep`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('talep', 'Talep no, ürün, mağaza…')}${chips('taF', [['hepsi', 'Hepsi', L0.length], ...(S.taSek === 'acik' && k.rol !== 'muhasebe' ? [['ben', 'İşlem bekleyen', F_.ben.length]] : []), ...(iki ? [['isteyen', 'Bizim istediklerimiz', F_.isteyen.length], ['gonderen', 'Bizden istenenler', F_.gonderen.length]] : [])])}</div>${tbl('ta', cols, R, { per: 25, sonsuz: 1, sik: 1, attr: (t) => `data-ta="ac:${esc(t.id)}"`, empty: S.taSek === 'acik' ? 'Açık ürün talebi yok' : 'Biten talep yok' })}`, { flush: 1, right: csv })}`;
+}
+
+// ── Pencere: talep ayrıntısı ya da yeni talep formu ──
+function taAc(id) { S.taMdl = { t: 'detay', id }; taModalCiz(true); const t = TA.veri?.talepler.find((x) => x.id === id); if (t && TA_ACIK.includes(t.durum) && taBen().rol !== 'muhasebe') taStok({ kodlar: t.kalemler.map((k) => k.kod) }).then(() => { if (S.taMdl?.id === id && !yaziyor()) taModalCiz(); }).catch((e) => console.warn('stok', e)); }
+function taModalCiz(ilk) {
+  const M = S.taMdl; if (!M || !TA.veri) return;
+  let h, b;
+  if (M.t === 'form') [h, b] = taFormHtml(M.E);
+  else { const t = TA.veri.talepler.find((x) => x.id === M.id); if (!t) { closeDrawer(); return toast('Bu talep artık listede yok.'); } [h, b] = taDetayHtml(t, M); }
+  const dr = document.getElementById('drawer'), db = document.getElementById('db');
+  if (ilk || !dr.classList.contains('open')) { openDrawer(h, b); S.taMdl = M; dr.classList.add('mdl', 'il'); return; }
+  const y = db.scrollTop;
+  document.getElementById('dh').innerHTML = h + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
+  document.getElementById('dclose').onclick = closeDrawer;
+  db.innerHTML = b; kb(db); db.scrollTop = y;
+}
+// Aynı ürünü aynı depodan isteyen diğer açık talepler (bu kişinin görebildikleri)
+const taAyni = (t, k) => TA.veri.talepler.filter((x) => x.id !== t.id && TA_ACIK.includes(x.durum) && x.kalemler.some((y) => y.kod === k.kod && y.depo === k.depo && taKalan(y) > 0));
+function taDetayHtml(t, M = {}) {
+  const y = (d) => taYapar(t, d), acik = TA_ACIK.includes(t.durum), onayla = y('onay'), stokVar = acik && t.kalemler.some((k) => TA.u[k.kod]);
+  const adim = [['bekliyor', 'İstendi'], ['onay', 'Onaylandı'], ['hazir', 'Hazırlandı'], ['yolda', 'Yola çıktı'], ['teslim', 'Teslim alındı']];
+  const son = (d) => t.gecmis.findLast((g) => g.durum === d);
+  const yol = `<ol class="ta-yol">${adim.map(([d, l]) => { const g = son(d); return `<li class="${g ? 'ok' : ''}"><b>${l}</b><small>${g ? `${esc(g.kim)}<br>${ssZaman(g.t)}` : d === 'yolda' && t.durum === 'teslim' ? 'elden alındı' : '—'}</small></li>`; }).join('')}</ol>`;
+  const satir = t.kalemler.map((k, i) => { const A = acik ? taAyni(t, k) : [], sat = taSat(k.kod, k.depo); return `<tr><td class="pc">${esc(k.ad)}<br><small>${esc(k.kod)} · ${esc(taDepoAd(k.depo))}</small>${A.length ? `<div><span class="tag warn">Aynı ürün ${A.length} açık talepte daha var</span> ${A.map((x) => `<button class="lnkbtn" data-ta="ac:${esc(x.id)}">${esc(x.no)}</button>`).join(', ')}</div>` : ''}</td>${stokVar ? `<td class="r num">${k.adet > sat ? `<span class="tag bad">${nf0.format(sat)}</span>` : nf0.format(sat)}</td>` : ''}<td class="r num">${nf0.format(k.adet)}</td><td class="r num">${onayla ? `<input class="inp tk-say" data-taf="onay:${i}" value="${M.adet?.[i] ?? k.adet}" inputmode="numeric" aria-label="Gönderilecek adet" />` : k.onay == null ? '—' : nf0.format(k.onay)}</td></tr>`; }).join('');
+  const dugme = [y('onay') && '<button class="btn pri" data-ta="durum:onay">Onayla</button>', y('hazir') && '<button class="btn pri" data-ta="durum:hazir">Hazırlandı</button>', y('yolda') && `<button class="btn ${t.durum === 'hazir' ? 'pri' : ''}" data-ta="durum:yolda">Yola çıktı</button>`, y('teslim') && `<button class="btn ${t.durum === 'yolda' ? 'pri' : ''}" data-ta="durum:teslim">Teslim alındı</button>`, y('red') && !M.red && '<button class="btn" data-ta="red">Reddet</button>', y('iptal') && '<button class="btn" data-ta="durum:iptal">Talebi iptal et</button>'].filter(Boolean).join('');
+  return [dHead('kutu', `Ürün talebi ${t.no}`, `${esc(taYer(t.gonderen, t.gonderenAd))} → ${esc(taYer(t.isteyen, t.isteyenAd))}`), `<div class="il-gv">
+    <div class="il-tags">${taTag(t)}${t.teklif ? `<span class="tag neutral">Teklif ${esc(t.teklif.no)}</span>` : ''}</div>
+    ${['red', 'iptal'].includes(t.durum) ? `<div class="pnote">${icon('bilgi')}<span><b>${esc(t.gecmis.at(-1).kim)}</b> · ${ssZaman(t.gecmis.at(-1).t)}<br>${esc(t.gecmis.at(-1).metin)}</span></div>` : yol}
+    <div class="tbl-wrap"><table><thead><tr><th>Ürün ve depo</th>${stokVar ? '<th class="r">Satılabilir</th>' : ''}<th class="r">İstenen</th><th class="r">${onayla ? 'Gönderilecek' : 'Onaylanan'}</th></tr></thead><tbody>${satir}</tbody></table></div>
+    ${t.not ? `<div class="il-metin">${esc(t.not)}</div>` : ''}
+    ${M.red ? `<div class="il-kutu"><h3>Neden reddediyorsunuz?</h3><input class="inp tk-yazi" id="taNeden" maxlength="300" placeholder="ör. ürün teşhirde, müşteriye ayrıldı" /><div class="toolbar" style="margin:0"><button class="btn pri" data-ta="durum:red">Reddet</button><button class="btn" data-ta="redVazgec">Vazgeç</button></div></div>` : ''}
+    ${dugme ? `<div class="toolbar" style="margin:0">${dugme}</div>` : ''}
+    ${acik ? '<div class="note">Panel Logo’ya kayıt yazmaz; depolar arası transferi Logo’da ayrıca kesin.</div>' : ''}
+    <details class="il-gecmis" ${['red', 'iptal'].includes(t.durum) ? 'open' : ''}><summary>Geçmiş (${t.gecmis.length})</summary>${t.gecmis.slice().reverse().map((g) => `<div><span class="note">${ssZaman(g.t)}</span> ${esc(g.kim)}: ${esc(g.metin)}</div>`).join('')}</details></div>`];
+}
+// L: [{ kod, adet }]; teklif: { id, no, sube } (kabul edilen tekliften)
+async function taYeni(L = [], teklif = null) {
+  if (!TA.veri) { await (TA.yuk || taYukle()); if (!TA.veri) return toast(TA.hata || 'Ürün talepleri yüklenemedi.'); }
+  const Y = taIsteyenler(), ben = CTX.ben?.sube, sec = teklif?.sube || ben || (/^\d+$/.test(S.st) ? DB.storeKod[+S.st] : '');
+  const E = { istek: [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''), isteyen: Y.some((s) => s.kod === sec) ? sec : Y.length === 1 ? Y[0].kod : '', teklif, kalemler: [], kendi: [], not: '', q: '', bul: null, uyari: null, yuk: true };
+  S.taMdl = { t: 'form', E }; taModalCiz(true);
+  try { if (L.length) await taStok({ kodlar: L.map((x) => x.kod) }); } catch (e) { console.error(e); toast(tkHata(e)); }
+  E.yuk = false;
+  for (const x of L) { const k = { kod: x.kod, ad: TA.u[x.kod]?.[0] || x.ad || x.kod, adet: x.adet, depo: '' }, kendi = taDepolar(x.kod).filter((d) => d.sube === E.isteyen).reduce((a, d) => a + d.sat, 0); if (teklif && kendi >= x.adet) E.kendi.push(k); else E.kalemler.push(k); }
+  taDepoSec(E);
+  if (S.taMdl?.E === E) taModalCiz();
+}
+// Deposu seçilmemiş (ya da artık isteyenin kendi deposu olan) satıra uygun depo: adedi karşılayan, merkez önce
+function taDepoSec(E) { for (const k of E.kalemler) { const D = taDepolar(k.kod).filter((d) => d.sube !== E.isteyen); if (!D.some((d) => d.depo === k.depo)) k.depo = (D.find((d) => d.sat >= k.adet) || D[0])?.depo || ''; } }
+function taFormHtml(E) {
+  const Y = taIsteyenler();
+  const satir = E.kalemler.map((k, i) => {
+    const D = taDepolar(k.kod).filter((d) => d.sube !== E.isteyen);
+    return `<div class="ta-s"><div><b>${esc(k.ad)}</b><small>${esc(k.kod)}</small></div><input class="inp tk-say" data-taf="adet:${i}" value="${k.adet}" inputmode="numeric" aria-label="Adet" />${D.length ? `<select class="sel" data-taf="depo:${i}" aria-label="Hangi depodan">${D.map((d) => `<option value="${esc(d.depo)}" ${d.depo === k.depo ? 'selected' : ''}>${esc(taDepoAd(d.depo))} · ${nf0.format(d.sat)} satılabilir</option>`).join('')}</select>` : '<span class="tag bad">diğer depolarda yok</span>'}<button class="btn sm" data-ta="cikar:${i}" aria-label="Çıkar">×</button></div>`;
+  }).join('');
+  const bul = E.bul == null ? '' : E.bul.length ? `<div class="uk-sonuc">${E.bul.map((kod) => { const D = taDepolar(kod).filter((d) => d.sube !== E.isteyen); return `<button class="uk-bul" data-ta="ekle:${esc(kod)}" ${D.length ? '' : 'disabled'}><span><b>${esc(TA.u[kod][0])}</b><small>${esc(kod)} · ${D.length ? D.slice(0, 4).map((d) => `${esc(taDepoAd(d.depo))}: ${nf0.format(d.sat)}`).join(', ') : 'diğer depolarda satılabilir yok'}</small></span></button>`; }).join('')}</div>` : '<div class="note">Uyan ürün bulunamadı.</div>';
+  const uy = E.uyari ? `<div class="il-kutu ta-uy"><h3>${icon('uyari', 16)}Göndermeden önce bakın</h3>${E.uyari.map((u) => `<div><b>${esc(u.ad)}</b> · ${esc(taDepoAd(u.depo))}<br><small>${u.talepler.length ? `Bu depodan zaten istenmiş: ${u.talepler.map((x) => `${esc(nice(x.yer))} ${nf0.format(x.adet)} adet (${esc(x.no)})`).join(', ')}. ` : ''}Satılabilir ${nf0.format(u.satilabilir)} adet, siz ${nf0.format(u.adet)} istiyorsunuz.</small></div>`).join('')}<div class="toolbar" style="margin:0"><button class="btn pri" data-ta="yine">Yine de iste</button><button class="btn" data-ta="uyVazgec">Listeye dön</button></div></div>` : '';
+  const gon = new Set(E.kalemler.map((k) => taDepolar(k.kod).find((d) => d.depo === k.depo)?.sube).filter(Boolean)).size;
+  return [dHead('kutu', E.teklif ? `Teklif ${E.teklif.no}: ürün talebi` : 'Yeni ürün talebi', 'Ürünü hangi depodan istediğinizi seçin.'), `<div class="il-form">
+    <label class="ar-f" style="max-width:340px"><span>Ürünü isteyen</span>${Y.length > 1 ? `<select class="sel" data-taf="isteyen"><option value="">Mağaza seçin…</option>${Y.map((s) => `<option value="${esc(s.kod)}" ${E.isteyen === s.kod ? 'selected' : ''}>${esc(taYer(s.kod, s.ad))}</option>`).join('')}</select>` : `<b>${Y[0] ? esc(taYer(Y[0].kod, Y[0].ad)) : 'Mağazanız bulunamadı'}</b>`}</label>
+    ${E.kendi.length ? `<div class="pnote">${icon('bilgi')}<span>Kendi deponuzda yeterince olduğu için listeye alınmadı: ${E.kendi.map((k, i) => `${esc(k.ad)} <button class="lnkbtn" data-ta="kendi:${i}">yine de ekle</button>`).join(', ')}</span></div>` : ''}
+    ${E.yuk ? '<div class="empty">Depolara bakılıyor…</div>' : satir ? `<div class="ta-l">${satir}</div>` : '<div class="empty">Listede ürün yok.</div>'}
+    ${E.teklif ? '' : `<div class="il-kutu"><h3>Ürün ekle</h3><div class="toolbar" style="margin:0"><input class="inp tk-yazi" id="taAra" value="${esc(E.q)}" placeholder="Ürün adı ya da stok no…" maxlength="80" style="flex:1;min-width:160px" /><button class="btn" data-ta="ara">${icon('ara', 15)}Ara</button></div>${bul}</div>`}
+    <label class="ar-f"><span>Not (isteğe bağlı)</span><textarea class="inp sv-ta" data-taf="not" rows="2" maxlength="500" placeholder="ör. müşteri cumartesi teslim istiyor">${esc(E.not)}</textarea></label>
+    ${gon > 1 ? `<div class="note">Ürünler ${gon} ayrı mağazadan: her biri için ayrı talep açılır.</div>` : ''}
+    ${uy || `<div class="toolbar" style="margin:0"><button class="btn pri" data-ta="gonder" ${E.kalemler.length && !E.yuk ? '' : 'disabled'}>Talebi gönder</button><button class="btn" data-ta="kapat">Vazgeç</button></div>`}</div>`];
+}
+function taAlan(el) {
+  const M = S.taMdl, [f, i] = el.dataset.taf.split(':'); if (!M) return;
+  if (f === 'onay') { (M.adet ||= {})[i] = el.value; return; }
+  const E = M.E; if (!E) return;
+  if (f === 'not') { E.not = el.value; return; }
+  E.uyari = null;
+  if (f === 'isteyen') { E.isteyen = el.value; taDepoSec(E); }
+  else if (f === 'depo') E.kalemler[i].depo = el.value;
+  else if (f === 'adet') { const n = Math.round(+el.value); if (n >= 1 && n <= 999) E.kalemler[i].adet = n; else toast('Adet 1 ile 999 arasında olmalı.'); }
+  // Hemen ardından basılan düğme kaybolmasın
+  setTimeout(() => { if (S.taMdl?.E === E && !TA.is) taModalCiz(); }, 200);
+}
+async function taGonder(onayli) {
+  const E = S.taMdl?.E; if (!E || TA.is) return;
+  if (!E.isteyen) return toast('Ürünü isteyen mağazayı seçin.');
+  const yok = E.kalemler.find((k) => !k.depo); if (yok) return toast(`“${yok.ad}” diğer depolarda yok; listeden çıkarın.`);
+  const r = await taIslem({ islem: 'kaydet', istek: E.istek, isteyen: E.isteyen, kalemler: E.kalemler.map(({ kod, adet, depo }) => ({ kod, adet, depo })), not: E.not, teklif: E.teklif?.id || '', onayli: !!onayli });
+  if (!r) return;
+  if (r.uyari) { E.uyari = r.uyari; taModalCiz(); return document.querySelector('.ta-uy')?.scrollIntoView({ block: 'nearest' }); }
+  toast(r.talepler.length > 1 ? `${r.talepler.length} ürün talebi açıldı` : `Ürün talebi açıldı: ${r.talepler[0]?.no || ''}`);
+  if (S.page === 'stok') { S.ssSec = new Set(); S.stAdet = {}; }
+  if (r.talepler.length === 1) { S.taMdl = { t: 'detay', id: r.talepler[0].id }; taModalCiz(); } else closeDrawer();
+  render();
+}
+async function taTikla(s) {
+  const i = s.indexOf(':'), a = i < 0 ? s : s.slice(0, i), b = i < 0 ? '' : s.slice(i + 1), M = S.taMdl, E = M?.E;
+  if (a === 'yenile') { TA.hata = ''; taYukle(); return render(); }
+  if (a === 'kapat') return closeDrawer();
+  if (a === 'ac') { if (!TA.veri) await (TA.yuk || taYukle()); return taAc(b); }
+  if (a === 'yeni') return taYeni();
+  if (a === 'stok') return ssSec().size > 60 ? toast('Bir talepte en çok 60 ürün olabilir.') : taYeni([...ssSec()].map((kod) => ({ kod, adet: stAdet(kod) })));
+  if (a === 'teklif') return taTeklif(b);
+  if (a === 'red') { M.red = true; taModalCiz(); return document.getElementById('taNeden')?.focus(); }
+  if (a === 'redVazgec') { M.red = false; return taModalCiz(); }
+  if (a === 'durum') {
+    const t = TA.veri.talepler.find((x) => x.id === M?.id); if (!t) return;
+    const not = b === 'red' ? document.getElementById('taNeden')?.value.trim() || '' : '';
+    if (b === 'red' && !not) return toast('Reddetme nedenini yazın.');
+    if (b === 'iptal' && !confirm(`${t.no} numaralı talep iptal edilsin mi?`)) return;
+    const adetler = b === 'onay' ? t.kalemler.map((k, j) => (M.adet?.[j] == null || String(M.adet[j]).trim() === '' ? k.adet : +M.adet[j])) : undefined;
+    const r = await taIslem({ islem: 'durum', id: t.id, durum: b, once: t.guncelleme, not, adetler }, { onay: 'Talep onaylandı', red: 'Talep reddedildi', hazir: 'Hazırlandı olarak işaretlendi', yolda: 'Yola çıktı olarak işaretlendi', teslim: 'Teslim alındı', iptal: 'Talep iptal edildi' }[b]);
+    if (r) { S.taMdl = { t: 'detay', id: t.id }; taModalCiz(); if (['talep', 'teklif'].includes(S.page)) render(); }
+    return;
+  }
+  if (!E) return;
+  if (a === 'cikar') { E.kalemler.splice(+b, 1); E.uyari = null; return taModalCiz(); }
+  if (a === 'kendi') { E.kalemler.push(...E.kendi.splice(+b, 1)); taDepoSec(E); return taModalCiz(); }
+  if (a === 'ara') {
+    E.q = document.getElementById('taAra')?.value.trim() || '';
+    if (E.q.length < 2) return toast('En az iki harf yazın.');
+    try { const r = await taStok({ q: E.q }); E.bul = Object.keys(r.u); } catch (e) { return toast(tkHata(e)); }
+    if (S.taMdl?.E === E) taModalCiz();
+    return;
+  }
+  if (a === 'ekle') { E.kalemler.push({ kod: b, ad: TA.u[b][0], adet: 1, depo: '' }); taDepoSec(E); E.bul = null; E.q = ''; E.uyari = null; return taModalCiz(); }
+  if (a === 'gonder') return taGonder(false);
+  if (a === 'yine') return taGonder(true);
+  if (a === 'uyVazgec') { E.uyari = null; return taModalCiz(); }
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'taAra') { e.preventDefault(); taTikla('ara'); } });
+
+// ── Kabul edilen teklif → ürün talebi: istenmemiş kalan adetler ──
+function taTeklifKalan(t) {
+  const ist = new Map(), K = new Map();
+  for (const x of taTekliften(t.id)) for (const k of x.kalemler) ist.set(k.kod, (ist.get(k.kod) || 0) + taKalan(k));
+  for (const k of t.kalemler) { const e = K.get(k.kod); if (e) e.adet += k.adet; else K.set(k.kod, { kod: k.kod, ad: k.ad, adet: k.adet }); }
+  return [...K.values()].map((k) => ({ ...k, adet: k.adet - (ist.get(k.kod) || 0) })).filter((k) => k.adet > 0);
+}
+// Teklif ekranının üstünde: açılmış talepler ve kalan ürünler için düğme
+function taTeklifHtml(t) {
+  if (!t || t.durum !== 'kabul' || !taVar() || !canSee('talep')) return '';
+  if (!TA.veri) { if (!TA.yuk && !TA.hata) taYukle(); return ''; }
+  const L = taTekliften(t.id), K = taTeklifKalan(t);
+  return `<div class="tkw-ek"><span>${L.length ? `Ürün talebi: ${L.map((x) => `<button class="lnkbtn" data-ta="ac:${esc(x.id)}">${esc(x.no)}</button> ${taTag(x)}`).join(' ')}${K.length ? '' : ' · teklifteki bütün ürünler istendi'}` : 'Teklifteki ürünler diğer mağazada ya da merkezde mi?'}</span>${K.length && taYazar() ? `<button class="btn sm" data-ta="teklif:${esc(t.id)}">${L.length ? 'Kalan ürünler için talep aç' : 'Ürün talebi aç'}</button>` : ''}</div>`;
+}
+async function taTeklif(id) {
+  const t = TK.veri?.teklifler.find((x) => x.id === id); if (!t) return;
+  if (S.tkE?.id === id && S.tkE._degisti) return toast('Önce teklifteki değişikliği kaydedin.');
+  const K = taTeklifKalan(t);
+  if (!K.length) return toast('Bu teklifteki bütün ürünler zaten istendi.');
+  return taYeni(K, { id: t.id, no: t.no, sube: t.sube });
+}
+
+// ── Stoktan seçilen ürünler → teklif ──
+const stAdet = (kod) => (S.stAdet ||= {})[kod] || 1;
+const stTeklifVar = () => canSee('teklif') && !PAGE.teklif?.y && (!CTX.rol || ['yonetici', 'magaza', 'satici'].includes(CTX.rol));
+function stTeklif() {
+  const I = tkIndeks(), L = [...ssSec()].filter((k) => I.kodIx.has(k)).map((k) => ({ ...tkKalemYeni(I.kodIx.get(k)), adet: stAdet(k) }));
+  if (!L.length) return;
+  if (S.tkE === undefined) S.tkE = store.get(tkAnahtar('tkTaslak'), null);
+  const acik = S.tkE && S.tkE.kalemler?.length && S.tkE._degisti, yeni = acik ? L.filter((k) => !S.tkE.kalemler.some((x) => x.kod === k.kod)) : L;
+  if ((acik ? S.tkE.kalemler.length : 0) + yeni.length > 60) return toast('Bir teklifte en çok 60 ürün olabilir.');
+  if (acik) { for (const k of L) { const e = S.tkE.kalemler.find((x) => x.kod === k.kod); if (e) e.adet += k.adet; else S.tkE.kalemler.push(k); } toast('Açık teklifinize eklendi'); }
+  else { S.tkE = tkTaslak({ kalemler: L }); S.tkE._degisti = true; }
+  S.ssSec = new Set(); S.stAdet = {};
+  tkKaydetTaslak(); go('teklif');
+}
+
+// ── Tanıtım ve demo: tarayıcının belleğinde, sunucudaki kurallarla ──
+// DB.meta.demoTalep (araclar/demo.mjs): bütün depoların stoğu ve mağaza adları; yoksa panelin kendi verisinden
+function taOzet() {
+  if (DB.meta?.demoTalep) return { ozet: DB.meta.demoTalep.ozet, subeler: DB.meta.demoTalep.subeler.map((s) => ({ ...s, ad: nice(s.ad) })) };
+  const ST = DB.stok, ds = [...new Set(ST.rows.map((x) => x.dp))], u = {};
+  for (const x of ST.rows) { const p = DB.prod[x.pr]; (u[p.code] ||= [p.name, famN(x.fm), 0, []])[3].push([ds.indexOf(x.dp), x.q, x.b]); }
+  return { ozet: { depo: ds.map((d) => [depoN(d), DB.storeKod[ST.depoSo.get(d)] || '']), u }, subeler: DB.storeKod.map((kod, i) => ({ kod, ad: storeN(i), merkez: /merkez/i.test(storeN(i)) })) };
+}
+const taYerel = (ben) => ({
+  oku() { let v = store.get('ta.ornek', null); if (!v) { v = taOrnek(); store.set('ta.ornek', v); } return v; },
+  dis: (t) => ({ ...t, olusturan: { ...t.olusturan, benim: t.olusturan.uid === ben.uid }, gecmis: t.gecmis.map((g) => ({ ...g, benim: g.uid === ben.uid })) }),
+  async yukle() {
+    const L = this.oku().talepler.filter((t) => ['yonetici', 'muhasebe', 'sevkiyat'].includes(ben.rol) || Object.values(taTaraf(ben, t)).some(Boolean));
+    return { talepler: L.map(this.dis), subeler: taOzet().subeler, ben: { rol: ben.rol, subeler: ben.subeler }, yazar: ben.rol !== 'muhasebe' };
+  },
+  async islem(d) {
+    const { ozet, subeler } = taOzet(), t0 = new Date().toISOString(), hata = (m) => { throw new Error(m); };
+    if (d.islem === 'ara') {
+      const top = (x) => x[3].reduce((a, [, q, b]) => a + Math.max(0, q - b), 0), w = fold(d.q || '').split(/\s+/).filter(Boolean);
+      const L = d.kodlar ? d.kodlar.filter((k) => ozet.u[k]) : Object.keys(ozet.u).filter((k) => { const a = fold(`${ozet.u[k][0]} ${k}`); return w.every((x) => a.includes(x)); }).sort((a, b) => top(ozet.u[b]) - top(ozet.u[a])).slice(0, 30);
+      return { depo: ozet.depo, u: Object.fromEntries(L.map((k) => [k, ozet.u[k]])) };
+    }
+    if (ben.rol === 'muhasebe') hata('Ürün taleplerini yalnız görebilirsiniz.');
+    const v = this.oku();
+    if (d.islem === 'durum') {
+      const t = v.talepler.find((x) => x.id === d.id); if (!t) hata('Talep bulunamadı.');
+      if (!taYapar(this.dis(t), d.durum, ben)) hata('Bu işlemi yapma yetkiniz yok ya da talep bu aşamada değil.');
+      let metin = { hazir: 'Hazırlandı', yolda: 'Yola çıktı', teslim: 'Teslim alındı', red: 'Reddedildi', iptal: 'İptal edildi' }[d.durum];
+      if (d.durum === 'onay') {
+        const L = t.kalemler.map((k, i) => { const n = +d.adetler[i]; if (!(Number.isInteger(n) && n >= 0 && n <= k.adet)) hata('Onaylanan adet, istenen adetten fazla olamaz.'); return { ...k, onay: n }; }), n = L.reduce((a, k) => a + k.onay, 0), ist = L.reduce((a, k) => a + k.adet, 0);
+        if (!n) hata('Hiçbir ürün gönderilmeyecekse talebi reddedin.');
+        t.kalemler = L; metin = n < ist ? `Onaylandı: istenen ${ist} adedin ${n} adedi gönderilecek` : 'Onaylandı';
+      }
+      t.durum = d.durum; t.guncelleme = t0; t.gecmis.push({ t: t0, uid: ben.uid, kim: ben.ad, durum: d.durum, metin: d.not ? `${metin}: ${d.not}` : metin });
+      store.set('ta.ornek', v); return { talepler: [this.dis(t)] };
+    }
+    const once = v.talepler.filter((x) => x.istek === d.istek); if (once.length) return { talepler: once.map(this.dis) };
+    const G = new Map(), U = [], acik = v.talepler.filter((t) => TA_ACIK.includes(t.durum)), sat = (kod, depo) => { const i = ozet.depo.findIndex((x) => x[0] === depo), s = ozet.u[kod]?.[3].find((x) => x[0] === i); return s ? Math.max(0, s[1] - s[2]) : 0; };
+    for (const x of d.kalemler) {
+      const sube = ozet.depo.find((y) => y[0] === x.depo)?.[1]; if (!ozet.u[x.kod] || !sube) hata('Ürünlerden biri ya da deposu bulunamadı.');
+      if (!G.has(sube)) G.set(sube, []);
+      const e = G.get(sube).find((y) => y.kod === x.kod && y.depo === x.depo); if (e) e.adet += x.adet; else G.get(sube).push({ kod: x.kod, ad: ozet.u[x.kod][0], depo: x.depo, adet: x.adet, onay: null });
+    }
+    const hepsi = [...G.values()].flat();
+    if (d.teklif) {
+      const tk = tkYerel.oku().teklifler.find((x) => x.id === d.teklif); if (!tk || tk.durum !== 'kabul') hata('Ürün talebi yalnız kabul edilen tekliften açılır.');
+      const say = (L, f) => L.reduce((m, x) => m.set(x.kod, (m.get(x.kod) || 0) + f(x)), new Map()), T = say(tk.kalemler, (x) => x.adet), E = say(v.talepler.filter((t) => t.teklif?.id === d.teklif && !['red', 'iptal'].includes(t.durum)).flatMap((t) => t.kalemler), taKalan);
+      for (const [kod, n] of say(hepsi, (x) => x.adet)) if ((E.get(kod) || 0) + n > (T.get(kod) || 0)) hata(E.get(kod) ? `“${ozet.u[kod][0]}” bu teklif için zaten istendi.` : `“${ozet.u[kod][0]}” teklifte ${T.get(kod) || 0} adet; daha fazlası istenemez.`);
+    }
+    for (const k of hepsi) {
+      const ay = acik.flatMap((t) => t.kalemler.filter((x) => x.kod === k.kod && x.depo === k.depo && taKalan(x) > 0).map((x) => ({ no: t.no, yer: t.isteyenAd, adet: taKalan(x) }))), s = sat(k.kod, k.depo);
+      if (ay.length || k.adet > s) U.push({ kod: k.kod, ad: k.ad, depo: k.depo, adet: k.adet, satilabilir: s, talepler: ay });
+    }
+    if (U.length && !d.onayli) return { uyari: U };
+    const S_ = (kod) => subeler.find((x) => x.kod === kod) || { ad: kod }, y = iso(DB.maxDay).slice(2, 4), tkNo = d.teklif ? tkYerel.oku().teklifler.find((x) => x.id === d.teklif).no : '';
+    const yeni = [...G].map(([gon, kalemler], i) => ({ id: d.istek + i, no: `S${y}-${String(++v.sayac).padStart(4, '0')}`, istek: d.istek, isteyen: d.isteyen, isteyenAd: S_(d.isteyen).ad, gonderen: gon, gonderenAd: S_(gon).ad, merkez: !!S_(gon).merkez, isteyenMerkez: !!S_(d.isteyen).merkez, kalemler, not: d.not || '', teklif: d.teklif ? { id: d.teklif, no: tkNo } : null, durum: 'bekliyor', olusturan: { uid: ben.uid, ad: ben.ad, rol: ben.rol }, zaman: t0, guncelleme: t0,
+      gecmis: [{ t: t0, uid: ben.uid, kim: ben.ad, durum: 'bekliyor', metin: `Talep açıldı${tkNo ? ` (teklif ${tkNo})` : ''}${U.length ? '; stok uyarısına rağmen' : ''}` }] }));
+    v.talepler.unshift(...yeni); store.set('ta.ornek', v);
+    return { talepler: yeni.map(this.dis) };
+  },
+});
+// Uydurma stoktan örnek talepler: ilk iki mağaza ve merkez arasında, her aşamadan biri
+function taOrnek() {
+  const { ozet, subeler } = taOzet(), mrk = subeler.find((s) => s.merkez), [a, b, c] = subeler.filter((s) => !s.merkez), L = [], bul = (sube, j, n) => { const D = new Set(ozet.depo.map((d, i) => (d[1] === sube.kod ? i : -1)).filter((i) => i >= 0)); return Object.entries(ozet.u).map(([kod, u]) => { const s = u[3].find(([i, q, x]) => D.has(i) && q - x >= 2); return s && { kod, ad: u[0], depo: ozet.depo[s[0]][0] }; }).filter(Boolean).filter((_, i) => i % 7 === j).slice(0, n); };
+  if (!a || !b) return { talepler: [], sayac: 0 };
+  const an = (g, s) => `${iso(DB.maxDay - g)}T${s}:00.000Z`, KISI = { bekliyor: 'Mağaza müdürü', teslim: 'Mağaza müdürü' };
+  const ekle = (is, go, kal, adet, adim, not = '') => {
+    if (!is || !go || !kal.length) return;
+    const durum = adim.at(-1)[0], ot = !['bekliyor', 'red', 'iptal'].includes(durum), M = { bekliyor: 'Talep açıldı', onay: 'Onaylandı', hazir: 'Hazırlandı', yolda: 'Yola çıktı', teslim: 'Teslim alındı', red: 'Reddedildi: ürün müşteriye ayrıldı' };
+    const g = adim.map(([d, gun, s]) => ({ t: an(gun, s), uid: 'ornek', kim: KISI[d] ? `${is.ad} müdürü` : go.merkez ? 'Sevkiyat' : `${go.ad} müdürü`, durum: d, metin: M[d] }));
+    L.push({ id: 'ornek' + L.length, no: `S${iso(DB.maxDay).slice(2, 4)}-${String(L.length + 1).padStart(4, '0')}`, istek: 'ornek' + L.length, isteyen: is.kod, isteyenAd: is.ad, gonderen: go.kod, gonderenAd: go.ad, merkez: !!go.merkez, isteyenMerkez: !!is.merkez, kalemler: kal.map((k) => ({ ...k, adet, onay: ot ? adet : null })), not, teklif: null, durum, olusturan: { uid: 'ornek', ad: `${is.ad} müdürü`, rol: 'magaza' }, zaman: g[0].t, guncelleme: g.at(-1).t, gecmis: g });
+  };
+  ekle(c, a, bul(a, 1, 1), 1, [['bekliyor', 9, '08:10'], ['red', 9, '10:25']]);
+  ekle(a, mrk, bul(mrk || a, 2, 2), 1, [['bekliyor', 7, '07:40'], ['onay', 7, '08:15'], ['hazir', 6, '09:30'], ['yolda', 6, '11:00'], ['teslim', 6, '13:20']]);
+  ekle(b, mrk, bul(mrk || a, 3, 1), 2, [['bekliyor', 3, '09:05'], ['onay', 3, '10:00'], ['hazir', 2, '08:45']]);
+  ekle(a, b, bul(b, 4, 1), 1, [['bekliyor', 2, '12:30'], ['onay', 2, '13:10'], ['yolda', 1, '08:20']], 'Müşteri hafta sonu teslim istiyor.');
+  ekle(b, a, bul(a, 5, 2), 1, [['bekliyor', 1, '11:45']], 'Teşhir dışındaki ürün olursa iyi olur.');
+  ekle(c, mrk, bul(mrk || a, 5, 1), 1, [['bekliyor', 1, '14:05']]);
+  return { talepler: L.reverse(), sayac: L.length };
 }
 
 // Tanıtım: uydurma veriden örnek teklifler (gerçek veriye bakmaz; yalnız meta.ornekTeklif olan veride)
@@ -4870,7 +5238,7 @@ function pStok() {
   const fl = [...byF.entries()].sort((a, b) => b[1].sat - a[1].sat), dl_ = [...byD.entries()].sort((a, b) => b[1].q - a[1].q);
   const adet = (v) => nf0.format(v) + ' adet';
   const satTag = (v) => (v > 0 ? `<b class="num">${nf0.format(v)}</b>` : v < 0 ? `<span class="tag bad">${nf0.format(v)}</span>` : '<span class="muted">0</span>');
-  const ssY = ssYazar(), ssL = rows.filter((x) => ssInd(DB.prod[x.pr].code));
+  const ssY = stSecer(), ssL = rows.filter((x) => ssInd(DB.prod[x.pr].code));
   const cols = [
     ...(ssY ? [{ k: 'sec', l: '', ns: 1, v: () => 0, f: (x) => ssKutu(DB.prod[x.pr].code) }] : []),
     { k: 'pr', l: 'Ürün', v: (x) => prodN(x.pr), f: (x) => `${lnk('prod', x.pr, prodN(x.pr))}${ssTag(DB.prod[x.pr].code)}<br><small>${esc(DB.prod[x.pr].code)} · ${esc(famN(x.fm))}</small>`, cls: 'pc' },
@@ -5683,7 +6051,7 @@ function openDrawer(head, body) {
   cekmeceGecmis();
   document.getElementById('dh').innerHTML = head + `<button class="icon-btn" style="margin-left:auto" id="dclose" aria-label="Kapat">${icon('kapat')}</button>`;
   const db = document.getElementById('db'); db.innerHTML = body; db.scrollTop = 0; kb(db);
-  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.faAcik = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+  const d = document.getElementById('drawer'); d.classList.remove('mdl', 'tku', 'il'); S.svMdl = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.taMdl = null; S.faAcik = null; d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
   document.getElementById('scrim').classList.add('open');
   document.getElementById('dclose').onclick = closeDrawer;
 }
@@ -5692,7 +6060,7 @@ function closeDrawer() {
   drawerKapat();
   if (acik && history.state?.drawer && !geriYut) { geriYut = true; history.back(); }
 }
-function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.faAcik = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
+function drawerKapat() { const d = document.getElementById('drawer'); d.classList.remove('open', 'mdl', 'tku'); S.svMdl = null; S.tkU = null; S.ilMdl = null; S.beMdl = null; S.bvMdl = null; S.taMdl = null; S.faAcik = null; S.svTasi = false; d.classList.remove('il'); d.setAttribute('aria-hidden', 'true'); document.getElementById('scrim').classList.remove('open'); }
 const dIcon = (ic, color) => `<div class="logo" style="background:${color || 'linear-gradient(135deg,#1e9bd7,#1f4e79)'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>`;
 const dHead = (ic, t, sub, color) => `${ic.startsWith('<') ? ic : dIcon(ic, color)}<div style="min-width:0"><h2>${esc(t)}</h2><div class="note">${sub}</div></div>`;
 function showLines(d) {
@@ -6579,9 +6947,9 @@ function navTek(g, cp) {
 }
 function navHtml() {
   const cp = curPage(), cur = PAGE[cp].g.g, late = F().filter(isLate).length;
-  return NAV.filter((g) => kidsOf(g).length).map((g) => g.tek ? navTek(g, cp) : `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'belge' || k === 'ozluk' ? beRozet(k) : ''}${k === 'basvuru' ? bvRozet() : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
+  return NAV.filter((g) => kidsOf(g).length).map((g) => g.tek ? navTek(g, cp) : `<div class="grp ${S.open.has(g.g) ? 'open' : ''}"><button class="grp-h ${g.g === cur ? 'cur' : ''}" data-grp="${g.g}" title="${esc(g.l)}" aria-expanded="${S.open.has(g.g)}">${icon(g.ic)}<span class="gl">${esc(g.l)}</span>${ilGrupRozet(g.g)}${icon('chev').replace('<svg', '<svg class="chev"')}</button><div class="kids">${kidsOf(g).map(([k, l, ic, , y]) => `<button class="kid ${cp === k ? 'active' : ''}${y ? ' y' : ''}" ${pageTarget(k)}>${icon(ic, 15)}<span>${esc(k === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : l)}</span>${y ? '<span class="soon">Yakında</span>' : ''}${k === 'teslimat' && late ? `<span class="cnt">${late > 999 ? nf0.format(Math.round(late / 100) / 10) + ' bin' : nf0.format(late)}</span>` : ''}${IL_SAYFA.includes(k) ? ilRozet(k) : ''}${k === 'belge' || k === 'ozluk' ? beRozet(k) : ''}${k === 'basvuru' ? bvRozet() : ''}${k === 'talep' ? taRozet() : ''}${k === 'vardiya' && vdBekleyen().length ? `<span class="cnt" title="Karar bekleyen izin isteği">${vdBekleyen().length}</span>` : ''}</button>`).join('')}</div></div>`).join('');
 }
-const NOPER = ['emanet', 'asistan', 'belge', 'ozluk', 'basvuru', 'gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
+const NOPER = ['talep', 'emanet', 'asistan', 'belge', 'ozluk', 'basvuru', 'gorev', 'duyuru', 'mesaj', 'gunluk', 'hedef', 'stok', 'yukle', 'donem', 'teklif', 'sevk', 'arac', 'serisonu', 'personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem', 'vardiya'];
 function filtersHtml() {
   if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'belge' || S.page === 'ozluk' || S.page === 'basvuru' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
   const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
@@ -6596,7 +6964,7 @@ function filtersHtml() {
   </div>`;
 }
 // Sayfayı çizen işlev (ekranda render, asistan için asEkranOku)
-const asSayfa = (k) => (PAGE[k].y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, emanet: pEmanet, kesin: pKesin, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, belge: () => pBelge('firma'), ozluk: () => pBelge('personel'), basvuru: pBasvuru, asistan: pAsistan, gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, magaile: pMagAile, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[k]);
+const asSayfa = (k) => (PAGE[k].y ? pYakinda : { ozet: pOzet, gunluk: pGunluk, trend: pTrend, donem: pDonem, oneri: pOneri, magaza: pMagaza, ekip: pEkip, hedef: pHedef, aile: pAile, urun: pUrun, kiyas: pKiyas, teklif: pTeklif, emanet: pEmanet, kesin: pKesin, serisonu: pSeriSonu, personel: pPersonel, maas: pMaas, yemek: pYemek, vardiya: pVardiya, gorev: pGorev, duyuru: pDuyuru, mesaj: pMesaj, belge: () => pBelge('firma'), ozluk: () => pBelge('personel'), basvuru: pBasvuru, asistan: pAsistan, gider: pGider, gidekle: pGidEkle, gidmag: pGidMag, gidper: pGidPer, gidarac: pGidArac, gidkalem: pGidKalem, promo: pPromo, stok: pStok, talep: pTalep, teslimat: pTeslimat, sevk: pSevk, arac: pArac, depo: pDepo, matris: pMatris, magaile: pMagAile, iade: pIade, iptal: pIptal, odeme: pOdeme, kasa: pKasa, cari: pCari, bolge: pBolge, kalem: pKalem, fatura: pFatura, yukle: pYukle }[k]);
 function render() {
   const pg = PAGE[curPage()];
   DRILL = []; CSVS = [];
@@ -6731,7 +7099,7 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be],[data-bv],[data-am],[data-as],[data-sn]');
+  const t = e.target.closest('[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-ta],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be],[data-bv],[data-am],[data-as],[data-sn]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if ('back' in d) return back();
@@ -6739,6 +7107,7 @@ document.addEventListener('click', (e) => {
   if (d.ukact) return ukAct(d.ukact);
   if (d.tk) return tkAct(d.tk);
   if (d.sv) return svAct(d.sv);
+  if (d.ta) return taTikla(d.ta);
   if (d.ss) return ssAct(d.ss);
   if (d.be) return beTikla(d.be);
   if (d.bv) return bvTikla(d.bv);
@@ -6768,7 +7137,9 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset?.tku) return tkuAlan(e.target);
   if (e.target.dataset?.tkf || e.target.dataset?.tkk) return tkDegisti(e.target);
   if (e.target.dataset?.ssf) return ssAlan(e.target);
-  if (e.target.dataset?.sss) { const K = ssSec(), k = e.target.dataset.sss; if (e.target.checked) K.add(k); else K.delete(k); document.getElementById('ssBar').outerHTML = ssSecBar(); return; }
+  if (e.target.dataset?.sss) { const K = ssSec(), k = e.target.dataset.sss; if (e.target.checked) K.add(k); else { K.delete(k); if (S.stAdet) delete S.stAdet[k]; } document.getElementById('ssBar').outerHTML = ssSecBar(); return; }
+  if (e.target.dataset?.sta) { const n = Math.round(+e.target.value), k = e.target.dataset.sta; if (n >= 1 && n <= 999) (S.stAdet ||= {})[k] = n; else { toast('Adet 1 ile 999 arasında olmalı.'); e.target.value = stAdet(k); } return; }
+  if (e.target.dataset?.taf) return taAlan(e.target);
   if ('tkesik' in (e.target.dataset || {})) return tkAyarDegisti(e.target);
   if (e.target.dataset?.svf) return svAlan(e.target);
   if (e.target.dataset?.prf) return prAlan(e.target);
@@ -6898,7 +7269,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
-  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; BV.veri = null; BV.dosya = {}; S.bvMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.ssE = null; PR.veri = null; VD.veri = null;
+  IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; BV.veri = null; BV.dosya = {}; S.bvMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.stAdet = {}; S.ssE = null; TA.veri = null; TA.u = {}; TA.sonOlay = null; S.taMdl = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
   const co = DB.meta.company || 'Satış yönetimi';
@@ -6915,6 +7286,7 @@ function start(P, ctx = {}) {
   if (CTX.rol === 'yonetici' || CTX.rol === 'magaza') vdYukle(); // menüde karar bekleyen izin sayısı
   if (ilVar()) ilYukle(); // menüde bekleyen görev, okunmamış duyuru ve mesaj
   if (beVar() && DB.storeKod.length) beYukle(); // menüde ve zilde süresi geçen/yaklaşan belgeler
+  if (taVar()) taYukle(); // menüde ve zilde işlem bekleyen ürün talepleri
   if (bvVar() && DB.storeKod.length) bvYukle(); // menüde değerlendirilmeyi bekleyen başvuru sayısı
 }
 // Logo'dan veri gelmiyorsa son başarılı okumanın anı (ISO); portal/giris.js 30 saniyede bir sunucudan alır (logoKesYaz)
@@ -6955,7 +7327,7 @@ function stokEski() {
   const z = DB.stok?.zaman; if (!z || !DB.stok.depoZaman) return [];
   return [...DB.stok.depoZaman].filter(([, t]) => t && z - t > 30 * 60000).map(([d, t]) => ({ d, t }));
 }
-const STOK_SAYFA = ['stok', 'sevk', 'teslimat', 'teklif', 'serisonu'];
+const STOK_SAYFA = ['stok', 'talep', 'sevk', 'teslimat', 'teklif', 'serisonu'];
 const stokEskiMi = (d) => stokEski().some((x) => x.d === d);
 function stokEskiNot() {
   const L = stokEski(); if (!L.length) return '';
@@ -8931,12 +9303,12 @@ function asArac(ad, girdi) {
 // seçimleri değişmez), çıkan HTML sade yazıya çevrilir (asEkranMd). Yeni eklenen her sayfa kendiliğinden kapsanır; canSee geçerlidir.
 // ASOKU doluyken: tablolar ilk n satırla çizilir (tbl), hiçbir şey saklanmaz (store.set), pencereler ekrana açılmaz (openDrawer yakalanır).
 const asModul = (k) => {
-  const L = { teklif: ['tk'], serisonu: ['ss'], sevk: ['sv'], arac: ['sv'], vardiya: ['vd'], belge: ['be'], ozluk: ['be'], basvuru: ['bv', 'pr'], gorev: ['il'], duyuru: ['il'], mesaj: ['il'], ekip: ['tk'], hedef: ['pr'], personel: ['pr'], maas: ['pr'], yemek: ['pr'] }[k];
+  const L = { teklif: ['tk'], serisonu: ['ss'], sevk: ['sv'], arac: ['sv'], vardiya: ['vd'], belge: ['be'], ozluk: ['be'], basvuru: ['bv', 'pr'], talep: ['ta'], gorev: ['il'], duyuru: ['il'], mesaj: ['il'], ekip: ['tk'], hedef: ['pr'], personel: ['pr'], maas: ['pr'], yemek: ['pr'] }[k];
   if (L) return L;
   if (/^gid/.test(k)) return ['pr', 'sv'];
-  return k === 'ozet' ? ['tk', 'sv', 'il', 'be', 'bv', 'vd'] : [];
+  return k === 'ozet' ? ['tk', 'sv', 'il', 'be', 'bv', 'vd', 'ta'] : [];
 };
-const AS_MOD = { tk: [() => TK, tkYukle, () => canSee('teklif')], ss: [() => SS, ssYukle, ssVar], sv: [() => SV, svYukle, () => DB.hasFno && DB.storeKod.length > 0 && canSee('sevk')], pr: [() => PR, prYukle, prVar], vd: [() => VD, vdYukle, vdVar], il: [() => IL, ilYukle, ilVar], be: [() => BE, beYukle, () => beVar() && canSee('belge')], bv: [() => BV, bvYukle, () => bvVar() && canSee('basvuru')] };
+const AS_MOD = { tk: [() => TK, tkYukle, () => canSee('teklif')], ss: [() => SS, ssYukle, ssVar], sv: [() => SV, svYukle, () => DB.hasFno && DB.storeKod.length > 0 && canSee('sevk')], pr: [() => PR, prYukle, prVar], vd: [() => VD, vdYukle, vdVar], il: [() => IL, ilYukle, ilVar], be: [() => BE, beYukle, () => beVar() && canSee('belge')], bv: [() => BV, bvYukle, () => bvVar() && canSee('basvuru')], ta: [() => TA, taYukle, () => taVar() && canSee('talep')] };
 // Bölümün bilgisi (teklif, sevkiyat, personel …) henüz inmediyse indirir. zorunlu: alınamazsa hata
 async function asYukle(L, zorunlu) {
   await Promise.all(L.map(async (m) => {
@@ -9131,6 +9503,7 @@ const asKartTur = { magaza: 'store', satici: 'seller', urun: 'prod', aile: 'fam'
 const asMusKey = (m) => m[7] || `${fold(m[0])}|${telKey(m[1])}`;
 // Kayıt türleri: mod gereken bölüm, sayfa yetkisi, bul (aranan → [{id, ad, ek}]), ciz (görünmeden HTML), ac (ekranda açar)
 const AS_KAYIT = {
+  talep: { mod: ['ta'], izin: () => canSee('talep') && taVar(), bul: (q) => asAra(TA.veri.talepler, (t) => `${t.no} ${t.teklif?.no || ''} ${t.kalemler.map((k) => k.ad).join(' ')}`, q).map((t) => ({ id: t.id, ad: t.no, ek: TA_DURUM[t.durum][0], tl: t })), ciz: (x) => taDetayHtml(x.tl).join(''), ac: (x) => { nav('talep'); taAc(x.id); } },
   musteri: { izin: () => DB.hasMus, bul: (q) => {
     const t = telKey(q), f = fold(q).trim(), M = new Map(), al = (i) => { const m = DB.mus[i], k = asMusKey(m); if (!M.has(k)) M.set(k, { id: [], ad: m[0] || 'Adı yok', ek: [m[1], m[4]].filter(Boolean).join(', ') }); M.get(k).id.push(i); };
     DB.mus.forEach((m, i) => { if (t ? telKey(m[1]) === t || telKey(m[2]) === t : m[7] === String(q).trim()) al(i); });
@@ -10913,6 +11286,7 @@ async function ilTikla(s) {
   if (a === 'yenile') { IL.hata = ''; ilYukle(); return render(); }
   if (a === 'daha') { S.ilLim = { ...S.ilLim, [b]: ilLim(b) + 200 }; return render(); }
   if (a === 'eski') return ilEski(b);
+  if (a === 'ta') { closeDrawer(); if (S.page !== 'talep') go('talep'); setTimeout(() => taTikla('ac:' + b), 50); return; }
   if (a === 'be') { closeDrawer(); const x = BE.veri?.belgeler.find((y) => y.id === b); if (!x) return; const p = beMod(x) === 'personel' ? 'ozluk' : 'belge'; if (S.page !== p) go(p); setTimeout(() => beAc(b), 50); return; }
   if (!v) return;
   if (a === 'tab') { S.gvTab = b; return render(); }
@@ -11209,7 +11583,7 @@ function ilOrnek(K) {
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
 const YENI = { paket: null, ortak: new Set(), son: 0, is: false, tekrar: new Map() }; // tekrar: yenilenemeyen bölüm → yeniden deneme zamanı
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
-const formAcik = () => (S.page === 'asistan' && (AS.yuk || (AS.sek === 'sunum' && (SN.oynat || !!document.fullscreenElement)))) || (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.bvMdl?.t === 'form';
+const formAcik = () => (S.page === 'asistan' && (AS.yuk || (AS.sek === 'sunum' && (SN.oynat || !!document.fullscreenElement)))) || (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.taMdl?.t === 'form' || S.bvMdl?.t === 'form';
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
 function yaziyor() {
   const e = document.activeElement;
@@ -11274,6 +11648,7 @@ async function yenileBak() {
     // Henüz açılmamış bölüm, açılınca zaten güncel gelir
     if (T.includes('sevk') && SV.veri) await bolum('sevk', SV, svYukle);
     if (T.includes('teklif') && TK.veri) await bolum('teklif', TK, tkYukle);
+    if (T.includes('talep') && TA.veri) await bolum('talep', TA, taYukle);
     if (T.includes('kampanya')) { await ssYukle(true); if (SS.sonHata) YENI.tekrar.set('kampanya', Date.now() + 60e3); }
     if (T.some((x) => x === 'ik' || x === 'vardiya') && PR.veri) await bolum('ik', PR, prYukle); // yemek bedeli vardiya planından sayılır
     if (T.some((x) => x === 'vardiya' || x === 'ik') && VD.veri) await bolum('vardiya', VD, vdYukle);
@@ -11325,7 +11700,8 @@ function demoCtx(D) {
   // Belgeler: yazan yönetici; muhasebe firma ve mağaza belgelerini, mağaza müdürü yalnız kendi mağazasınınkini görür
   const belge = !bir('yonetici', 'muhasebe', 'magaza') ? null : demoSar(beYerel, (v) => (bir('yonetici') ? v : { ...v, yaz: false, rol, personel: [],
     belgeler: v.belgeler.filter((b) => (rol === 'muhasebe' ? b.kime !== 'personel' : b.kime === 'magaza' && sub.includes(b.yer))), subeler: rol === 'muhasebe' ? v.subeler : v.subeler.filter((x) => sub.includes(x.kod)) }));
-  return { rol, rolAdi: DEMO_ROL[rol], ben, hedef: D.hedef || undefined, hedefKaydet: null, hedefYukle: null, teklif, sevk, kampanya,
+  const talep = taYerel({ rol, uid: 'demo', subeler: sub, ad: D.ad });
+  return { rol, rolAdi: DEMO_ROL[rol], ben, talep, hedef: D.hedef || undefined, hedefKaydet: null, hedefYukle: null, teklif, sevk, kampanya,
     ik: bir('yonetici') ? prYerel : null, vardiya, iletisim: ilYerel, belge, basvuru: bir('yonetici') ? bvYerel : null, hata: (e) => e?.message || String(e) };
 }
 function demoGiris(PD) {
