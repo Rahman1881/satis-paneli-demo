@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WG3/XgzYl5CDxuxbdtA+evE5IqFeDq3l2Val8vaqfkc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-myP1J3yJ0c22bfTXZVdszOejqKOCGFd5VVP969FqlGM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1313,6 +1313,15 @@ const title = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/(^|[\s(\/.
 const NOV = /^[b-df-hj-np-tv-zçğşB-DF-HJ-NP-TV-ZÇĞŞ]{2,4}$/;
 const nice = (s) => String(s ?? '').trim().split(/(\s+|[()\/.,-])/).map((w) => (NOV.test(w) ? w.toLocaleUpperCase('tr') : title(w))).join('').replace(/\s+/g, ' ').replace(/ıng(?=$|\s)/g, 'ing').replace(/(^|\s)Avm(?=$|\s)/g, '$1AVM'); // İngilizce “-ing” ve AVM kısaltması
 const fold = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/â/g, 'a');
+// Arama (2026-12-23): yazılan her sözcük kayıtta geçmeli; sırası ve arasındaki sözcükler önemli değil ("yatak 160x200" →
+// "160X200 … YATAK"). Kesme işareti, büyük/küçük harf ve Türkçe harf farkı sayılmaz; ikili = 2li, üçlü = 3lü, dörtlü = 4lü.
+const ARA_ES = Object.fromEntries([['2li', 'ikili'], ['3lu', 'uclu'], ['4lu', 'dortlu']].flatMap(([a, b]) => [[a, b], [b, a]]));
+function araQ(s) {
+  const L = fold(String(s ?? '').normalize('NFC')).replace(/['’‘`´]/g, '').replace(/(\d)\s*[×*]\s*(?=\d)/g, '$1x').split(/\s+/).filter((k) => /[\p{L}\p{N}]/u.test(k));
+  return L.length ? [...new Set(L)].map((k) => (ARA_ES[k] ? [k, ARA_ES[k]] : [k])) : null;
+}
+// t: fold'dan geçmiş yazı, q: araQ sonucu
+function araVar(t, q) { if (/['’]/.test(t)) t = t.replace(/['’]/g, ''); return q.every((k) => t.includes(k[0]) || (k.length > 1 && t.includes(k[1]))); }
 const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr');
 const PALETTE = ['#1f4e79', '#1e9bd7', '#2e9d53', '#c27c0e', '#7c5cc4', '#d0457a', '#0f8b8d', '#5b6b80'];
 // Mağaza başına ayrı renk (2026-12-15, kullanıcının isteği): mağazanın sırasına göre, her dönemde aynı mağaza aynı renk
@@ -2402,9 +2411,9 @@ function pMagaza() {
 
 function pEkip() {
   const R = F().filter((r) => r.se >= 0), m = by(R, (r) => r.se), main = mainStoreOf(R), T = tot(R);
-  const q = fold(S.q.ekip || '');
+  const q = araQ(S.q.ekip);
   const all = list(m).filter((x) => x.s > 0 || x.rt > 0);
-  const rows = all.filter((x) => !q || fold(sellerN(x.k)).includes(q));
+  const rows = all.filter((x) => !q || araVar(fold(sellerN(x.k)), q));
   const mx = all[0]?.s || 1;
   const rank = new Map(all.map((x, i) => [x.k, i + 1]));
   // Mağaza içi sıra ve mağaza ortalamasına göre fark (ana mağaza: en çok satış yaptığı mağaza; şirket hesapları hariç)
@@ -2563,8 +2572,8 @@ function pUrun() {
   const RR = S.urunFam === 'all' ? R : R.filter((r) => r.fm === +S.urunFam);
   const m = by(RR, (r) => r.pr), stc = new Map();
   for (const r of RR) if (r.k === 0) { let x = stc.get(r.pr); if (!x) stc.set(r.pr, (x = new Set())); x.add(r.so); }
-  const q = fold(S.q.urun || '');
-  const all = list(m).filter((x) => x.s > 0 || x.rl || x.pl), rows = q ? all.filter((x) => fold(prodN(x.k) + ' ' + DB.prod[x.k].code).includes(q)) : all;
+  const q = araQ(S.q.urun);
+  const all = list(m).filter((x) => x.s > 0 || x.rl || x.pl), rows = q ? all.filter((x) => araVar(fold(prodN(x.k) + ' ' + DB.prod[x.k].code), q)) : all;
   const cols = [
     { k: 'n', l: 'Ürün', v: (x) => prodN(x.k), f: (x) => `${esc(prodN(x.k))}${ssTag(DB.prod[x.k].code)}<br><small>${esc(DB.prod[x.k].code)} · ${esc(famN(DB.prodFam[x.k]))}</small>`, cls: 'pc' },
     { k: 'q', l: 'Adet', r: 1, f: (x) => nf0.format(x.q) },
@@ -2617,9 +2626,9 @@ function pKiyas() {
     return o;
   });
   // Ürün seçme: arama kutusu + sonuçlar
-  const q = fold(S.q.uk || ''), satMap = by(R.filter((r) => r.k === 0), (r) => r.pr);
+  const q = araQ(S.q.uk), satMap = by(R.filter((r) => r.k === 0), (r) => r.pr);
   let bulunan = [];
-  if (q) { for (let i = 0; i < DB.prod.length; i++) if (!sec.includes(i) && fold(DB.prod[i].name + ' ' + DB.prod[i].code).includes(q)) bulunan.push(i); bulunan = bulunan.sort((a, b) => (satMap.get(b)?.s || 0) - (satMap.get(a)?.s || 0)).slice(0, 8); }
+  if (q) { for (let i = 0; i < DB.prod.length; i++) if (!sec.includes(i) && araVar(fold(DB.prod[i].name + ' ' + DB.prod[i].code), q)) bulunan.push(i); bulunan = bulunan.sort((a, b) => (satMap.get(b)?.s || 0) - (satMap.get(a)?.s || 0)).slice(0, 8); }
   const sonuc = q ? (bulunan.length ? `<div class="uk-sonuc">${bulunan.map((i) => `<button class="uk-bul" data-ukact="ekle:${i}"><span><b>${esc(prodN(i))}</b><small>${esc(DB.prod[i].code)} · ${esc(famN(DB.prodFam[i]))}</small></span><span class="num muted">${satMap.get(i) ? (tutar ? tlc(satMap.get(i).s) : nf0.format(satMap.get(i).q) + ' adet') : 'bu dönemde satış yok'}</span><span class="uk-plus">+ Ekle</span></button>`).join('')}</div>` : '<div class="note" style="margin-top:8px">Bu aramayla ürün bulunamadı.</div>') : '';
   const secili = U.map((u) => `<span class="uk-chip" style="--kr:${u.renk}"><i class="dot" style="background:${u.renk}"></i>${esc(prodN(u.p))}<button class="kd-x" data-ukact="sil:${u.p}" aria-label="Çıkar" title="Çıkar">×</button></span>`).join('');
   const top3 = ukVarsayilan();
@@ -2923,10 +2932,10 @@ function pTeklif() {
   return ust + { liste: tkSayfaListe, rapor: tkSayfaRapor, sablon: tkSayfaSablon }[sek]();
 }
 function tkSayfaListe() {
-  const L0 = tkListe(), O = tkOzet(L0), q = fold(S.q.tkliste || '');
+  const L0 = tkListe(), O = tkOzet(L0), q = araQ(S.q.tkliste);
   const dur = S.tkDur || 'all';
   let L = L0.filter((t) => dur === 'all' || (dur === 'satis' ? tkSatis(t)?.guclu : tkDurum(t) === dur));
-  if (q) L = L.filter((t) => fold(`${t.no} ${t.musteri?.ad} ${t.musteri?.tel} ${t.satici} ${t.magaza} ${t.kalemler.map((k) => k.ad + ' ' + k.kod + ' ' + k.renk).join(' ')}`).includes(q));
+  if (q) L = L.filter((t) => araVar(fold(`${t.no} ${t.musteri?.ad} ${t.musteri?.tel} ${t.satici} ${t.magaza} ${t.kalemler.map((k) => k.ad + ' ' + k.kod + ' ' + k.renk).join(' ')}`), q));
   const say = (d) => L0.filter((t) => tkDurum(t) === d).length;
   const cols = [
     { k: 'no', l: 'Teklif', v: (t) => t.no, f: (t) => `<b>${esc(t.no)}</b><br><small class="num">${fdn(fromIso(t.tarih))}</small>`, def: 0 },
@@ -3136,11 +3145,11 @@ function tkUrunAc(j, q = '') {
 }
 // Süzülmüş ürünler; sıra seçilmemişse en çok satanlar önce
 function tkuListe() {
-  const U = S.tkU, F = tkuSuz(), I = tkIndeks(), K = fold(U.q).split(/\s+/).filter(Boolean), ss = ssVar() ? ssIx() : new Map(), dp = F.depo === 'all' ? null : +F.depo;
+  const U = S.tkU, F = tkuSuz(), I = tkIndeks(), K = araQ(U.q), ss = ssVar() ? ssIx() : new Map(), dp = F.depo === 'all' ? null : +F.depo;
   I.ara ||= DB.prod.map((p) => fold(p.name + ' ' + p.code));
   const st = (i) => (dp == null ? I.stok.get(i) || 0 : (I.yer.get(i) || []).reduce((a, x) => a + (x.dp === dp ? x.sat : 0), 0)), L = [];
   for (let i = 0; i < DB.prod.length; i++) {
-    if (isFee(i) || (F.fam !== 'all' && DB.prodFam[i] !== +F.fam) || (F.sf === 'ss' && !ss.has(DB.prod[i].code)) || !K.every((k) => I.ara[i].includes(k))) continue;
+    if (isFee(i) || (F.fam !== 'all' && DB.prodFam[i] !== +F.fam) || (F.sf === 'ss' && !ss.has(DB.prod[i].code)) || (K && !araVar(I.ara[i], K))) continue;
     const s = st(i); if ((F.sf === 'stok' || dp != null) && !(s > 0)) continue;
     const v = I.var[i]; L.push({ i, s, kod: DB.prod[i].code, ad: v ? v.model : DB.prod[i].name, renk: v ? [v.k, v.renk].filter(Boolean).join(' · ') : '', ek: v?.kod ? `kumaş ${v.kod}${/AR:\s?\S+/.test(v.ek) ? ' · ' + v.ek.match(/AR:\s?\S+/)[0].replace(/AR:\s?/, 'ayak ') : ''}` : '', fam: famN(DB.prodFam[i]), lf: tkRef(i), n: I.adet.get(i) || 0 });
   }
@@ -3196,12 +3205,12 @@ function tkTus(e) {
 }
 function tkMusOner(el) {
   const box = el.parentElement.querySelector('.tk-onerb'); if (!box) return;
-  const q = fold(el.value), tq = String(el.value).replace(/\D/g, '');
-  if (!DB.hasMus || (q.length < 3 && tq.length < 4)) { box.innerHTML = ''; return; }
+  const q = araQ(el.value) || [], tq = String(el.value).replace(/\D/g, '');
+  if (!DB.hasMus || ((!q.length || el.value.trim().length < 3) && tq.length < 4)) { box.innerHTML = ''; return; }
   const gor = new Set(), out = [];
   for (let i = 0; i < DB.mus.length && out.length < 6; i++) {
     const m = DB.mus[i]; if (!m[0] || gor.has(m[0] + m[1])) continue;
-    const hit = el.dataset.tkf === 'musteri.tel' ? tq.length >= 4 && [m[1], m[2]].some((t) => String(t || '').replace(/\D/g, '').includes(tq)) : fold(m[0]).includes(q);
+    const hit = el.dataset.tkf === 'musteri.tel' ? tq.length >= 4 && [m[1], m[2]].some((t) => String(t || '').replace(/\D/g, '').includes(tq)) : araVar(fold(m[0]), q);
     if (hit) { gor.add(m[0] + m[1]); out.push(i); }
   }
   box.innerHTML = out.length ? out.map((i) => `<button class="uk-bul" data-tk="mus:${i}"><span><b>${esc(DB.mus[i][0])}</b><small>${esc([DB.mus[i][1], DB.mus[i][3]].filter(Boolean).join(' · '))}</small></span><span class="uk-plus">Seç</span></button>`).join('') : '';
@@ -3507,8 +3516,8 @@ function pSeriSonu() {
   const I = tkIndeks();
   let R = A.filter((k) => S.ssK === 'all' || k.id === S.ssK).flatMap((k) => k.kalemler.map((x) => { const u = SS.veri.stok?.u[x.kod] || null, ind = x.indirim ?? k.indirim, lf = u?.[2] || 0; return { k, x, u, ad: u?.[0] || x.ad, aile: u ? nice(u[1]) : '', ind, lf, fiyat: lf ? ssFiyat(lf, ind) : 0, sat: ssSat(u), ner: ssNerede(u), i: I.kodIx.get(x.kod) }; }));
   const tum = R, depolar = [...new Set(tum.flatMap((x) => x.ner.map((n) => n.ad)))].sort((a, b) => a.localeCompare(b, 'tr')), aileler = [...new Set(tum.map((x) => x.aile).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
-  const q = fold(S.q.ss || '');
-  if (q) R = R.filter((x) => fold(x.ad + ' ' + x.x.kod).includes(q));
+  const q = araQ(S.q.ss);
+  if (q) R = R.filter((x) => araVar(fold(x.ad + ' ' + x.x.kod), q));
   if (S.ssDepo !== 'all' && depolar.includes(S.ssDepo)) R = R.filter((x) => x.ner.some((n) => n.ad === S.ssDepo)); else S.ssDepo = 'all';
   if (S.ssAile !== 'all' && aileler.includes(S.ssAile)) R = R.filter((x) => x.aile === S.ssAile); else S.ssAile = 'all';
   const say = { all: R.length, var: R.filter((x) => x.sat > 0).length, yok: R.filter((x) => !x.sat).length };
@@ -3559,8 +3568,8 @@ function ssPencere(id) {
 // Kampanya formu (S.ssE taslak; yalnız yönetici)
 function ssForm() {
   const E = S.ssE, I = tkIndeks();
-  const q = fold(S.q.ssek || ''), var_ = new Set(E.kalemler.map((x) => x.kod)), ix = ssIx();
-  const bul = q.length >= 2 ? DB.prod.map((p, i) => i).filter((i) => !var_.has(DB.prod[i].code) && (ix.get(DB.prod[i].code)?.k.id ?? E.id) === E.id && I.stok.has(i) && fold(DB.prod[i].name + ' ' + DB.prod[i].code).includes(q)).sort((a, b) => I.stok.get(b) - I.stok.get(a)).slice(0, 8) : [];
+  const q = araQ(S.q.ssek), var_ = new Set(E.kalemler.map((x) => x.kod)), ix = ssIx();
+  const bul = String(S.q.ssek || '').trim().length >= 2 && q ? DB.prod.map((p, i) => i).filter((i) => !var_.has(DB.prod[i].code) && (ix.get(DB.prod[i].code)?.k.id ?? E.id) === E.id && I.stok.has(i) && araVar(fold(DB.prod[i].name + ' ' + DB.prod[i].code), q)).sort((a, b) => I.stok.get(b) - I.stok.get(a)).slice(0, 8) : [];
   const satir = E.kalemler.map((x, j) => {
     const u = ssUrun(x.kod), ind = x.indirim ?? E.indirim, lf = u?.[2] || 0;
     return `<tr><td class="pc">${esc(x.ad)}<br><small>${esc(x.kod)}${u ? ' · ' + esc(nice(u[1])) : ''}</small></td><td class="r num">${lf ? tl(lf) : '<span class="muted">Logo’da yok</span>'}</td><td><input class="inp tk-say" data-ssf="ind:${j}" value="${x.indirim ?? ''}" placeholder="${E.indirim || 'genel'}" inputmode="decimal" aria-label="Bu ürüne özel indirim yüzdesi" /></td><td class="r num"><b>${lf && ind > 0 ? tl(ssFiyat(lf, ind)) : '—'}</b></td><td class="r num">${nf0.format(ssSat(u))}</td><td class="pc">${ssNeredeHtml(ssNerede(u))}</td><td><button class="kd-x" data-ss="cikar:${j}" aria-label="Ürünü çıkar" title="Çıkar">×</button></td></tr>`;
@@ -3744,8 +3753,8 @@ function pTalep() {
   const L0 = S.taSek === 'acik' ? A : G, iki = ['magaza', 'sevkiyat'].includes(k.rol);
   const F_ = { hepsi: L0, ben: L0.filter(taBekler), isteyen: L0.filter((t) => taTaraf(k, t).isteyen), gonderen: L0.filter((t) => taTaraf(k, t).gonderen) };
   if (!F_[S.taF] || (!iki && ['isteyen', 'gonderen'].includes(S.taF)) || (S.taSek === 'gecmis' && S.taF === 'ben')) S.taF = 'hepsi';
-  const q = fold(S.q.talep || '');
-  const R = F_[S.taF].filter((t) => !q || fold(`${t.no} ${t.teklif?.no || ''} ${taYer(t.isteyen, t.isteyenAd)} ${taYer(t.gonderen, t.gonderenAd)} ${t.kalemler.map((x) => `${x.ad} ${x.kod}`).join(' ')}`).includes(q));
+  const q = araQ(S.q.talep);
+  const R = F_[S.taF].filter((t) => !q || araVar(fold(`${t.no} ${t.teklif?.no || ''} ${taYer(t.isteyen, t.isteyenAd)} ${taYer(t.gonderen, t.gonderenAd)} ${t.kalemler.map((x) => `${x.ad} ${x.kod}`).join(' ')}`), q));
   const cols = [
     { k: 'no', l: 'Talep', v: (t) => t.no, f: (t) => `<b>${esc(t.no)}</b>${taBekler(t) ? ' <span class="tag warn">sizi bekliyor</span>' : ''}<br><small>${ssZaman(t.zaman)} · ${esc(t.olusturan.ad)}${t.teklif ? ` · teklif ${esc(t.teklif.no)}` : ''}</small>` },
     { k: 'is', l: 'İsteyen', v: (t) => taYer(t.isteyen, t.isteyenAd), f: (t) => esc(taYer(t.isteyen, t.isteyenAd)) },
@@ -4229,10 +4238,10 @@ function svNotHtml(M) {
 }
 // Logo'da teslim faturası kesilen satışlar (son 60 gün): satış faturasının no'su ile teslim faturasının no'su farklıdır
 function svKesilen(V) {
-  const b = svBugun(), bas = S.svKBas || iso(b - 7), bit = S.svKBit || iso(b), q = fold(S.q.svk || ''), ix = svIndeks();
+  const b = svBugun(), bas = S.svKBas || iso(b - 7), bit = S.svKBit || iso(b), q = araQ(S.q.svk), ix = svIndeks();
   const sefer = new Map(); for (const s of V.seferler) for (const d of s.duraklar || []) sefer.set(d.sube + '|' + d.fno, s);
   const A = DB.tf.map((x) => { const rows = ix.get(x.k) || []; return { ...x, rows, r0: rows[0], bek: rows.filter(isPend).length, s: sefer.get(x.k) }; }).filter((x) => x.r0 && inStore(x.r0) && iso(x.gun) >= bas && iso(x.gun) <= bit);
-  const L = q ? A.filter((x) => fold(x.tno + ' ' + x.fno + ' ' + x.gib).includes(q) || x.rows.some((r) => lineText(r).includes(q))) : A;
+  const L = q ? A.filter((x) => araVar(fold(x.tno + ' ' + x.fno + ' ' + x.gib), q) || x.rows.some((r) => araVar(lineText(r), q))) : A;
   const adet = (x) => x.kal.reduce((a, [, n]) => a + n, 0), depo = (x) => [...new Set(x.kal.map(([p]) => x.rows.find((r) => r.pr === p)?.dp).filter((d) => d >= 0))].map(depoN).join(', ');
   const cols = [
     { k: 'g', l: 'Teslim günü', def: 1, v: (x) => x.gun, f: (x) => fdn(x.gun) },
@@ -4407,9 +4416,9 @@ function svKayitlar() {
   const k = svKayitAl();
   if (k.yuk || k.hata) return `<div class="card"><div class="card-b"><div class="empty">${k.hata ? `Kayıtlar alınamadı: ${esc(k.hata)}` : 'Yükleniyor…'}</div></div></div>`;
   S.svKy ||= 'all';
-  const ix = svIndeks(), q = fold(S.q.svy || '');
+  const ix = svIndeks(), q = araQ(S.q.svy);
   const A = k.L.flatMap((x) => x.faturalar.map((f) => { const r0 = ix.get(f.sube + '|' + f.fno)?.[0]; return { x, f, r0, ak: f.sube + '|' + f.fno, mus: r0 && DB.hasMus ? musOf(r0.mu)?.[0] || '' : '' }; })).filter((y) => S.st === 'all' || (y.r0 && inStore(y.r0)));
-  const uy = A.filter((y) => y.f.uyari), L = (S.svKy === 'uyari' ? uy : A).filter((y) => !q || fold([y.x.kim, y.f.fno, y.mus, svKayitAd(y.x), y.x.arac, y.x.neden].join(' ')).includes(q));
+  const uy = A.filter((y) => y.f.uyari), L = (S.svKy === 'uyari' ? uy : A).filter((y) => !q || araVar(fold([y.x.kim, y.f.fno, y.mus, svKayitAd(y.x), y.x.arac, y.x.neden].join(' ')), q));
   const cols = [
     { k: 'z', l: 'Zaman', def: 1, v: (y) => y.x.zaman, f: (y) => svZaman(y.x.zaman) },
     { k: 'kim', l: 'Kim', v: (y) => y.x.kim || '', f: (y) => esc(y.x.kim || '') },
@@ -4522,7 +4531,7 @@ function pSevk() {
   const hvz = new Map(V.havuz.map((x) => [x.sube + '|' + x.fno, x])), tab = (S.svTab = ['bek', 'havuz', 'tes', 'kay'].includes(S.svTab) ? S.svTab : 'bek');
   const nHavuz = T0.filter((x) => hvz.has(x.ak)).length, havuzda = tab === 'havuz';
   const A = T0.filter((x) => hvz.has(x.ak) === havuzda);
-  const q = fold(S.q.svq || '');
+  const q = araQ(S.q.svq);
   S.svT ||= 'all'; S.svGec ||= '0'; S.svIl ??= 'all'; S.svIlce ??= 'all'; S.svDepo ??= 'all'; S.svStok ||= 'all';
   if (S.svIl !== 'all' && S.svIlce !== 'all' && DB.icIl[+S.svIlce] !== +S.svIl) S.svIlce = 'all';
   const F = {
@@ -4533,7 +4542,7 @@ function pSevk() {
     gunler: (x) => (!S.svBas || (x.dd >= 0 && iso(x.dd) >= S.svBas)) && (!S.svBit || (x.dd >= 0 && iso(x.dd) <= S.svBit)),
     acik: (x) => S.svStok !== 'acik' || svAcik(x.ak),
     stok: (x) => S.svStok === 'all' || S.svStok === 'acik' || (S.svStok === 'hazir' ? x.hazir : S.svStok === 'baska' ? x.rows.some((r) => svStk(r).tur === 'baska') : !x.hazir),
-    ara: (x) => !q || fold(DB.fno[x.fn]).includes(q) || x.rows.some((r) => lineText(r).includes(q)),
+    ara: (x) => !q || araVar(fold(DB.fno[x.fn]), q) || x.rows.some((r) => araVar(lineText(r), q)),
   };
   const suz = (...haric) => A.filter((x) => Object.entries(F).every(([k, f]) => haric.includes(k) || f(x)));
   const L = suz(), Lk = suz('kova'), Li = suz('ilce');
@@ -5230,8 +5239,8 @@ function pStok() {
   let R = R0;
   if (S.stDepo !== 'all') R = R.filter((x) => x.dp === +S.stDepo);
   if (S.stFam !== 'all') R = R.filter((x) => x.fm === +S.stFam);
-  const q = fold(S.q.stok || '');
-  if (q) R = R.filter((x) => fold(`${prodN(x.pr)} ${DB.prod[x.pr].code}`).includes(q));
+  const q = araQ(S.q.stok);
+  if (q) R = R.filter((x) => araVar(fold(`${prodN(x.pr)} ${DB.prod[x.pr].code}`), q));
   // Ürün bazında: bütün depolar toplanır (ürün nerede var?)
   const grp = S.stGrp === 'urun' && S.stDepo === 'all';
   let rows = R;
@@ -5681,9 +5690,9 @@ function pIptal() {
   const oran = (x) => (x.sat > 0 ? `satışın ${pct(x.v / x.sat)}` : `${nf0.format(x.L.length)} kalem`);
   const cubuk = (L, ad, renk) => bars(L.slice(0, 10).map((x) => ({ name: ad(x.k), v: x.v, extra: oran(x), color: renk ? renk(x.k) : 'var(--c5)', attr: drill(`${ad(x.k)} · iptaller`, 'iptal satırları', () => x.L) })));
   const ay = new Map(); for (const r of A) { const k = monthOf(r.sd), x = ay.get(k) || { k, v: 0, n: 0 }; x.v += V(r); x.n++; ay.set(k, x); }
-  const q = fold(S.q.iptal || ''), q2 = fold(S.q.iptalf || '');
-  let L = A; if (S.ipF === 'eksik' && NV) L = L.filter(ipEksik); if (q) L = L.filter((r) => lineText(r).includes(q) || fold(`${r.ip.no} ${r.ip.neden} ${r.ip.ac}`).includes(q));
-  let L2 = FA; if (S.ipY === 'yok') L2 = L2.filter((x) => !x.yeni); else if (S.ipY === 'var') L2 = yeni; if (q2) L2 = L2.filter((x) => fold([x.no, x.mu, storeN(x.so), x.sn, ...x.kal.map(([p]) => prodN(p))].join(' ')).includes(q2));
+  const q = araQ(S.q.iptal), q2 = araQ(S.q.iptalf);
+  let L = A; if (S.ipF === 'eksik' && NV) L = L.filter(ipEksik); if (q) L = L.filter((r) => araVar(lineText(r), q) || araVar(fold(`${r.ip.no} ${r.ip.neden} ${r.ip.ac}`), q));
+  let L2 = FA; if (S.ipY === 'yok') L2 = L2.filter((x) => !x.yeni); else if (S.ipY === 'var') L2 = yeni; if (q2) L2 = L2.filter((x) => araVar(fold([x.no, x.mu, storeN(x.so), x.sn, ...x.kal.map(([p]) => prodN(p))].join(' ')), q2));
   const yeniAd = (x) => (!x.yeni ? '' : x.yeni[1] ? (DB.storeKod.indexOf(x.yeni[0]) === x.so ? x.yeni[1] : `${x.yeni[1]} · ${storeN(DB.storeKod.indexOf(x.yeni[0]))}`) : 'Başka mağazada');
   const cols = [
     { k: 'sd', l: 'İptal tarihi', def: 1, v: (r) => r.sd, f: (r) => `${fdn(r.sd)}${r.ip.sat >= 0 ? `<br><small>satış ${fdn(r.ip.sat)}</small>` : ''}` },
@@ -5964,10 +5973,10 @@ function faturalar(R) {
 const FDUR = ['İade', 'Teslim bekliyor', 'Kısmen teslim', 'Teslim edildi', 'İptal'];
 const fDurTag = (x) => (x.dur === 4 ? '<span class="tag bad">İptal</span>' : x.iade ? '<span class="tag bad">İade</span>' : x.dur === 3 ? '<span class="tag good">Teslim edildi</span>' : x.dur === 2 ? `<span class="tag warn">Kısmen · ${nf0.format(x.ok)}/${nf0.format(x.n)}</span>` : x.late ? '<span class="tag bad">Gecikmiş</span>' : '<span class="tag warn">Bekliyor</span>');
 function pFatura() {
-  const A = faturalar(F()), q = fold(S.q.fatura || '');
+  const A = faturalar(F()), q = araQ(S.q.fatura);
   let L = A;
   if (S.fDur === 'bek') L = L.filter((x) => x.dur === 1 || x.dur === 2); else if (S.fDur === 'kis') L = L.filter((x) => x.dur === 2); else if (S.fDur === 'tes') L = L.filter((x) => x.dur === 3); else if (S.fDur === 'iade') L = L.filter((x) => x.iade); else if (S.fDur === 'gec') L = L.filter((x) => x.late);
-  if (q) L = L.filter((x) => fold(DB.fno[x.fn] + ' ' + fatNoTxt(x.fn)).includes(q) || x.rows.some((r) => lineText(r).includes(q)));
+  if (q) L = L.filter((x) => araVar(fold(DB.fno[x.fn] + ' ' + fatNoTxt(x.fn)), q) || x.rows.some((r) => araVar(lineText(r), q)));
   const sat = A.filter((x) => !x.iade), cnt = (f) => A.filter(f).length, odeme = !NOAMT() && !noPay();
   const cols = [
     { k: 'fn', l: 'Sipariş no', v: (x) => DB.fno[x.fn], f: (x) => `<b class="num">${esc(DB.fno[x.fn])}</b>` },
@@ -5994,11 +6003,11 @@ function pFatura() {
 }
 
 function pKalem() {
-  const q = fold(S.q.kalem || '');
+  const q = araQ(S.q.kalem);
   let R = F();
   if (S.kType !== 'all') R = R.filter((r) => r.k === +S.kType);
   if (S.kDel === 'done') R = R.filter((r) => r.k !== 2 && r.ok); else if (S.kDel === 'pend') R = R.filter(isPend); else if (S.kDel === 'late') R = R.filter(isLate);
-  if (q) R = R.filter((r) => lineText(r).includes(q));
+  if (q) R = R.filter((r) => araVar(lineText(r), q));
   const A = F(), n = (k) => A.filter((r) => r.k === k).length;
   return `
   ${card('Satış kalemleri', `${nf0.format(R.length)} satır${NOAMT() ? '' : ` · tutarı ${tlc(sumV(R.filter((r) => r.k === 0)))}`}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox('kalem', DB.hasMus ? 'Müşteri, telefon, sipariş ya da fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}${chips('kType', [['all', 'Hepsi', A.length], ['0', 'Satış', n(0)], ['1', 'Promosyon', n(1)], ['2', 'İade', n(2)]])}${chips('kDel', [['all', 'Her durum'], ['done', 'Teslim edildi'], ['pend', 'Bekliyor'], ['late', 'Gecikmiş']])}</div>${tbl('kl', lineCols(), R, { per: 50, attr: satirAc })}`, { flush: 1, right: ciktiBtn(() => klCikti(R), 'satis-kalemleri') + linesCsv('satis-kalemleri', () => R).replace('Excel\'e aktar', 'Ayrıntılı liste (CSV)') })}`;
@@ -6180,7 +6189,7 @@ function pIndirim() {
   </div>`;
   const not = `<div class="pnote">${icon('bilgi')}<span><b>İndirim</b> = faturada seçilen fiyat listesindeki tutar − satış tutarı. Ürüne ve siparişin bütününe yapılan indirim birlikte sayılır. Promosyon (0 TL) ve teslim edilmeden iptal edilen satışlar yoktur; sonradan yapılan iade düşülmez, bu yüzden satış toplamı diğer sayfalardaki net satıştan yüksek olabilir. Logo hangi indirimin seçildiğini (ör. “Kurumsal %5”) vermiyor. Teklifte yazılan indirim bu sayfada yoktur${canSee('teklif') ? '; Teklifler → Rapor’dadır' : ''}.</span></div>`;
   if (sek === 'siparis') {
-    const q = fold(S.q.indirim || ''), D = { all: 0, 20: 0.2, 30: 0.3, 40: 0.4 }, F1 = (S.inF = S.inF in D ? S.inF : 'all'), R = SIP.filter((o) => o.oran >= D[F1] && (!q || fold([sipNo(o.r.fn), musN(o.r.mu), sellerN(o.r.se), storeN(o.r.so), o.firma].join(' ')).includes(q)));
+    const q = araQ(S.q.indirim), D = { all: 0, 20: 0.2, 30: 0.3, 40: 0.4 }, F1 = (S.inF = S.inF in D ? S.inF : 'all'), R = SIP.filter((o) => o.oran >= D[F1] && (!q || araVar(fold([sipNo(o.r.fn), musN(o.r.mu), sellerN(o.r.se), storeN(o.r.so), o.firma].join(' ')), q)));
     const cols = [{ k: 'sd', l: 'Tarih', v: (o) => o.r.sd, f: (o) => fdn(o.r.sd) }, ...(DB.hasFno ? [{ k: 'fn', l: 'Sipariş no', v: (o) => sipNo(o.r.fn), f: (o) => `<span class="num">${esc(sipNo(o.r.fn))}</span>` }] : []), { k: 'so', l: 'Mağaza', v: (o) => storeN(o.r.so), f: (o) => `${lnk('store', o.r.so, storeN(o.r.so))}<br><small>${lnk('seller', o.r.se, sellerN(o.r.se))}</small>` },
       ...(DB.hasMus ? [{ k: 'mu', l: 'Müşteri', v: (o) => musN(o.r.mu), f: (o) => musLnk(o.r.mu) + (o.firma ? `<br><span class="tag neutral">${esc(o.firma)}</span>` : ''), cls: 'pc' }] : []), { k: 'liste', l: 'Liste tutarı', r: 1, f: (o) => tl(o.liste) }, { k: 'ind', l: 'İndirim', r: 1, def: 1, f: (o) => `<b>${tl(o.ind)}</b>` }, { k: 'oran', l: 'Oran', r: 1, f: (o) => pct(o.oran) }, { k: 'satis', l: 'Satış', r: 1, f: (o) => tl(o.satis) }];
     const TR = R.reduce((a, o) => ({ liste: a.liste + o.liste, ind: a.ind + o.ind, satis: a.satis + o.satis }), { liste: 0, ind: 0, satis: 0 });
@@ -6279,7 +6288,7 @@ const koNot = () => `<div class="pnote">${icon('bilgi')}<span>Logo ürünün kol
 function koDuzelt(G) {
   const say = new Map(); DB.prod.forEach((p, i) => { const k = koSeri(i); say.set(k, (say.get(k) || 0) + 1); });
   const adlar = [...say.keys()].filter(Boolean).sort((a, b) => a.localeCompare(b, 'tr')), sec = S.koSec != null && say.has(S.koSec) ? S.koSec : say.has('') ? '' : adlar[0] || '', E = (S.koE ||= { sec: new Set() });
-  const satis = by(DB.rows.filter((r) => koSeri(r.pr) === sec), (r) => r.pr), q = fold(S.q.koduz || ''), P = DB.prod.map((p, i) => i).filter((i) => koSeri(i) === sec && (!q || fold(prodN(i) + ' ' + DB.prod[i].code).includes(q))).sort((a, b) => (satis.get(b)?.s || 0) - (satis.get(a)?.s || 0)), lim = 200;
+  const satis = by(DB.rows.filter((r) => koSeri(r.pr) === sec), (r) => r.pr), q = araQ(S.q.koduz), P = DB.prod.map((p, i) => i).filter((i) => koSeri(i) === sec && (!q || araVar(fold(prodN(i) + ' ' + DB.prod[i].code), q))).sort((a, b) => (satis.get(b)?.s || 0) - (satis.get(a)?.s || 0)), lim = 200;
   const A = RA.veri?.seriAd || {}, U = RA.veri?.seriUrun || {}, UG = new Map(); for (const [k, s] of Object.entries(U)) { if (!UG.has(s)) UG.set(s, []); UG.get(s).push(k); }
   return `<datalist id="koAdlar">${adlar.map((a) => `<option value="${esc(a)}"></option>`).join('')}</datalist>
   ${card('Seriyi seçin', `${nf0.format(adlar.length)} seri · ${nf0.format(say.get('') || 0)} ürünün serisi belli değil`, `<div class="rp-form"><label>Seri<select class="sel" data-bind="koSec"><option value="" ${sec === '' ? 'selected' : ''}>${KO_YOK} (${nf0.format(say.get('') || 0)} ürün)</option>${adlar.map((a) => `<option value="${esc(a)}" ${a === sec ? 'selected' : ''}>${esc(a)} (${nf0.format(say.get(a))} ürün)</option>`).join('')}</select></label>
@@ -6620,7 +6629,7 @@ function blkReturns(id, R, hide = []) {
     + card('İptal edilen satışlar', IP.length ? `${nf0.format(IP.length)} kalem · ${tlc(T.it)} · iptal oranı ${pct(T.iptRate)} · teslim edilmeden geri alınan${ac}` : '', IP.length ? tbl(id + 'p', cols, IP, o) : '<div class="empty">Bu dönemde iptal yok</div>', { flush: 1 });
 }
 function blkLines(id, R, hide, file) {
-  const q = fold(S.q[id] || ''), rows = q ? R.filter((r) => lineText(r).includes(q)) : R;
+  const q = araQ(S.q[id]), rows = q ? R.filter((r) => araVar(lineText(r), q)) : R;
   return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar" style="padding:0 20px 12px">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, sipariş ya da fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols().filter((c) => !hide.includes(c.k)), rows, { per: 25, sonsuz: 1, attr: satirAc })}`, { flush: 1, right: linesCsv(file, () => rows) });
 }
 const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLocaleLowerCase('tr');
@@ -7219,16 +7228,18 @@ async function readFile(file) {
 
 // ───────────── Genel arama ─────────────
 function gsearch(q0) {
-  const q = fold(q0.trim()); if (q.length < 2) return null;
+  const q = araQ(q0); if (!q || q0.trim().length < 2) return null;
   const out = [], add = (ic, t, s, o) => out.push({ ic, t, s, o });
-  if (cardOk('store')) DB.store.forEach((s, i) => fold(s.name).includes(q) && add('magaza', s.name, 'Mağaza', `store:${i}`));
-  if (cardOk('seller')) DB.seller.forEach((s, i) => fold(s).includes(q) && add('ekip', s, 'Satıcı', `seller:${i}`));
-  if (cardOk('fam')) DB.fam.forEach((s, i) => fold(s).includes(q) && add('katman', s, 'Ürün ailesi', `fam:${i}`));
-  if (cardOk('depo')) DB.depo.forEach((s, i) => fold(s).includes(q) && add('depo', s, 'Depo', `depo:${i}`));
-  if (cardOk('ilce')) DB.ilce.forEach((s, i) => fold(s).includes(q) && add('pin', s, 'İlçe', `ilce:${i}`));
-  if (DB.hasMus) { let m = 0; const qd = q.replace(/\D/g, ''); for (let i = 0; i < DB.mus.length && m < 6; i++) { const x = DB.mus[i]; if (fold(x[0] || '').includes(q) || (qd.length >= 4 && [x[1], x[2]].some((t) => String(t || '').replace(/\D/g, '').includes(qd)))) { add('ekip', x[0] || 'Adı yok', `Müşteri${x[1] ? ' · ' + x[1] : ''}`, `mus:${i}`); m++; } } }
-  let n = 0; for (let i = 0; i < DB.prod.length && n < 8; i++) { const p = DB.prod[i]; if (fold(p.name).includes(q) || p.code.includes(q)) { add('kutu', p.name, p.code, cardOk('prod') ? `prod:${i}` : 'page:stok'); n++; } }
-  NAV.forEach((g) => g.p.forEach(([k, l, , , y]) => canSee(k) && fold(l).includes(q) && add(g.ic, l, y ? 'Sayfa · yakında' : 'Sayfa', `page:${k}`)));
+  if (cardOk('store')) DB.store.forEach((s, i) => araVar(fold(s.name), q) && add('magaza', s.name, 'Mağaza', `store:${i}`));
+  if (cardOk('seller')) DB.seller.forEach((s, i) => araVar(fold(s), q) && add('ekip', s, 'Satıcı', `seller:${i}`));
+  if (cardOk('fam')) DB.fam.forEach((s, i) => araVar(fold(s), q) && add('katman', s, 'Ürün ailesi', `fam:${i}`));
+  if (cardOk('depo')) DB.depo.forEach((s, i) => araVar(fold(s), q) && add('depo', s, 'Depo', `depo:${i}`));
+  if (cardOk('ilce')) DB.ilce.forEach((s, i) => araVar(fold(s), q) && add('pin', s, 'İlçe', `ilce:${i}`));
+  if (DB.hasMus) { let m = 0; const qd = q0.replace(/\D/g, ''); for (let i = 0; i < DB.mus.length && m < 6; i++) { const x = DB.mus[i]; if (araVar(fold(x[0] || ''), q) || (qd.length >= 4 && [x[1], x[2]].some((t) => String(t || '').replace(/\D/g, '').includes(qd)))) { add('ekip', x[0] || 'Adı yok', `Müşteri${x[1] ? ' · ' + x[1] : ''}`, `mus:${i}`); m++; } } }
+  // Ürünler: yazılanı aynen içerenler önce, sonra sözcüklerin hepsi geçenler
+  const tam = fold(q0.trim()), U = [[], []]; for (let i = 0; i < DB.prod.length && U[0].length < 8; i++) { const t = fold(DB.prod[i].name + ' ' + DB.prod[i].code); if (t.includes(tam)) U[0].push(i); else if (U[1].length < 8 && araVar(t, q)) U[1].push(i); }
+  for (const i of [...U[0], ...U[1]].slice(0, 8)) add('kutu', DB.prod[i].name, DB.prod[i].code, cardOk('prod') ? `prod:${i}` : 'page:stok');
+  NAV.forEach((g) => g.p.forEach(([k, l, , , y]) => canSee(k) && araVar(fold(l), q) && add(g.ic, l, y ? 'Sayfa · yakında' : 'Sayfa', `page:${k}`)));
   return out.slice(0, 14);
 }
 let gHl = -1;
@@ -7891,7 +7902,7 @@ function pPersonel() {
   ${S.prGv ? prGorevHtml() : ''}
   ${S.prE && !S.prE.id ? prForm(S.prE) : ''}`;
   S.prBirim ??= 'all'; S.prDurum ??= 'aktif';
-  const q = fold(S.q.personel || ''), D = A.filter((p) => S.prDurum === 'all' || p.aktif === (S.prDurum === 'aktif')), L = D.filter((p) => (S.prBirim === 'all' || p.birim === S.prBirim) && (!q || fold([p.ad, p.gorev, p.birim, prSube(p.sube), p.tel].join(' ')).includes(q)));
+  const q = araQ(S.q.personel), D = A.filter((p) => S.prDurum === 'all' || p.aktif === (S.prDurum === 'aktif')), L = D.filter((p) => (S.prBirim === 'all' || p.birim === S.prBirim) && (!q || araVar(fold([p.ad, p.gorev, p.birim, prSube(p.sube), p.tel].join(' ')), q)));
   const P = new Map(L.map((p) => [p.id, prPrim(p, pm)])), primVar = [...P.values()].some((x) => x > 0), bitmemis = monthEnd(pm) > DB.maxDay;
   const cols = [
     { k: 'ad', l: 'Personel', v: (p) => p.ad, f: (p) => `<div class="person">${avatar(p.ad, 30)}<div style="min-width:0"><div class="pn">${esc(p.ad)}</div><div class="ps">${esc(p.gorev || '—')}</div></div></div>` },
@@ -8222,7 +8233,7 @@ function giKalemHtml(m) {
   for (let k = y0; k <= m; k++) for (const x of giSuz(giKalem(ymOf(k)))) Y0.push({ ...x, kime: x.kime || 'm', ay: ymOf(k) });
   S.giAr = S.giAr === 'yil' ? 'yil' : 'ay'; S.giKi = GI_KIME.some((x) => x[0] === S.giKi) ? S.giKi : 'all'; S.giTur ??= 'all';
   const YK = Y0.filter((x) => S.giKi === 'all' || x.kime === S.giKi); if (S.giTur !== 'all' && !YK.some((x) => x.tur === S.giTur)) S.giTur = 'all';
-  const q = fold(S.q.gider || ''), Y = YK.filter((x) => (S.giTur === 'all' || x.tur === S.giTur) && (!q || fold([x.ad, giYerAd(x), giTurAd(x.tur), x.kim].join(' ')).includes(q))).sort((a, b) => a.gun.localeCompare(b.gun) || a.zaman.localeCompare(b.zaman));
+  const q = araQ(S.q.gider), Y = YK.filter((x) => (S.giTur === 'all' || x.tur === S.giTur) && (!q || araVar(fold([x.ad, giYerAd(x), giTurAd(x.tur), x.kim].join(' ')), q))).sort((a, b) => a.gun.localeCompare(b.gun) || a.zaman.localeCompare(b.zaman));
   const B = Y.filter((x) => x.ay === ay), V = S.giAr === 'yil' ? Y : B, suzuk = S.giTur !== 'all' ? giTurAd(S.giTur) : S.giKi !== 'all' ? giKimeAd(S.giKi) : '';
   let bir = 0; V.forEach((x, i) => { x.bir = bir += x.tutar; x.sira = i; });
   const N = new Map(); for (const x of Y) { const k = x.kime + giFold(x.ad), n = N.get(k) || { ad: x.ad, tur: x.tur, kime: x.kime, n: 0, buAy: 0, yil: 0 }; n.ad = x.ad; n.n++; n.yil += x.tutar; if (x.ay === ay) n.buAy += x.tutar; N.set(k, n); }
@@ -9169,7 +9180,7 @@ function pBelge(mod) {
   if (!beVar()) return pYakinda();
   const v = BE.veri;
   if (!v) return beBekle();
-  const per = mod === 'personel', yaz = v.yaz, F = ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' }), q = fold(S.q['be' + mod] || '');
+  const per = mod === 'personel', yaz = v.yaz, F = ((S.beF ||= {})[mod] ||= { d: 'acik', yer: '', tur: '' }), q = araQ(S.q['be' + mod]);
   const tab = (S.beTab ||= {})[mod] === 'tur' && yaz ? 'tur' : 'liste';
   const T = v.belgeler.filter((b) => beMod(b) === mod), G = T.filter((b) => !b.eski);
   const say = (d) => T.filter((b) => beDurum(b) === d).length;
@@ -9180,7 +9191,7 @@ function pBelge(mod) {
   const turler = [...new Set(T.map((b) => b.tur))].map((k) => [k, beTur(k)?.ad || 'Belge']).sort((a, b) => a[1].localeCompare(b[1], 'tr'));
   const L = T.filter((b) => (F.d === 'hepsi' ? !b.eski : F.d === 'acik' ? ['gecti', 'yakin'].includes(beDurum(b)) : beDurum(b) === F.d)
       && (!F.yer || (per ? b.yer === F.yer : `${b.kime}:${b.yer}` === F.yer)) && (!F.tur || b.tur === F.tur)
-      && (!q || fold(`${beBaslik(b)} ${beTurAd(b)} ${beYer(b)} ${b.no} ${b.kurum} ${b.not}`).includes(q)))
+      && (!q || araVar(fold(`${beBaslik(b)} ${beTurAd(b)} ${beYer(b)} ${b.no} ${b.kurum} ${b.not}`), q)))
     .sort((a, b) => BE_SIRA.indexOf(beDurum(a)) - BE_SIRA.indexOf(beDurum(b)) || (a.bit || '9999').localeCompare(b.bit || '9999') || beBaslik(a).localeCompare(beBaslik(b), 'tr'));
   const dk = [['acik', 'Dikkat edilecek', say('gecti') + say('yakin')], ['hepsi', 'Geçerli kayıtlar', G.length], ['gecti', 'Süresi geçmiş', say('gecti')], ['yakin', 'Yaklaşan', say('yakin')], ['gecerli', 'Geçerli', say('gecerli')], ['suresiz', 'Süresiz', say('suresiz')], ['eski', 'Eski kayıtlar', say('eski')]];
   const sec = (k, bos, L2) => `<select class="sel" data-bes="${k}" aria-label="${bos}"><option value="">${bos}</option>${L2.map(([x, l]) => `<option value="${esc(x)}" ${F[k] === x ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -9560,7 +9571,7 @@ function asSatis(p) {
   const ms = asMagazaSec(p.magaza); if (ms && !ms.size) return asMagazaYok(p.magaza);
   const k = p.kirilim || 'toplam';
   if (k === 'odeme' && (noPay() || NOAMT())) return { hata: 'Ödeme bilgisi bu yetkide yok.' };
-  const sf = p.satici ? fold(p.satici) : '', af = p.aile ? fold(p.aile) : '', uf = p.urun ? fold(p.urun) : '';
+  const sf = p.satici ? fold(p.satici) : '', af = p.aile ? fold(p.aile) : '', uf = araQ(p.urun);
   const pzt = (d) => d - ((dt(d).getUTCDay() + 6) % 7);
   const KEY = { toplam: () => 'Toplam', magaza: (r) => storeN(r.so), marka: brandRow, satici: (r) => sellerN(r.se), aile: (r) => famN(r.fm), urun: (r) => r.pr, ay: (r) => ymOf(monthOf(r.sd)), hafta: (r) => iso(pzt(r.sd)), gun: (r) => iso(r.sd), haftanin_gunu: (r) => (dt(r.sd).getUTCDay() + 6) % 7, odeme: (r) => (r.pm >= 0 ? DB.pay[r.pm].cat : 'Belirtilmemiş'), il: (r) => ilN(r.il), ilce: (r) => ilceN(r.ic), depo: (r) => depoN(r.dp) }[k];
   if (!KEY) return { hata: 'Bilinmeyen kırılım: ' + k };
@@ -9569,7 +9580,7 @@ function asSatis(p) {
     if (r.sd < a || r.sd > b || (ms && !ms.has(r.so))) continue;
     if (sf && !fold(sellerN(r.se)).includes(sf)) continue;
     if (af && !fold(famN(r.fm)).includes(af)) continue;
-    if (uf && !fold(DB.prod[r.pr].name).includes(uf) && !fold(DB.prod[r.pr].code).includes(uf)) continue;
+    if (uf && !araVar(fold(DB.prod[r.pr].name + ' ' + DB.prod[r.pr].code), uf)) continue;
     if (k === 'urun' && isFee(r.pr)) continue;
     if (k === 'odeme' && r.k === 2) continue; // ödeme kırılımında iadeler düşülmez (iade faturasının ödeme şekli yok)
     const key = KEY(r); let x = M.get(key); if (!x) M.set(key, (x = asTop0()));
@@ -9623,10 +9634,10 @@ function asTeslim(p) {
 const AS_KOVA = ['Gecikmiş', 'Bugün', '1–7 gün içinde', '8–30 gün içinde', '30 günden sonra', 'Teslim günü yazılmamış'];
 function asStok(p) {
   if (!DB.stok) return { hata: 'Bu panelde stok bilgisi yok.' };
-  const f = fold(p.arama || '').trim(); if (f.length < 2) return { hata: 'Aramaya en az 2 harf yazın.' };
+  const f = araQ(p.arama); if (!f || String(p.arama).trim().length < 2) return { hata: 'Aramaya en az 2 harf yazın.' };
   const M = new Map();
   for (const s of DB.stok.rows) {
-    const u = DB.prod[s.pr]; if (!u || (!fold(u.name).includes(f) && !fold(u.code).includes(f))) continue;
+    const u = DB.prod[s.pr]; if (!u || !araVar(fold(u.name + ' ' + u.code), f)) continue;
     let x = M.get(s.pr); if (!x) M.set(s.pr, (x = { q: 0, sat: 0, d: [] }));
     x.q += s.q; x.sat += Math.max(0, s.sat); if (s.q || s.sat > 0) x.d.push({ depo: depoN(s.dp), depoda: s.q, satilabilir: Math.max(0, s.sat) });
   }
@@ -9927,7 +9938,7 @@ function asSorgu(g) {
   if ((G.includes('odeme') || g.odeme) && (noPay() || NOAMT())) return { hata: 'Ödeme bilgisi bu yetkide yok.' };
   if ((G.includes('musteri') || g.musteri) && !DB.hasMus) return { hata: 'Müşteri bilgisi bu panelde yok.' };
   if (satir && kiyas) return { hata: 'Satır listesinde kıyas dönemi olmaz.' };
-  const ic = (q, f) => { const w = fold(q || '').trim(); return !w ? null : (r) => fold(f(r)).includes(w); }, tel = telKey(g.musteri);
+  const ic = (q, f) => { const w = araQ(q); return !w ? null : (r) => araVar(fold(f(r)), w); }, tel = telKey(g.musteri);
   const S1 = [ic(g.satici, (r) => sellerN(r.se)), ic(g.aile, (r) => famN(r.fm)), ic(g.urun, (r) => `${prodN(r.pr)} ${DB.prod[r.pr].code}`), ic(g.il, (r) => ilN(r.il)), ic(g.ilce, (r) => ilceN(r.ic)), ic(g.depo, (r) => depoN(r.dp)), ic(g.odeme, (r) => (r.pm >= 0 ? `${DB.pay[r.pm].cat} ${DB.pay[r.pm].raw}` : '')),
     g.musteri ? (tel ? (r) => r.mu >= 0 && [1, 2].some((j) => telKey(DB.mus[r.mu][j]) === tel) : ic(g.musteri, (r) => musN(r.mu))) : null].filter(Boolean);
   const tur = Array.isArray(g.tur) && g.tur.length ? new Set(g.tur) : null, du = g.durum, bek = du === 'bekleyen' || du === 'gecikmis';
@@ -10223,7 +10234,7 @@ function asGrupAd(t) {
 function asListeHtml() {
   if (AS.sek === 'sunum') return snListeHtml();
   if (SUNUCU() && !AS.liste) return '<div class="asx-bos muted">Yükleniyor…</div>';
-  const q = fold((AS.ara || '').trim()), L = asListe().filter((k) => !q || fold(k.baslik).includes(q));
+  const q = araQ(AS.ara), L = asListe().filter((k) => !q || araVar(fold(k.baslik), q));
   const hata = AS.listeHata ? `<div class="asx-bos">${esc(AS.listeHata)} <button class="btn sm" data-as="listeYenile">Yeniden dene</button></div>` : '';
   if (!L.length) return hata || `<div class="asx-bos muted">${q ? 'Bu aramaya uyan konuşma yok.' : 'Henüz konuşma yok. Sorduğunuz sorular burada saklanır; istediğiniz konuşmaya dönüp devam edebilirsiniz.'}</div>`;
   let son = '';
@@ -10481,7 +10492,7 @@ function snDurumYazi(s) {
 }
 function snListeHtml() {
   if (SUNUCU() && !SN.liste) return '<div class="asx-bos muted">Yükleniyor…</div>';
-  const q = fold((AS.ara || '').trim()), L = snListe().filter((s) => !q || fold(`${SN_TUR[s.tur]} ${s.ad} ${s.baslik}`).includes(q));
+  const q = araQ(AS.ara), L = snListe().filter((s) => !q || araVar(fold(`${SN_TUR[s.tur]} ${s.ad} ${s.baslik}`), q));
   const hata = SN.hata ? `<div class="asx-bos">${esc(SN.hata)} <button class="btn sm" data-sn="yenile">Yeniden dene</button></div>` : '';
   if (!L.length) return hata || `<div class="asx-bos muted">${q ? 'Bu aramaya uyan sunum yok.' : `Henüz sunum yok. ${SN_ACIK}`}</div>`;
   return hata + Object.keys(SN_TUR).map((t) => {
@@ -10770,14 +10781,14 @@ function pBasvuru() {
   if (!bvVar()) return pYakinda();
   const v = BV.veri;
   if (!v) { if (!BV.hata && !BV.yuk) bvYukle(); return `<div class="card"><div class="card-b">${BV.hata ? `<div class="pnote">${icon('uyari')}<span>Başvurular alınamadı: ${esc(BV.hata)}</span></div><button class="btn" data-bv="yenile" style="margin-top:12px">Yeniden dene</button>` : '<div class="empty">Yükleniyor…</div>'}</div></div>`; }
-  const F = (S.bvF ||= { d: 'acik', poz: '', sube: '' }), q = fold(S.q.bv || ''), T = v.basvurular, bugun = iso(svBugun());
+  const F = (S.bvF ||= { d: 'acik', poz: '', sube: '' }), q = araQ(S.q.bv), T = v.basvurular, bugun = iso(svBugun());
   const say = (d) => T.filter((b) => b.durum === d).length, acik = T.filter((b) => BV_ACIK.includes(b.durum));
   const yakin = T.filter((b) => b.durum === 'gorusme' && b.gorusme && b.gorusme.slice(0, 10) >= bugun);
   const kpis = `<div class="grid g-kpi">${kpi('ekip', 'Başvuru', nf0.format(T.length), `son 30 günde ${nf0.format(T.filter((b) => b.tarih >= iso(svBugun() - 30)).length)} yeni`, { attr: 'data-bv="d:hepsi"' })}${kpi('saat', 'Değerlendirilmeyi bekleyen', nf0.format(say('yeni')), 'durumu “Yeni” olan', { tone: say('yeni') ? 'warn' : '', attr: 'data-bv="d:yeni"' })}${kpi('takvim', 'Görüşme aşamasında', nf0.format(say('gorusme') + say('gorusuldu')), yakin.length ? `${nf0.format(yakin.length)} yaklaşan görüşme` : 'çağrılan ve görüşülen', { attr: 'data-bv="d:gorusme"' })}${kpi('yildiz', 'İşe alınan', nf0.format(say('alindi')), `${nf0.format(say('olumsuz'))} olumsuz`, { tone: 'good', attr: 'data-bv="d:alindi"' })}</div>`;
   const pozlar = [...new Set(T.map((b) => b.pozisyon).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
   const L = T.filter((b) => (F.d === 'hepsi' ? true : F.d === 'acik' ? BV_ACIK.includes(b.durum) : F.d === 'gorusme' ? ['gorusme', 'gorusuldu'].includes(b.durum) : b.durum === F.d)
     && (!F.poz || b.pozisyon === F.poz) && (!F.sube || (F.sube === '-' ? !b.sube : b.sube === F.sube))
-    && (!q || fold(`${b.ad} ${b.tel} ${b.eposta} ${b.pozisyon} ${b.sehir} ${bvYer(b)} ${b.kaynak} ${(b.deneyim || []).map((x) => `${x.firma} ${x.gorev}`).join(' ')} ${(b.egitim || []).map((x) => `${x.okul} ${x.bolum}`).join(' ')} ${b.beceri}`).includes(q)));
+    && (!q || araVar(fold(`${b.ad} ${b.tel} ${b.eposta} ${b.pozisyon} ${b.sehir} ${bvYer(b)} ${b.kaynak} ${(b.deneyim || []).map((x) => `${x.firma} ${x.gorev}`).join(' ')} ${(b.egitim || []).map((x) => `${x.okul} ${x.bolum}`).join(' ')} ${b.beceri}`), q)));
   const dk = [['acik', 'Açık başvurular', acik.length], ['hepsi', 'Hepsi', T.length], ...Object.entries(BV_DURUM).map(([k, [l]]) => [k, l, k === 'gorusme' ? say('gorusme') + say('gorusuldu') : say(k)])].filter(([k, , n]) => n || ['acik', 'hepsi'].includes(k) || F.d === k);
   const sec = (k, bos, L2) => `<select class="sel" data-bvs="${k}" aria-label="${bos}"><option value="">${bos}</option>${L2.map(([x, l]) => `<option value="${esc(x)}" ${F[k] === x ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   const cols = [
@@ -11233,10 +11244,10 @@ function pGorev() {
   const bek = bana.filter(gvBekler), inc = verdik.reduce((t, g) => t + gvIncele(g), 0);
   const tablar = [['bana', 'Bana verilen', bek.length], ...(v.yazar ? [['verdik', 'Verdiklerim', inc]] : []), ...(v.yazar || (v.seriler || []).length ? [['tekrar', 'Tekrarlayan', 0]] : []), ...(hepsiVar ? [['hepsi', 'Bütün görevler', 0]] : [])];
   if (!tablar.some(([k]) => k === S.gvTab)) S.gvTab = !bek.length && v.yazar && verdik.length ? 'verdik' : 'bana';
-  const tab = S.gvTab, f = ['acik', 'bitti', 'hepsi'].includes(S.gvF) ? S.gvF : 'acik', q = fold(S.q.gv || '');
+  const tab = S.gvTab, f = ['acik', 'bitti', 'hepsi'].includes(S.gvF) ? S.gvF : 'acik', q = araQ(S.q.gv);
   const kaynak = tab === 'bana' ? bana : tab === 'verdik' ? verdik : G;
   const acik = (g) => (tab === 'bana' ? gvBekler(g) : gvAcik(g));
-  const L = kaynak.filter((g) => (f === 'hepsi' || (f === 'acik') === acik(g)) && (!q || fold(`${g.baslik} ${g.aciklama} ${g.kime.ad} ${g.olusturanAd}`).includes(q)))
+  const L = kaynak.filter((g) => (f === 'hepsi' || (f === 'acik') === acik(g)) && (!q || araVar(fold(`${g.baslik} ${g.aciklama} ${g.kime.ad} ${g.olusturanAd}`), q)))
     .sort((a, b) => (f === 'bitti' ? b.zaman.localeCompare(a.zaman) : (b.oncelik === 'acil') - (a.oncelik === 'acil') || gvGec(b) - gvGec(a) || (a.son || '9').localeCompare(b.son || '9') || b.zaman.localeCompare(a.zaman)));
   const satir = (g) => {
     const x = gvBen(g), sag = tab === 'bana' && x
@@ -11404,7 +11415,7 @@ const ilHavuz = (mod) => IL.veri.kisiler.filter((u) => u.uid !== ilBen() && (mod
 const ilAlici = (E, mod) => (mod === 'mesaj' ? E.kime.deger.map(ilKisi).filter(Boolean) : ilHavuz(mod).filter((u) => ilUyar(E.kime, u)));
 const ilSubeler = (mod) => IL.veri.subeler.filter((s) => (mod === 'mesaj' || !ilMud() || IL.veri.yer.includes(s.kod)) && IL.veri.kisiler.some((u) => u.sube === s.kod && u.uid !== ilBen()));
 function ilKisListe(E, mod) {
-  const q = fold(E.q || ''), L = ilHavuz(mod).filter((u) => !q || fold(`${u.ad} ${ilKisiAlt(u)}`).includes(q)).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const q = araQ(E.q), L = ilHavuz(mod).filter((u) => !q || araVar(fold(`${u.ad} ${ilKisiAlt(u)}`), q)).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   return L.slice(0, 300).map((u) => `<label class="il-kis"><input type="checkbox" data-ilk="${u.uid}" ${E.kime.deger.includes(u.uid) ? 'checked' : ''} /><span class="ms-av">${esc(ilBas(u.ad))}</span><span><b>${esc(u.ad)}</b><small>${esc(ilKisiAlt(u))}</small></span></label>`).join('') || '<div class="empty">Kimse bulunamadı.</div>';
 }
 function ilSeciliHtml(E, mod) {
@@ -11504,9 +11515,9 @@ function pDuyuru() {
   if (!ilVar()) return pYakinda();
   const v = IL.veri;
   if (!v) return ilBekle();
-  const ben = ilBen(), f = ['hepsi', 'yeni', 'benim'].includes(S.dyF) ? S.dyF : 'hepsi', q = fold(S.q.dy || ''), bugun = ilBugun();
+  const ben = ilBen(), f = ['hepsi', 'yeni', 'benim'].includes(S.dyF) ? S.dyF : 'hepsi', q = araQ(S.q.dy), bugun = ilBugun();
   const yeni = (d) => !d.okudu && d.olusturan !== ben, bitti = (d) => d.bitis && d.bitis < bugun;
-  const L = v.duyurular.filter((d) => (f === 'hepsi' || (f === 'yeni' ? yeni(d) : d.olusturan === ben)) && (!q || fold(`${d.baslik} ${d.metin} ${d.olusturanAd}`).includes(q)))
+  const L = v.duyurular.filter((d) => (f === 'hepsi' || (f === 'yeni' ? yeni(d) : d.olusturan === ben)) && (!q || araVar(fold(`${d.baslik} ${d.metin} ${d.olusturanAd}`), q)))
     .sort((a, b) => (b.onemli && yeni(b)) - (a.onemli && yeni(a)) || bitti(a) - bitti(b) || b.zaman.localeCompare(a.zaman));
   const say = { hepsi: v.duyurular.length, yeni: v.duyurular.filter(yeni).length, benim: v.duyurular.filter((d) => d.olusturan === ben).length };
   const kart = (d) => { const okSay = d.tam ? Object.keys(d.okuyan || {}).length : 0; return `<div class="card il-dy ${yeni(d) ? 'yeni' : ''}"><div class="card-b">
@@ -11535,7 +11546,7 @@ function ilOkundu() {
 const msAd = (c) => c.ad || c.uyeler.filter((u) => u !== ilBen()).map((u) => c.adlar[u]).join(', ') || 'Konuşma';
 const msGrup = (c) => c.uyeler.length > 2 || !!c.ad;
 function msListeHtml() {
-  const q = fold(S.msQ || ''), L = IL.veri.konusmalar.filter((c) => !q || fold(`${msAd(c)} ${c.son?.metin || ''}`).includes(q)).sort((a, b) => (b.son?.zaman || b.zaman).localeCompare(a.son?.zaman || a.zaman));
+  const q = araQ(S.msQ), L = IL.veri.konusmalar.filter((c) => !q || araVar(fold(`${msAd(c)} ${c.son?.metin || ''}`), q)).sort((a, b) => (b.son?.zaman || b.zaman).localeCompare(a.son?.zaman || a.zaman));
   return L.map((c) => `<div class="ms-k ${S.msK === c.id ? 'on' : ''}" data-il="konus:${c.id}" data-kb tabindex="0" role="button"><span class="ms-av ${msGrup(c) ? 'g' : ''}">${msGrup(c) ? icon('ekip', 16) : esc(ilBas(msAd(c)))}</span><div class="t"><b>${esc(msAd(c))}</b><small>${c.son ? `${c.son.kim === ilBen() ? 'Siz: ' : msGrup(c) ? esc(c.son.ad.split(' ')[0]) + ': ' : ''}${esc(c.son.metin)}` : 'Henüz mesaj yok'}</small></div><div class="z">${ilZaman(c.son?.zaman || c.zaman, 1)}${c.yeni ? `<span class="ms-n">${c.yeni > 99 ? '99+' : c.yeni}</span>` : ''}</div></div>`).join('')
     || `<div class="empty">${q ? 'Bulunamadı.' : 'Henüz mesajınız yok.'}</div>`;
 }
