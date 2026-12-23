@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-myP1J3yJ0c22bfTXZVdszOejqKOCGFd5VVP969FqlGM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cLhkAsMXIZ2hEpkK6q+LTpO+Uz3ZntxH8pRFD0L0lQ8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -6339,7 +6339,7 @@ function pYukle() {
     <div style="height:14px"></div><ul class="ul">
       ${LOGO_KES ? `<li><b style="color:var(--bad)">Logo’dan şu an veri alınamıyor.</b> Son başarılı okuma ${esc(logoKesSaat())}. Bağlantı düzelince kendiliğinden sürer.</li>` : ''}
       <li><b>Son güncelleme:</b> ${gz ? esc(ft(gz)) : '—'} · ${nf0.format(DB.rows.length)} satır · ${fd(DB.minDay)} – ${fd(DB.maxDay)}</li>
-      ${DB.stok ? `<li><b>Depo stoğu:</b> gündüz 15 dakikada bir, gece saatte bir okunur; son okuma ${DB.stok.zaman ? esc(ft(DB.stok.zaman)) : '—'}.</li>` : ''}
+      ${DB.stok ? `<li><b>Depo stoğu:</b> 15 dakikada bir okunur, gece okunmaz; son okuma ${DB.stok.zaman ? esc(ft(DB.stok.zaman)) : '—'}.</li>` : ''}
       <li><b>Satış, emanet (ileri teslim) satış, teslim ve iade faturaları</b> Logo’dan gelir. Kopyala-yapıştır yok.</li>
       ${DB.hasFno ? '<li><b>Sipariş numarası gelir:</b> sipariş sayısı ve sepet ortalaması tahmin değil, kesindir.</li>' : ''}
       <li><b>Yetki:</b> herkes yalnız rolünün verisini indirir. Mağaza müdürü kendi mağazasını, satış danışmanı kendi satışını görür; sevkiyat tutar görmez.</li>
