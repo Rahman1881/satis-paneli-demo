@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nrRAlx4qPwYGskJcGFSWtfc6SVAkmlp60+bm21mnVYw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WG3/XgzYl5CDxuxbdtA+evE5IqFeDq3l2Val8vaqfkc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -7290,7 +7290,7 @@ function render() {
   if (S.page === 'kart') {
     const { t, i } = S.card;
     document.getElementById('phead').innerHTML = cardHead();
-    document.getElementById('view').innerHTML = (hedefEksik() ? hedefUyari() : CTX.hedefBayat && ['seller', 'store'].includes(S.card.t) ? hedefBayatUyari() : '') + (S.card.t === 'depo' && stokEskiMi(S.card.i) ? stokEskiNot() : '') + pKart();
+    gorunumYaz((hedefEksik() ? hedefUyari() : CTX.hedefBayat && ['seller', 'store'].includes(S.card.t) ? hedefBayatUyari() : '') + (S.card.t === 'depo' && stokEskiMi(S.card.i) ? stokEskiNot() : '') + pKart());
     document.title = `${CT[t].name(i)} · ${CT[t].l} kartı`;
     { const nv = document.querySelector('.ctabbar .tabs'), on = nv?.querySelector('.tab.on'); if (on) { const d = on.getBoundingClientRect().left - nv.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > nv.clientWidth) nv.scrollLeft += d - 8; } } // seçili sekme dar ekranda görünür kalsın
     return bindPage();
@@ -7302,7 +7302,7 @@ function render() {
   const fn = asSayfa(S.page);
   const bekle = hedefEksik() && ['hedef', 'maas', 'gider', 'gidmag', 'gidper'].includes(S.page);
   const uyari = (S.page === 'asistan' ? '' : hedefEksik() ? hedefUyari() : CTX.hedefBayat && HEDEF_SAYFA.includes(S.page) ? hedefBayatUyari() : '') + (STOK_SAYFA.includes(S.page) ? stokEskiNot() : '');
-  document.getElementById('view').innerHTML = uyari + ilBant() + (bekle ? '' : fn() + (pg.y ? '' : ekHtml()));
+  gorunumYaz(uyari + ilBant() + (bekle ? '' : fn() + (pg.y ? '' : ekHtml())));
   document.title = `${pg.l} · Mağaza Satış Paneli`;
   bindPage();
 }
@@ -7485,9 +7485,34 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'msYaz') { const t = e.target; t.style.height = ''; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; return; }
   const id = e.target.dataset?.q; if (!id) return;
   S.q[id] = e.target.value; S.pg = {};
-  const pos = e.target.selectionStart; render();
-  const n = document.getElementById('q-' + id); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+  clearTimeout(araT); araT = setTimeout(aramaCiz, 120, e.target);
 });
+// Arama kutusuna yazılırken sayfa, kutu yerinden hiç oynatılmadan yeniden çizilir (2026-12-23). Android klavyesi harfleri kelime
+// bitene kadar "yazılıyor" hâlinde tutar; kutu yenisiyle değiştirilirse harfler tekrarlanıyordu ("kolt" → "kkokolkolt").
+let araT = 0;
+function aramaCiz(el) {
+  if (!el.isConnected) return; // sayfa bu arada yeniden çizildi (S.q zaten yazılmıştı) ya da değişti
+  const secili = document.activeElement === el; render();
+  const n = document.getElementById(el.id); if (n && n !== el && secili) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+}
+// Sayfanın içini yazar; arama kutusu seçiliyse kutuyu ve onu saran öğeleri yerinde bırakır, çevrelerindeki her şeyi yenisiyle değiştirir
+function gorunumYaz(html) {
+  const v = document.getElementById('view'), el = document.activeElement;
+  if (!el?.dataset?.q || !el.id || !v.contains(el)) { v.innerHTML = html; return; }
+  const t = document.createElement('template'); t.innerHTML = html;
+  const yol = (x, ust) => { const L = []; for (; x && x !== ust; x = x.parentNode) L.push(x); return L; };
+  const yeni = t.content.querySelector('#' + CSS.escape(el.id)), A = yol(el, v), B = yeni ? yol(yeni, t.content) : [];
+  if (A.length !== B.length || A.some((x, i) => x.tagName !== B[i].tagName)) { v.innerHTML = html; return; } // sayfanın düzeni değişti
+  A.forEach((x, i) => {
+    const y = B[i];
+    if (!i) { if (x.value !== y.value) x.value = y.value; x.defaultValue = y.value; }
+    else { for (const o of [...x.attributes]) if (!y.hasAttribute(o.name)) x.removeAttribute(o.name); for (const o of y.attributes) if (x.getAttribute(o.name) !== o.value) x.setAttribute(o.name, o.value); }
+    while (x.previousSibling) x.previousSibling.remove();
+    while (x.nextSibling) x.nextSibling.remove();
+    const once = [], sonra = []; for (let n = y.previousSibling; n; n = n.previousSibling) once.unshift(n); for (let n = y.nextSibling; n; n = n.nextSibling) sonra.push(n);
+    x.before(...once); x.after(...sonra);
+  });
+}
 // Pencere (çekmece) klavyeyle kullanılabilir: açılınca odak pencereye geçer, Tab pencerenin içinde döner,
 // kapanınca odak pencereyi açan öğeye döner. Bütün pencereler aynı öğeyi (#drawer) kullandığı için açılış/kapanış izlenir.
 const ODAKLAN = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[data-kb]';
