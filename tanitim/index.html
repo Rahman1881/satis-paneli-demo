@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cLhkAsMXIZ2hEpkK6q+LTpO+Uz3ZntxH8pRFD0L0lQ8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qYju/Pm03mwHo7qD/Np0yKqrZ4KURA6Hr9wWxnRqClM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -756,6 +756,17 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .as-ey small { flex-basis: 100%; }
 .as-bilgi { font-size: 12px; max-width: 560px; margin-top: 8px; line-height: 1.45; }
 .as-devam { justify-content: flex-start; align-items: center; margin: 10px 0 4px; }
+.as-tam { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; margin-top: 6px; }
+.as-tam-b { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 9px 14px; border-bottom: 1px solid var(--border); } .as-tam-b span { font-size: 12.5px; padding: 0; }
+.as-tam-k { max-height: min(58vh, 560px); overflow: auto; } .as-tam-k thead th { position: sticky; top: 0; z-index: 1; white-space: normal; }
+.as-tam-t { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 13px; }
+@media (max-width: 760px) {
+  .as-tam-k table.sik td, .as-tam-k table.sik td::before { white-space: normal; }
+  .as-tam-k table.sik td[data-l="Ürün"] { order: -1; font-weight: 600; }
+  .as-tam-k table.sik td:is([data-l="Ürün"], [data-l="Depo"], [data-l="Stok no"], [data-l="Aile"], [data-l="Mağaza"], [data-l="Satıcı"], [data-l="Müşteri"])::before { content: none; }
+  .as-tam-k table.sik td:is([data-l="Depo"], [data-l="Stok no"], [data-l="Aile"], [data-l="Mağaza"], [data-l="Satıcı"], [data-l="Müşteri"]) { flex: 0 1 auto; color: var(--muted-fg); font-size: 12.5px; }
+}
+.as .ms-m.as-c:has(.as-tam) { max-width: 100%; width: 100%; } .as .ms-m.as-c .as-tam b { font-size: inherit; color: inherit; }
 .as-md h3 { font-size: 17px; margin: 2px 0 10px; } .as-md h4 { font-size: 15px; margin: 14px 0 6px; } .as-md h5 { font-size: 14px; margin: 10px 0 4px; }
 .grp.tek { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--side-border); }
 .grp-h.tek > svg:first-child { color: var(--side-pri); }
@@ -1168,6 +1179,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .as-t th, #cikti .as-t td { border-bottom: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
   #cikti .as-t th { background: #eef0f3 !important; border-bottom: 1.5px solid #000; font-weight: 600; }
   #cikti .as-t td.r { text-align: right; white-space: nowrap; } #cikti .as-t tr { break-inside: avoid; }
+  #cikti .ck-tam-h { font-size: 11pt; margin: 14px 0 6px; break-after: avoid; } #cikti .ck-tam th, #cikti .ck-tam td { padding: 3px 4px; font-size: 7.5pt; white-space: normal; overflow-wrap: break-word; } #cikti .ck-tam td.r { white-space: nowrap; } #cikti .ck-tam th { font-size: 7.5pt; } #cikti .ck-tam tr { break-inside: avoid; } #cikti .ck-tam .r { text-align: right; } #cikti .ck-tam .ck-tp td { font-weight: 700; border-top: 1.5px solid #000; }
   #cikti .ck-as-k { font-size: 8.5pt; color: #555; margin-top: 6px; }
   #cikti .ck-cv { color: #1e293b; } #cikti .ck-cv-ust { border-bottom: 3px solid #0f1b33; padding-bottom: 12px; margin-bottom: 18px; }
   #cikti .ck-cv-ad { font-size: 24pt; font-weight: 700; color: #0f1b33; } #cikti .ck-cv-poz { font-size: 13pt; color: #334155; margin-top: 2px; }
@@ -9534,8 +9546,8 @@ async function bvIslem(d, basari) {
 // GitHub sürümünde Yakında.
 const AS = { sek: '', akis: [], msj: [], yuk: false, durum: null, durumYuk: false, dolar: 0, id: null, liste: null, listeYuk: false, listeHata: '', acYuk: false, ara: '', mListe: false, tazele: false, yerel: null };
 const asVar = () => (SUNUCU() ? !!CTX.asistan : DB?.meta?.ornekTeklif === true);
-const AS_ORNEK = ['Bu ay mağazaların satışı hedefe göre nasıl gidiyor?', 'Bu ay en çok satan 10 ürün hangileri?', 'Bu ayı geçen ayın aynı günleriyle mağaza mağaza karşılaştır.', 'Teslim bekleyenlerde en çok gecikme hangi mağazada?', 'Son 3 ayda iade ve iptal oranı en yüksek 5 satıcı kim?'];
-const AS_ARAC_AD = { ekran_oku: 'Ekran', kayit_oku: 'Kayıt', dosya_oku: 'Dosya', satis_sorgu: 'Satış sorgusu', satis_ozeti: 'Satış özeti', hedef_durumu: 'Hedef durumu', teslim_bekleyen: 'Teslim bekleyenler', stok_ara: 'Stok' };
+const AS_ORNEK = ['Bu ay mağazaların satışı hedefe göre nasıl gidiyor?', 'Bu ay en çok satan 10 ürün hangileri?', 'Bu ayı geçen ayın aynı günleriyle mağaza mağaza karşılaştır.', 'Teslim bekleyenlerde en çok gecikme hangi mağazada?', 'Son 3 ayda iade ve iptal oranı en yüksek 5 satıcı kim?', 'Mağaza depolarında teslim edilmeyen bütün ürünleri listele.'];
+const AS_ARAC_AD = { ekran_oku: 'Ekran', kayit_oku: 'Kayıt', dosya_oku: 'Dosya', satis_sorgu: 'Satış sorgusu', satis_ozeti: 'Satış özeti', hedef_durumu: 'Hedef durumu', teslim_bekleyen: 'Teslim bekleyenler', stok_ara: 'Stok', tam_liste: 'Tam liste' };
 const AS_KIRILIM = { toplam: 'toplam', magaza: 'mağaza mağaza', marka: 'marka marka', satici: 'satıcı satıcı', aile: 'aile aile', urun: 'ürün ürün', ay: 'ay ay', hafta: 'hafta hafta', gun: 'gün gün', haftanin_gunu: 'haftanın günlerine göre', odeme: 'ödeme şekline göre', il: 'il il', ilce: 'ilçe ilçe', depo: 'depo depo', gecikme: 'gecikmeye göre' };
 const asR1 = (x) => Math.round(x * 10) / 10;
 function asGun(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return null; const d = fromIso(s); return Number.isFinite(d) ? d : null; }
@@ -9623,13 +9635,13 @@ function asTeslim(p) {
   if (!KEY) return { hata: 'Bilinmeyen kırılım: ' + k };
   const M = new Map(), yeni = () => ({ l: 0, q: 0, g: 0, gec: 0, gg: 0, eski: Infinity, f: new Set() });
   const ekle = (x, r) => { x.l++; x.q += kalanQ(r); x.g += r.q > 0 ? (r.g * kalanQ(r)) / r.q : r.g; if (isLate(r)) { x.gec++; x.gg += ref - r.dd; } if (r.sd < x.eski) x.eski = r.sd; x.f.add(`${r.so}|${r.fn >= 0 ? r.fn : r.ord}`); };
-  const T = yeni();
-  for (const r of DB.rows) { if (!isPend(r) || (ms && !ms.has(r.so))) continue; const key = KEY(r); let x = M.get(key); if (!x) M.set(key, (x = yeni())); ekle(x, r); ekle(T, r); }
+  const T = yeni(), D = asDepoSec(p), A = asAileSec(p.aileler); if (D?.hata) return D; if (A?.hata) return A;
+  for (const r of DB.rows) { if (!isPend(r) || (ms && !ms.has(r.so)) || (D && !D.has(r.dp)) || (A && !A.has(r.fm))) continue; const key = KEY(r); let x = M.get(key); if (!x) M.set(key, (x = yeni())); ekle(x, r); ekle(T, r); }
   const sat = (ad, x) => ({ ad, kalem: x.l, adet: x.q, fatura: x.f.size, ...(NOAMT() ? {} : { tutar_kdv_dahil: Math.round(x.g) }), gecikmis_kalem: x.gec, ...(x.gec ? { ortalama_gecikme_gun: Math.round(x.gg / x.gec) } : {}), en_eski_satis: x.l ? iso(x.eski) : null });
   let L = [...M.entries()].map(([key, x]) => ({ key, s: sat(k === 'urun' ? `${prodN(key)} (stok no ${DB.prod[key].code})` : key, x) }));
   if (k === 'gecikme') L.sort((x, y) => AS_KOVA.indexOf(x.key) - AS_KOVA.indexOf(y.key)); else L.sort((x, y) => y.s.kalem - x.s.kalem);
   const ilk = clamp(Math.round(+p.ilk || 15), 1, 100);
-  return { bugun: iso(ref), son_satis_gunu: iso(DB.maxDay), kirilim: k, toplam: sat('Toplam', T), satir_sayisi: L.length, satirlar: k === 'toplam' ? [] : L.slice(0, ilk).map((x) => x.s), not: 'Gecikmiş: planlanan teslim günü geçmiş, hâlâ teslim edilmemiş kalem. Adet ve tutar teslim edilmemiş kalan kısımdır (kısmen teslim edilen kalemde yalnız kalan).' };
+  return { bugun: iso(ref), son_satis_gunu: iso(DB.maxDay), ...(D ? { depolar: [...D].filter((i) => i >= 0).map(depoN) } : {}), kirilim: k, toplam: sat('Toplam', T), satir_sayisi: L.length, satirlar: k === 'toplam' ? [] : L.slice(0, ilk).map((x) => x.s), not: 'Gecikmiş: planlanan teslim günü geçmiş, hâlâ teslim edilmemiş kalem. Adet ve tutar teslim edilmemiş kalan kısımdır (kısmen teslim edilen kalemde yalnız kalan).' };
 }
 const AS_KOVA = ['Gecikmiş', 'Bugün', '1–7 gün içinde', '8–30 gün içinde', '30 günden sonra', 'Teslim günü yazılmamış'];
 function asStok(p) {
@@ -9927,7 +9939,7 @@ const AS_GRUP = {
   yil: ['Yıl', (r) => dt(r.sd).getUTCFullYear(), (r) => dt(r.sd).getUTCFullYear()], ay: ['Ay', (r) => monthOf(r.sd), (r) => ymOf(monthOf(r.sd))], gun: ['Gün', (r) => r.sd, (r) => iso(r.sd)], haftanin_gunu: ['Haftanın günü', (r) => (dow(r.sd) + 6) % 7, (r) => WD[dow(r.sd)]],
 };
 const asTurAd = (r) => (r.k === 1 ? 'promosyon' : r.k === 2 ? (ipMi(r) ? 'iptal' : 'iade') : 'satis');
-function asSorgu(g) {
+function asSorgu(g, tam) { // tam: bütün satırlar (asTamSorgu); g.tam_liste ise Claude'a ilk 5 satır gider, tamamını panel gösterir
   const teslim = g.tarih === 'teslim', D = [[g.bas, g.bit]]; if (g.kiyas_bas && g.kiyas_bit) D.push([g.kiyas_bas, g.kiyas_bit]);
   const A = D.map(([x, y]) => { let a = asGun(x), b = asGun(y); if (a == null || b == null) return null; return a > b ? [b, a] : [a, b]; });
   if (A.some((x) => !x)) return { hata: 'Tarihler YYYY-AA-GG biçiminde olmalı' };
@@ -9938,18 +9950,18 @@ function asSorgu(g) {
   if ((G.includes('odeme') || g.odeme) && (noPay() || NOAMT())) return { hata: 'Ödeme bilgisi bu yetkide yok.' };
   if ((G.includes('musteri') || g.musteri) && !DB.hasMus) return { hata: 'Müşteri bilgisi bu panelde yok.' };
   if (satir && kiyas) return { hata: 'Satır listesinde kıyas dönemi olmaz.' };
-  const ic = (q, f) => { const w = araQ(q); return !w ? null : (r) => araVar(fold(f(r)), w); }, tel = telKey(g.musteri);
-  const S1 = [ic(g.satici, (r) => sellerN(r.se)), ic(g.aile, (r) => famN(r.fm)), ic(g.urun, (r) => `${prodN(r.pr)} ${DB.prod[r.pr].code}`), ic(g.il, (r) => ilN(r.il)), ic(g.ilce, (r) => ilceN(r.ic)), ic(g.depo, (r) => depoN(r.dp)), ic(g.odeme, (r) => (r.pm >= 0 ? `${DB.pay[r.pm].cat} ${DB.pay[r.pm].raw}` : '')),
+  const ic = (q, f) => { const w = araQ(q); return !w ? null : (r) => araVar(fold(f(r)), w); }, tel = telKey(g.musteri), DS = asDepoSec({ depo_grubu: g.depo_grubu }); if (DS?.hata) return DS;
+  const S1 = [ic(g.satici, (r) => sellerN(r.se)), ic(g.aile, (r) => famN(r.fm)), ic(g.urun, (r) => `${prodN(r.pr)} ${DB.prod[r.pr].code}`), ic(g.il, (r) => ilN(r.il)), ic(g.ilce, (r) => ilceN(r.ic)), ic(g.depo, (r) => depoN(r.dp)), DS ? (r) => DS.has(r.dp) : null, ic(g.odeme, (r) => (r.pm >= 0 ? `${DB.pay[r.pm].cat} ${DB.pay[r.pm].raw}` : '')),
     g.musteri ? (tel ? (r) => r.mu >= 0 && [1, 2].some((j) => telKey(DB.mus[r.mu][j]) === tel) : ic(g.musteri, (r) => musN(r.mu))) : null].filter(Boolean);
   const tur = Array.isArray(g.tur) && g.tur.length ? new Set(g.tur) : null, du = g.durum, bek = du === 'bekleyen' || du === 'gecikmis';
   const R = [], uyar = (r) => S1.every((f) => f(r)) && (!tur || tur.has(asTurAd(r))) && (!du || (du === 'bekleyen' ? isPend(r) : du === 'gecikmis' ? isLate(r) : r.k !== 2 && r.ok));
   for (const r of DB.rows) { const d = teslim ? (r.ok ? r.dd : -1) : r.sd; if (d < 0 || (ms && !ms.has(r.so))) continue; const i = A.findIndex(([a, b]) => d >= a && d <= b); if (i >= 0 && uyar(r)) R.push([r, i]); }
-  const pay = (r) => (bek && r.q > 0 ? kalanQ(r) / r.q : 1), ilk = clamp(Math.round(+g.ilk || 20), 1, 100), tut = !NOAMT();
+  const pay = (r) => (bek && r.q > 0 ? kalanQ(r) / r.q : 1), ilk = tam ? Infinity : clamp(Math.round(+g.ilk || (g.tam_liste ? 5 : 20)), 1, 100), tut = !NOAMT(), gos = (n) => (g.tam_liste && !tam && n ? { gosterim: AS_GOSTERIM(n) } : {});
   const donem = A.map(([a, b]) => `${iso(a)} – ${iso(b)}`), bas = { donem: donem[0], ...(kiyas ? { kiyas_donemi: donem[1] } : {}), ...(teslim ? { tarih: 'teslim gününe göre' } : {}), ...(g.magaza ? { magaza_suzgeci: [...ms].map(storeN) } : {}) };
   if (satir) {
     const C = [['Tarih', (r) => iso(r.sd)], ['Sipariş no', (r) => sipNo(r.fn)], ...(DB.hasMus ? [['Müşteri', (r) => musN(r.mu)], ...(g.iletisim ? [['Telefon', (r) => DB.mus[r.mu]?.[1] || ''], ['Teslim adresi', (r) => DB.mus[r.mu]?.[6] || DB.mus[r.mu]?.[4] || '']] : [])] : []), ['Mağaza', (r) => storeN(r.so)], ['Satıcı', (r) => sellerN(r.se)], ['Ürün', (r) => `${prodN(r.pr)} (${DB.prod[r.pr].code})`], ['Depo', (r) => depoN(r.dp)], ['İlçe', (r) => ilceN(r.ic)], ['Adet', (r) => (bek ? kalanQ(r) : r.q)], ...(tut ? [['Tutar (KDV hariç)', (r) => Math.round(r.n * pay(r))], ['Tutar (KDV dahil)', (r) => Math.round(r.g * pay(r))]] : []), ['Tür', asTurAd], ['Teslim', (r) => (r.k === 2 ? '' : r.iptal ? 'iptal' : r.ok ? `edildi ${r.dd >= 0 ? iso(r.dd) : ''}` : `bekliyor${r.dd >= 0 ? `, planlanan ${iso(r.dd)}` : ''}`)]];
     const V1 = { adet: (r) => r.q, ad: null, satis: (r) => r.g }[g.sirala] || ((r) => r.sd), L = R.map((x) => x[0]).sort((x, y) => V1(y) - V1(x));
-    return { ...bas, satir_sayisi: L.length, sutunlar: C.map((c) => c[0]), satirlar: L.slice(0, ilk).map((r) => C.map((c) => c[1](r))), ...(not.length ? { not } : {}) };
+    return { ...bas, satir_sayisi: L.length, sutunlar: C.map((c) => c[0]), satirlar: L.slice(0, ilk).map((r) => C.map((c) => c[1](r))), ...gos(L.length), ...(not.length ? { not } : {}) };
   }
   const yeni = () => ({ n: 0, g: 0, q: 0, o: new Set(), m: new Set(), ia: 0, ip: 0, pq: 0, son: -1, r: null }), M = new Map(), T = [yeni(), yeni()];
   const ekle = (x, r) => {
@@ -9970,21 +9982,138 @@ function asSorgu(g) {
     ...(kiyas ? [...(tut ? [['Kıyas satış (KDV hariç)', (x) => Math.round(x.p[1].n)], ['Değişim oranı', (x) => (x.p[1].n > 0 ? asR1((x.p[0].n / x.p[1].n - 1) * 100) : null)]] : []), ['Kıyas sipariş', (x) => x.p[1].o.size]] : []),
     ['Son satış', (x) => { const s = Math.max(x.p[0].son, x.p[1].son); return s >= 0 ? iso(s) : ''; }], ...(tekMus && g.iletisim ? [['Telefon', (x) => DB.mus[x.r.mu]?.[1] || '']] : [])];
   const top = { b: ['Toplam'], p: T, r: null };
-  return { ...bas, satir_sayisi: L.length, sutunlar: [...(G.length ? G.map((b) => AS_GRUP[b][0]) : ['Toplam']), ...C.map((c) => c[0])], satirlar: (G.length ? L.slice(0, ilk) : [top]).map((x) => [...x.b, ...C.map((c) => c[1](x))]), ...(G.length ? { toplam_satiri: ['Toplam', ...G.slice(1).map(() => ''), ...C.slice(0, -1 - (tekMus && g.iletisim ? 1 : 0)).map((c) => c[1](top))] } : {}), ...(not.length ? { not } : {}) };
+  return { ...bas, satir_sayisi: L.length, sutunlar: [...(G.length ? G.map((b) => AS_GRUP[b][0]) : ['Toplam']), ...C.map((c) => c[0])], satirlar: (G.length ? L.slice(0, ilk) : [top]).map((x) => [...x.b, ...C.map((c) => c[1](x))]), ...(G.length ? { toplam_satiri: ['Toplam', ...G.slice(1).map(() => ''), ...C.slice(0, -1 - (tekMus && g.iletisim ? 1 : 0)).map((c) => c[1](top))], ...gos(L.length) } : {}), ...(not.length ? { not } : {}) };
 }
+// ── Tam liste (v48, 2026-12-24; yönetici "tüm ürünleri listele" deyince asistan 15–100 satırda kalıyordu) ──
+// Listenin bütün satırlarını panel çıkarır ve cevabın altında kendisi gösterir; Claude'a yalnız özet ve ilk 5 satır gider (ucuz, eksiksiz).
+// Depo grupları: magaza (mağaza depoları), teslimat (adında "teslimat" geçen), merkez_diger (merkezin diğer depoları: nakliye, rezerve …).
+const AS_DEPO_TUR = { magaza: 'mağaza depoları', teslimat: 'teslimat depoları', merkez_diger: 'merkezin diğer depoları' };
+function asDepoTur(i) {
+  if (i < 0) return '';
+  const ad = fold(depoN(i)), so = DB.stok?.depoSo.get(i) ?? -1;
+  return ad.includes('teslimat') ? 'teslimat' : ad.includes('magaza') ? 'magaza' : ad.includes('merkez') || (so >= 0 && fold(storeN(so)).includes('merkez')) ? 'merkez_diger' : 'magaza';
+}
+// Kullanılan depolar: stoğu ya da teslim bekleyen kalemi olanlar
+function asDepolar() {
+  const D = new Set(); for (const r of DB.rows) if (r.dp >= 0 && isPend(r)) D.add(r.dp);
+  for (const x of DB.stok?.rows || []) if (x.q) D.add(x.dp);
+  return [...D].sort((a, b) => depoN(a).localeCompare(depoN(b), 'tr'));
+}
+// {depo_grubu, depolar, depo_haric} → depo kümesi; süzgeç yoksa null. Seçilen gruplar ve adlar birlikte alınır, hariç tutulanlar çıkarılır
+function asDepoSec(g) {
+  const L = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => String(x).trim()).filter(Boolean), tur = L(g.depo_grubu), ad = L(g.depolar), hr = L(g.depo_haric);
+  if (!tur.length && !ad.length && !hr.length) return null;
+  const H = DB.depo.map((_, i) => i), yok = [];
+  const bul = (q) => { if (AS_DEPO_TUR[q]) return H.filter((i) => asDepoTur(i) === q); const f = fold(q), t = H.filter((i) => fold(depoN(i)) === f), w = araQ(q), R = t.length ? t : w ? H.filter((i) => araVar(fold(depoN(i)), w)) : []; if (!R.length) yok.push(q); return R; };
+  const S1 = new Set(tur.length || ad.length ? [...tur, ...ad].flatMap(bul) : [-1, ...H]); for (const i of hr.flatMap(bul)) S1.delete(i);
+  if (yok.length) return { hata: `Bu adda depo yok: ${yok.join(', ')}. Depolar: ${asDepolar().map(depoN).join(', ')}` };
+  return S1.size ? S1 : { hata: 'Bu seçimde depo kalmıyor.' };
+}
+function asAileSec(v) {
+  const L = (Array.isArray(v) ? v : v ? [v] : []).map((x) => String(x).trim()).filter(Boolean); if (!L.length) return null;
+  const S1 = new Set(), yok = [];
+  for (const q of L) { const f = fold(q), H = DB.fam.map((_, i) => i), t = H.filter((i) => fold(famN(i)) === f), R = t.length ? t : H.filter((i) => fold(famN(i)).includes(f)); if (!R.length) yok.push(q); R.forEach((i) => S1.add(i)); }
+  return yok.length ? { hata: `Bu adda ürün ailesi yok: ${yok.join(', ')}. Aileler: ${DB.fam.join(', ')}. Ürün adındaki bir sözse arama alanına yaz.` } : S1;
+}
+// Listeyi çıkarır → { baslik, sut: [[ad, tür]], satir, top, not } ya da { hata }; tür: '' yazı, sayi, tl, gun (YYYY-AA-GG), oran
+function asTamHesap(g) {
+  const stok = g.kaynak === 'stok'; if (!stok && g.kaynak !== 'bekleyen') return { hata: 'kaynak bekleyen ya da stok olmalı' };
+  if (stok && !DB.stok) return { hata: 'Bu panelde stok bilgisi yok.' };
+  const ms = asMagazaSec(g.magaza); if (ms && !ms.size) return asMagazaYok(g.magaza);
+  const D = asDepoSec(g), A = asAileSec(g.aileler), w = araQ(g.arama), tut = !NOAMT(), ref = raporGun(), not = asUyari(''); if (D?.hata) return D; if (A?.hata) return A;
+  const uy = (pr, fm, dp) => (!D || D.has(dp)) && (!A || A.has(fm)) && (!w || araVar(fold(`${prodN(pr)} ${DB.prod[pr].code}`), w));
+  const satir = !stok && g.gruplama === 'satir', urun = g.gruplama === 'urun', M = new Map();
+  let C, L, depoS = new Set();
+  if (stok) {
+    const yal = g.yalniz || 'satilabilir';
+    for (const s of DB.stok.rows) {
+      if (!DB.prod[s.pr] || !uy(s.pr, s.fm, s.dp) || (ms && !ms.has(DB.stok.depoSo.get(s.dp) ?? -1))) continue;
+      const k = urun ? s.pr : `${s.pr}|${s.dp}`; let x = M.get(k); if (!x) M.set(k, (x = { pr: s.pr, fm: s.fm, dp: s.dp, q: 0, b: 0, sat: 0, ek: 0 }));
+      x.q += s.q; x.b += s.b; x.sat += Math.max(0, s.sat); x.ek += Math.max(0, -s.sat); if (s.q || s.b) depoS.add(s.dp);
+    }
+    L = [...M.values()].filter((x) => (yal === 'satilabilir' ? x.sat > 0 : yal === 'yetmeyen' ? x.ek > 0 : x.q || x.b));
+    C = [['Ürün', '', (x) => prodN(x.pr)], ['Stok no', '', (x) => DB.prod[x.pr].code], ['Aile', '', (x) => famN(x.fm)], ['Satılabilir', 'sayi', (x) => x.sat], ['Depoda', 'sayi', (x) => x.q], ['Teslim bekleyen', 'sayi', (x) => x.b], ...(yal === 'yetmeyen' ? [['Eksik', 'sayi', (x) => x.ek]] : []), ...(tut && L.some((x) => DB.prod[x.pr].lf) ? [['Liste fiyatı (KDV dahil)', 'tl', (x) => (DB.prod[x.pr].lf ? Math.round(DB.prod[x.pr].lf) : null), 1]] : [])];
+    if (stokEski().length) not.push(`Şu depoların stoğu son okumada yenilenemedi: ${stokEski().map((x) => depoN(x.d)).join(', ')}`);
+  } else {
+    const a = g.bas ? asGun(g.bas) : -Infinity, b = g.bit ? asGun(g.bit) : Infinity; if (a == null || b == null) return { hata: 'bas ve bit YYYY-AA-GG biçiminde olmalı' };
+    const R = DB.rows.filter((r) => isPend(r) && r.sd >= a && r.sd <= b && (!ms || ms.has(r.so)) && (!g.gecikmis || isLate(r)) && uy(r.pr, r.fm, r.dp)); R.forEach((r) => depoS.add(r.dp));
+    const tutar = (r) => (r.q > 0 ? (r.g * kalanQ(r)) / r.q : r.g);
+    if (satir) {
+      L = R.map((r) => ({ pr: r.pr, fm: r.fm, dp: r.dp, q: kalanQ(r), sd: r.sd, r }));
+      C = [['Satış günü', 'gun', (x) => iso(x.sd)], ['Sipariş no', '', (x) => sipNo(x.r.fn)], ...(DB.hasMus ? [['Müşteri', '', (x) => musN(x.r.mu)]] : []), ['Mağaza', '', (x) => storeN(x.r.so)], ['Satıcı', '', (x) => sellerN(x.r.se)], ['Ürün', '', (x) => prodN(x.pr)], ['Stok no', '', (x) => DB.prod[x.pr].code], ['Adet', 'sayi', (x) => x.q], ['Planlanan teslim', 'gun', (x) => (x.r.dd >= 0 ? iso(x.r.dd) : '')], ['Gecikme (gün)', 'sayi', (x) => (isLate(x.r) ? ref - x.r.dd : null), 1], ...(tut ? [['Tutar (KDV dahil)', 'tl', (x) => Math.round(tutar(x.r))]] : [])];
+    } else {
+      for (const r of R) { const k = urun ? r.pr : `${r.pr}|${r.dp}`; let x = M.get(k); if (!x) M.set(k, (x = { pr: r.pr, fm: r.fm, dp: r.dp, q: 0, n: 0, gec: 0, v: 0, sd: Infinity })); x.q += kalanQ(r); x.n++; if (isLate(r)) x.gec += kalanQ(r); x.v += tutar(r); if (r.sd < x.sd) x.sd = r.sd; }
+      L = [...M.values()];
+      C = [['Ürün', '', (x) => prodN(x.pr)], ['Stok no', '', (x) => DB.prod[x.pr].code], ['Aile', '', (x) => famN(x.fm)], ['Adet', 'sayi', (x) => x.q], ['Gecikmiş adet', 'sayi', (x) => x.gec], ['En eski satış', 'gun', (x) => iso(x.sd)], ...(tut ? [['Tutar (KDV dahil)', 'tl', (x) => Math.round(x.v)]] : [])];
+    }
+  }
+  const cokDepo = !urun && depoS.size > 1; if (cokDepo) C.splice(satir ? C.length - (tut ? 4 : 3) : 0, 0, ['Depo', '', (x) => depoN(x.dp)]);
+  const cmp = (x, y) => String(x).localeCompare(String(y), 'tr'), ad = (x, y) => cmp(prodN(x.pr), prodN(y.pr)), dp = (x, y) => cmp(depoN(x.dp), depoN(y.dp)), n = (x) => (stok ? x.sat || x.ek : x.q);
+  const sr = g.sirala || (satir ? 'tarih' : cokDepo ? 'depo' : 'ad');
+  L.sort({ ad, adet: (x, y) => n(y) - n(x) || ad(x, y), aile: (x, y) => cmp(famN(x.fm), famN(y.fm)) || ad(x, y), tarih: (x, y) => (x.sd ?? 0) - (y.sd ?? 0) || ad(x, y), depo: (x, y) => dp(x, y) || ad(x, y) }[sr] || ad);
+  const S1 = L.map((x) => C.map((c) => c[2](x))), say = (i) => S1.reduce((t, r) => t + (r[i] || 0), 0);
+  const kir = (f) => { const K = new Map(); for (const x of L) { const k = f(x), y = K.get(k) || [0, 0]; y[0]++; y[1] += n(x); K.set(k, y); } return [...K].sort((x, y) => y[1][1] - x[1][1]).slice(0, 20).map(([k, [s, q]]) => [k, s, q]); };
+  return { baslik: String(g.baslik || '').trim().slice(0, 90) || (stok ? { yetmeyen: 'Stoğu yetmeyen ürünler', hepsi: 'Depo stoğu' }[g.yalniz] || 'Satılabilir ürünler' : g.gecikmis ? 'Teslimi geciken ürünler' : 'Teslim edilmeyen ürünler'),
+    sut: C.map((c) => [c[0], c[1]]), satir: S1, top: C.map((c, i) => (!i ? 'Toplam' : ['sayi', 'tl'].includes(c[1]) && !c[3] ? say(i) : '')), depolar: [...depoS].map(depoN), depoKir: urun ? null : kir((x) => depoN(x.dp)), aileKir: kir((x) => famN(x.fm)), adet: L.reduce((t, x) => t + n(x), 0), not };
+}
+// satis_sorgu + tam_liste: aynı sorgunun bütün satırları
+function asTamSorgu(g) {
+  const s = asSorgu(g, true); if (s.hata) return s;
+  const tur = (k, i) => (/KDV/.test(k) ? 'tl' : /oranı/.test(k) ? 'oran' : s.satirlar.some((r) => typeof r[i] === 'number') && !/^(Yıl)$/.test(k) ? 'sayi' : /^(Tarih|Gün|Son satış)$/.test(k) ? 'gun' : ''), sut = s.sutunlar.map((k, i) => [k, tur(k, i)]);
+  return { baslik: String(g.baslik || '').trim().slice(0, 90) || 'Satış listesi', sut, satir: s.satirlar, top: s.toplam_satiri ? sut.map((_, i) => s.toplam_satiri[i] ?? '') : null, not: s.not || [] };
+}
+const asTamMi = (x) => x.t === 'adim' && !x.sonuc?.hata && x.sonuc?.satir_sayisi > 0 && (x.ad === 'tam_liste' || (x.ad === 'satis_sorgu' && x.girdi?.tam_liste === true && x.sonuc.gosterim));
+// Listeler konuşmaya kaydedilmez: konuşma yeniden açılınca aynı süzgeçle, o günkü verilerle yeniden çıkar (x.eski)
+const AS_TAM = new WeakMap(), asTamYap = (ad, g) => (ad === 'tam_liste' ? asTamHesap(g) : asTamSorgu(g));
+function asTam(x) {
+  let T = AS_TAM.get(x); if (T) return T;
+  try { T = asTamYap(x.ad, x.girdi || {}); } catch (e) { console.error('asistan listesi', e); T = { hata: 'Liste çıkarılamadı.' }; }
+  AS_TAM.set(x, T); return T;
+}
+const AS_GOSTERIM = (n) => `Listenin ${n} satırının tamamı cevabının altında kullanıcıya gösteriliyor; Excel ve PDF'e de girer. Satırları yeniden yazma.`;
+function asTamListe(g) {
+  const T = asTamHesap(g); if (T.hata) return T;
+  const n = T.satir.length;
+  return { baslik: T.baslik, bugun: iso(raporGun()), ...(g.kaynak === 'stok' && DB.stok.zaman ? { stok_zamani: DB.stok.zaman.toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) } : {}), satir_sayisi: n, toplam_adet: T.adet, depolar: T.depolar, ...(T.depoKir ? { depo_ozeti: ['depo, satır, adet', ...T.depoKir.map((x) => x.join(' | '))] } : {}), aile_ozeti: ['aile, satır, adet', ...T.aileKir.map((x) => x.join(' | '))], sutunlar: T.sut.map((c) => c[0]), satirlar: T.satir.slice(0, 5), toplam_satiri: T.top, ...(n ? { gosterim: AS_GOSTERIM(n) } : { not_bos: 'Bu süzgeçle satır yok; ekranda liste gösterilmiyor.' }), ...(T.not.length ? { not: T.not } : {}) };
+}
+const asTamYaz = (v, t) => (v == null || v === '' ? '' : t === 'gun' ? fdn(fromIso(v)) : typeof v !== 'number' ? String(v) : t === 'tl' ? tl(v) : t === 'oran' ? '%' + nf1.format(v) : v % 1 ? nf1.format(v) : nf0.format(v));
+const AS_TAM_PARTI = 100;
+function asTamSatir(T, a, b) { return T.satir.slice(a, b).map((r) => `<tr>${r.map((v, i) => `<td${['sayi', 'tl', 'oran'].includes(T.sut[i][1]) ? ' class="r num"' : ''} data-l="${esc(T.sut[i][0])}">${esc(asTamYaz(v, T.sut[i][1])) || '—'}</td>`).join('')}</tr>`).join(''); }
+function asTamHtml(j) {
+  const x = AS.akis[j], T = asTam(x); if (T.hata) return `<div class="pnote">${icon('uyari')}<span>${esc(T.hata)}</span></div>`;
+  const n = T.satir.length, s = T.sira;
+  return `<div class="as-tam"><div class="as-tam-b"><b>${esc(T.baslik)}</b><span class="muted">${nf0.format(n)} satır${T.adet != null ? ` · ${nf0.format(T.adet)} adet` : ''}${T.depolar?.length === 1 ? ` · ${esc(T.depolar[0])}` : ''}${x.eski ? ' · şu anki verilerle yeniden çıkarıldı' : ''}</span></div>
+    <div class="as-tam-k" data-tam="${j}" tabindex="0" role="region" aria-label="${esc(T.baslik)}"><table class="sik"><thead><tr>${T.sut.map((c, i) => `<th class="sort${['sayi', 'tl', 'oran'].includes(c[1]) ? ' r' : ''}" data-as="tamsira:${j}.${i}">${esc(c[0])}${s?.[0] === i ? `<span class="ar">${s[1] < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('')}</tr></thead><tbody>${asTamSatir(T, 0, AS_TAM_PARTI)}</tbody></table></div>
+    ${T.top ? `<div class="as-tam-t">${T.top.map((v, i) => (i && v !== '' && typeof v === 'number' ? `<span>${esc(T.sut[i][0])}: <b>${esc(asTamYaz(v, T.sut[i][1]))}</b></span>` : '')).join('')}</div>` : ''}</div>`;
+}
+// Cevaba ait listeler (aynı süzgeç iki kez istendiyse bir kez; yalnız sıralaması değiştiyse sonuncusu)
+function asTamlar(i) {
+  const G = new Map(); for (let j = i - 1; j >= 0 && AS.akis[j].t !== 'ben'; j--) { const x = AS.akis[j]; if (!asTamMi(x)) continue; const { baslik, sirala, yon, ilk, ...g } = x.girdi || {}, k = x.ad + JSON.stringify(Object.entries(g).sort()); if (!G.has(k)) G.set(k, j); }
+  return [...G.values()].reverse();
+}
+function asTamSira(v) {
+  const [j, i] = v.split('.').map(Number), x = AS.akis[j]; if (!x) return;
+  const T = asTam(x), t = T.sut[i][1], say = ['sayi', 'tl', 'oran'].includes(t), y = T.sira?.[0] === i ? -T.sira[1] : say ? -1 : 1; T.sira = [i, y];
+  T.satir = T.satir.slice().sort((a, b) => (say ? (a[i] ?? -Infinity) - (b[i] ?? -Infinity) || 0 : String(a[i] ?? '').localeCompare(String(b[i] ?? ''), 'tr')) * y);
+  const e = document.querySelector(`[data-tam="${j}"]`)?.closest('.as-tam'); if (e) e.outerHTML = asTamHtml(j);
+}
+document.addEventListener('scroll', (e) => {
+  const k = e.target?.dataset?.tam; if (k == null || e.target.scrollTop + e.target.clientHeight < e.target.scrollHeight - 400) return;
+  const x = AS.akis[+k], T = x && asTam(x), tb = e.target.querySelector('tbody'); if (T?.satir && tb.rows.length < T.satir.length) tb.insertAdjacentHTML('beforeend', asTamSatir(T, tb.rows.length, tb.rows.length + AS_TAM_PARTI * 2));
+}, { capture: true, passive: true });
 // Claude'un istediği sorguyu çalıştırır (hepsi yalnız okur)
 async function asCalistir(ad, girdi) {
-  const f = { ekran_oku: asEkranOku, kayit_oku: asKayitOku, dosya_oku: asDosyaOku, satis_sorgu: asSorgu }[ad];
+  const f = { ekran_oku: asEkranOku, kayit_oku: asKayitOku, dosya_oku: asDosyaOku, satis_sorgu: (g) => asSorgu(g), tam_liste: asTamListe }[ad];
   if (!f) return asArac(ad, girdi);
   try { return await f(girdi || {}); } catch (e) { console.error('asistan sorgusu', ad, e); return { hata: 'Okunamadı: ' + (e.message || e) }; }
 }
 // Cevabın altında: okunan ekranı aynı seçimlerle açar
-const AS_ESLESEN = { hedef_durumu: 'hedef', teslim_bekleyen: 'teslimat', stok_ara: 'stok' };
+const AS_ESLESEN = { hedef_durumu: 'hedef', teslim_bekleyen: 'teslimat', stok_ara: 'stok' }, asEsl = (x) => (x.ad === 'tam_liste' ? (x.girdi?.kaynak === 'stok' ? 'stok' : 'teslimat') : AS_ESLESEN[x.ad]);
 function asGitAd(x) {
   if (!x.sonuc || x.sonuc.hata) return '';
   if (x.ad === 'kayit_oku') { const k = x.sonuc.kayitlar?.filter((y) => !y.hata) || []; return k.length === 1 && k[0].ad ? k[0].ad : ''; }
   if (x.ad === 'dosya_oku') return x.sonuc.ad || '';
-  return (x.ad === 'ekran_oku' ? asEkranBul(x.girdi.ekran) : AS_ESLESEN[x.ad] && canSee(AS_ESLESEN[x.ad]) ? PAGE[AS_ESLESEN[x.ad]] : null)?.l || '';
+  return (x.ad === 'ekran_oku' ? asEkranBul(x.girdi.ekran) : asEsl(x) && canSee(asEsl(x)) ? PAGE[asEsl(x)] : null)?.l || '';
 }
 async function asGit(i) {
   const x = AS.akis[i]; if (!x || !asGitAd(x)) return;
@@ -9997,7 +10126,7 @@ async function asGit(i) {
       if (T.kart) { asAyarla('kart', g); k.sek = asSekme(T, g.sekme); }
       return T.ac(k);
     }
-    const k = x.ad === 'ekran_oku' ? asEkranBul(g.ekran).k : AS_ESLESEN[x.ad], gg = x.ad === 'ekran_oku' ? g : x.ad === 'hedef_durumu' ? { bas: g.ay ? g.ay + '-01' : '', magaza: g.magaza } : x.ad === 'stok_ara' ? { ara: g.arama } : { magaza: g.magaza };
+    const k = x.ad === 'ekran_oku' ? asEkranBul(g.ekran).k : asEsl(x), gg = x.ad === 'ekran_oku' ? g : x.ad === 'hedef_durumu' ? { bas: g.ay ? g.ay + '-01' : '', magaza: g.magaza } : x.ad === 'stok_ara' || x.ad === 'tam_liste' ? { ara: g.arama, magaza: g.magaza } : { magaza: g.magaza };
     await asYukle(asModul(k), false);
     if (!g.magaza) S.st = 'all';
     const vat = S.vat; asAyarla(k, gg); S.vat = x.sonuc.kdv ? x.sonuc.kdv === 'dahil' : vat; // ekran, cevaptaki KDV'yle açılır
@@ -10013,6 +10142,7 @@ function asBaglam() {
     `Bugün: ${iso(svBugun())}. Son satış verisi: ${iso(DB.maxDay)}. Veri ${iso(DB.minDay)} gününden başlıyor.`,
     `Kullanıcının yetkisi: ${yetki}.${noPay() || NOAMT() ? ' Ödeme şekli bilgisi yok.' : ''}${DB.stok ? '' : ' Stok bilgisi yok.'}`,
     `Mağazalar (marka): ${DB.store.map((s, i) => `${s.name} (${s.brand})`).join(', ')}.`,
+    `Depolar: ${Object.keys(AS_DEPO_TUR).map((t) => [t, asDepolar().filter((i) => asDepoTur(i) === t).map(depoN)]).filter((x) => x[1].length).map(([t, L]) => `${AS_DEPO_TUR[t]} (${t}): ${L.join(', ')}`).join('; ')}.`,
     `Ürün aileleri (son 12 ayda satılanlar): ${aileler.join(', ')}.`,
     `Okunabilen ekranlar (ekran_oku): ${asEkranlar().map((p) => `${p.k} = ${p.l}${p.sub ? ` (${p.sub})` : ''}`).join('; ')}.`,
     `Okunabilen kayıt türleri (kayit_oku): ${Object.keys(AS_KAYIT).filter((k) => AS_KAYIT[k].izin()).join(', ')}.`,
@@ -10082,6 +10212,9 @@ async function asOrnekSor(metin) {
   } else if (n === 3) {
     const t = adim('teslim_bekleyen', { kirilim: 'magaza' }), L = [...t.satirlar].sort((a, b) => b.gecikmis_kalem - a.gecikmis_kalem);
     c = `Teslim bekleyen **${nf0.format(t.toplam.kalem)} kalem** var; bunların **${nf0.format(t.toplam.gecikmis_kalem)}** tanesi planlanan teslim gününü geçmiş. En çok gecikmiş kalem **${L[0].ad}** mağazasında (${nf0.format(L[0].gecikmis_kalem)} kalem, ortalama ${nf0.format(L[0].ortalama_gecikme_gun || 0)} gün).\n\n${tb(['Mağaza', 'Bekleyen kalem', 'Gecikmiş', 'Ortalama gecikme', 'En eski satış'], L.map((x) => [x.ad, nf0.format(x.kalem), nf0.format(x.gecikmis_kalem), x.ortalama_gecikme_gun ? x.ortalama_gecikme_gun + ' gün' : '—', x.en_eski_satis ? fdn(fromIso(x.en_eski_satis)) : '—']))}`;
+  } else if (n === 5) {
+    const g = { kaynak: 'bekleyen', baslik: 'Mağaza depolarında teslim edilmeyen ürünler', depo_grubu: ['magaza'] }, t = asTamListe(g); AS.akis.push({ t: 'adim', ad: 'tam_liste', girdi: g, sonuc: t });
+    c = t.hata ? 'Mağaza depolarında teslim bekleyen ürün yok.' : `Bugün itibarıyla mağaza depolarında (merkez depolar hariç) teslim edilmeyen **${nf0.format(t.toplam_adet)} adet** ürün var; **${nf0.format(t.satir_sayisi)} satırlık** listenin tamamı aşağıda.${t.depo_ozeti ? `\n\n${tb(['Depo', 'Ürün', 'Adet'], t.depo_ozeti.slice(1).map((x) => x.split(' | ')))}` : ''}`;
   } else {
     const s = adim('satis_ozeti', { bas: iso(Math.max(DB.minDay, DB.maxDay - 89)), bit: iso(DB.maxDay), kirilim: 'satici', ilk: 100 }), L = s.satirlar.filter((x) => x.siparis >= 10 && !isAccount(x.ad)).sort((a, b) => b.iade_yuzde + (b.iptal_yuzde || 0) - a.iade_yuzde - (a.iptal_yuzde || 0)).slice(0, 5);
     c = `Son 90 günde en az 10 siparişi olan satıcılar arasında iade + iptal oranı en yüksek 5 kişi (oranlar brüt satışa göre):\n\n${tb(['Satıcı', 'Net satış', 'İade', 'İptal', 'Toplam'], L.map((x) => [x.ad, tl(x.satis_kdv_haric), yz(x.iade_yuzde), yz(x.iptal_yuzde), yz(x.iade_yuzde + (x.iptal_yuzde || 0))]))}`;
@@ -10120,6 +10253,10 @@ function asAdimDuz(ad, g) {
   if (Array.isArray(g.grup) && g.grup.length) p.push(g.grup.map((k) => AS_GRUP[k]?.[0] || 'Satır satır').join(' × '));
   if (Array.isArray(g.secimler)) p.push(...g.secimler);
   if (g.sekme) p.push(g.sekme);
+  if (ad === 'tam_liste') p.push(g.kaynak === 'stok' ? 'Stok' : 'Teslim bekleyenler');
+  for (const k of [].concat(g.depo_grubu || [])) p.push(AS_DEPO_TUR[k] || k);
+  for (const k of ['depolar', 'aileler']) if (g[k]?.length) p.push([].concat(g[k]).join(', '));
+  if (g.depo_haric?.length) p.push([].concat(g.depo_haric).map((k) => AS_DEPO_TUR[k] || k).join(', ') + ' hariç');
   for (const k of ['magaza', 'satici', 'aile', 'urun', 'musteri', 'il', 'ilce', 'arama', 'ara']) if (g[k]) p.push(`“${g[k]}”`);
   return p.join(' · ');
 }
@@ -10185,7 +10322,7 @@ function asAkisYap(M) {
       continue;
     }
     const yazi = m.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n\n').trim(), T = m.content.filter((b) => b.type === 'tool_use');
-    if (T.length) { if (yazi) A.push({ t: 'ara', metin: yazi }); for (const b of T) { const x = { t: 'adim', ad: b.name, girdi: b.input || {}, sonuc: { hata: 'Sonuç yok' } }; bek.set(b.id, x); A.push(x); } }
+    if (T.length) { if (yazi) A.push({ t: 'ara', metin: yazi }); for (const b of T) { const x = { t: 'adim', ad: b.name, girdi: b.input || {}, sonuc: { hata: 'Sonuç yok' }, eski: true }; bek.set(b.id, x); A.push(x); } }
     else A.push({ t: 'cevap', metin: yazi || 'Bu soruya cevap verilemedi.' });
   }
   return A;
@@ -10252,7 +10389,7 @@ function asBloklar(i) {
   const L = i == null ? AS.akis.map((x, j) => (x.t === 'cevap' ? j : -1)).filter((j) => j >= 0) : [i];
   return L.map((c) => {
     let j = c - 1; while (j >= 0 && AS.akis[j].t !== 'ben') j--;
-    return { soru: j >= 0 ? AS.akis[j].metin : '', adimlar: AS.akis.slice(j + 1, c).filter((x) => x.t === 'adim' && x.sonuc && !x.sonuc.hata), cevap: AS.akis[c].metin };
+    return { soru: j >= 0 ? AS.akis[j].metin : '', adimlar: AS.akis.slice(j + 1, c).filter((x) => x.t === 'adim' && x.sonuc && !x.sonuc.hata), tam: asTamlar(c).map((n) => AS.akis[n]).filter((x) => !asTam(x).hata), cevap: AS.akis[c].metin };
   });
 }
 const asDuz = (s) => String(s ?? '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').trim();
@@ -10306,8 +10443,13 @@ function asXlsx(B) {
       if (p.t === 'tablo') { const [H, ...T] = p.R; R.push(H.map((x) => ({ v: asDuz(x), s: 'h' })), ...T.map((r) => H.map((_, j) => asHucre(r[j] ?? ''))), []); continue; }
       R.push([p.metin]);
     }
+    // Tam listeler: bütün satırlarıyla, ekrandaki sırayla
+    b.tam.forEach((a) => {
+      const T = asTam(a), h = (v, t, k) => (v == null || v === '' ? '' : t === 'gun' ? fdn(fromIso(v)) : typeof v !== 'number' ? (k ? { v, s: 'b' } : v) : { v: t === 'oran' ? +(v / 100).toFixed(6) : v, s: ({ oran: 'yuzde', tl: 'tl' }[t] || (v % 1 ? 'ond' : 'sayi')) + (k ? 'B' : '') });
+      sayfalar.push({ ad: T.baslik, sut: T.sut.map((c) => (c[0] === 'Ürün' ? 52 : c[1] ? 15 : /no$/.test(c[0]) ? 15 : 28)), satir: [[{ v: T.baslik, s: 'b' }], ...(T.depolar?.length ? [[{ v: `Depolar: ${T.depolar.join(', ')}`, s: 'k' }]] : []), ...T.not.map((x) => [{ v: x, s: 'k' }]), [], T.sut.map((c) => ({ v: c[0], s: 'h' })), ...T.satir.map((r) => r.map((v, i) => h(v, T.sut[i][1]))), ...(T.top ? [T.top.map((v, i) => h(v, typeof v === 'number' ? T.sut[i][1] : '', 1))] : [])] });
+    });
     b.adimlar.forEach((a) => {
-      if (a.sonuc.dosyalar) return;
+      if (a.sonuc.dosyalar || asTamMi(a)) return;
       if (a.sonuc.metin || a.sonuc.kayitlar) {
         const M = []; let gen = 1;
         for (const p of asParcalar(asMetin(a.sonuc))) {
@@ -10362,11 +10504,13 @@ function asExcel(i) {
 }
 function asYazdir(i) {
   const B = asBloklar(i); if (!B.length) return;
+  const ts = B.reduce((a, b) => a + b.tam.reduce((x, y) => x + asTam(y).satir.length, 0), 0);
+  if (ts > CK_SATIR) return toast(`PDF en çok ${nf0.format(CK_SATIR)} satır alır; bu listede ${nf0.format(ts)} satır var. Excel olarak indirin.`);
   let el = document.getElementById('cikti');
   if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
   const ad = asRaporAdi(B), simdi = new Date();
   el.innerHTML = `<div class="ck-as"><div class="ck-ust"><div><div class="ck-firma">${esc(DB.meta.company || '')}</div><div class="ck-k">${esc(ad)}</div></div><div class="ck-sag"><div class="ck-baslik">RAPOR</div><div>${esc(simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</div><div class="ck-k">Son veri günü ${esc(fd(DB.maxDay))}</div></div></div>
-    ${B.map((b, n) => `<div class="ck-as-b">${b.soru ? `<div class="ck-as-s"><span>${B.length > 1 ? `Soru ${n + 1}` : 'Soru'}</span>${esc(b.soru)}</div>` : ''}<div class="ck-as-c">${asMd(b.cevap)}</div>${b.adimlar.length ? `<div class="ck-as-k">Kullanılan sorgular: ${b.adimlar.map((a) => esc(asAdimDuz(a.ad, a.girdi))).join(' · ')}</div>` : ''}</div>`).join('')}
+    ${B.map((b, n) => `<div class="ck-as-b">${b.soru ? `<div class="ck-as-s"><span>${B.length > 1 ? `Soru ${n + 1}` : 'Soru'}</span>${esc(b.soru)}</div>` : ''}<div class="ck-as-c">${asMd(b.cevap)}</div>${b.tam.map((a) => { const T = asTam(a), r = (i) => (['sayi', 'tl', 'oran'].includes(T.sut[i][1]) ? ' class="r"' : ''); return `<h4 class="ck-tam-h">${esc(T.baslik)} · ${nf0.format(T.satir.length)} satır</h4><table class="ck-tbl ck-tam"><thead><tr>${T.sut.map((c, i) => `<th${r(i)}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${T.satir.map((s) => `<tr>${s.map((v, i) => `<td${r(i)}>${esc(asTamYaz(v, T.sut[i][1]))}</td>`).join('')}</tr>`).join('')}${T.top ? `<tr class="ck-tp">${T.top.map((v, i) => `<td${r(i)}>${esc(asTamYaz(v, typeof v === 'number' ? T.sut[i][1] : ''))}</td>`).join('')}</tr>` : ''}</tbody></table>`; }).join('')}${b.adimlar.length ? `<div class="ck-as-k">Kullanılan sorgular: ${b.adimlar.map((a) => esc(asAdimDuz(a.ad, a.girdi))).join(' · ')}</div>` : ''}</div>`).join('')}
     <div class="ck-alt">${esc(DB.meta.company || '')} · Yapay Zekâ Asistanı · rakamlar paneldeki verilerden hesaplanmıştır</div></div>`;
   document.body.classList.add('yazdir');
   tkBaslik = document.title; document.title = asDosyaAdi(B);
@@ -10374,7 +10518,7 @@ function asYazdir(i) {
 }
 async function asKopyala(i) {
   const B = asBloklar(i); if (!B.length) return;
-  try { await navigator.clipboard.writeText(B.map((b) => b.cevap).join('\n\n')); toast('Cevap kopyalandı'); } catch { toast('Kopyalanamadı'); }
+  try { await navigator.clipboard.writeText(B.map((b) => [b.cevap, ...b.tam.map((a) => { const T = asTam(a); return [T.baslik, T.sut.map((c) => c[0]).join('\t'), ...T.satir.map((r) => r.map((v, i) => asTamYaz(v, T.sut[i][1])).join('\t'))].join('\n'); })].join('\n\n')).join('\n\n')); toast(B.some((b) => b.tam.length) ? 'Cevap ve liste kopyalandı' : 'Cevap kopyalandı'); } catch { toast('Kopyalanamadı'); }
 }
 
 // Cevabın altındaki "ekranı aç" düğmeleri: o cevap için okunan ekranlar ve kayıtlar (en çok 4)
@@ -10384,15 +10528,15 @@ function asGitHtml(i) {
 }
 function asAkisHtml() {
   if (AS.acYuk) return '<div class="as-bos"><span class="muted">Konuşma açılıyor…</span></div>';
-  if (!AS.akis.length) return `<div class="as-bos">${icon('ai', 30)}<b>Panelinize soru sorun</b><span class="muted">Asistan cevabı paneldeki rakamlardan hazırlar; isterseniz rapor olarak yazar, Excel ya da PDF olarak indirirsiniz. Örnekler:</span><div class="as-ornek">${AS_ORNEK.map((q, i) => (CTX.rol || i < 5 ? `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>` : '')).join('')}</div>
+  if (!AS.akis.length) return `<div class="as-bos">${icon('ai', 30)}<b>Panelinize soru sorun</b><span class="muted">Asistan cevabı paneldeki rakamlardan hazırlar; isterseniz rapor olarak yazar, Excel ya da PDF olarak indirirsiniz. Örnekler:</span><div class="as-ornek">${AS_ORNEK.map((q, i) => (i < 6 ? `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>` : '')).join('')}</div>
     <span class="as-bilgi muted">Asistan panelin ekranlarını okur, hiçbir şeyi değiştirmez. ${SUNUCU() ? 'Yalnız sizin görebildiğiniz bilgiler sorulabilir.' : 'Tanıtımda yapay zekâ bağlı değildir: örnek sorular aynı sorgularla hesaplanır, cevap hazır kalıpla yazılır.'} Önemli kararlarda ilgili sayfadan kontrol edin.</span></div>`;
   return AS.akis.map((x, i) => {
     if (x.t === 'ben') return `<div class="ms-m ben"><div class="b">${esc(x.metin)}</div></div>`;
     if (x.t === 'ara') return `<div class="as-ara">${asMd(x.metin)}</div>`;
     if (x.t === 'adim') return `<details class="as-adim"><summary>${icon('ara', 13)} ${esc(asAdimDuz(x.ad, x.girdi))}${x.sonuc.hata ? ' <span class="tag bad">sonuç yok</span>' : ''}</summary>${asSonucHtml(x.sonuc)}</details>`;
     if (x.t === 'hata') return `<div class="pnote as-hata">${icon('uyari')}<span>${esc(x.metin)}</span></div>`;
-    return `<div class="ms-m as-c"><div class="b as-md">${asMd(x.metin)}${x.kesik ? '<p class="muted">Cevap uzun olduğu için kesildi; soruyu daraltın.</p>' : ''}</div><div class="as-ey"><button class="btn sm" data-as="xls:${i}" title="Excel olarak indir (sorguların bütün satırlarıyla)">${icon('indir', 14)}Excel</button><button class="btn sm" data-as="pdf:${i}" title="PDF ya da yazıcı">${icon('yazici', 14)}PDF</button><button class="btn sm" data-as="kopya:${i}" title="Cevabı kopyala">${icon('kopya', 14)}Kopyala</button>${asGitHtml(i)}${x.ornek ? '<small>Tanıtım: bu cevap hazır kalıpla yazıldı; gerçek panelde yapay zekâ yazar</small>' : ''}</div></div>`;
-  }).join('') + (!SUNUCU() && !AS.yuk ? `<div class="as-ornek as-devam"><span class="muted">Başka bir örnek:</span>${AS_ORNEK.slice(0, 5).map((q, i) => `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>`).join('')}</div>` : '') + (AS.yuk ? `<div class="as-yaziyor"><i></i><i></i><i></i> <span class="muted">Panelden bakılıyor…</span></div>` : '');
+    return `<div class="ms-m as-c"><div class="b as-md">${asMd(x.metin)}${x.kesik ? '<p class="muted">Cevap uzun olduğu için kesildi; soruyu daraltın.</p>' : ''}</div>${asTamlar(i).map(asTamHtml).join('')}<div class="as-ey"><button class="btn sm" data-as="xls:${i}" title="Excel olarak indir (sorguların bütün satırlarıyla)">${icon('indir', 14)}Excel</button><button class="btn sm" data-as="pdf:${i}" title="PDF ya da yazıcı">${icon('yazici', 14)}PDF</button><button class="btn sm" data-as="kopya:${i}" title="Cevabı kopyala">${icon('kopya', 14)}Kopyala</button>${asGitHtml(i)}${x.ornek ? '<small>Tanıtım: bu cevap hazır kalıpla yazıldı; gerçek panelde yapay zekâ yazar</small>' : ''}</div></div>`;
+  }).join('') + (!SUNUCU() && !AS.yuk ? `<div class="as-ornek as-devam"><span class="muted">Başka bir örnek:</span>${AS_ORNEK.slice(0, 6).map((q, i) => `<button class="fchip" data-as="ornek:${i}">${esc(q)}</button>`).join('')}</div>` : '') + (AS.yuk ? `<div class="as-yaziyor"><i></i><i></i><i></i> <span class="muted">Panelden bakılıyor…</span></div>` : '');
 }
 function asAltHtml() {
   const d = AS.durum || {}, p = [], para = (v) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(v);
@@ -10411,6 +10555,8 @@ function asCiz(tam) {
   if (AS.sek === 'sunum') return snCiz(tam);
   const e = document.getElementById('asAkis'); if (!e) return render();
   e.innerHTML = asAkisHtml(); e.scrollTop = e.scrollHeight;
+  // Uzun listeli cevapta sona değil, sorunun ve cevabın başına inilir
+  { const n = AS.akis.length - 1, b = !AS.yuk && AS.akis[n]?.t === 'cevap' && asTamlar(n).length ? [...e.querySelectorAll('.ms-m.ben')].pop() : null; if (b) e.scrollTop += b.getBoundingClientRect().top - e.getBoundingClientRect().top - 10; }
   const a = document.getElementById('asAlt'); if (a) a.innerHTML = asAltHtml();
   const h = document.getElementById('asBas'); if (h) h.innerHTML = asBasHtml();
   const b = document.querySelector('[data-as="sor"]'); if (b) b.disabled = AS.yuk || AS.acYuk;
@@ -10440,6 +10586,7 @@ function asTikla(a) {
   if (k === 'pdf') return asYazdir(n);
   if (k === 'kopya') return asKopyala(n);
   if (k === 'git') return asGit(+v);
+  if (k === 'tamsira') return asTamSira(v);
 }
 // ───────────── Sunumlar (2026-12-17, kullanıcının isteği: "günlük, haftalık, aylık, yıllık sunumlar; sesli sunum") ─────────────
 // Rakamları ve grafik verisini sunucu hesaplar (firebase/functions/sunum.js; panelin hesabının aynısı), yapay zekâ (Claude Opus 5.5)
