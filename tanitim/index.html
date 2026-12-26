@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qYju/Pm03mwHo7qD/Np0yKqrZ4KURA6Hr9wWxnRqClM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Iy4bgTHJg1z4Bp3jdVH3FfG723nxdjuqVLMaWlmgH0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1985,7 +1985,7 @@ function hedefTempo() {
   if (hedefEksik()) return '';
   const m = monthOf(DB.maxDay), G = goalsFor(m), kalanGun = G.dAll - G.dDone, ben = CTX.rol === 'satici';
   const L = (ben ? [...G.sg.values()].filter((x) => x.target).map((x) => ({ ...x, ad: 'Kişisel hedefim' })) : G.L.filter(grupGorunur).map((x) => ({ ...x })));
-  const sag = `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>`, baslik = G.partial ? 'Hedefe ne kaldı?' : 'Hedef sonucu';
+  const sag = `<button class="btn" data-page="hedef">${hedefAdi()}${icon('ok2', 15)}</button>`, baslik = G.partial ? 'Hedefe ne kaldı?' : 'Hedef sonucu';
   if (!L.length) return card(baslik, monthLabel(m), `<div class="empty">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi.' : 'Bu ay için satış yok'}</div>`, { right: sag });
   for (const x of L) { x.ort = x.done / G.dDone; x.kalan = x.target ? Math.max(0, x.target - x.done) : null; }
   const HL = L.filter((x) => x.target), top = (f, A = L) => A.reduce((a, x) => a + (x[f] || 0), 0), tH = top('target'), eksik = L.length - HL.length, yok = '<span class="muted">—</span>';
@@ -2500,7 +2500,7 @@ function pHedef() {
   const L = G.L.filter(grupGorunur).sort((a, b) => (b.r ?? -1) - (a.r ?? -1)), gk = new Set(L.map((x) => x.k));
   const ss = [...G.sg.values()].filter((s) => (s.done > 0 || s.target) && (ben || S.st === 'all' || (s.g && gk.has(s.g.k))));
   const tum = CTX.rol !== 'magaza', ayGecti = !partial;
-  const not = SHARED() ? (ed ? 'Hedefleri ve oranları siz belirlersiniz; herkes aynısını görür.' : 'Hedefleri ve oranları yönetici belirler.') : ORNEK() ? 'Örnek hedefler gösteriliyor; değiştirdikleriniz bu tarayıcıda saklanır.' : 'Hedefler bu tarayıcıda saklanır.';
+  const not = SHARED() ? (ed ? 'Hedefleri ve oranları siz belirlersiniz; herkes aynısını görür.' : pkGorur() ? 'Hedefleri ve oranları yönetici belirler.' : 'Hedefleri yönetici belirler.') : ORNEK() ? 'Örnek hedefler gösteriliyor; değiştirdikleriniz bu tarayıcıda saklanır.' : 'Hedefler bu tarayıcıda saklanır.';
   const satir = (x) => {
     const st = x.sat.reduce((a, s) => a + (s.target || 0), 0), sn = x.sat.filter((s) => s.target).length, fark = (x.target || 0) - st;
     return `<div class="goal"><div><b>${x.ids.map((i) => lnk('store', i, x.ids.length > 1 ? storeN(i) : x.ad)).join(' + ')}</b><div class="note">${x.ids.length > 1 || /\+/.test(x.ad) ? 'ortak hedef' : esc(DB.store[x.i].brand)}</div></div><div>${hedefBar(x, partial)}<div class="gmeta"><span>${partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(x.done)}</b>${partial ? ` · tahmin <b class="num">${tlc(x.proj)}</b>` : ''}${x.need ? ` · kalan ${dAll - dDone} günde günde <b class="num">${tlc(x.need)}</b> gerekli` : ''}</span><span>${hedefTag(x.r, partial)} ${x.r == null ? '' : pct(x.r, 0)}</span></div>${tum && x.target ? `<div class="gmeta"><span>${sn ? `${sn} satıcının hedefi: toplam <b class="num">${tlc(st)}</b>${Math.abs(fark) > sn ? ` · <b style="color:var(--warn)">mağaza hedefinden ${tlc(Math.abs(fark))} ${fark > 0 ? 'eksik' : 'fazla'}</b>` : ' · mağaza hedefiyle aynı'}` : 'Satıcı hedefleri girilmedi'}</span>${ed ? `<button class="btn sm" data-bol="${esc(x.k)}">Satıcılara böl</button>` : ''}</div>` : ''}</div><label class="field">Hedef (₺)${x.target && !x.saved ? ' <small class="muted">örnek</small>' : ''}<input class="inp" data-target="${x.i}" value="${x.target ? nf0.format(x.target) : ''}" placeholder="girilmedi" inputmode="numeric"${ed ? '' : ' readonly'} /></label></div>${ed && S.hBol === x.k && x.target ? bolHtml(G, x, m) : ''}`;
@@ -2517,9 +2517,11 @@ function pHedef() {
     { k: 'target', l: 'Hedef (₺)', r: 1, v: (s) => s.target ?? -1, f: (s) => (ed ? `<input class="inp" style="width:112px" data-sgoal="${s.i}" value="${s.target ? nf0.format(s.target) : ''}" placeholder="girilmedi" inputmode="numeric" aria-label="${esc(sellerN(s.i))} hedefi" />` : s.target ? tl(s.target) : '<span class="muted">girilmedi</span>') },
     { k: 'rn', l: 'Gerçekleşme', r: 1, v: (s) => s.rn ?? -1, f: (s) => (s.rn == null ? '—' : pct(s.rn, 0)) },
     ...(partial ? [{ k: 'need', l: 'Günde gereken', r: 1, f: (s) => (s.need ? tlc(s.need) : '—') }] : []),
+    ...(!pkGorur() ? (partial ? [{ k: 'proj', l: 'Ay sonu tahmini', r: 1, f: (s) => `${tl(s.proj)}${s.r == null ? '' : `<br><small>${pct(s.r, 0)}</small>`}` }] : []) : [
     { k: 'oran', l: 'Prim oranı', v: (s) => (primVar(s) ? s.oran : -1), f: (s) => (primVar(s) ? `${s.oran ? `<b>${bindeYaz(s.oran)}</b><br>` : ''}<small>${esc(s.neden)}${s.elle ? ' · tutarı yönetici belirledi' : ''}</small>` : '—') },
     { k: 'prim', l: partial ? 'Şu anki prim' : 'Prim', r: 1, v: (s) => (primVar(s) ? s.prim : -1), f: (s) => (primVar(s) ? `<b>${tl(s.prim)}</b>` : '—') },
     ...(partial ? [{ k: 'primT', l: 'Ay sonu tahmini prim', r: 1, v: (s) => (s.target ? s.primT : -1), f: (s) => (s.target ? `<span data-tip="${esc(`Ay sonu satış tahmini ${tl(s.proj)}<br>${s.nedenT}${s.oranT ? ` · ${bindeYaz(s.oranT)}` : ''}`)}">${tl(s.primT)}</span>` : '—') }] : []),
+    ]),
   ];
   const sp = (x, f) => x.sat.reduce((a, s) => a + (primVar(s) ? s[f] : 0), 0), PL = L.filter((x) => x.target || (x.kesin && x.mp + x.sat.reduce((a, s) => a + s.prim, 0) > 0)), tp = (f) => PL.reduce((a, x) => a + f(x), 0);
   const pcols = [
@@ -2541,15 +2543,15 @@ function pHedef() {
     <tr><td>${ben ? '<b>Oranlarınız</b>' : '<b>Genel</b><br><small>kendi oranı yazılmamış mağazalar</small>'}</td>${OR.map((o) => `<td class="r">${oranInp('genel', o[0], gen[o[0]])}</td>`).join('')}${edK ? '<td></td>' : ''}</tr>
     ${(ben ? [] : grAll).map((x) => `<tr><td><b>${esc(x.ad)}</b></td>${OR.map((o) => `<td class="r">${oranInp(x.k, o[0], K.oran[x.k]?.[o[0]], K.genel[o[0]])}</td>`).join('')}${edK ? `<td>${x.ids.length > 1 ? `<button class="btn sm" data-ayir="${esc(x.k)}">Ayır</button>` : `<select class="sel sm" data-ortak="${esc(x.k)}" aria-label="${esc(x.ad)} ortak hedef"><option value="">ayrı hedef</option>${grAll.filter((y) => y.k !== x.k).map((y) => `<option value="${esc(y.k)}">${esc(y.ad)} ile ortak</option>`).join('')}</select>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   const kuralMetni = `<ul class="kural"><li>Satışlar, hedefler ve primler KDV dahil net satıştandır (iadeler düşülür, promosyonlar 0 TL’dir).</li>${ben ? '' : '<li><b>Mağaza müdürü:</b> mağaza hedefinin gerçekleşmesine göre oranını alır; oran mağazanın bütün cirosuyla çarpılır.</li>'}<li><b>Satıcı:</b> kendi hedefinin gerçekleşmesine göre oranını alır; oran kendi bütün satışıyla çarpılır. ${K.kendi ? 'Hem mağaza hedefi hem kendi hedefi tutarsa' : 'Mağaza hedefi tutarsa (kendi hedefi tutmasa da)'} bunların yerine ${ben || !Object.values(K.oran).some((o) => o.s1 != null) ? bindeYaz(gen.s1) : 'tablodaki son oranı'} alır.</li><li>Hedefi girilmemiş mağazada ve satıcıda prim hesaplanmaz.</li><li>Ay sonunda yönetici tutarları gözden geçirip ayı kapatır; kapanan ayın primi oran ya da hedef sonradan değişse de aynı kalır.</li></ul>`;
-  const csv = () => downloadCsv(`prim-${ymOf(m)}`, ['Kişi', 'Görev', 'Mağaza', 'Satış (KDV dahil)', 'Hedef', 'Gerçekleşme %', 'Oran (binde)', 'Prim'], [...PL.filter((x) => x.mp > 0).map((x) => ['Mağaza müdürü', 'Müdür', x.ad, x.done, x.target ?? '', x.rn == null ? '' : Math.round(x.rn * 1000) / 10, x.mo, Math.round(x.mp * 100) / 100]), ...ss.filter((s) => s.target || (s.kesin && s.prim)).map((s) => [sellerN(s.i), 'Satıcı', s.g?.ad || '', s.done, s.target ?? '', s.rn == null ? '' : Math.round(s.rn * 1000) / 10, s.oran, Math.round(s.prim * 100) / 100])]);
+  const csv = !pkGorur() ? () => downloadCsv(`hedef-${ymOf(m)}`, ['Satıcı', 'Mağaza', 'Satış (KDV dahil)', 'Hedef', 'Gerçekleşme %'], ss.map((s) => [sellerN(s.i), s.g?.ad || '', s.done, s.target ?? '', s.rn == null ? '' : Math.round(s.rn * 1000) / 10])) : () => downloadCsv(`prim-${ymOf(m)}`, ['Kişi', 'Görev', 'Mağaza', 'Satış (KDV dahil)', 'Hedef', 'Gerçekleşme %', 'Oran (binde)', 'Prim'], [...PL.filter((x) => x.mp > 0).map((x) => ['Mağaza müdürü', 'Müdür', x.ad, x.done, x.target ?? '', x.rn == null ? '' : Math.round(x.rn * 1000) / 10, x.mo, Math.round(x.mp * 100) / 100]), ...ss.filter((s) => s.target || (s.kesin && s.prim)).map((s) => [sellerN(s.i), 'Satıcı', s.g?.ad || '', s.done, s.target ?? '', s.rn == null ? '' : Math.round(s.rn * 1000) / 10, s.oran, Math.round(s.prim * 100) / 100])]);
   const eksikHedef = kp ? 0 : ss.filter((s) => !s.target && s.done > 0).length;
   return `
   <div class="toolbar">${sekme}${aySec}<span class="note">${partial ? `${dDone} / ${dAll} gün geçti; çizgili bölüm ay sonu tahmini (bu tempoyla).` : 'Tamamlanmış ay.'} ${not}</span></div>
   ${kp ? `<div class="pnote">${icon('okd')}<span><b>${esc(monthLabel(m))} primleri kesinleşti.</b> Tutarlar kapanış günündeki gibidir${edK ? '; hedefi değiştirmek için Ay sonu kapanışı sekmesinden ayı yeniden açın' : ''}.</span></div>` : pkHatirlat()}
   ${ben ? '' : card('Mağaza hedefleri', `${monthLabel(m)} · KDV dahil${ed ? ' · tutarı yazıp Enter’a basın' : ''}`, L.length ? L.map(satir).join('') : '<div class="empty">Bu ay için satış yok</div>')}
-  ${card(ben ? 'Kişisel hedefim ve primim' : 'Satıcı hedefleri ve primleri', `${monthLabel(m)} · KDV dahil`, `${eksikHedef ? `<div class="note" style="padding:0 20px 12px">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi; prim hedef girilince hesaplanır.' : `${eksikHedef} satıcının hedefi yok; prim yalnız hedefi girilmiş satıcıda hesaplanır${ed ? ' (müdürlerin hedefini boş bırakın)' : ''}.`}</div>` : ''}${ss.length ? tbl('sh', scols, ss, { per: 40, sort: { k: 'target', d: -1 } }) : '<div class="empty">Bu ay için satış yok</div>'}${CTX.rol === 'magaza' && L.some((x) => /\+/.test(x.ad)) ? '<div class="note" style="padding:12px 20px">Ortak hedefteki diğer mağazanın, bu mağazada hiç satışı olmayan satıcıları bu listede görünmez.</div>' : ''}`, { flush: 1, right: csvBtn(`prim-${monthLabel(m)}`, csv) })}
-  ${ben ? '' : card('Mağaza mağaza prim', `${monthLabel(m)} · ${ayGecti ? 'ay sonu' : 'bugüne kadar hak edilen'}`, PL.length ? tbl('pm', pcols, PL, { foot: PL.length > 1 ? ['Toplam', tl(tp((x) => x.done)), tl(tp((x) => x.target)), pct(tp((x) => x.done) / tp((x) => x.target), 0), '', tl(tp((x) => x.mp)), tl(tp((x) => sp(x, 'prim'))), `<b>${tl(tp((x) => x.mp + sp(x, 'prim')))}</b>`, ...(partial ? [tl(tp((x) => x.mpT + sp(x, 'primT')))] : [])] : null }) : '<div class="empty">Bu ay için mağaza hedefi girilmedi</div>', { flush: 1 })}
-  ${card('Prim oranları ve kurallar', `binde olarak (10 = %1)${edK ? ' · boş bırakılan mağaza genel oranı kullanır; primi olmayan müdür için 0 yazın' : ' · yönetici belirler'}`, `${kuralMetni}${oranT}${edK ? `<div class="rates" style="margin-top:14px"><label class="field">Prim başlama eşiği (hedefin %’si)<input class="inp" data-kural="esik" value="${K.esik}" inputmode="numeric" /></label><label class="chk" style="height:auto"><input type="checkbox" data-kural="kendi" ${K.kendi ? 'checked' : ''} /> Mağaza hedefi tutunca verilen oran için satıcının kendi hedefi de tutmalı</label></div>` : ''}`)}`;
+  ${card(ben ? 'Kişisel hedefim' : pkGorur() ? 'Satıcı hedefleri ve primleri' : 'Satıcı hedefleri', `${monthLabel(m)} · KDV dahil`, `${eksikHedef ? `<div class="note" style="padding:0 20px 12px">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi.' : !pkGorur() ? `${eksikHedef} satıcının hedefi henüz girilmedi.` : `${eksikHedef} satıcının hedefi yok; prim yalnız hedefi girilmiş satıcıda hesaplanır${ed ? ' (müdürlerin hedefini boş bırakın)' : ''}.`}</div>` : ''}${ss.length ? tbl('sh', scols, ss, { per: 40, sort: { k: 'target', d: -1 } }) : '<div class="empty">Bu ay için satış yok</div>'}${CTX.rol === 'magaza' && L.some((x) => /\+/.test(x.ad)) ? '<div class="note" style="padding:12px 20px">Ortak hedefteki diğer mağazanın, bu mağazada hiç satışı olmayan satıcıları bu listede görünmez.</div>' : ''}`, { flush: 1, right: csvBtn(`${pkGorur() ? 'prim' : 'hedef'}-${monthLabel(m)}`, csv) })}
+  ${!pkGorur() ? '' : card('Mağaza mağaza prim', `${monthLabel(m)} · ${ayGecti ? 'ay sonu' : 'bugüne kadar hak edilen'}`, PL.length ? tbl('pm', pcols, PL, { foot: PL.length > 1 ? ['Toplam', tl(tp((x) => x.done)), tl(tp((x) => x.target)), pct(tp((x) => x.done) / tp((x) => x.target), 0), '', tl(tp((x) => x.mp)), tl(tp((x) => sp(x, 'prim'))), `<b>${tl(tp((x) => x.mp + sp(x, 'prim')))}</b>`, ...(partial ? [tl(tp((x) => x.mpT + sp(x, 'primT')))] : [])] : null }) : '<div class="empty">Bu ay için mağaza hedefi girilmedi</div>', { flush: 1 })}
+  ${!pkGorur() ? '<div class="pnote">' + icon('bilgi') + '<span>Hedefler ve gerçekleşen satışlar KDV dahildir; iadeler düşülür, promosyonlar 0 TL’dir.</span></div>' : card('Prim oranları ve kurallar', `binde olarak (10 = %1)${edK ? ' · boş bırakılan mağaza genel oranı kullanır; primi olmayan müdür için 0 yazın' : ' · yönetici belirler'}`, `${kuralMetni}${oranT}${edK ? `<div class="rates" style="margin-top:14px"><label class="field">Prim başlama eşiği (hedefin %’si)<input class="inp" data-kural="esik" value="${K.esik}" inputmode="numeric" /></label><label class="chk" style="height:auto"><input type="checkbox" data-kural="kendi" ${K.kendi ? 'checked' : ''} /> Mağaza hedefi tutunca verilen oran için satıcının kendi hedefi de tutmalı</label></div>` : ''}`)}`;
 }
 
 function pAile() {
@@ -6360,7 +6362,7 @@ function pYukle() {
   }
   return `
   ${card('Logo Diva bağlantısı', '<span class="tag neutral">İsteğe bağlı · henüz kurulmadı</span>', `<div class="flow"><div class="fs"><b>Logo Diva</b><small>Serili Satış Raporu web servisi</small></div><span class="fa">${icon('ok2')}</span><div class="fs"><b>RotaNet</b><small>her gece tam, gün içinde saatlik güncelleme</small></div><span class="fa">${icon('ok2')}</span><div class="fs"><b>Bu panel</b><small>bütün sayfalar kendiliğinden yenilenir</small></div></div>
-    <div style="height:14px"></div><ul class="ul"><li><b>“Ham Veri Yapıştır” ve “VERİ” sekmelerine gerek kalmaz:</b> 6 adımlık kopyala-yapıştır işi biter.</li><li><b>Sipariş numarası gelir:</b> sipariş sayısı ve sepet ortalaması tahmin değil kesin olur.</li><li><b>Müşteri kodu, seri no, ek garanti ve internet siparişi de gelir:</b> tekrar gelen müşteri, garanti satışı ve internet siparişleri ayrıca izlenir.</li><li><b>Yetki:</b> mağaza müdürü yalnız kendi mağazasını, satıcı kendi satışını ve primini görür.</li></ul>`)}
+    <div style="height:14px"></div><ul class="ul"><li><b>“Ham Veri Yapıştır” ve “VERİ” sekmelerine gerek kalmaz:</b> 6 adımlık kopyala-yapıştır işi biter.</li><li><b>Sipariş numarası gelir:</b> sipariş sayısı ve sepet ortalaması tahmin değil kesin olur.</li><li><b>Müşteri kodu, seri no, ek garanti ve internet siparişi de gelir:</b> tekrar gelen müşteri, garanti satışı ve internet siparişleri ayrıca izlenir.</li><li><b>Yetki:</b> mağaza müdürü yalnız kendi mağazasını, satıcı kendi satışını ve hedefini görür.</li></ul>`)}
   <div class="grid g-2e">
     ${UPLOAD_ON ? card("Excel'den yükle", 'bağlantı kurulana kadar', `<div class="drop" id="drop"><div>${icon('yukle', 38)}</div><h3 style="margin:10px 0 4px">Satış raporunu buraya bırakın</h3><p class="note" style="margin:0">ya da tıklayıp seçin · .xlsx, .csv</p><input type="file" id="file" accept=".xlsx,.csv" hidden /></div>
       <p class="note">Kabul edilen: satış raporu dosyası (VERİ sekmesi) ya da Logo “Serili Satış Raporu” ham çıktısı. Sütunlar adlarından tanınır; sıra önemli değil. Eski .xls dosyasını Excel’de .xlsx olarak kaydedip yükleyin. Dosya bu tarayıcıda işlenir, hiçbir yere gönderilmez ve sayfa yenilenince ilk veriye dönülür.</p>
@@ -6446,7 +6448,7 @@ const ORANLAR = [['m70', 'Müdür', 'mağaza hedefinde %E ve üstü'], ['m100', 
 // Hedef isteği kesilse bile portal yerel kayıt kipine geçmez.
 const SHARED = () => SUNUCU() || !!CTX.hedef;
 const hedefEksik = () => SHARED() && CTX.rol !== 'sevkiyat' && !CTX.hedef;
-const HEDEF_HATA = 'Hedef ve prim bilgileri alınamadı. Kayıt kapalı. Bağlantı yeniden denenecek.';
+const HEDEF_HATA = 'Hedef bilgileri alınamadı. Kayıt kapalı. Bağlantı yeniden denenecek.';
 const hedefUyari = () => `<div role="alert" class="pnote">${icon('uyari')}<span>${HEDEF_HATA}</span></div>`;
 const canEditGoals = () => !SHARED() || (!!CTX.hedef && !CTX.hedefBayat && !!CTX.hedefKaydet);
 // Hedef yeniden alınamadıysa son alınan ekranda kalır, kayıt kapanır, portal yeniden dener (giris.js degisimBak)
@@ -6455,7 +6457,7 @@ function hedefAl(h) { if (h) { CTX.hedef = h; CTX.hedefBayat = false; CTX.hedefZ
 // Son başarılı okumanın saati (ilk açılışta alınan hedef de sayılır)
 const hedefSaat = () => { const t = CTX.hedefZaman ? new Date(CTX.hedefZaman) : null; return t ? t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''; };
 const HEDEF_SAYFA = ['hedef', 'maas', 'gider', 'gidmag', 'gidper', 'ozet', 'ekip'];
-const hedefBayatUyari = () => `<div role="status" class="pnote">${icon('uyari')}<span>Hedef ve prim bilgileri ${hedefSaat() ? `saat ${hedefSaat()}’den beri ` : ''}yenilenemiyor; ekranda son alınan bilgiler var. Kayıt kapalı. Bağlantı yeniden denenecek.</span></div>`;
+const hedefBayatUyari = () => `<div role="status" class="pnote">${icon('uyari')}<span>Hedef bilgileri ${hedefSaat() ? `saat ${hedefSaat()}’den beri ` : ''}yenilenemiyor; ekranda son alınan bilgiler var. Kayıt kapalı. Bağlantı yeniden denenecek.</span></div>`;
 async function hedefOnayla(d) {
   const r = await CTX.hedefKaydet(d);
   if (r?.ok !== true || (d.islem && !r.kapanan)) throw new Error('Sunucudan kayıt onayı alınamadı.');
@@ -6648,8 +6650,7 @@ const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/
 
 // ── Hedef ve prim hesabı (Genel bakış, Hedef ve prim sayfası, kartlar ve karne aynı hesabı kullanır)
 // Hedef grubu: tek mağaza ya da ortak hedefli mağazalar (kural.ortak). Mağaza müdürünün verisinde ortağın satırları yoktur;
-// grubun toplamı ve satıcıların bütün mağazalardaki satışı sunucudan gelir (H.toplam). Satış danışmanına yalnız mağazasının
-// hedefi ne kadar tuttuğu gelir (H.magazaOran).
+// grubun toplamı ve satıcıların bütün mağazalardaki satışı sunucudan gelir (H.toplam). Müdüre ve danışmana prim oranı gelmez.
 function hedefGruplari(K) {
   const g = new Map();
   DB.store.forEach((s, i) => { const kod = kodOf('m', i), bas = K.ortak[kod] ?? kod; if (bas == null) return; if (!g.has(bas)) g.set(bas, { k: bas, ids: [] }); const x = g.get(bas); if (kod === bas) x.ids.unshift(i); else x.ids.push(i); });
@@ -6695,9 +6696,8 @@ function goalsFor(m) {
       sg.set(i, s); if (x) x.sat.push(s);
     }
     if (ORNEK()) for (const x of gr) { const L = x.sat.filter((s) => s.done > 0); if (x.target && !x.sat.some((s) => s.target)) for (const s of L) Object.assign(s, olc(s.done, Math.round(x.target / L.length))); }
-    const mo = H.magazaOran?.[goalKey(m)];
     for (const s of sg.values()) {
-      const o = s.g?.o || K.genel, rn = danisman ? mo ?? null : s.g?.rn ?? null, rt = danisman && mo != null ? (partial ? (mo / dDone) * dAll : mo) : s.g?.r ?? null;
+      const o = s.g?.o || K.genel, rn = s.g?.rn ?? null, rt = s.g?.r ?? null;
       [s.oran, s.neden] = satOran(K, o, s.rn, rn); s.prim = prim(s.done, s.oran);
       [s.oranT, s.nedenT] = satOran(K, o, s.r, rt); s.primT = prim(s.proj, s.oranT);
     }
@@ -6711,9 +6711,16 @@ function goalsFor(m) {
 // Kapanan ayın tutarları H.kapanan[ay].satir'dadır (portalda sunucuda `prim/<ay>`); hedef, oran, iade sonradan değişse de aynı kalır.
 const pkAy = (m) => hedefVeri().kapanan?.[ymOf(m)] || null;
 const pkKapali = (m) => { const a = pkAy(m); return a?.kapandi ? a : null; };
+// Primi yalnız yönetici ve muhasebe görür (2026-12-26, müşterinin isteği): mağaza müdürü ve danışman yalnız hedefini görür; sunucu da göndermez.
 const pkGorur = () => !CTX.rol || ['yonetici', 'muhasebe'].includes(CTX.rol);
+const hedefAdi = () => (pkGorur() ? 'Hedef ve prim' : 'Hedef');
+// Menü, sayfa ve satıcı kartındaki ad role göre
+function hedefAdYaz() {
+  const x = NAV.flatMap((g) => g.p).find((p) => p[0] === 'hedef'), sub = pkGorur() ? 'Aylık mağaza ve satıcı hedefleri, gereken günlük satış, prim' : CTX.rol === 'satici' ? 'Aylık kişisel hedefiniz, gerçekleşen ve gereken günlük satış' : 'Aylık mağaza ve satıcı hedefleri, gerçekleşen ve gereken günlük satış';
+  x[1] = PAGE.hedef.l = CT.seller.tabs.find((t) => t[0] === 'prim')[1] = hedefAdi(); x[3] = PAGE.hedef.sub = sub;
+}
 const pkBitti = (m) => DB.maxDay >= monthEnd(m) || svBugun() > monthEnd(m);
-const primVar = (x) => !!x && (!!x.target || !!x.kesin);
+const primVar = (x) => pkGorur() && !!x && (!!x.target || !!x.kesin);
 // goalsFor'un sonucuna kapanan tutarları yazar. Kapanışta listede olmayan (satışı sonradan gelen) kişinin primi 0'dır.
 function kesinUygula(kp, gr, sg, sira, olc) {
   const yaz = (x, y, alan) => { const p = (x.kesin ? x[alan] : 0) + y.prim; Object.assign(x, olc(y.done, y.target), { kesin: true, [alan]: p, [`${alan}T`]: p, elle: y.hesap != null ? y.prim !== y.hesap : !!y.elle, not: y.not || '' }); };
@@ -6886,7 +6893,7 @@ function cStoreHedef(i) {
   const full = rows.filter((x) => !x.partial && x.target), hitN = full.filter((x) => x.r >= 1).length, cur = rows.find((x) => x.partial), ortak = rows[0]?.ids.length > 1 || /\+/.test(rows[0]?.ad || '');
   const body = rows.map((g, n) => `<div class="goal"><div><b>${monthLabel(g.m)}</b><div class="note">${g.partial ? `${g.dDone} gün geçti` : 'tamamlandı'}</div></div><div>${hedefBar(g, g.partial)}<div class="gmeta"><span>${g.partial ? 'Şu an' : 'Gerçekleşen'} <b class="num">${tlc(g.done)}</b>${g.partial ? ` · tahmin <b class="num">${tlc(g.proj)}</b>` : ''}</span><span>${hedefTag(g.r, g.partial)} ${g.r == null ? '' : pct(g.r, 0)}</span></div></div><div style="text-align:right"><div class="note">Hedef</div><b class="num">${g.target ? tl(g.target) : '—'}</b></div></div>${satHedef(g, n === 0)}`).join('');
   return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi tutan ay', `${hitN} / ${full.length}`, 'hedefi girilmiş, tamamlanmış aylar', { tone: full.length && hitN / full.length >= 0.5 ? 'good' : 'warn' })}${cur?.target ? kpi('saat', `${MONTHS[cur.m % 12]} tahmini`, pct(cur.r, 0), `${tlc(cur.proj)} / hedef ${tlc(cur.target)}`, { tone: cur.r >= 1 ? 'good' : cur.r >= 0.9 ? 'warn' : 'bad' }) : ''}${kpi('ciro', 'Ortalama gerçekleşme', full.length ? pct(full.reduce((a, x) => a + x.r, 0) / full.length, 0) : '—', 'hedefi girilmiş, tamamlanmış aylarda')}</div>
-  ${card('Aylık hedefler', `KDV dahil · çizgi hedef, çizgili bölüm ay sonu tahmini${ortak ? ` · ortak hedef: ${esc(rows[0].ad)}` : ''}`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">Hedef ve prim${icon('ok2', 15)}</button>` })}`;
+  ${card('Aylık hedefler', `KDV dahil · çizgi hedef, çizgili bölüm ay sonu tahmini${ortak ? ` · ortak hedef: ${esc(rows[0].ad)}` : ''}`, rows.length ? body : '<div class="empty">Dönemde ay yok</div>', { right: `<button class="btn" data-page="hedef">${hedefAdi()}${icon('ok2', 15)}</button>` })}`;
 }
 // Satıcı kartı: ay ay kişisel hedef ve gerçekleşen (2026-12-17, kullanıcının isteği). Hesap goalsFor (Hedef ve prim sayfasıyla aynı).
 const satAylar = (i) => periodMonths().map((m) => { const G = goalsFor(m), s = G.sg.get(i); return s ? { m, partial: G.partial, dDone: G.dDone, dAll: G.dAll, ...s, ad: sellerN(i) } : null; }).filter(Boolean).reverse();
@@ -6895,10 +6902,15 @@ function satHedefKart(i) {
   if (isAccount(sellerN(i))) return '';
   const A = satAylar(i), g = A[0];
   if (!g) return '';
-  return card('Hedef ve gerçekleşen', `${monthLabel(g.m)} · KDV dahil · çizgi hedef${g.partial ? ', çizgili bölüm ay sonu tahmini' : ''}`, satHedefSatir(g), { right: `<button class="btn" data-ctab="prim">Ay ay hedef ve prim${icon('ok2', 15)}</button>` });
+  return card('Hedef ve gerçekleşen', `${monthLabel(g.m)} · KDV dahil · çizgi hedef${g.partial ? ', çizgili bölüm ay sonu tahmini' : ''}`, satHedefSatir(g), { right: `<button class="btn" data-ctab="prim">${pkGorur() ? 'Ay ay hedef ve prim' : 'Ay ay hedef'}${icon('ok2', 15)}</button>` });
 }
 function cSellerPrim(i) {
-  if (isAccount(sellerN(i))) return `<div class="pnote">${icon('bilgi')}<span>Bu bir şirket hesabı; prim hesaplanmaz.</span></div>`;
+  if (isAccount(sellerN(i))) return `<div class="pnote">${icon('bilgi')}<span>Bu bir şirket hesabı; ${pkGorur() ? 'prim hesaplanmaz' : 'hedefi yoktur'}.</span></div>`;
+  if (!pkGorur()) { // müdür ve danışman: yalnız hedef
+    const A = satAylar(i), H = A.filter((x) => x.target), T = H.filter((x) => !x.partial);
+    return `<div class="grid g-kpi">${kpi('hedef', 'Hedefi girilen ay', nf0.format(H.length), 'seçili dönemde')}${kpi('yildiz', 'Kendi hedefini tuttuğu ay', `${T.filter((x) => x.rn >= 1).length} / ${T.length}`, 'hedefi girilmiş, tamamlanmış aylar')}${kpi('ciro', 'Ortalama gerçekleşme', T.length ? pct(T.reduce((a, x) => a + x.rn, 0) / T.length, 0) : '—', 'hedefi girilmiş, tamamlanmış aylarda')}</div>
+  ${card('Aylık hedef ve gerçekleşen', 'KDV dahil net satış · çizgi hedef, çizgili bölüm ay sonu tahmini', A.length ? A.map(satHedefSatir).join('') : '<div class="empty">Dönemde ay yok</div>')}`;
+  }
   const rows = periodMonths().map((mo) => { const G = goalsFor(mo); return { mo, partial: G.partial, s: G.sg.get(i) }; }), H = rows.filter((x) => primVar(x.s) && (x.s.target || x.s.prim)), tam = H.filter((x) => !x.partial && x.s.target), sum = H.reduce((a, x) => a + x.s.prim, 0), tut = tam.filter((x) => x.s.rn >= 1).length;
   const tb = rows.slice().reverse().map(({ mo, partial, s }) => `<tr><td><b>${monthLabel(mo)}</b>${partial ? ' <span class="tag neutral">devam ediyor</span>' : ''}</td><td>${s?.g ? esc(s.g.ad) : '—'}</td><td class="r num">${s ? tl(s.done) : '—'}</td><td class="r num">${s?.target ? tl(s.target) : '<span class="muted">girilmedi</span>'}</td><td class="r num">${s?.rn == null ? '—' : pct(s.rn, 0)}</td><td>${primVar(s) ? `${s.oran ? `<b>${bindeYaz(s.oran)}</b> · ` : ''}<small>${esc(s.neden)}${s.elle ? ' · tutarı yönetici belirledi' : ''}</small>` : '—'}</td><td class="r num"><b>${primVar(s) ? tl(s.prim) : '—'}</b>${s?.kesin ? ' <span class="tag good">kesinleşti</span>' : ''}${partial && s?.target ? `<br><small>ay sonu tahmini ${tl(s.primT)}</small>` : ''}</td></tr>`).join('');
   const A = satAylar(i);
@@ -7633,6 +7645,7 @@ async function decrypt(pw) {
 // ctx (portal): { rol, rolAdi, hedef: { hedef, prim, yazabilir }, hedefKaydet(veri), hata(e) }. GitHub sürümünde ve tanıtımda boş.
 function start(P, ctx = {}) {
   CTX = ctx || {};
+  hedefAdYaz();
   IL.veri = null; IL.msj = {}; IL.foto = {}; IL.sonOlay = null; BE.veri = null; BE.dosya = {}; S.beMdl = null; BV.veri = null; BV.dosya = {}; S.bvMdl = null; SV.veri = null; SV.ix = null; S.svSec = new Set(); SS.veri = null; SS.ix = null; S.ssSec = new Set(); S.stAdet = {}; S.ssE = null; TA.veri = null; TA.u = {}; TA.sonOlay = null; S.taMdl = null; PR.veri = null; VD.veri = null;
   SAMPLE_P = P; load(P); setPeriod(acilisDonemi());
   if (CTX.rolAdi) { const s = document.querySelector('.rail .co .ct small'); if (s) s.textContent = CTX.rolAdi; }
