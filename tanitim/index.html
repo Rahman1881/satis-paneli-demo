@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EKuDHexYOUoJVUvdyjZ/NRiwHUzv46gcpkWAOQZTOWY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kRrP4+UCn57EzLUS6IJ4sXBtAkJ9el83vX0gf7+RQk4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1650,12 +1650,20 @@ const ipBilgi = (a) => (Array.isArray(a) && a.length >= 6 ? { v: a[0] === 1, sub
 // Nedenlerin yazılışı (firmanın Logo'daki listesi); burada olmayan ad ilk harfi büyük yazılır. Eski ad "Müşteri memnuniyeti" yenisiyle birlikte sayılır; eski "Belirsiz" ayrı durur.
 const IP_NEDEN = { 'MÜŞTERİ İSTEĞİ İLE İPTAL': 'Müşteri isteği ile iptal', 'MÜŞTERİ MEMNUNİYETİ': 'Müşteri isteği ile iptal', 'SMART MATCH YATAK DEĞİŞİM': 'Smart Match yatak değişimi', 'SSH İADE': 'SSH iade (servis)', 'THK KARARI': 'THK kararı (hakem heyeti)' };
 const ipNedenAd = (s) => { const k = String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr'); return IP_NEDEN[k] || (k ? k[0] + k.slice(1).toLocaleLowerCase('tr') : ''); };
-function load(P) {
+// Hazırlık adım adımdır (2026-12-28: bütün yılları tek seferde hazırlamak yavaş telefonda ekranı 1 saniye donduruyordu).
+// load bir çırpıda bitirir; yukle ~25 ms'de bir ekrana yer verir, son adımı (yeni veriye geçiş) çağıran seçtiği anda yapar.
+function load(P) { for (const _ of hazirlaAdim(P)); }
+const nefes = () => new Promise((ok) => setTimeout(ok, 0));
+async function dilimle(it) { // 'hazir' adımında durur: ekran hâlâ eski veriyle çalışır; sonraki it.next() tek seferde geçirir
+  let t = performance.now();
+  for (;;) { const x = it.next(); if (x.done || x.value === 'hazir') return it; if (!document.hidden && performance.now() - t > 25) { await nefes(); t = performance.now(); } }
+}
+function* hazirlaAdim(P) {
   BASE = Date.parse(P.meta.base + 'T00:00:00Z');
   BRANDS = P.meta.brands || BRANDS0;
   // iadeDus: iade satırları gerçek iade faturalarıdır (Logo); net satıştan düşülür. Eski raporda (Excel) iade satırları
   // ciroya eklenmiş satırlardı; orada yalnız ayrılır, ikinci kez düşülmez.
-  const D = { meta: P.meta, ver: (DB?.ver || 0) + 1, iadeDus: P.meta?.iadeDus === true };
+  const D = { meta: P.meta, ver: 0, iadeDus: P.meta?.iadeDus === true };
   D.depo = P.depo.map(nice);
   D.fam = P.fam.map(nice);
   // Ürün: [stok no, ad, liste fiyatı (Logo PRK listesi, KDV dahil; yalnız portalda ve yalnız fiyatı olan üründe)]
@@ -1680,18 +1688,24 @@ function load(P) {
   // İptal edilen faturalar (P.ipf): satışa girmezler; [şube kodu, no, satış günü, iptal günü, satıcı kodu, KDV hariç×100, KDV dahil×100, [[ürün, adet]], müşteri, yeni fatura [şube, no], satıcı adı]
   D.ipf = P.ipf ? P.ipf.map((x) => ({ so: D.storeKod.indexOf(x[0]), no: x[1], sat: x[2], sd: x[3], se: x[4] ? D.seIx.get(x[4]) ?? -1 : -1, sn: nice(x[10] || ''), n: x[5] / 100, g: x[6] / 100, kal: x[7] || [], mu: x[8] || '', yeni: x[9] || null })) : null;
   // Müşteri (Logo verisi, a[16] → P.mus): [ad, telefon, telefon2, e-posta, fatura adresi, teslim alacak kişi, teslim adresi, müşteri no]
-  D.mus = (P.mus || []).map((m) => (Array.isArray(m) ? m.map((x) => (x == null ? null : String(x))) : [])); D.hasMus = D.mus.length > 0;
+  D.mus = []; for (const m of P.mus || []) { D.mus.push(Array.isArray(m) ? m.map((x) => (x == null ? null : String(x))) : []); if (D.mus.length % 4000 === 0) yield; } D.hasMus = D.mus.length > 0;
   const gq = document.getElementById('gq'); if (gq) gq.placeholder = D.hasMus ? 'Müşteri, telefon, ürün, satıcı ara…' : 'Ürün, satıcı, mağaza, ilçe ara…';
   ORD_HINT = D.hasFno ? 'Sipariş sayısı Logo’daki sipariş numarasından sayılır (Logo’nun “fatura no” dediği; resmi fatura teslimde kesilir).' : ORD_HINT0;
   const ord = new Map();
-  D.rows = P.r.map((a, i) => {
+  // Ay → satırlar: ay ay hesaplar (hedef, prim) bütün yılları taramasın
+  D.ay = new Map(); const ayNo = new Map(); D.rows = [];
+  for (let i = 0; i < P.r.length; i++) {
+    const a = P.r[i]; if (i % 3000 === 2999) yield;
     const r = { i, dp: a[0], fm: a[1], pr: a[2], sd: a[3], dd: a[4], ok: a[5] === 1, iptal: a[5] === 2, so: a[6], se: a[7], il: a[8] >= 0 ? ilIdx[a[8]] : -1, ic: a[9] >= 0 ? icIdx[a[9]] : -1, q: a[10], n: a[11] / 100, g: a[12] / 100, pm: a[13], k: 0, fn: a[14] ?? -1, sk: a[15] ?? null, mu: a[16] ?? -1, sa: a[17] ?? null, kt: a[18] ?? null, ind: 0, fa: -1 };
     if (a[19] != null) { const [v, f] = Array.isArray(a[19]) ? a[19] : [a[19], -1]; r.ind = v / 100; r.fa = f; }
     if (r.pm >= 0 && D.pay[r.pm].iade) { r.k = 2; r.ip = ipBilgi(r.sa); r.sa = null; } else if (r.n === 0 && r.g === 0) r.k = 1;
     const key = D.hasFno && r.fn >= 0 ? `${r.so}|f${r.fn}` : `${r.sd}|${r.so}|${r.se}|${r.il}|${r.ic}`;
     let o = ord.get(key); if (o == null) ord.set(key, (o = ord.size)); r.ord = o;
-    return r;
-  });
+    let m = ayNo.get(r.sd); if (m == null) ayNo.set(r.sd, (m = monthOf(r.sd)));
+    const L = D.ay.get(m); if (L) L.push(r); else D.ay.set(m, [r]);
+    D.rows.push(r);
+  }
+  yield;
   D.minDay = Infinity; D.maxDay = -Infinity;
   D.prodFam = new Array(D.prod.length).fill(-1);
   D.icIl = new Array(D.ilce.length).fill(-1);
@@ -1705,6 +1719,7 @@ function load(P) {
   if (bekleyen.length) { const t = Math.round((Date.parse(`${Math.max(...bekleyen) + 1}-01-01T00:00:00Z`) - BASE) / 864e5); if (t > D.minDay && t <= D.maxDay) D.minDay = t; }
   D.eksikYil = bekleyen;
   D.months = []; for (let m = monthOf(D.minDay); m <= monthOf(D.maxDay); m++) D.months.push(m);
+  yield;
   // Depo stoğu (yalnız Logo verisinde): [depo, ürün, aile, miktar, bekleyen]; depo → mağaza, şube koduyla bulunur
   D.stok = null;
   if (P.stok?.r) {
@@ -1736,9 +1751,10 @@ function load(P) {
     };
     for (const h of D.fin.h) if (h.net >= 1 && h.no) D.borclu.set(h.no, h.net);
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
+  yield 'hazir';
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
   for (const [k, yok] of [['kasa', !D.fin], ['kasaoz', !D.fin], ['kasarap', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['iptal', !D.ipf], ['indirim', !D.meta.indirim], ['koleksiyon', !D.meta.seri], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ['talep', !D.stok || !D.storeKod.length || !(CTX.rol ? CTX.talep : D.meta?.ornekTeklif)], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)], ['anket', !(CTX.rol ? CTX.anket : D.meta?.ornekAnket)], ['asistan', !(SUNUCU() ? CTX.asistan : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
-  DB = D; FC.sig = ''; FP.sig = '';
+  D.ver = (DB?.ver || 0) + 1; DB = D; FC.sig = ''; FP.sig = '';
 }
 
 // ───────────── Durum ve süzgeçler ─────────────
@@ -7000,7 +7016,15 @@ async function hedefKaydet(d, m, mesaj) {
     toast(CTX.hata ? CTX.hata(e) : 'Kaydedilemedi'); render();
   }
 }
-const lineText = (r) => (r.fx ??= fold([prodN(r.pr), DB.prod[r.pr].code, sellerN(r.se), storeN(r.so), ilceN(r.ic), depoN(r.dp), famN(r.fm), r.fn >= 0 ? DB.fno[r.fn] : '', fatNoTxt(r.fn), ...(musOf(r.mu) || []).slice(0, 7)].join(' ')));
+// Satırın arama metni: her adın sade yazılışı bir kez hazırlanır, satırlar onları birleştirir (bütün yıllarda ilk harf 1,5 saniye donuyordu)
+const FX = { ver: 0, m: {} };
+function fxAl(ad, i, yaz) { const L = (FX.m[ad] ||= new Map()); let t = L.get(i); if (t == null) L.set(i, (t = fold(yaz(i)))); return t; }
+function lineText(r) {
+  if (r.fx != null) return r.fx;
+  if (FX.ver !== DB.ver) { FX.ver = DB.ver; FX.m = {}; }
+  return (r.fx = [fxAl('pr', r.pr, (i) => `${prodN(i)} ${DB.prod[i].code}`), fxAl('se', r.se, sellerN), fxAl('so', r.so, storeN), fxAl('ic', r.ic, ilceN), fxAl('dp', r.dp, depoN), fxAl('fm', r.fm, famN),
+    fxAl('fn', r.fn, (i) => `${i >= 0 ? DB.fno[i] : ''} ${fatNoTxt(i)}`), fxAl('mu', r.mu, (i) => (musOf(i) || []).slice(0, 7).join(' '))].join(' '));
+}
 
 const CT = {
   store: { l: 'Mağaza', parent: 'magaza', key: (r) => r.so, name: (i) => storeN(i), len: () => DB.store.length,
@@ -7162,13 +7186,13 @@ function goalsFor(m) {
   return kdvli(() => {
     const kp = pkKapali(m), ms = monthStart(m), me = monthEnd(m), last = Math.min(me, DB.maxDay), partial = !kp && last < me, dDone = last - ms + 1, dAll = me - ms + 1;
     const H = hedefVeri(), K = kuralOf(H), X = H.hedef?.[goalKey(m)] || {}, T = H.toplam?.[ymOf(m)], danisman = CTX.rol === 'satici';
-    const MR = DB.rows.filter((r) => r.sd >= ms && r.sd <= me), bs = by(MR, (r) => r.so), ss = by(MR.filter((r) => r.se >= 0), (r) => r.se), main = mainStoreOf(MR);
+    const MR = DB.ay.get(m) || [], bs = by(MR, (r) => r.so), ss = by(MR.filter((r) => r.se >= 0), (r) => r.se), main = mainStoreOf(MR);
     const olc = (done, target) => { const proj = partial ? (done / dDone) * dAll : done; return { done, proj, target, rn: target ? done / target : null, r: target ? proj / target : null, need: partial && target > done ? (target - done) / (dAll - dDone) : 0 }; };
     const prim = (done, oran) => (Math.max(0, done) * oran) / 1000;
     const gr = hedefGruplari(K), grOf = new Map();
     for (const x of gr) for (const i of x.ids) grOf.set(kodOf('m', i), x);
     // Tanıtımda hedef girilmemişse örnek hedef: son 3 ayın ortalaması + küçük bir pay
-    const pmc = ORNEK() ? DB.rows.filter((r) => r.sd >= Math.max(DB.minDay, monthStart(m - 3)) && r.sd < ms) : [], pb = by(pmc, (r) => r.so), pn = new Set(pmc.map((r) => monthOf(r.sd))).size || 1;
+    const pmc = ORNEK() ? [m - 3, m - 2, m - 1].flatMap((x) => DB.ay.get(x) || []).filter((r) => r.sd >= DB.minDay) : [], pb = by(pmc, (r) => r.so), pn = new Set(pmc.map((r) => monthOf(r.sd))).size || 1;
     for (const x of gr) {
       const girilen = x.ids.map((i) => X.m?.[kodOf('m', i)]).filter((v) => v > 0), top = (b) => x.ids.reduce((a, i) => a + (b.get(i)?.s || 0), 0);
       let target = girilen.length ? girilen.reduce((a, v) => a + v, 0) : null;
@@ -7305,7 +7329,7 @@ let pkIs = false;
 // hedefler ve personel (yemek kuralları, vardiya planı, izinler dahil) yeniden okunur. Biri alınamazsa false.
 async function kaynakTazele(turler) {
   if (!SHARED()) return true;
-  if (turler.includes('veri') && YENI.paket) { const p = YENI.paket; YENI.paket = null; veriDegistir(p); veriCip(); }
+  if (turler.includes('veri')) { YENI.zorla++; try { await YUK_SIRA; if (YENI.paket) { const p = YENI.paket; YENI.paket = null; await veriDegistir(p); } } finally { YENI.zorla--; } veriCip(); }
   if (turler.includes('hedef') && CTX.hedefYukle) { const h = await CTX.hedefYukle().catch(() => null); if (!h) return false; hedefAl(h); }
   if (turler.includes('ik') && PR.veri) { await prYukle(); if (PR.hata) return false; }
   PR.G = null;
@@ -8229,8 +8253,8 @@ function veriSerit(yazi) {
 function veriCip() {
   const c = document.getElementById('dataChip'); if (!c) return;
   const g = CTX.rol && DB.meta.guncelleme ? new Date(DB.meta.guncelleme) : null; // portalda saatiyle
-  c.dataset.tip = YENI.paket ? '<b>Yeni veri geldi</b><br>Açık pencereyi ya da formu kapatınca sayfa kendiliğinden tazelenir.' : g ? 'Panel açıkken veriler kendiliğinden yenilenir; sayfayı yenilemeniz gerekmez.' : '';
-  const yazi = YENI.paket ? 'Yeni veri hazır' : `${g && DB.maxDay === raporGun() ? 'Veri: bugün' : `Son veri: ${fd(DB.maxDay)}`}${g && !Number.isNaN(+g) ? ` · ${g.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : ''}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} ${PARCA_HATA ? 'alınamadı, yeniden deneniyor' : 'yükleniyor…'}` : ''}`;
+  c.dataset.tip = YENI.paket || YENI.bekler ? '<b>Yeni veri geldi</b><br>Açık pencereyi ya da formu kapatınca sayfa kendiliğinden tazelenir.' : g ? 'Panel açıkken veriler kendiliğinden yenilenir; sayfayı yenilemeniz gerekmez.' : '';
+  const yazi = YENI.paket || YENI.bekler ? 'Yeni veri hazır' : `${g && DB.maxDay === raporGun() ? 'Veri: bugün' : `Son veri: ${fd(DB.maxDay)}`}${g && !Number.isNaN(+g) ? ` · ${g.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : ''}${DB.eksikYil?.length ? ` · ${DB.eksikYil.join(', ')} ${PARCA_HATA ? 'alınamadı, yeniden deneniyor' : 'yükleniyor…'}` : ''}`;
   c.innerHTML = `<i${LOGO_KES ? ' style="background:var(--bad);box-shadow:none"' : ''}></i>${yazi}`;
   if (LOGO_KES) c.dataset.tip = `<b>Logo’dan veri alınamıyor</b><br>Bilgiler ${esc(logoKesSaat())} itibarıyladır.`;
   veriSerit(yazi);
@@ -8261,18 +8285,21 @@ function stokEskiNot() {
 // Önceki yıl alınamadıysa (portal kendiliğinden yeniden dener) üst çubukta ve kıyas sayfalarında yazar
 let PARCA_HATA = '';
 function parcaHata(m) { if (PARCA_HATA === (m || '')) return; PARCA_HATA = m || ''; veriCip(); if (['donem', 'trend', 'ozet'].includes(S.page) && sayfaBos()) yerindeCiz(); }
-function parcaEkle(Q) {
-  const P = SAMPLE_P; if (!P || !Array.isArray(Q?.r)) return;
-  parcaKat(P, Q);
-  const { per, from, to } = S;
-  load(P);
+// Veri hazırlıkları sırayla yapılır (önceki yıl eklenirken yeni veri gelirse biri bitmeden diğeri başlamaz)
+let YUK_SIRA = Promise.resolve();
+const yukSira = (fn) => { const p = YUK_SIRA.then(fn); YUK_SIRA = p.catch(() => {}); return p; };
+const parcaEkle = (...Qs) => yukSira(async () => {
+  const P = SAMPLE_P, L = Qs.filter((Q) => Array.isArray(Q?.r)); if (!P || !L.length) return;
+  for (const Q of L) { parcaKat(P, Q); await nefes(); }
+  const it = await dilimle(hazirlaAdim(P)), { per, from, to } = S;
+  it.next();
   if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per);
   veriCip();
   // Kullanıcı bir kutuya yazıyorsa sayfa o kutudan çıkınca yenilenir (yazdığı kaybolmasın)
   const el = document.activeElement;
   if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && document.getElementById('lock')?.hidden) el.addEventListener('blur', () => render(), { once: true });
-  else render();
-}
+  else yerindeCiz();
+});
 // ───────────── Personel ve giderler (2026-12-14) ─────────────
 // Yalnız yönetici görür (maaş içerir; sunucu başka role vermez). Portalda sunucudadır (CTX.ik), tanıtımda uydurma kişilerle
 // tarayıcının belleğinde; GitHub sürümünde kapalı (Yakında). Personelin "mağazası" maaşının hangi mağazanın giderine
@@ -12800,7 +12827,7 @@ function ilOrnek(K) {
 // portal/giris.js dakikada bir sorar; yeni veri gelince yeniVeri(), başkası ortak bilgiyi (sevkiyat, teklif, kampanya, hedef)
 // değiştirince ortakDegisti() çağrılır. Sayfa yenilenmez; sayfa, dönem, süzgeç, seçim ve kaydırma yeri kalır.
 // Açık pencere, dolmakta olan form ya da yazı yazılan kutu varken beklenir (sayfaBos).
-const YENI = { paket: null, ortak: new Set(), son: 0, is: false, tekrar: new Map() }; // tekrar: yenilenemeyen bölüm → yeniden deneme zamanı
+const YENI = { bekler: false, zorla: 0, paket: null, ortak: new Set(), son: 0, is: false, tekrar: new Map() }; // tekrar: yenilenemeyen bölüm → yeniden deneme zamanı
 for (const o of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(o, () => { YENI.son = Date.now(); }, { passive: true, capture: true });
 const formAcik = () => (S.page === 'asistan' && (AS.yuk || (AS.sek === 'sunum' && (SN.oynat || !!document.fullscreenElement)))) || (S.page === 'teklif' && S.tkE) || (S.page === 'serisonu' && S.ssE) || (S.page === 'indirim' && S.inE) || (S.page === 'koleksiyon' && S.koE?.sec.size) || (S.page === 'arac' && (S.arE || S.arBe || S.arBk)) || (S.page === 'sevk' && S.svForm) || (S.page === 'hedef' && (S.hBol || pkDolu())) || (S.page === 'personel' && (S.prE || (S.prGv && (S.prGv.eski || S.prGv.ad)) || S.prP || S.prMs?.tutar)) || (S.page === 'maas' && Object.keys(S.prM || {}).length) || giDolu() || (S.page === 'yemek' && S.yeE) || (S.page === 'vardiya' && (S.vdE || S.vdK || S.vdI || S.vdB)) || S.beMdl?.t === 'form' || S.taMdl?.t === 'form' || S.bvMdl?.t === 'form' || S.anYeni != null;
 // Yazı kutusu: yazılmış ama kaydedilmemiş bir şey varsa hep beklenir; kutu yalnız seçili kalmışsa bir dakika sonra beklenmez
@@ -12814,7 +12841,7 @@ const sayfaBos = () => !geriYut && !yaziyor() && !formAcik() && !document.getEle
 // yerinde kalır, yeni gelenler sona eklenir.
 const SIRA_AD = { depo: 0, fam: 1, prod: 2, store: 6, seller: 7, il: 8, ilce: 9 }, SIRA_KOD = { store: ['storeKod'], seller: ['sellerKod', 'sellerKodlar'] };
 // Satıcılar adla eşleşir (adla birleştikleri için ad tekildir; ana kodları değişse de sıra kalır), mağazalar koduyla
-function siraKoru(E, P, parcalar) {
+function* siraKoru(E, P, parcalar) {
   const M = {};
   for (const ad of Object.keys(SIRA_AD)) {
     const kod = SIRA_KOD[ad];
@@ -12824,7 +12851,8 @@ function siraKoru(E, P, parcalar) {
     P[ad] = L; for (const [p, Y] of K) P[p] = Y;
   }
   const cev = (ad, i) => (i >= 0 ? M[ad][i] : i);
-  for (const X of [P, ...parcalar]) for (const a of X.r) for (const ad in SIRA_AD) a[SIRA_AD[ad]] = cev(ad, a[SIRA_AD[ad]]);
+  yield; let n = 0; const AD = Object.entries(SIRA_AD);
+  for (const X of [P, ...parcalar]) for (const a of X.r) { for (const [ad, s] of AD) a[s] = cev(ad, a[s]); if (++n % 5000 === 0) yield; }
   if (P.stok) { for (const s of P.stok.r) { s[0] = cev('depo', s[0]); s[1] = cev('prod', s[1]); s[2] = cev('fam', s[2]); } if (P.stok.depo) P.stok.depo = P.stok.depo.map((d) => cev('depo', d)); }
   for (const x of P.tf || []) for (const k of x[4]) k[0] = cev('prod', k[0]);
   for (const x of P.ipf || []) for (const k of x[7]) k[0] = cev('prod', k[0]);
@@ -12832,12 +12860,21 @@ function siraKoru(E, P, parcalar) {
 // paket: { P, parcalar: [önceki yıllar], hedef }
 function yeniVeri(paket) { YENI.paket = paket; yenileBak(); if (YENI.paket) veriCip(); }
 function ortakDegisti(tur) { if (tur === 'iletisim') { ilTazele(); return; } YENI.ortak.add(tur); yenileBak(); }
-function veriDegistir({ P, parcalar, hedef }) {
+// Yeni veri arkada parça parça hazırlanır (ekran bu sırada çalışır), sayfa boşta olunca tek seferde geçilir.
+// Beklerken daha yeni veri gelirse bu bırakılır. kaynakTazele (ay kapanışı) beklemeden geçirir (YENI.zorla).
+const veriDegistir = ({ P, parcalar, hedef }) => yukSira(async () => {
+  await dilimle(siraKoru(SAMPLE_P, P, parcalar));
+  for (const Q of parcalar) { parcaKat(P, Q); await nefes(); }
+  const it = await dilimle(hazirlaAdim(P));
+  while (!YENI.zorla && !sayfaBos()) {
+    if (YENI.paket) { YENI.bekler = false; return; }
+    if (!YENI.bekler) { YENI.bekler = true; veriCip(); }
+    await new Promise((ok) => setTimeout(ok, 700));
+  }
+  YENI.bekler = false;
   const { per, from, to } = S, sonGun = DB.maxDay, sec = new Set([...(S.svSec || [])].map((k) => { const [so, fn] = k.split('|'); return svAnahtar(+so, +fn); }));
-  siraKoru(SAMPLE_P, P, parcalar);
-  for (const Q of parcalar) parcaKat(P, Q);
   if (CTX.hedefYukle) hedefAl(hedef);
-  SAMPLE_P = P; load(P);
+  SAMPLE_P = P; it.next();
   if (S.day === sonGun) S.day = null; // son güne bakıyorsa yeni son güne geçer
   if (S.hm === monthOf(sonGun)) S.hm = null;
   if (per === 'custom') setPeriod('custom', from, to); else setPeriod(per === 'm:' + monthOf(sonGun) ? 'm:' + monthOf(DB.maxDay) : per); // ay dönünce "bu ay" da yeni aya geçer
@@ -12845,7 +12882,7 @@ function veriDegistir({ P, parcalar, hedef }) {
   const sf = document.getElementById('sfDate'); if (sf) sf.textContent = 'son veri ' + fd(DB.maxDay);
   yerindeCiz(); CTX.yenilendi?.(P);
   ssYukle(true); // kampanya ürünlerinin stoğu da değişmiştir
-}
+});
 // Sayfayı yeniden çizer; sayfanın ve içindeki kaydırılan tabloların yeri kalır
 function yerindeCiz() {
   const y = window.scrollY, v = document.getElementById('view');
@@ -12860,7 +12897,7 @@ async function yenileBak() {
   if (YENI.is || !DB || (!YENI.paket && !YENI.ortak.size) || !sayfaBos()) return;
   YENI.is = true;
   try {
-    if (YENI.paket) { const p = YENI.paket; YENI.paket = null; veriDegistir(p); veriCip(); }
+    if (YENI.paket) { const p = YENI.paket; YENI.paket = null; await veriDegistir(p); veriCip(); }
     const T = [...YENI.ortak]; YENI.ortak.clear();
     // Bölüm bölüm: indirme başarısızsa eski bilgi ekranda kalır (hata yazmaz), bir dakika sonra yeniden denenir
     const bolum = async (tur, X, fn) => { const eski = X.veri; await fn(); if (X.hata && eski) { console.warn('yenilenemedi', tur, X.hata); X.hata = ''; X.veri ||= eski; YENI.tekrar.set(tur, Date.now() + 60e3); if (sayfaBos()) yerindeCiz(); } };
