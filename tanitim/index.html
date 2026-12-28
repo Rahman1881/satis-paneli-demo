@@ -6,13 +6,13 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jTl8r5J7Ot2QV8+pMoUDkhmkMMy5OUOzGXQh27Wwx8g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T2MN+5LP1CdbCPqbNiK73SVjonUgL0DhDqOgkwP2Pmk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 :root {
-  --bg: #ffffff; --fg: #13233a; --card: #ffffff; --muted: #eef2f7; --muted-fg: #5b6b80; --border: #e3e9f1; --line: #edf1f6; --sec: #eef4fb;
+  --bg: #f3f6fa; --fg: #13233a; --card: #ffffff; --muted: #eaeff5; --muted-fg: #55657a; --border: #d6dee9; --line: #e4eaf2; --th: #f5f8fb; --sec: #eef4fb;
   --primary: #1f4e79; --primary-fg: #fff; --accent: #e6eef8; --accent-fg: #163a5c;
   --side: #0f2a44; --side-fg: #c9d6e6; --side-acc: #1e4a72; --side-pri: #1e9bd7; --side-border: #1c3d5f;
   --c1: #1f4e79; --c2: #1e9bd7; --c3: #f2a900; --c4: #2e9d53; --c5: #e5484d; --heat: #1f4e79;
@@ -24,7 +24,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1c2e; --fg: #e5edf7; --card: #0e1c2e; --muted: #182c43; --muted-fg: #9aabc0; --border: #24394f; --line: #1b2f45; --sec: #16304b;
+    --bg: #0b1726; --fg: #e5edf7; --card: #112135; --muted: #1b3049; --muted-fg: #9aabc0; --border: #2b425c; --line: #21364e; --th: #162a41; --sec: #16304b;
     --primary: #3b8fd6; --primary-fg: #fff; --accent: #173352; --accent-fg: #cfe3f7;
     --side: #08131f; --side-fg: #b5c5d8; --side-acc: #1b3f61; --side-border: #15283d;
     --c1: #3b8fd6; --heat: #3b8fd6; --b1: #4f9be0; --b2: #f2b929; --merkez: #7b8aa0;
@@ -33,7 +33,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1c2e; --fg: #e5edf7; --card: #0e1c2e; --muted: #182c43; --muted-fg: #9aabc0; --border: #24394f; --line: #1b2f45; --sec: #16304b;
+  --bg: #0b1726; --fg: #e5edf7; --card: #112135; --muted: #1b3049; --muted-fg: #9aabc0; --border: #2b425c; --line: #21364e; --th: #162a41; --sec: #16304b;
   --primary: #3b8fd6; --primary-fg: #fff; --accent: #173352; --accent-fg: #cfe3f7;
   --side: #08131f; --side-fg: #b5c5d8; --side-acc: #1b3f61; --side-border: #15283d;
   --c1: #3b8fd6; --heat: #3b8fd6; --b1: #4f9be0; --b2: #f2b929; --merkez: #7b8aa0;
@@ -171,15 +171,15 @@ body.as-sayfa .veri-serit { display: none; }
 .card-h > .ks { margin-right: auto; }
 .card-h > span { color: var(--muted-fg); font-size: 12.5px; min-width: 0; }
 .card-b { padding: 12px 16px 16px; }
-.card-b.flush { padding: 10px 0 0; }
 .toolbar.tic { padding: 0 16px 10px; }
 /* Sayfadaki liste kartsız durur: çerçeve yok, tablo sayfanın kendi genişliğinde */
-.view > .card:has(> .card-b.flush) { border: 0; border-radius: 0; box-shadow: none; }
-.view > .card:has(> .card-b.flush) > .card-h, .view > .card > .card-b.flush > .toolbar.tic { padding-left: 0; padding-right: 0; }
-.view > .card > .card-b.flush > .be-suz, .view > .card > .card-b.flush > .sv-ust, .view > .card > .card-b.flush > .pager, .view > .card > .card-b.flush > div[style*="padding:0 20px"] { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0; margin-right: 0; }
-.view > .card > .card-b.flush table:not(.krt):not(.am):not(.heat) tr > :first-child { padding-left: 0; } .view > .card > .card-b.flush table:not(.krt):not(.am):not(.heat) tr > :last-child { padding-right: 0; }
-.view > .card > .card-b.flush .tbl-wrap { overflow-clip-margin: 8px; }
-.view > .card > .card-b.flush tbody tr.click:hover > td:first-child { box-shadow: -8px 0 0 var(--muted); } .view > .card > .card-b.flush tbody tr.click:hover > td:last-child { box-shadow: 8px 0 0 var(--muted); }
+.card-h:has(+ .card-b.flush) { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+.card-b.flush { padding: 0; }
+.card-b.flush > .toolbar { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.card-b.flush table:not(.krt):not(.am) tr > :first-child { padding-left: 16px; } .card-b.flush table:not(.krt):not(.am) tr > :last-child { padding-right: 16px; }
+.card-b.flush > .note { padding: 10px 16px; }
+.card-b.flush table.am tr > :first-child { padding-left: 10px; } .card-b.flush table.am tr > :last-child { padding-right: 8px; }
+.card-b.flush > .tbl-wrap:last-child { border-radius: 0 0 var(--radius) var(--radius); }
 .grid { display: grid; gap: 14px; }
 /* Sayılar: kutu kutu değil tek şerit; süzgeç olanlar basınca listeyi süzer */
 .g-kpi { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
@@ -286,7 +286,7 @@ td .tag.tag.ss { color: var(--warn); }
 /* Hiçbir tablo yana kaymaz (v56): önce sıkışır (.d1, .d2, .d3), yine sığmazsa her satır küçük kart olur (.krt); bkz. tabloSigdir */
 .tbl-wrap { overflow-x: clip; }
 table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted-fg); padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; user-select: none; background: var(--card); vertical-align: bottom; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted-fg); padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; user-select: none; background: var(--th); vertical-align: bottom; }
 .view .tbl-wrap:not(.am-wrap) > table:not(.krt) > thead th { position: sticky; top: 52px; z-index: 2; }
 th.sort { cursor: pointer; }
 th.sort:hover { color: var(--fg); }
@@ -298,7 +298,7 @@ tbody tr.click { cursor: pointer; }
 @media (pointer: coarse) { td { padding-top: 8px; padding-bottom: 8px; } } /* dokunmatikte satıra basmak kolay kalsın */
 tbody tr.click:hover td { background: var(--muted); }
 tbody tr:last-child td { border-bottom: 0; }
-tfoot td { font-weight: 600; border-top: 1px solid var(--border); border-bottom: 0; background: none; }
+tfoot td { font-weight: 600; border-top: 1px solid var(--border); border-bottom: 0; background: var(--th); }
 td.wrap { min-width: 200px; }
 td:has(> .ks-sec), td:has(> input[type="checkbox"]), td:has(> .rank) { width: 1%; }
 td .i2 { display: block; font-size: 12px; color: var(--muted-fg); margin-top: 1px; } /* hücrenin ikinci satırı */
@@ -312,14 +312,13 @@ table.krt, table.krt > tbody, table.krt > tfoot { display: block; width: 100%; }
 table.krt > thead { display: none; }
 table.krt > * > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 9px 14px; border-bottom: 1px solid var(--border); }
 table.krt > tbody > tr:last-child { border-bottom: 0; }
-.view > .card > .card-b.flush table.krt > * > tr { padding-left: 2px; padding-right: 2px; }
 table.krt > * > tr::before { content: ""; order: 3; flex: 0 0 100%; height: 0; }
 table.krt > * > tr > td { display: block; order: 4; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; font-size: 12.5px; color: var(--fg); white-space: normal; position: static; }
 table.krt > * > tr > td[data-l]:not([data-l=""])::before { content: attr(data-l) " "; color: var(--muted-fg); }
 table.krt > * > tr > td.k-b { order: 1; flex: 1 1 0; min-width: 55%; font-size: 14px; font-weight: 600; }
 table.krt > * > tr > td.k-b small, table.krt > * > tr > td.k-b .i2 { font-weight: 400; }
 table.krt > * > tr > td.k-t { order: 2; margin-left: auto; text-align: right; font-size: 14px; font-weight: 600; white-space: nowrap; }
-table.krt > * > tr > td.k-s { order: 0; align-self: flex-start; }
+table.krt > * > tr > td.k-s { order: 0; align-self: flex-start; flex: none; width: auto; }
 table.krt > * > tr > td.k-b::before, table.krt > * > tr > td.k-t::before, table.krt > * > tr > td.k-s::before { content: none !important; }
 table.krt > * > tr > td.k-0, table.krt > tfoot > tr > td:empty { display: none; }
 table.krt td br { display: none; } table.krt td small { margin-left: 5px; } table.krt td .i2 { display: inline; margin-left: 5px; } table.krt td.k-b small, table.krt td.k-b .i2 { display: block; margin: 0; }
@@ -341,7 +340,7 @@ td small { color: var(--muted-fg); font-size: 11.5px; }
 .am-wrap { max-height: calc(100vh - 220px); overflow: auto; }
 table.am { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
 table.am th, table.am td { white-space: nowrap; padding: 4px 10px; border-bottom: 1px solid var(--border); }
-table.am thead th { position: sticky; top: 0; z-index: 2; background: var(--card); text-align: right; font-weight: 600; }
+table.am thead th { position: sticky; top: 0; z-index: 2; background: var(--th); text-align: right; font-weight: 600; }
 table.am th.pc, table.am td.pc { position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; min-width: 190px; max-width: 260px; white-space: normal; }
 table.am thead th.pc { z-index: 3; }
 table.am td.am-h { text-align: right; font-variant-numeric: tabular-nums; cursor: pointer; line-height: 1.25; }
@@ -488,7 +487,7 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .il-zo:hover, .il-zo:focus-visible { background: var(--muted); outline: 0; }
 .il-zi { color: var(--muted-fg); display: grid; place-items: center; height: 20px; }
 .il-l { display: grid; grid-template-columns: minmax(0, 1fr); }
-.il-i { display: flex; gap: 12px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--border); cursor: pointer; }
+.il-i { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); cursor: pointer; }
 .il-i:first-child { border-top: 0; }
 .il-i:hover, .il-i:focus-visible { background: var(--muted); outline: 0; }
 .il-t { flex: 1; min-width: 0; }
@@ -519,7 +518,7 @@ textarea.inp.tk-yazi { height: auto; padding: 8px 10px; resize: vertical; }
 .il-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); flex: none; }
 .il-ic.bad { background: var(--bad-bg); color: var(--bad); }
 .il-ic.warn { background: var(--warn-bg); color: var(--warn); }
-.il-suz { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.il-suz { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--border); }
 .il-gv, .il-form { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .il-tags .tku-cb { white-space: normal; }
 .il-kutu .seg, .il-hed .seg { max-width: 100%; overflow-x: auto; justify-self: start; }
@@ -1185,7 +1184,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .ms-m .b:has(.ms-sip) { display: grid; justify-items: start; }
 .sv-ekip > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--primary); padding: 4px 0; }
 .sv-arac .pl { font-weight: 650; font-size: 14.5px; } .g-kpi.sz > * { flex-basis: 104px; } .g-kpi.sz .sub:empty { display: none; } .ks-sec { display: grid; border: 0; background: none; padding: 2px 6px 2px 0; cursor: pointer; } .ks-sec input { pointer-events: none; }
-.sv-ust { padding: 0 20px 12px; display: grid; gap: 10px; }
+.sv-ust { padding: 12px 16px; display: grid; gap: 10px; }
 .sv-suz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sv-suz .sel, .sv-suz .inp { width: auto; min-width: 150px; text-align: left; }
 .sv-ar { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; } .sv-ar .inp { min-width: 0; }
@@ -1298,7 +1297,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 
 /* Belge takibi */
 .be-tr { cursor: pointer; }
-.be-suz { flex-wrap: wrap; gap: 8px; margin: 0 18px 10px; }
+.be-suz { flex-wrap: wrap; gap: 8px; margin: 0; }
 .be-suz .sel { max-width: 260px; }
 .be-dsy { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-fg); }
 .be-act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -2148,7 +2147,7 @@ function hedefTempo() {
   const ozet = !tH ? `Bu ay için hedef girilmedi.${canEditGoals() ? ' Hedef ve prim sayfasından girebilirsiniz.' : ' Hedefleri yönetici girer.'}`
     : G.partial ? `${G.dDone} gün geçti, ${kalanGun} gün kaldı. ${kim}hedefin ${pct(top('done', HL) / tH, 0)} kadarı yapıldı; bu tempoyla ay ${tl(top('proj', HL))} ile, hedefin ${pct(tr, 0)} kadarında biter.`
       : `Ay tamamlandı: ${kim.toLocaleLowerCase('tr')}hedefin ${pct(tr, 0)} kadarı yapıldı.`;
-  return card(baslik, `${monthLabel(m)} · KDV dahil`, `<div class="note" style="padding:0 20px 12px">${ozet}</div>${tbl('oh', cols, L, { attr: (x) => (ben ? '' : `data-open="store:${x.i}"`), foot: L.length > 1 ? ['Toplam', '', tl(top('done')) + i2(tH ? tl(tH) : ''), tl(top('kalan')), ...(G.partial ? [tl(top('need')) + i2(tl(top('done') / G.dDone)), tl(top('proj'))] : []), tr == null ? '' : `${pct(tr, 0)} ${hedefTag(tr, G.partial)}`] : null })}`, { flush: 1, right: sag });
+  return card(baslik, `${monthLabel(m)} · KDV dahil`, `<div class="note" style="padding:10px 16px">${ozet}</div>${tbl('oh', cols, L, { attr: (x) => (ben ? '' : `data-open="store:${x.i}"`), foot: L.length > 1 ? ['Toplam', '', tl(top('done')) + i2(tH ? tl(tH) : ''), tl(top('kalan')), ...(G.partial ? [tl(top('need')) + i2(tl(top('done') / G.dDone)), tl(top('proj'))] : []), tr == null ? '' : `${pct(tr, 0)} ${hedefTag(tr, G.partial)}`] : null })}`, { flush: 1, right: sag });
 }
 // Operasyon özeti (YAPILACAKLAR 57): rolün gördüğü bölümlerden dikkat isteyen sayılar; basınca ilgili sayfa açılır.
 // Bölüm bilgisi henüz okunmadıysa okunur (teklif, sevkiyat/araç), gelince genel bakış yeniden çizilir. Hepsi sıfırsa kart çıkmaz.
@@ -2473,7 +2472,7 @@ function pDonem() {
   const satir = [...new Set(mapler.flatMap((m) => [...m.keys()]))].map((k) => ({ k, v: mapler.map((m) => m.get(k)?.s || 0) })).filter((x) => x.v.some(Boolean));
   const cols = [{ k: 'ad', l: boyutAd, v: (x) => adTxt(x.k), f: (x) => adOf(x.k) }, ...P.map((d, j) => ({ k: 'p' + j, l: `<i class="dot" style="background:${d.renk}"></i> ${esc(d.ad)}`, r: 1, def: j === 0, v: (x) => x.v[j], f: (x) => (j === 0 ? `<b>${tl(x.v[0])}</b>` : `${tl(x.v[j])}<br>${yon(d, x.v[0], x.v[j])}`) }))];
   const boyutCsv = csvBtn(`donem-kiyasi-${boyut}`, () => downloadCsv(`donem-kiyasi-${boyut}`, [boyutAd, ...P.map((d) => d.ad), ...K.map(yonBaslik)], satir.map((x) => [adTxt(x.k), ...x.v, ...K.map((d, j) => yonYuzde(d, x.v[0], x.v[j + 1]))])));
-  const boyutKart = card(`${boyutAd} bazında net satış`, `${vatLbl()} · başlığa tıklayınca sıralanır`, `<div class="toolbar" style="padding:0 20px 8px">${segBtns('kBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı'], ['fam', 'Ürün ailesi']].filter(([v]) => v !== 'store' || CTX.rol !== 'satici'))}</div><div style="padding:0 20px">${okNot}</div>${tbl('kd-' + boyut + P.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
+  const boyutKart = card(`${boyutAd} bazında net satış`, `${vatLbl()} · başlığa tıklayınca sıralanır`, `<div class="toolbar" style="padding:10px 16px">${segBtns('kBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı'], ['fam', 'Ürün ailesi']].filter(([v]) => v !== 'store' || CTX.rol !== 'satici'))}</div><div style="padding:0 16px">${okNot}</div>${tbl('kd-' + boyut + P.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
 
   // 5) Gün gün birikimli satış
   const birikim = P.map((d) => { const g = new Array(d.gun).fill(0); for (const r of d.R) { if (r.k === 1) continue; const i = r.sd - d.ea; if (i >= 0 && i < d.gun) g[i] += r.k === 2 ? (DB.iadeDus ? -V(r) : 0) : V(r); } let t = 0; return { ad: d.ad, renk: d.renk, v: g.map((x) => (t += x)) }; });
@@ -2685,7 +2684,7 @@ function pHedef() {
   <div class="toolbar">${sekme}${aySec}<span class="note">${partial ? `${dDone} / ${dAll} gün geçti; çizgili bölüm ay sonu tahmini (bu tempoyla).` : 'Tamamlanmış ay.'} ${not}</span></div>
   ${kp ? `<div class="pnote">${icon('okd')}<span><b>${esc(monthLabel(m))} primleri kesinleşti.</b> Tutarlar kapanış günündeki gibidir${edK ? '; hedefi değiştirmek için Ay sonu kapanışı sekmesinden ayı yeniden açın' : ''}.</span></div>` : pkHatirlat()}
   ${ben ? '' : card('Mağaza hedefleri', `${monthLabel(m)} · KDV dahil${ed ? ' · tutarı yazıp Enter’a basın' : ''}`, L.length ? L.map(satir).join('') : '<div class="empty">Bu ay için satış yok</div>')}
-  ${card(ben ? 'Kişisel hedefim' : pkGorur() ? 'Satıcı hedefleri ve primleri' : 'Satıcı hedefleri', `${monthLabel(m)} · KDV dahil`, `${eksikHedef ? `<div class="note" style="padding:0 20px 12px">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi.' : !pkGorur() ? `${eksikHedef} satıcının hedefi henüz girilmedi.` : `${eksikHedef} satıcının hedefi yok; prim yalnız hedefi girilmiş satıcıda hesaplanır${ed ? ' (müdürlerin hedefini boş bırakın)' : ''}.`}</div>` : ''}${ss.length ? tbl('sh', scols, ss, { per: 40, sort: { k: 'target', d: -1 } }) : '<div class="empty">Bu ay için satış yok</div>'}${CTX.rol === 'magaza' && L.some((x) => /\+/.test(x.ad)) ? '<div class="note" style="padding:12px 20px">Ortak hedefteki diğer mağazanın, bu mağazada hiç satışı olmayan satıcıları bu listede görünmez.</div>' : ''}`, { flush: 1, right: csvBtn(`${pkGorur() ? 'prim' : 'hedef'}-${monthLabel(m)}`, csv) })}
+  ${card(ben ? 'Kişisel hedefim' : pkGorur() ? 'Satıcı hedefleri ve primleri' : 'Satıcı hedefleri', `${monthLabel(m)} · KDV dahil`, `${eksikHedef ? `<div class="note" style="padding:10px 16px">${ben ? 'Bu ay için kişisel hedefiniz henüz girilmedi.' : !pkGorur() ? `${eksikHedef} satıcının hedefi henüz girilmedi.` : `${eksikHedef} satıcının hedefi yok; prim yalnız hedefi girilmiş satıcıda hesaplanır${ed ? ' (müdürlerin hedefini boş bırakın)' : ''}.`}</div>` : ''}${ss.length ? tbl('sh', scols, ss, { per: 40, sort: { k: 'target', d: -1 } }) : '<div class="empty">Bu ay için satış yok</div>'}${CTX.rol === 'magaza' && L.some((x) => /\+/.test(x.ad)) ? '<div class="note" style="padding:12px 20px">Ortak hedefteki diğer mağazanın, bu mağazada hiç satışı olmayan satıcıları bu listede görünmez.</div>' : ''}`, { flush: 1, right: csvBtn(`${pkGorur() ? 'prim' : 'hedef'}-${monthLabel(m)}`, csv) })}
   ${!pkGorur() ? '' : card('Mağaza mağaza prim', `${monthLabel(m)} · ${ayGecti ? 'ay sonu' : 'bugüne kadar hak edilen'}`, PL.length ? tbl('pm', pcols, PL, { foot: PL.length > 1 ? ['Toplam', tl(tp((x) => x.done)), tl(tp((x) => x.target)), pct(tp((x) => x.done) / tp((x) => x.target), 0), '', tl(tp((x) => x.mp)), tl(tp((x) => sp(x, 'prim'))), `<b>${tl(tp((x) => x.mp + sp(x, 'prim')))}</b>`, ...(partial ? [tl(tp((x) => x.mpT + sp(x, 'primT')))] : [])] : null }) : '<div class="empty">Bu ay için mağaza hedefi girilmedi</div>', { flush: 1 })}
   ${!pkGorur() ? '<div class="pnote">' + icon('bilgi') + '<span>Hedefler ve gerçekleşen satışlar KDV dahildir; iadeler düşülür, promosyonlar 0 TL’dir.</span></div>' : card('Prim oranları ve kurallar', `binde olarak (10 = %1)${edK ? ' · boş bırakılan mağaza genel oranı kullanır; primi olmayan müdür için 0 yazın' : ' · yönetici belirler'}`, `${kuralMetni}${oranT}${edK ? `<div class="rates" style="margin-top:14px"><label class="field">Prim başlama eşiği (hedefin %’si)<input class="inp" data-kural="esik" value="${K.esik}" inputmode="numeric" /></label><label class="chk" style="height:auto"><input type="checkbox" data-kural="kendi" ${K.kendi ? 'checked' : ''} /> Mağaza hedefi tutunca verilen oran için satıcının kendi hedefi de tutmalı</label></div>` : ''}`)}`;
 }
@@ -2829,7 +2828,7 @@ function pKiyas() {
   const hucre = (a) => (!a ? '<span class="muted">—</span>' : met === 's' ? `${tl(a.s)}<br><small class="muted">${nf0.format(a.q)} adet${a.q ? ' · ort. ' + tl(a.unit) : ''}</small>` : `${nf0.format(a.q)}${tutar ? `<br><small class="muted">${tl(a.s)}</small>` : ''}`);
   const cols = [{ k: 'ad', l: boyut === 'seller' ? 'Satıcı' : 'Mağaza', v: (x) => adTxt(x.k), f: (x) => adLnk(x.k) }, ...U.map((u, j) => ({ k: 'u' + j, l: `<i class="dot" style="background:${u.renk}"></i> ${esc(prodN(u.p))}`, r: 1, def: j === 0, v: (x) => (x.a[j] ? deger(x.a[j]) : 0), f: (x) => hucre(x.a[j]) }))];
   const boyutCsv = csvBtn('urun-kiyasi-' + boyut, () => downloadCsv('urun-kiyasi-' + boyut, [boyut === 'seller' ? 'Satıcı' : 'Mağaza', ...U.flatMap((u) => [`${prodN(u.p)} adet`, ...(tutar ? [`${prodN(u.p)} net satış`] : [])])], satir.map((x) => [adTxt(x.k), ...x.a.flatMap((a) => [a?.q || 0, ...(tutar ? [a?.s || 0] : [])])])));
-  const boyutKart = card(boyut === 'seller' ? 'Satıcı bazında' : 'Mağaza bazında', `${met === 's' ? vatLbl() + ' · net satış ve adet' : 'satılan adet'} · başlığa tıklayınca sıralanır`, `${CTX.rol !== 'satici' ? `<div class="toolbar" style="padding:0 20px 8px">${segBtns('ukBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı']])}</div>` : ''}${tbl('uk-' + boyut + U.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
+  const boyutKart = card(boyut === 'seller' ? 'Satıcı bazında' : 'Mağaza bazında', `${met === 's' ? vatLbl() + ' · net satış ve adet' : 'satılan adet'} · başlığa tıklayınca sıralanır`, `${CTX.rol !== 'satici' ? `<div class="toolbar" style="padding:10px 16px">${segBtns('ukBoyut', [['store', 'Mağaza'], ['seller', 'Satıcı']])}</div>` : ''}${tbl('uk-' + boyut + U.length, cols, satir, { per: 25 })}`, { flush: 1, right: boyutCsv });
 
   return `${ust}${olcuKart}${zamanKart}${boyutKart}`;
 }
@@ -8803,7 +8802,7 @@ function giKalemHtml(m) {
     ${kpi('ciro', 'Yılbaşından beri', tl(giTop(Y)), `${nf0.format(Y.length)} kayıt${suzuk ? ' · ' + esc(suzuk) : ''}`)}
     ${kpi('trend', 'Önceki ay', m > y0 ? tl(giTop(Y.filter((x) => x.ay === ymOf(m - 1)))) : '—', m > y0 ? monthLabel(m - 1) : 'yılın ilk ayı')}
   </div>
-  ${card('Gider kayıtları', aralik, `<div class="toolbar" style="padding:0 20px 8px">${segBtns('giAr', [['ay', 'Bu ay'], ['yil', 'Yılbaşından beri']])}${searchBox('gider', 'Gider, mağaza, araç, kişi ara…')}${chips('giKi', [['all', 'Hepsi', Y0.length], ...GI_KIME.map(([k, l]) => [k, l, Y0.filter((x) => x.kime === k).length]).filter((x) => x[2])])}</div>${turler.length > 1 ? `<div style="padding:0 20px 12px">${chips('giTur', [['all', 'Bütün kalemler'], ...turler.map((k) => [k, esc(S.giKi === 'all' && /^(diğer|sgk)/i.test(giTurAd(k)) ? `${giTurAd(k)} (${giKimeAd(giAyar().tur.find((t) => t.k === k)?.kime).toLocaleLowerCase('tr')})` : giTurAd(k)), YK.filter((x) => x.tur === k).length])])}</div>` : ''}${tbl('gik', [
+  ${card('Gider kayıtları', aralik, `<div class="toolbar" style="padding:10px 16px">${segBtns('giAr', [['ay', 'Bu ay'], ['yil', 'Yılbaşından beri']])}${searchBox('gider', 'Gider, mağaza, araç, kişi ara…')}${chips('giKi', [['all', 'Hepsi', Y0.length], ...GI_KIME.map(([k, l]) => [k, l, Y0.filter((x) => x.kime === k).length]).filter((x) => x[2])])}</div>${turler.length > 1 ? `<div style="padding:10px 16px">${chips('giTur', [['all', 'Bütün kalemler'], ...turler.map((k) => [k, esc(S.giKi === 'all' && /^(diğer|sgk)/i.test(giTurAd(k)) ? `${giTurAd(k)} (${giKimeAd(giAyar().tur.find((t) => t.k === k)?.kime).toLocaleLowerCase('tr')})` : giTurAd(k)), YK.filter((x) => x.tur === k).length])])}</div>` : ''}${tbl('gik', [
     { k: 'sira', l: 'Gün', def: 1, f: (x) => fdn(fromIso(x.gun)) }, { k: 'ad', l: 'Ne için', f: (x) => `<b>${esc(x.ad)}</b>${giFold(x.ad) === giFold(giTurAd(x.tur)) ? '' : `<br><small>${esc(giTurAd(x.tur))}</small>`}`, cls: 'pc' }, { k: 'yer', l: 'Kime ait', v: (x) => giYerAd(x), f: (x) => `${esc(giYerAd(x))}<br><small>${giKimeAd(x.kime)}</small>` },
     { k: 'tutar', l: 'Tutar', r: 1, f: (x) => `<b>${tl(x.tutar)}</b>` }, { k: 'bir', l: 'Birikimli toplam', r: 1, hint: 'İlk kayıttan o güne kadar, seçtiğiniz aralık ve süzgeçle.', f: (x) => tl(x.bir) }, { k: 'kim', l: 'Giren', f: (x) => `<small class="muted">${esc(x.degisti ? `${x.kim} · düzelten ${x.degisti.kim}` : x.kim)}</small>` },
     { k: 'd', l: '', ns: 1, r: 1, f: (x) => `<span class="sv-suz" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn" data-pr="gkDuz:${esc(x.ay)}|${esc(x.id)}">Değiştir</button><button class="btn" data-pr="gkSil:${esc(x.ay)}|${esc(x.id)}">Sil</button></span>` },
@@ -9412,8 +9411,8 @@ const vdSayi = (R, h, g) => { const n = R.filter((x) => x['g' + g] && !vdIzinGun
 function vdFormHtml(E) {
   const v = VD.veri, h = fromIso(E.hafta), ek = new Set(E.satir.map((x) => x.id)), aday = v.kisiler.filter((p) => p.aktif && !ek.has(p.id)).sort((a, b) => (b.sube === E.sube) - (a.sube === E.sube) || a.ad.localeCompare(b.ad, 'tr'));
   const F = [...new Set([...VD_HAZIR, ...E.satir.flatMap((x) => VD_G.map((g) => x['g' + g])).filter(Boolean)])].slice(0, 8);
-  return `${card(`${esc(vdSubeAd(E.sube))} · planı düzenle`, `${vdHaftaNo(h)}. hafta`, `<div class="toolbar" style="padding:0 20px 6px"><span class="note">Boyama:</span><div class="fchips"><button class="fchip ${S.vdF == null ? 'on' : ''}" data-vd="firca:elle">Saati elle yaz</button>${F.map((x) => `<button class="fchip vd-${vdRenk(x)} ${S.vdF === x ? 'on' : ''}" data-vd="firca:${x}">${x.replace('-', '–')}</button>`).join('')}<button class="fchip vd-b ${S.vdF === '' ? 'on' : ''}" data-vd="firca:">Çalışmıyor</button></div></div>
-    <div class="note" style="padding:0 20px 12px">${S.vdF == null ? 'Saatleri Excel’deki gibi kutulara yazın (10, 10:30 ya da 1030 olur; boş bırakılan gün çalışmıyor demektir). Daha hızlısı: yukarıdan bir vardiya seçip günlere basın.' : 'Seçtiğiniz vardiyayı yazmak için günlere basın; adın yanındaki “Hafta” bütün haftayı doldurur.'}</div>
+  return `${card(`${esc(vdSubeAd(E.sube))} · planı düzenle`, `${vdHaftaNo(h)}. hafta`, `<div class="toolbar" style="padding:10px 16px"><span class="note">Boyama:</span><div class="fchips"><button class="fchip ${S.vdF == null ? 'on' : ''}" data-vd="firca:elle">Saati elle yaz</button>${F.map((x) => `<button class="fchip vd-${vdRenk(x)} ${S.vdF === x ? 'on' : ''}" data-vd="firca:${x}">${x.replace('-', '–')}</button>`).join('')}<button class="fchip vd-b ${S.vdF === '' ? 'on' : ''}" data-vd="firca:">Çalışmıyor</button></div></div>
+    <div class="note" style="padding:10px 16px">${S.vdF == null ? 'Saatleri Excel’deki gibi kutulara yazın (10, 10:30 ya da 1030 olur; boş bırakılan gün çalışmıyor demektir). Daha hızlısı: yukarıdan bir vardiya seçip günlere basın.' : 'Seçtiğiniz vardiyayı yazmak için günlere basın; adın yanındaki “Hafta” bütün haftayı doldurur.'}</div>
     ${vdTabloHtml(E.satir, h, E)}`, { flush: 1, right: '<span class="sv-suz"><button class="btn pri" data-vd="kaydet">Planı kaydet</button><button class="btn" data-vd="vazgec">Vazgeç</button></span>' })}
   <div class="card"><div class="card-b"><div class="ar-form">
     <label class="ar-f"><span>Plana kişi ekle</span><select class="sel" data-vdf="ekle"><option value="">Personel seçin…</option>${aday.map((p) => `<option value="${esc(p.id)}">${esc(p.ad)}${p.sube === E.sube ? '' : ` · ${esc(vdSubeAd(p.sube) || 'mağazası yok')}`}</option>`).join('')}</select></label>
