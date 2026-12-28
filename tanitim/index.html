@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T46vm8DQkx7gEEWk/zwlNCDwFvIEqeU2AmByw3fY3vA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2bCJlL3oHT9HP6IKdB4lVCQQcx8mETteg8TJAXivYj4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -991,6 +991,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .lnk:hover { color: var(--primary); border-bottom-color: currentColor; }
 .kr-el { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); margin-left: 4px; vertical-align: 2px; }
 .kr-ust .sel { width: auto; }
+.kr-t td:first-child { white-space: nowrap; }
 .kr-hav { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
 .kr-hav h3 { margin: 0 0 2px; font-size: 14px; } .kr-hav p { margin: 0 0 6px; font-size: 12.5px; }
 .kr-hav summary { cursor: pointer; font-size: 13px; font-weight: 600; padding: 6px 0; }
@@ -1538,7 +1539,7 @@ const canSee = (k) => {
   if (!r || r === 'yonetici') return true;
   if (['personel', 'maas', 'yemek', 'gider', 'ozluk', 'basvuru', 'anket'].includes(k) || /^gid/.test(k)) return false; // maaş, özlük, aday bilgisi ve isimli anket cevabı içerir
   if (r === 'muhasebe') return true;
-  if (r === 'magaza') return !['odeme', 'kasa', 'kasaoz', 'kasarap', 'cari', 'y_kar'].includes(k);
+  if (r === 'magaza') return !['odeme', 'kasaoz', 'cari', 'y_kar'].includes(k);
   return (ROL_SAYFA[r] || []).includes(k);
 };
 // Kartlar: sevkiyat tutarsız veri aldığı için kart açmaz; satış danışmanı mağaza kartı açmaz (verisi yalnız kendi satışları)
@@ -1644,6 +1645,7 @@ function load(P) {
       pay: (X.pay || []).map(payInfo), mus: (X.mus || []).map((m) => (Array.isArray(m) ? m.map((x) => (x == null ? null : String(x))) : [])),
       h: (X.h || []).map(([mi, s, b, a, sb, st, no], i) => ({ i, mi, so: so(s), borc: b / 100, alacak: a / 100, net: (b - a) / 100, sb, st, no: String(no ?? '') })),
       t: (X.t || []).map(([hi, d, v, p, s]) => ({ hi, d, v: v / 100, p, so: so(s) })),
+      sip: X.sip ? X.sip.map(([s, d, n]) => ({ so: so(s), d, n })) : null,
       // Açık hesap yazılan siparişler; örnek veride sunucunun listesi yoktur, ödemesi yalnız açık hesap olan siparişlerden bulunur
       ah: X.ah ? X.ah.map(([s, d, no, v]) => ({ so: so(s), d, no: String(no), v: v / 100 })) : [...D.rows.reduce((M, r) => { if (r.k === 0 && r.fn >= 0 && r.pm >= 0 && D.pay[r.pm].cat === 'Açık hesap') { const o = M.get(r.fn) || { so: r.so, d: r.sd, no: String(D.fno[r.fn]), v: 0 }; o.v += r.g; M.set(r.fn, o); } return M; }, new Map()).values()].map((o) => ({ ...o, v: Math.round(o.v * 100) / 100 })),
       gs: (X.gs || []).map(([s, d, p, tur, v, n]) => ({ so: so(s), d, p, tur, v: v / 100, n })),
@@ -5922,8 +5924,10 @@ function krYukle() {
 // Ayın günleri: { g (gün), n, k: { sütun: tutar }, oto: { … Logo'daki }, top, diger: [[ad, tutar]] (hiçbir sütuna uymayan ödeme), ah (o günün açık hesapları), iade, el (kayıt) }
 function krHesap(so, m, V) {
   const X = DB.fin, a = monthStart(m), b = monthEnd(m), kolOf = X.pay.map((p) => KR_KOL.find((k) => k[2].includes(p.ms[0]))?.[0] || ''), sip = new Map();
-  for (const r of DB.rows) if (r.so === so && r.sd >= a && r.sd <= b && r.k === 0 && !(r.pm >= 0 && DB.pay[r.pm].cat === 'İade mahsubu')) { if (!sip.has(r.sd)) sip.set(r.sd, new Set()); sip.get(r.sd).add(r.ord); }
+  // Sipariş sayısı sunucudan (mağaza dosyasında satırın ödeme adı yoktur); örnek veride satırlardan
+  if (!X.sip) for (const r of DB.rows) if (r.so === so && r.sd >= a && r.sd <= b && r.k === 0 && !(r.pm >= 0 && DB.pay[r.pm].cat === 'İade mahsubu')) { if (!sip.has(r.sd)) sip.set(r.sd, new Set()); sip.get(r.sd).add(r.ord); }
   const L = Array.from({ length: b - a + 1 }, (_, i) => ({ g: a + i, key: String(i + 1).padStart(2, '0'), oto: { n: sip.get(a + i)?.size || 0 }, diger: [], acik: 0, iade: 0 }));
+  for (const x of X.sip || []) if (x.so === so && x.d >= a && x.d <= b) L[x.d - a].oto.n = x.n;
   const G = new Map();
   for (const x of X.gs) {
     if (x.so !== so || x.d < a || x.d > b) continue;
@@ -6148,7 +6152,7 @@ function pKasa() {
   </div></div>
   <div class="grid g-kpi">
     ${kpi('cuzdan', 'Satış tahsilatı', tl(TT.satPara), `nakit ${tl(TT.sat['Nakit'] || 0)} · kart ${tl(TT.sat['Kredi kartı'] || 0)}`, { tone: 'good' })}
-    ${kpi('fatura', 'Açık hesap satış', tl(TT.sat['Açık hesap'] || 0), 'veresiye; sonradan tahsil edilecek', { attr: 'data-page="cari"' })}
+    ${kpi('fatura', 'Açık hesap satış', tl(TT.sat['Açık hesap'] || 0), 'veresiye; sonradan tahsil edilecek', canSee('cari') ? { attr: 'data-page="cari"' } : {})}
     ${kpi('kart', 'Cari tahsilat', tl(TT.tah), 'önceki borçlara ödeme')}
     ${kpi('iade', 'İade ödemesi', tl(TT.iade), `kasadan çıkış ${tl(TT.kc)}`, { tone: TT.iade || TT.kc ? 'warn' : '' })}
     ${kpi('ciro', 'Nakit değişimi', tl(TT.nakit), 'nakit hareketi (devir hariç)', { tone: TT.nakit < 0 ? 'bad' : '' })}
@@ -10423,7 +10427,7 @@ function asBaglam() {
   return ['[Panel bilgisi]',
     ...(LOGO_KES ? [`Uyarı: Logo'dan ${logoKesSaat()} sonrası için veri alınamıyor; o andan sonraki satışlar panelde yok. Güncel güne ilişkin cevaplarda bunu belirt.`] : []),
     `Bugün: ${iso(svBugun())}. Son satış verisi: ${iso(DB.maxDay)}. Veri ${iso(DB.minDay)} gününden başlıyor.`,
-    `Kullanıcının yetkisi: ${yetki}.${noPay() || NOAMT() ? ' Ödeme şekli bilgisi yok.' : ''}${DB.stok ? '' : ' Stok bilgisi yok.'}`,
+    `Kullanıcının yetkisi: ${yetki}.${noPay() || NOAMT() ? (DB.fin?.gs && canSee('kasa') ? ' Satış satırlarında ödeme şekli yok; tahsilat yalnız Kasa ve gün sonu ile Kasa raporu ekranlarında.' : ' Ödeme şekli bilgisi yok.') : ''}${DB.stok ? '' : ' Stok bilgisi yok.'}`,
     `Mağazalar (marka): ${DB.store.map((s, i) => `${s.name} (${s.brand})`).join(', ')}.`,
     `Depolar: ${Object.keys(AS_DEPO_TUR).map((t) => [t, asDepolar().filter((i) => asDepoTur(i) === t).map(depoN)]).filter((x) => x[1].length).map(([t, L]) => `${AS_DEPO_TUR[t]} (${t}): ${L.join(', ')}`).join('; ')}.`,
     `Ürün aileleri (son 12 ayda satılanlar): ${aileler.join(', ')}.`,
