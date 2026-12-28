@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tJxNFL4YaR2gCb334PzvNyQzSPfwtJ+zuRelzfYvTv8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EKuDHexYOUoJVUvdyjZ/NRiwHUzv46gcpkWAOQZTOWY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1282,8 +1282,9 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
   #cikti .ap-t { width: 100%; border-collapse: collapse; table-layout: fixed; } #cikti .ap-t th { position: static; background: #eef2f7 !important; color: #0f2a4a !important; font-size: 6.8pt; line-height: 1.25; font-weight: 600; text-align: center; vertical-align: bottom; white-space: normal; padding: 6px 1px; border: 1px solid #cbd5e1; }
   #cikti .ap-t td { font-size: 9pt; text-align: center; vertical-align: middle; padding: 3.5px 4px; border: 1px solid #cbd5e1; white-space: normal; } #cikti .ap-t tr { break-inside: avoid; }
   #cikti .ap-t :is(th, td):first-child { width: 41mm; text-align: left; padding-left: 6px; } #cikti .ap-t:not(.ap-k) th:nth-child(2) { width: 11mm; } #cikti .ap-k .ap-e { font-size: 8pt; padding: 4px 0; } #cikti .ap-k thead th:last-child { width: 19mm; } #cikti .ap-k td { padding-top: 4px; padding-bottom: 4px; line-height: 1.3; } #cikti .ap-t td small { display: block; font-size: 8pt; color: #64748b; }
-  #cikti .ap-k tbody { break-inside: avoid; } #cikti .ap-k .ap-a td { font-size: 8.5pt; color: #475569; width: auto; padding: 4px 7px 6px; } #cikti .ap-k tbody + tbody tr:first-child td { border-top: 1.5px solid #8090a8; }
+  #cikti .ap-k tbody { break-inside: avoid; } #cikti .ap-k .ap-a td { font-size: 8.5pt; color: #475569; width: auto; padding: 4px 7px 6px; } #cikti .ap-k .ap-m td { width: auto; text-align: left; padding: 7px 7px 4px; background: #eef2f7 !important; border-top: 1.5px solid #8090a8; font-size: 8.5pt; color: #475569; } #cikti .ap-k .ap-m b { font-size: 10pt; color: #0f2a4a; margin-right: 6px; } #cikti .ap-k :is(.ap-m, .ek) { break-after: avoid; }
   #cikti .ap-kt { break-inside: avoid; margin-bottom: 14px; } #cikti .ap-cb { display: grid; grid-template-columns: 62mm 1fr 30mm; gap: 10px; align-items: center; padding: 3px 0; } #cikti .ap-cb i { height: 9px; background: #eef2f7 !important; border-radius: 3px; } #cikti .ap-cb u { display: block; height: 9px; background: #1f4e79 !important; border-radius: 3px; } #cikti .ap-cb b { text-align: right; font-size: 9pt; }
+  #cikti .ap-g { width: 100%; border-collapse: collapse; margin-bottom: 6px; } #cikti .ap-g th { position: static; text-align: left; font-size: 10pt; font-weight: 600; color: #0f2a4a !important; background: #eef2f7 !important; padding: 5px 8px; border-bottom: 5px solid #fff; } #cikti .ap-g td { padding: 0; border: 0; white-space: normal; } #cikti .ap-g tr { break-inside: avoid; }
   #cikti .ap-o { break-inside: avoid; border-left: 3px solid #1f4e79; padding: 2px 0 2px 10px; margin-bottom: 10px; } #cikti .ap-o p { margin: 0 0 2px; white-space: pre-line; } #cikti .ap-o small { font-size: 8.5pt; color: #64748b; }
   body.yazdir #cikti:has(.ck-karne) { padding: 0; }
   #cikti .ck-karne + .ck-karne { break-before: page; }
@@ -11585,6 +11586,7 @@ function anKisiAc(id, cid) {
 }
 // PDF: dik A4 rapor (v56.4; önce genel çıktının geniş tablosuydu, sütunlar sığmıyordu). Önce özet ve sorular, mağazalar, tercihler, öneriler; kişi kişi cevaplar yeni sayfada.
 // Excel eskisi gibi anCikti'dan.
+const anSira = (a, b) => !a.c.magaza - !b.c.magaza || (a.c.magaza || '').localeCompare(b.c.magaza || '', 'tr') || a.c.ad.localeCompare(b.c.ad, 'tr'); // mağaza adına, sonra kişi adına göre (kullanıcının isteği, 2026-12-28)
 const anCiktiBtn = (A) => { CSVS.push({ name: 'anket', fn: () => cikti(anCikti(A), 'xlsx') }); return `<button class="btn" data-an="pdf">${icon('indir')}PDF</button><button class="btn" data-csv="${CSVS.length - 1}">${icon('indir')}Excel</button>`; };
 function anYazdir(A) {
   const T = A.cevaplar, P = anPuanS(A), N = nf0.format; if (!T.length) return toast('Henüz kimse doldurmadı');
@@ -11593,7 +11595,8 @@ function anYazdir(A) {
   const soru = (k) => A.sorular.find((s) => s.k === k), kutu = (l, v, alt) => `<div><span>${l}</span><b>${v}</b><small>${alt || '&nbsp;'}</small></div>`;
   const cubuk = (k) => { const s = soru(k), L = s ? anSay(A, k) : [], n = T.filter((x) => x.c[k] != null).length; return L.length ? `<div class="ap-kt"><h4>${s.n}. ${esc(s.kisa)}</h4>${L.map(([ad, v]) => `<div class="ap-cb"><span>${esc(ad)}</span><i><u style="width:${(v / n) * 100}%"></u></i><b>${N(v)} kişi · ${pct(v / n, 0)}</b></div>`).join('')}</div>` : ''; };
   const M = anMagazalar(A).sort((a, b) => b.ort - a.ort), ter = ['s5', 'yer', 'sebep'].map(cubuk).join('');
-  const yazi = T.flatMap((x) => A.sorular.filter((s) => s.tur === 'yazi').map((s) => ({ x, t: x.c[s.k] }))).filter((o) => o.t).sort((a, b) => (a.x.c.magaza || 'zz').localeCompare(b.x.c.magaza || 'zz', 'tr') || a.x.c.ad.localeCompare(b.x.c.ad, 'tr'));
+  const yazi = T.flatMap((x) => A.sorular.filter((s) => s.tur === 'yazi').map((s) => ({ x, t: x.c[s.k] }))).filter((o) => o.t);
+  const grup = (L, kim) => { const m = new Map(); for (const o of L.slice().sort((a, b) => anSira(kim(a), kim(b)))) { const k = kim(o).c.magaza || 'Mağaza belirtmeyen'; (m.get(k) || m.set(k, []).get(k)).push(o); } return [...m]; };
   const sec5 = A.sorular.find((s) => s.tur === 'sec'), altS = (x) => A.sorular.filter((s) => s.n && !['puan', 'yazi', 'sec'].includes(s.tur)).map((s) => [s, [].concat(x.c[s.k] ?? [], x.c[`${s.k}Yazi`] ?? []).join(', ')]).filter(([, v]) => v).map(([s, v]) => `${esc(s.kisa)}: <b>${esc(v)}</b>`).join(' · ');
   let el = document.getElementById('cikti');
   if (!el) { el = document.createElement('div'); el.id = 'cikti'; document.body.appendChild(el); }
@@ -11606,9 +11609,9 @@ function anYazdir(A) {
     ${SO.map(({ s, L, ort }) => `<div class="ap-s"><div><span>${s.n}. ${esc(s.soru)}</span><b>${y1(ort)}</b></div><div class="ap-d">${[1, 2, 3, 4, 5].map((n) => { const c = L.filter((x) => x === n).length; return c ? `<i class="ap${n}" style="flex:${c}">${c}</i>` : ''; }).join('')}</div></div>`).join('')}
     ${M.length ? `<h3>Mağaza mağaza ortalamalar</h3><table class="ap-t"><thead><tr><th>Mağaza</th><th>Kişi</th><th>Ortalama</th>${P.map((s) => `<th>${esc(s.kisa)}</th>`).join('')}</tr></thead><tbody>${M.map((x) => `<tr><td>${esc(x.ad)}</td><td>${N(x.n)}</td><td${renk(x.ort)}><b>${y1(x.ort)}</b></td>${P.map((s) => `<td${renk(x.p[s.k])}>${y1(x.p[s.k])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
     ${ter ? `<h3>Mağaza değiştirme isteği</h3>${ter}` : ''}
-    ${yazi.length ? `<h3>Öneriler <small>${N(yazi.length)} kişi yazdı</small></h3>${yazi.map((o) => `<div class="ap-o"><p>${esc(o.t)}</p><small>${esc(o.x.c.ad)} · ${esc(o.x.c.magaza || 'mağaza belirtmedi')}</small></div>`).join('')}` : ''}
-    <h3 class="ap-yeni">Kişi kişi cevaplar <small>${N(T.length)} kişi, ada göre sıralı</small></h3><table class="ap-t ap-k"><thead><tr><th>Ad soyad</th>${P.map((s) => `<th>${s.n}. ${esc(s.kisa)}</th>`).join('')}<th>Ortalama</th>${sec5 ? `<th>${sec5.n}. Mağaza değiştirmek ister mi</th>` : ''}</tr></thead>
-    ${T.slice().sort((a, b) => a.c.ad.localeCompare(b.c.ad, 'tr')).map((x) => { const a = altS(x); return `<tbody><tr><td><b>${esc(x.c.ad)}</b><small>${esc(x.c.magaza || 'mağaza belirtmedi')}</small></td>${P.map((s) => `<td${renk(x.c[s.k])}>${x.c[s.k] ?? '—'}</td>`).join('')}<td><b>${y1(anKisiOrt(A, x))}</b></td>${sec5 ? `<td class="ap-e">${esc(String(x.c[sec5.k] || '—').split(',')[0])}</td>` : ''}</tr>${a ? `<tr class="ap-a"><td colspan="${P.length + 3}">${a}</td></tr>` : ''}</tbody>`; }).join('')}</table></div>`;
+    ${yazi.length ? `<h3>Öneriler <small>${N(yazi.length)} kişi yazdı</small></h3>${grup(yazi, (o) => o.x).map(([m, L]) => `<table class="ap-g"><thead><tr><th>${esc(m)}</th></tr></thead><tbody>${L.map((o) => `<tr><td><div class="ap-o"><p>${esc(o.t)}</p><small>${esc(o.x.c.ad)}</small></div></td></tr>`).join('')}</tbody></table>`).join('')}` : ''}
+    <h3 class="ap-yeni">Kişi kişi cevaplar <small>${N(T.length)} kişi, mağaza mağaza</small></h3><table class="ap-t ap-k"><thead><tr><th>Ad soyad</th>${P.map((s) => `<th>${s.n}. ${esc(s.kisa)}</th>`).join('')}<th>Ortalama</th>${sec5 ? `<th>${sec5.n}. Mağaza değiştirmek ister mi</th>` : ''}</tr></thead>
+    ${grup(T, (x) => x).map(([m, L]) => `<tbody><tr class="ap-m"><td colspan="${P.length + (sec5 ? 3 : 2)}"><b>${esc(m)}</b> ${N(L.length)} kişi · ortalama ${y1(anOrt(L.map((x) => anKisiOrt(A, x))))}</td></tr>${L.map((x) => { const a = altS(x); return `<tr class="ap-p${a ? ' ek' : ''}"><td><b>${esc(x.c.ad)}</b></td>${P.map((s) => `<td${renk(x.c[s.k])}>${x.c[s.k] ?? '—'}</td>`).join('')}<td><b>${y1(anKisiOrt(A, x))}</b></td>${sec5 ? `<td class="ap-e">${esc(String(x.c[sec5.k] || '—').split(',')[0])}</td>` : ''}</tr>${a ? `<tr class="ap-a"><td colspan="${P.length + (sec5 ? 3 : 2)}">${a}</td></tr>` : ''}`; }).join('')}</tbody>`).join('')}</table></div>`;
   document.body.classList.add('yazdir');
   tkBaslik = document.title; document.title = `Anket raporu ${A.baslik}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   ckBas();
@@ -11619,7 +11622,7 @@ function anCikti(A) {
     tablo: [
       { ad: 'Sorular', sut: [['Soru', '', 80], ['Ortalama', '', 12], ...[1, 2, 3, 4, 5].map((n) => [`${n} puan`, 'sayi', 9])], satir: P.map((s) => [`${s.n}. ${s.soru}`, y1(ort(s.k)), ...[1, 2, 3, 4, 5].map((n) => T.filter((x) => x.c[s.k] === n).length)]) },
       { ad: 'Mağazalar', sut: [['Mağaza', '', 26], ['Dolduran', 'sayi', 10], ['Ortalama', '', 12], ...P.map((s) => [s.kisa, '', 16])], satir: M.map((x) => [x.ad, x.n, y1(x.ort), ...P.map((s) => y1(x.p[s.k]))]) },
-      { ad: 'Cevaplar', sut: [['Ad soyad', '', 24], ['Mağaza', '', 22], ['Zaman', '', 18], ...D.map((s) => [`${s.n}. ${s.kisa}`, s.tur === 'puan' ? 'sayi' : '', s.tur === 'puan' ? 12 : 30])], satir: T.slice().sort((a, b) => a.c.ad.localeCompare(b.c.ad, 'tr')).map((x) => [x.c.ad, x.c.magaza || '', anZaman(x.zaman), ...D.map((s) => (s.tur === 'puan' ? x.c[s.k] : [].concat(x.c[s.k] ?? [], x.c[`${s.k}Yazi`] ?? []).join(', ')))]) },
+      { ad: 'Cevaplar', sut: [['Ad soyad', '', 24], ['Mağaza', '', 22], ['Zaman', '', 18], ...D.map((s) => [`${s.n}. ${s.kisa}`, s.tur === 'puan' ? 'sayi' : '', s.tur === 'puan' ? 12 : 30])], satir: T.slice().sort(anSira).map((x) => [x.c.ad, x.c.magaza || '', anZaman(x.zaman), ...D.map((s) => (s.tur === 'puan' ? x.c[s.k] : [].concat(x.c[s.k] ?? [], x.c[`${s.k}Yazi`] ?? []).join(', ')))]) },
     ] };
 }
 async function anTikla(s) {
