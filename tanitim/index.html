@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kRrP4+UCn57EzLUS6IJ4sXBtAkJ9el83vX0gf7+RQk4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XCxz01/XGwhq3UVZvFHRuJqZCcqx9PwpXG8y3f1e2Ao='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1418,7 +1418,7 @@ const tl = (n) => nf0.format(Math.round(n)) + ' ₺';
 const tlc = (n) => (n < 0 ? '−' : '') + nf0.format(Math.round(Math.abs(n))) + ' ₺';
 // Yalnız grafik eksenlerindeki ölçek yazıları kısaltılır (ör. 40 Mn); bunlar tutar değil, ölçek çizgisidir
 const tlk = (n) => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + nf1.format(a / 1e6).replace(/,0$/, '') + ' Mn ₺'; if (a >= 1e4) return s + nf0.format(a / 1e3) + ' bin ₺'; if (a >= 1e3) return s + nf1.format(a / 1e3).replace(/,0$/, '') + ' bin ₺'; return s + nf0.format(a) + ' ₺'; };
-const pct = (n, d = 1) => '%' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d }).format((n || 0) * 100);
+const PCT = {}, pct = (n, d = 1) => '%' + (PCT[d] ||= new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d })).format((n || 0) * 100);
 const gun = (n) => (n == null ? '—' : nf1.format(n).replace(/,0$/, '') + ' gün');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const title = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/(^|[\s(\/.-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr'));
@@ -1842,7 +1842,8 @@ const sumK = (rows) => rows.reduce((a, r) => a + kalanV(r), 0); // teslim bekley
 // Gecikme "rapor günü"ne göredir: portalda gerçek bugün (son satış günü geride kalabilir: hafta sonu, satış olmayan gün),
 // GitHub sürümü ve tanıtımda verinin son günü (svBugun). Son satış günü DB.maxDay, son eşitleme DB.meta.guncelleme ayrı kalır.
 const raporGun = () => svBugun();
-const gunOf = (z) => fromIso(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(z))); // ISO an → İstanbul günü
+const IGUN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
+const gunOf = (z) => fromIso(IGUN.format(new Date(z))); // ISO an → İstanbul günü
 const isLate = (r) => isPend(r) && r.dd >= 0 && r.dd < raporGun();
 const famN = (i) => (i >= 0 ? DB.fam[i] : 'Belirtilmemiş');
 const depoN = (i) => (i >= 0 ? DB.depo[i] : 'Depo atanmamış');
@@ -2875,7 +2876,9 @@ function pKiyas() {
 // (tkVaryant), bir modelin bütün renkleri tek listede seçilir. Müşteri çıktısında stok no ve kumaş kodları görünmez.
 const TK = { veri: null, yuk: null, hata: '' };
 const TK_DURUM = { onay: ['Onay bekliyor', 'warn'], verildi: ['Verildi', 'neutral'], kabul: ['Kabul edildi', 'good'], red: ['Reddedildi', 'bad'], sure: ['Süresi doldu', 'neutral'] };
-const bugunIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+// Her satırın gecikmesi buna bakar: dakikada bir hesaplanır (önceden satır başına yeniden kuruluyor, uzun dönemde sayfayı saniyelerce donduruyordu)
+const BGN = { dk: -1, iso: '' };
+const bugunIso = () => { const dk = Math.floor(Date.now() / 60000); if (dk !== BGN.dk) { BGN.iso = IGUN.format(new Date()); BGN.dk = dk; } return BGN.iso; };
 const telKey = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
 const tkPara = (v) => Math.round((+v || 0) * 100) / 100;
 // Liste fiyatı Logo'dan geliyorsa mağaza müdürü ve danışman değiştiremez (sunucu da Logo'daki fiyatla denetler: firebase/functions/teklif.js)
@@ -4438,7 +4441,7 @@ function svKesilen(V) {
   const b = svBugun(), bas = S.svKBas || iso(b - 7), bit = S.svKBit || iso(b), q = araQ(S.q.svk), ix = svIndeks();
   const sefer = new Map(); for (const s of V.seferler) for (const d of s.duraklar || []) sefer.set(d.sube + '|' + d.fno, s);
   const A = DB.tf.map((x) => { const rows = ix.get(x.k) || []; return { ...x, rows, r0: rows[0], bek: rows.filter(isPend).length, s: sefer.get(x.k) }; }).filter((x) => x.r0 && inStore(x.r0) && iso(x.gun) >= bas && iso(x.gun) <= bit);
-  const L = q ? A.filter((x) => araVar(fold(x.tno + ' ' + x.fno + ' ' + x.gib), q) || x.rows.some((r) => araVar(lineText(r), q))) : A;
+  const ara = q && satirAra(q), L = q ? A.filter((x) => araVar(fold(x.tno + ' ' + x.fno + ' ' + x.gib), q) || x.rows.some(ara)) : A;
   const adet = (x) => x.kal.reduce((a, [, n]) => a + n, 0), depo = (x) => [...new Set(x.kal.map(([p]) => x.rows.find((r) => r.pr === p)?.dp).filter((d) => d >= 0))].map(depoN).join(', ');
   const cols = [
     { k: 'g', l: 'Teslim günü', def: 1, v: (x) => x.gun, f: (x) => fdn(x.gun) },
@@ -4738,6 +4741,7 @@ function pSevk() {
   const q = araQ(S.q.svq);
   S.svT ||= 'all'; S.svGec ||= '0'; S.svIl ??= 'all'; S.svIlce ??= 'all'; S.svDepo ??= 'all'; S.svStok ||= 'all';
   if (S.svIl !== 'all' && S.svIlce !== 'all' && DB.icIl[+S.svIlce] !== +S.svIl) S.svIlce = 'all';
+  const satirda = q && satirAra(q);
   const F = {
     kova: (x) => S.svT === 'all' || (S.svT === 'tekrar' ? deneme.has(svAnahtar(x.so, x.fn)) : x.kova === S.svT && (S.svT !== 'gec' || -x.fark >= +S.svGec)),
     il: (x) => S.svIl === 'all' || x.il === +S.svIl,
@@ -4746,7 +4750,7 @@ function pSevk() {
     gunler: (x) => (!S.svBas || (x.dd >= 0 && iso(x.dd) >= S.svBas)) && (!S.svBit || (x.dd >= 0 && iso(x.dd) <= S.svBit)),
     acik: (x) => S.svStok !== 'acik' || svAcik(x.ak),
     stok: (x) => S.svStok === 'all' || S.svStok === 'acik' || (S.svStok === 'hazir' ? x.hazir : S.svStok === 'baska' ? x.rows.some((r) => svStk(r).tur === 'baska') : !x.hazir),
-    ara: (x) => !q || araVar(fold(DB.fno[x.fn]), q) || x.rows.some((r) => araVar(lineText(r), q)),
+    ara: (x) => !q || x.rows.some(satirda),
   };
   const suz = (...haric) => A.filter((x) => Object.entries(F).every(([k, f]) => haric.includes(k) || f(x)));
   const L = suz(), Lk = suz('kova'), Li = suz('ilce');
@@ -5492,7 +5496,7 @@ function pTeslimat() {
   const kova = (k) => (x) => x.kova === k, yok = (x) => x.rows.some((r) => r.sk === 0);
   const SZ = { all: () => true, late: kova('gec'), bugun: kova('bugun'), yakin: kova('yakin'), hafta: kova('hafta'), ileri: kova('ileri'), nodate: kova('yok'), ready: (x) => x.hazir, nostock: yok, nodepo: (x) => x.rows.some((r) => r.dp < 0), old: (x) => today - x.sd > 90 };
   if (!SZ[S.tf]) S.tf = 'all';
-  const q = araQ(S.q.tes), GG = q ? G.filter((x) => araVar(fold(x.fn >= 0 ? DB.fno[x.fn] : ''), q) || x.rows.some((r) => araVar(lineText(r), q))) : G;
+  const q = araQ(S.q.tes), ara = q && satirAra(q), GG = q ? G.filter((x) => x.rows.some(ara)) : G;
   const set = GG.filter(SZ[S.tf]), kset = set.flatMap((x) => x.rows), hazir = hasSk ? G.filter(SZ.ready) : [];
   const birim = tek ? 'kalem' : 'sipariş', sut = (k, l, tone) => { const x = GG.filter(SZ[k]); return kpi('', l, nf0.format(x.length), NOAMT() ? `${nf0.format(x.reduce((a, y) => a + y.q, 0))} adet` : tlc(x.reduce((a, y) => a + y.v, 0)), { tone, attr: `data-set="tf=${k}"` }); };
   const ilk = (x) => x.rows.reduce((a, r) => (kalanV(r) > kalanV(a) ? r : a), x.rows[0]);
@@ -6022,7 +6026,7 @@ function pIptal() {
   const cubuk = (L, ad, renk) => bars(L.slice(0, 10).map((x) => ({ name: ad(x.k), v: x.v, extra: oran(x), color: renk ? renk(x.k) : 'var(--c1)', attr: drill(`${ad(x.k)} · iptaller`, 'iptal satırları', () => x.L) })));
   const ay = new Map(); for (const r of A) { const k = monthOf(r.sd), x = ay.get(k) || { k, v: 0, n: 0 }; x.v += V(r); x.n++; ay.set(k, x); }
   const q = araQ(S.q.iptal), q2 = araQ(S.q.iptalf);
-  let L = A; if (S.ipF === 'eksik' && NV) L = L.filter(ipEksik); if (q) L = L.filter((r) => araVar(lineText(r), q) || araVar(fold(`${r.ip.no} ${r.ip.neden} ${r.ip.ac}`), q));
+  let L = A; if (S.ipF === 'eksik' && NV) L = L.filter(ipEksik); if (q) { const ara = satirAra(q); L = L.filter((r) => ara(r) || araVar(fold(`${r.ip.no} ${r.ip.neden} ${r.ip.ac}`), q)); }
   let L2 = FA; if (S.ipY === 'yok') L2 = L2.filter((x) => !x.yeni); else if (S.ipY === 'var') L2 = yeni; if (q2) L2 = L2.filter((x) => araVar(fold([x.no, x.mu, storeN(x.so), x.sn, ...x.kal.map(([p]) => prodN(p))].join(' ')), q2));
   const yeniAd = (x) => (!x.yeni ? '' : x.yeni[1] ? (DB.storeKod.indexOf(x.yeni[0]) === x.so ? x.yeni[1] : `${x.yeni[1]} · ${storeN(DB.storeKod.indexOf(x.yeni[0]))}`) : 'Başka mağazada');
   const cols = [
@@ -6501,7 +6505,7 @@ function pFatura() {
   const A = faturalar(F()), q = araQ(S.q.fatura);
   let L = A;
   if (S.fDur === 'bek') L = L.filter((x) => x.dur === 1 || x.dur === 2); else if (S.fDur === 'kis') L = L.filter((x) => x.dur === 2); else if (S.fDur === 'tes') L = L.filter((x) => x.dur === 3); else if (S.fDur === 'iade') L = L.filter((x) => x.iade); else if (S.fDur === 'gec') L = L.filter((x) => x.late);
-  if (q) L = L.filter((x) => araVar(fold(DB.fno[x.fn] + ' ' + fatNoTxt(x.fn)), q) || x.rows.some((r) => araVar(lineText(r), q)));
+  if (q) { const ara = satirAra(q); L = L.filter((x) => x.rows.some(ara)); } // sipariş ve fatura no da satırın adları arasında
   const sat = A.filter((x) => !x.iade), cnt = (f) => A.filter(f).length, odeme = !NOAMT() && !noPay();
   const cols = [
     { k: 'sd', l: 'Sipariş', def: 1, v: (x) => x.sd * 1e6 + x.fn, f: (x) => `<b class="num">${esc(DB.fno[x.fn])}</b>${i2(fdn(x.sd))}` },
@@ -6532,7 +6536,7 @@ function pKalem() {
   let R = F();
   if (S.kType !== 'all') R = R.filter((r) => r.k === +S.kType);
   if (S.kDel === 'done') R = R.filter((r) => r.k !== 2 && r.ok); else if (S.kDel === 'pend') R = R.filter(isPend); else if (S.kDel === 'late') R = R.filter(isLate);
-  if (q) R = R.filter((r) => araVar(lineText(r), q));
+  if (q) R = R.filter(satirAra(q));
   const A = F(), n = (k) => A.filter((r) => r.k === k).length;
   return `
   ${card('Satış kalemleri', `${nf0.format(R.length)} satır${NOAMT() ? '' : ` · tutarı ${tlc(sumV(R.filter((r) => r.k === 0)))}`}`, `<div class="toolbar tic">${searchBox('kalem', DB.hasMus ? 'Müşteri, telefon, sipariş ya da fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}${chips('kType', [['all', 'Hepsi', A.length], ['0', 'Satış', n(0)], ['1', 'Promosyon', n(1)], ['2', 'İade', n(2)]])}${chips('kDel', [['all', 'Her durum'], ['done', 'Teslim edildi'], ['pend', 'Bekliyor'], ['late', 'Gecikmiş']])}</div>${tbl('kl', lineCols(), R, { per: 50, attr: satirAc })}`, { flush: 1, right: ciktiBtn(() => klCikti(R), 'satis-kalemleri') + linesCsv('satis-kalemleri', () => R).replace('Excel\'e aktar', 'Ayrıntılı liste (CSV)') })}`;
@@ -7016,14 +7020,15 @@ async function hedefKaydet(d, m, mesaj) {
     toast(CTX.hata ? CTX.hata(e) : 'Kaydedilemedi'); render();
   }
 }
-// Satırın arama metni: her adın sade yazılışı bir kez hazırlanır, satırlar onları birleştirir (bütün yıllarda ilk harf 1,5 saniye donuyordu)
-const FX = { ver: 0, m: {} };
-function fxAl(ad, i, yaz) { const L = (FX.m[ad] ||= new Map()); let t = L.get(i); if (t == null) L.set(i, (t = fold(yaz(i)))); return t; }
-function lineText(r) {
-  if (r.fx != null) return r.fx;
-  if (FX.ver !== DB.ver) { FX.ver = DB.ver; FX.m = {}; }
-  return (r.fx = [fxAl('pr', r.pr, (i) => `${prodN(i)} ${DB.prod[i].code}`), fxAl('se', r.se, sellerN), fxAl('so', r.so, storeN), fxAl('ic', r.ic, ilceN), fxAl('dp', r.dp, depoN), fxAl('fm', r.fm, famN),
-    fxAl('fn', r.fn, (i) => `${i >= 0 ? DB.fno[i] : ''} ${fatNoTxt(i)}`), fxAl('mu', r.mu, (i) => (musOf(i) || []).slice(0, 7).join(' '))].join(' '));
+// Satır araması: satırın yazısı kurulmaz; aranan sözcük her adda (ürün, satıcı, müşteri …) bir kez aranır, satır yalnız adlarının sonucuna bakar.
+const SA_ALAN = [['pr', (i) => `${prodN(i)} ${DB.prod[i].code}`], ['fm', famN], ['se', sellerN], ['so', storeN], ['ic', ilceN], ['dp', depoN], ['mu', (i) => (musOf(i) || []).slice(0, 7).join(' ')], ['fn', (i) => `${i >= 0 ? DB.fno[i] : ''} ${fatNoTxt(i)}`]];
+const FX = { ver: 0, ad: {}, soz: new Map() };
+function satirAra(q) {
+  if (FX.ver !== DB.ver) { FX.ver = DB.ver; FX.ad = {}; FX.soz = new Map(); }
+  if (FX.soz.size > 40) FX.soz = new Map();
+  const W = q.map((k) => { let w = FX.soz.get(k[0]); if (!w) FX.soz.set(k[0], (w = SA_ALAN.map(() => []))); return [k, w]; });
+  const var_ = (a, k, w, i) => { const L = w[a], e = L[i + 1]; if (e !== undefined) return e; const [ad, yaz] = SA_ALAN[a], T = (FX.ad[ad] ||= []); return (L[i + 1] = araVar((T[i + 1] ??= fold(yaz(i))), [k])); };
+  return (r) => { for (const [k, w] of W) { let ok = false; for (let a = 0; a < SA_ALAN.length && !ok; a++) ok = var_(a, k, w, r[SA_ALAN[a][0]]); if (!ok) return false; } return true; };
 }
 
 const CT = {
@@ -7158,7 +7163,7 @@ function blkReturns(id, R, hide = []) {
     + card('İptal edilen satışlar', IP.length ? `${nf0.format(IP.length)} kalem · ${tlc(T.it)} · iptal oranı ${pct(T.iptRate)} · teslim edilmeden geri alınan${ac}` : '', IP.length ? tbl(id + 'p', cols, IP, o) : '<div class="empty">Bu dönemde iptal yok</div>', { flush: 1 });
 }
 function blkLines(id, R, hide, file) {
-  const q = araQ(S.q[id]), rows = q ? R.filter((r) => araVar(lineText(r), q)) : R;
+  const q = araQ(S.q[id]), rows = q ? R.filter(satirAra(q)) : R;
   return card('Satış kalemleri', `${nf0.format(rows.length)} satır · satış ${tlc(sumV(rows.filter((r) => r.k === 0)))}`, `<div class="toolbar tic">${searchBox(id, DB.hasMus ? 'Müşteri, telefon, sipariş ya da fatura no, ürün…' : 'Ürün, stok no, satıcı, ilçe…')}</div>${tbl(id, lineCols(hide), rows, { per: 25, sonsuz: 1, attr: satirAc })}`, { flush: 1, right: linesCsv(file, () => rows) });
 }
 const fileOf = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLocaleLowerCase('tr');
