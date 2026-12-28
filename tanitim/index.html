@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T2MN+5LP1CdbCPqbNiK73SVjonUgL0DhDqOgkwP2Pmk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tPaTA3VTnjzxcn9dl8Z29Zm8Leh64LVZI9/9nR9nyjc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -323,6 +323,7 @@ table.krt > * > tr > td.k-b::before, table.krt > * > tr > td.k-t::before, table.
 table.krt > * > tr > td.k-0, table.krt > tfoot > tr > td:empty { display: none; }
 table.krt td br { display: none; } table.krt td small { margin-left: 5px; } table.krt td .i2 { display: inline; margin-left: 5px; } table.krt td.k-b small, table.krt td.k-b .i2 { display: block; margin: 0; }
 table.krt td.empty { flex: 1; text-align: center; }
+table.krt > * > tr > td.sv-kc, table.krt > * > tr > td.sv-acc { flex: 1 1 100%; min-width: 0; } table.krt td.sv-acc .btn { width: 100%; height: 38px; margin-top: 4px; } table.krt td .sv-kl .tag { font-size: 12px; }
 .rp-form { display: grid; gap: 12px; max-width: 620px; } .rp-form label { display: grid; gap: 5px; font-size: 13px; color: var(--muted-fg); } .rp-form .dinp, .rp-form .sel { width: 100%; max-width: none; } .rp-form .note { margin: 0; }
 .mbilgi { display: grid; gap: 9px; }
 .mrow { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 13.5px; }
@@ -1188,7 +1189,7 @@ svg .vl { fill: var(--fg); font-weight: 600; font-size: 10.5px; }
 .sv-suz { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sv-suz .sel, .sv-suz .inp { width: auto; min-width: 150px; text-align: left; }
 .sv-ar { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; } .sv-ar .inp { min-width: 0; }
-.sv-nt { display: block; margin-bottom: 4px; } .sv-kl { margin-bottom: 3px; } .sv-kl .tag { white-space: nowrap; } td.sv-kc { min-width: 230px; } .sv-ta { width: 100%; height: auto; text-align: left; padding: 8px 10px; resize: vertical; font: inherit; }
+.sv-nt { display: block; margin-bottom: 4px; } .sv-kl { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 13px; } .sv-kl > b { font-weight: 600; } .sv-kl + .sv-kl { border-top: 1px dashed var(--border); } .sv-kl .tag { white-space: nowrap; } .sv-ks { font-size: 12.5px; color: var(--muted-fg); padding-bottom: 3px; } .sv-ks b { color: var(--fg); } .sv-dh2 { font-size: 12.5px; margin-top: 4px; } .btn.sv-ac { height: 30px; white-space: nowrap; } td.sv-acc { width: 1%; text-align: right; } td.sv-kc { min-width: 270px; } .sv-ta { width: 100%; height: auto; text-align: left; padding: 8px 10px; resize: vertical; font: inherit; }
 .sv-sek { width: fit-content; max-width: 100%; flex-wrap: wrap; } .sv-sek b { margin-left: 4px; }
 .sv-secbar { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 20px; background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -6px 16px rgba(8,19,31,.08); }
 .sv-durak { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
@@ -4373,7 +4374,7 @@ function svNotlar(ak, mu) {
 const svNotSay = (ak, mu) => svNotlar(ak, mu).length;
 function svNotHucre(ak, mu) {
   const L = svNotlar(ak, mu);
-  return `${L.slice(0, 2).map((n) => `<small class="sv-nt">${n.logo ? '' : '<b>Not:</b> '}${esc(n.metin.length > 70 ? n.metin.slice(0, 70) + '…' : n.metin)}</small>`).join('')}<button class="lnkbtn" style="font-size:12px;font-weight:500" data-sv="not:${esc(ak)}">${L.length > 2 ? `Hepsi (${L.length})` : L.length ? 'Aç' : '+ Not'}</button>`;
+  return `${L.slice(0, 2).map((n) => `<small class="sv-nt">${n.logo ? '' : '<b>Not:</b> '}${esc(n.metin.length > 70 ? n.metin.slice(0, 70) + '…' : n.metin)}</small>`).join('')}<button class="lnkbtn" style="font-size:12px;font-weight:500" data-sv="not:${esc(ak)}">${L.length > 2 ? `Bütün notlar (${L.length})` : L.length ? 'Notu aç' : '+ Not'}</button>`;
 }
 const svNotSatir = (ak, mu) => svNotlar(ak, mu).map((n) => `<div class="sv-nt"><small>${n.logo ? 'Sipariş notu' : 'Not'}: <b>${esc(n.metin)}</b></small></div>`).join('');
 function svNotHtml(M) {
@@ -4493,7 +4494,11 @@ function svKalemTag(r) {
   return `<span class="tag ${ton}" data-tip="${esc(tip)}">${yazi}</span>`;
 }
 // Liste satırı: adet × ürün + durumu; sorunlu kalemler üstte
-const svKalemler = (rows, en = 99) => { const L = rows.map((r) => [r, svStk(r).tur === 'var' ? 1 : 0]).sort((a, b) => a[1] - b[1]).map(([r]) => r); return L.slice(0, en).map((r) => `<div class="sv-kl"><small>${nf0.format(svKal(r))} × ${esc(prodN(r.pr))}</small> ${svKalemTag(r)}</div>`).join('') + (L.length > en ? `<small class="muted">+${L.length - en} kalem daha</small>` : ''); };
+const svHazirSay = (rows) => { const v = rows.filter((r) => svStk(r).tur === 'var').length; return v === rows.length ? 'hepsi hazır' : v ? `${nf0.format(v)} hazır, ${nf0.format(rows.length - v)} eksik` : 'hiçbiri hazır değil'; };
+const svKalemler = (rows, en = 99, ak = '') => {
+  const L = rows.map((r) => [r, svStk(r).tur === 'var' ? 1 : 0]).sort((a, b) => a[1] - b[1]).map(([r]) => r);
+  return `${rows.length > 1 ? `<div class="sv-ks"><b>${nf0.format(rows.length)} kalem</b> · ${nf0.format(rows.reduce((t, r) => t + svKal(r), 0))} adet · ${svHazirSay(rows)}</div>` : ''}${L.slice(0, en).map((r) => `<div class="sv-kl"><b class="num">${nf0.format(svKal(r))} ×</b><span>${esc(prodN(r.pr))}</span>${svKalemTag(r)}</div>`).join('')}${L.length > en ? (ak ? `<button class="lnkbtn sv-dh2" data-sv="det:${esc(ak)}">+${nf0.format(L.length - en)} kalem daha · hepsini göster</button>` : `<small class="muted">+${L.length - en} kalem daha</small>`) : ''}`;
+};
 function svStokTag(x) {
   const L = x.rows.map(svStk), hz = L.filter((s) => s.tur === 'var').length, say = `${nf0.format(hz)}/${nf0.format(L.length)} kalem hazır`;
   if (hz === L.length) return '<span class="tag good" data-tip="Bekleyen bütün ürünler depoda ve bu müşteriye ayrılmış (ürünü önce satın alan önce alır).">Stok hazır</span>';
@@ -4539,20 +4544,20 @@ const svUyariYaz = (u) => (u || []).map((k) => `<div class="sv-kl"><small>${nf0.
 function svDetHtml(M) {
   const rows = (svIndeks().get(M.k) || []).slice().sort((p, q) => p.ok - q.ok), r0 = rows[0], [, fno] = M.k.split('|');
   if (!r0) return [dHead('fatura', `Sipariş ${esc(fno)}`, 'Sipariş detayı'), '<div class="empty">Sipariş panelde bulunamadı</div>'];
-  const m = musOf(r0.mu), P = rows.filter(isPend), x = P.length ? { rows: P } : null, yer = svPlanStok().yer.get(M.k), h = svHavuzK(M.k);
+  const m = musOf(r0.mu), P = rows.filter(isPend), x = P.length ? { rows: P } : null, gunL = [...new Set(P.filter((r) => r.dd >= 0).map((r) => r.dd))].sort((a, b) => a - b), yer = svPlanStok().yer.get(M.k), h = svHavuzK(M.k);
   const satir = (l, v) => (v ? `<div class="mrow"><span>${l}</span><b>${v}</b></div>` : '');
   const body = `${M.geri ? `<div><button class="btn sm" data-sv="notGeri">${icon('sol')}Geri</button></div>` : ''}
+    <div class="card"><div class="card-h"><h2>Siparişteki ürünler</h2><span>${nf0.format(rows.length)} kalem${P.length < rows.length ? ` · ${nf0.format(P.length)} bekliyor` : ''}${P.length > 1 ? ` · ${svHazirSay(P)}` : ''}</span></div><div class="card-b" style="display:grid;gap:8px">
+      ${rows.map((r) => `<div class="sv-durak"><div class="sv-dh"><div class="grow"><b>${nf0.format(r.ok ? r.q : svKal(r))} × ${esc(prodN(r.pr))}</b><br><small class="muted">${esc(DB.prod[r.pr].code)} · ${esc(famN(r.fm))}${isPend(r) && gunL.length > 1 ? ` · teslim ${r.dd >= 0 ? fdn(r.dd) : 'günü yok'}` : ''}${!r.ok && svKal(r) < r.q ? ` · siparişte ${nf0.format(r.q)}, ${nf0.format(r.q - svKal(r))} tanesi teslim edildi` : ''}</small></div><div>${r.iptal ? statusTag(r) : r.ok ? `<span class="tag good">Teslim edildi</span>${r.dd >= 0 ? `<br><small>${fdn(r.dd)}</small>` : ''}` : svKalemTag(r)}</div></div>${!isPend(r) ? '' : `<div>${svStkAcik(r)}</div>`}</div>`).join('')}
+    </div></div>
     <div class="card"><div class="card-b mbilgi">
       ${satir('Sipariş no', `<span class="num">${esc(fno)}</span> · ${fdn(r0.sd)}`)}${satir('Mağaza', `${esc(storeN(r0.so))}${r0.se >= 0 ? ' · ' + esc(sellerN(r0.se)) : ''}`)}
       ${m ? satir('Telefon', [m[1], m[2]].filter(Boolean).map(arTel).join(' · ')) + satir('Teslim adresi', esc(m[6] || m[4] || '')) + satir('Teslim alacak', esc(m[5] || '')) : ''}
-      ${satir('Planlanan teslim', [...new Set(P.filter((r) => r.dd >= 0).map((r) => fdn(r.dd)))].join(', '))}${satir('Planda', esc(yer || ''))}
+      ${satir('Planlanan teslim', gunL.length > 2 ? `${fdn(gunL[0])} – ${fdn(gunL.at(-1))} · ürünlere göre değişiyor` : gunL.map(fdn).join(', '))}${satir('Planda', esc(yer || ''))}
       ${satir('Stok', x ? svStokTag(x) + svUyariTag(M.k) : '<span class="tag good">Hepsi teslim edildi</span>')}${svAcik(M.k) ? satir('Ödeme', svAcikTag(M.k)) : ''}
     </div></div>
     ${h?.uyari ? `<div class="pnote">${icon('uyari')}<span><b>Stok uyarısına rağmen alındı:</b> ${esc(h.uyariKim || '')}, ${svZaman(h.uyariZaman)}${h.neden ? ` · neden: ${esc(h.neden)}` : ''}</span></div>` : ''}
     <div class="toolbar" style="margin:0"><button class="btn" data-open="fa:${faK(r0)}">${icon('fatura', 15)}Siparişin bütün ayrıntısı</button>${P.length ? `<button class="btn" data-sv="tform:${esc(M.k)}">${icon('fatura', 15)}Teslim formu yazdır</button>` : ''}${svBildirBtn(r0)}</div>
-    <div class="card"><div class="card-h"><h2>Siparişteki ürünler</h2><span>${nf0.format(rows.length)} kalem${P.length < rows.length ? ` · ${nf0.format(P.length)} bekliyor` : ''}</span></div><div class="card-b" style="display:grid;gap:8px">
-      ${rows.map((r) => `<div class="sv-durak"><div class="sv-dh"><div class="grow"><b>${nf0.format(r.ok ? r.q : svKal(r))} × ${esc(prodN(r.pr))}</b><br><small class="muted">${esc(DB.prod[r.pr].code)} · ${esc(famN(r.fm))}${!r.ok && svKal(r) < r.q ? ` · siparişte ${nf0.format(r.q)}, ${nf0.format(r.q - svKal(r))} tanesi teslim edildi` : ''}</small></div><div>${r.iptal ? statusTag(r) : r.ok ? `<span class="tag good">Teslim edildi</span>${r.dd >= 0 ? `<br><small>${fdn(r.dd)}</small>` : ''}` : svKalemTag(r)}</div></div>${!isPend(r) ? '' : `<div>${svStkAcik(r)}</div>`}</div>`).join('')}
-    </div></div>
     <div class="card"><div class="card-h"><h2>Notlar</h2><span><button class="btn sm" data-sv="not:${esc(M.k)}">${svNotSay(M.k, r0.mu) ? 'Aç' : '+ Not'}</button></span></div>${svNotSay(M.k, r0.mu) ? `<div class="card-b">${svNotSatir(M.k, r0.mu)}</div>` : ''}</div>
     <div class="card"><div class="card-h"><h2>Sevkiyat geçmişi</h2><span>bu siparişte kim, ne zaman, ne yaptı</span></div><div class="card-b" style="display:grid;gap:8px">${svGecmis(M.k)}</div></div>`;
   return [dHead('fatura', m?.[0] || `Sipariş ${fno}`, 'Sipariş detayı'), body];
@@ -4740,10 +4745,11 @@ function pSevk() {
     ...(DB.hasMus ? [{ k: 'mu', l: 'Müşteri', v: (x) => musN(x.mu), f: (x) => `${musLnk(x.mu)}${borcTag(x.mu)}${i2(esc(musTel(x.mu) || ''), 'num')}`, cls: 'pc' }] : []),
     { k: 'yer', l: 'Yer', v: (x) => svYer(x.ic, x.il), f: (x) => `${esc([x.ic >= 0 ? ilceN(x.ic) : '—', x.il >= 0 ? ilN(x.il) : ''].filter(Boolean).join(' / '))}${DB.hasMus ? i2(esc(musAdr(x.mu) || '')) : ''}`, cls: 'pc' },
     { k: 'fn', l: 'Sipariş', v: (x) => DB.fno[x.fn], f: (x) => `<span class="lnk num" data-sv="det:${esc(x.ak)}" title="Sipariş detayı">${esc(DB.fno[x.fn])}</span>${i2(`${esc(storeN(x.so))} · ${fdn(x.sd)}`)}`, cls: 'pc' },
-    { k: 'kal', l: 'Bekleyen ürünler', v: (x) => x.q, f: (x) => svKalemler(x.rows, 3), cls: 'pc sv-kc' },
+    { k: 'kal', l: 'Bekleyen ürünler', v: (x) => x.q, f: (x) => svKalemler(x.rows, 4, x.ak), cls: 'pc sv-kc' },
     { k: 'dd', l: 'Teslim günü', def: 1, v: (x) => (x.dd < 0 ? -1e9 : -x.dd), f: (x) => (x.dd < 0 ? '<span class="tag neutral">Tarih yok</span>' : fdn(x.dd) + gecGun(x.dd)) + (deneme.has(x.k2 ??= svAnahtar(x.so, x.fn)) ? i2(`${esc(SV_DURAK[deneme.get(x.k2).durum]?.[0] || '')} · ${fdn(fromIso(deneme.get(x.k2).gun))}`, 'warn') : '') },
     { k: 'dp', l: 'Stok', v: (x) => depoN([...x.dps][0]), f: (x) => `${svStokTag(x)}${svUyariTag(x.ak)}${DB.borclu?.has(musOf(x.mu)?.[7]) ? '' : svAcikTag(x.ak)}${i2(esc([...x.dps].map(depoN).join(', ')))}`, cls: 'pc' },
     { k: 'nt', l: 'Notlar', v: (x) => svNotSay(x.ak, x.mu), f: (x) => svNotHucre(x.ak, x.mu), cls: 'pc' },
+    { k: 'ac', l: '', ns: 1, v: () => 0, f: (x) => `<button class="btn sm sv-ac" data-sv="det:${esc(x.ak)}" aria-label="Siparişi aç: ${esc(DB.fno[x.fn])}">Siparişi aç</button>`, cls: 'sv-acc' },
   ];
   const secL = A.filter((x) => sec.has(x.k));
   const secBar = yaz && sec.size ? `<div class="sv-secbar"><b>${nf0.format(sec.size)} sipariş seçili</b>${sec.size ? `<small class="muted">${nf0.format(secL.reduce((a, x) => a + x.q, 0))} adet · ${nf0.format(new Set(secL.map((x) => x.ic)).size)} ilçe</small>` : '<small class="muted">satırlara tıklayarak seçin</small>'}<div class="grow"></div>
@@ -5460,7 +5466,7 @@ function pTeslimat() {
     ...(yaz ? [{ k: 'sec', l: '', ns: 1, v: () => 0, f: (x) => (x.yer ? '' : `<button class="ks-sec" data-sv="sec:${esc(x.k)}" aria-label="Seç"><input type="checkbox" tabindex="-1" ${sec.has(x.k) ? 'checked' : ''} /></button>`) }] : []),
     ...(DB.hasMus ? [{ k: 'mu', l: 'Müşteri', v: (x) => musN(x.mu), f: (x) => `${musLnk(x.mu)}${borcTag(x.mu)}${i2([esc(musTel(x.mu) || ''), x.ic >= 0 ? esc(ilceN(x.ic)) : ''].filter(Boolean).join(' · '))}`, cls: 'pc' }] : []),
     { k: 'sd', l: tek ? 'Satış' : 'Sipariş', v: (x) => x.sd, f: (x) => `${tek ? fdn(x.sd) : `<span class="num">${esc(DB.fno[x.fn])}</span>`}${i2(tek ? esc(storeN(x.so)) : `${esc(storeN(x.so))} · ${fdn(x.sd)}`)}`, cls: 'pc' },
-    { k: 'pr', l: 'Ürün', v: (x) => prodN(ilk(x).pr), f: (x) => `${esc(prodN(ilk(x).pr))}${x.rows.length > 1 ? ` <span class="muted">+${x.rows.length - 1}</span>` : ''}${i2(x.rows.some((r) => r.dp < 0) ? 'depo atanmamış' : esc([...x.dps].map(depoN).join(', ')), x.rows.some((r) => r.dp < 0) ? 'warn' : '')}`, cls: 'pc' },
+    { k: 'pr', l: 'Ürün', v: (x) => prodN(ilk(x).pr), f: (x) => `${esc(prodN(ilk(x).pr))}${x.rows.length > 1 ? ` <span class="muted">+${x.rows.length - 1} kalem</span>` : ''}${i2(x.rows.some((r) => r.dp < 0) ? 'depo atanmamış' : esc([...x.dps].map(depoN).join(', ')), x.rows.some((r) => r.dp < 0) ? 'warn' : '')}`, cls: 'pc' },
     { k: 'dd', l: 'Teslim günü', def: 1, v: (x) => (x.dd < 0 ? -1e9 : -x.dd), f: (x) => `${x.dd < 0 ? '<span class="muted">Tarih yok</span>' : fdn(x.dd) + gecGun(x.dd)}${x.yer ? i2(esc(x.yer)) : ''}` },
     ...(hasSk ? [{ k: 'sk', l: 'Stok', v: (x) => (x.hazir ? 2 : yok(x) ? 0 : 1), f: (x) => (tek ? skTag(x.rows[0]) : svStokTag(x)) }] : []),
     ...(NOAMT() ? [{ k: 'q', l: 'Adet', r: 1, v: (x) => x.q, f: (x) => nf0.format(x.q) }] : [{ k: 'v', l: 'Tutar', r: 1, v: (x) => x.v, f: (x) => tl(x.v) + (x.q > 1 ? i2(`${nf0.format(x.q)} adet`) : '') }]),
