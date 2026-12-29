@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IQVLX48eaEKjz8EUCpJqcc+LbSYyrffDPcjjXybnGuY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ODCIxiKYb+eg+U4DRaHoxl6fvOzzgYtl2q6Xs1UCyc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1985,7 +1985,7 @@ function tbl(id, cols, rows, o = {}) {
   const satir = (r, i) => `<tr class="${o.attr ? 'click' : ''}" ${o.attr ? o.attr(r) : ''}>${cols.map((c) => `<td class="${c.r ? 'r num ' : ''}${c.cls || ''}" data-l="${esc(c.kl ?? c.l)}">${c.f ? c.f(r, i) : esc(val === c.v ? c.v(r) : r[c.k])}</td>`).join('')}</tr>`;
   if (sonsuz) TBL_EK.set(id, { sorted, satir, per });
   const th = cols.map((c) => `<th class="${c.r ? 'r ' : ''}${c.ns ? '' : 'sort'}" ${c.ns ? '' : `data-sort="${id}:${c.k}"`}>${c.l}${c.hint ? ' ' + hint(c.hint) : ''}${!c.ns && c.k === s.k ? `<span class="ar">${s.d < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
-  const body = shown.length ? shown.map((r, i) => satir(r, bas + i)).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(o.empty || 'Kayıt yok')}</td></tr>`;
+  const body = shown.length ? shown.map((r, i) => satir(r, bas + i)).join('') : `<tr><td colspan="${cols.length}" class="empty">${o.emptyHtml || esc(o.empty || 'Kayıt yok')}</td></tr>`;
   const foot = o.foot ? `<tfoot><tr>${o.foot.map((f, i) => `<td class="${cols[i]?.r ? 'r num' : ''}" data-l="${esc(i ? cols[i]?.l || '' : '')}">${f}</td>`).join('')}</tr></tfoot>` : '';
   const pager = sonsuz ? (sorted.length > n0 ? `<div class="pager tbl-daha" data-daha="${id}"><span>${dahaYazi(n0, sorted.length)}</span><button class="btn" data-daha-btn="${id}">Daha fazla göster</button></div>` : sorted.length > per ? `<div class="pager"><span>Hepsi gösteriliyor · ${nf0.format(sorted.length)} satır</span></div>` : '')
     : per && sorted.length > per ? `<div class="pager"><span>${nf0.format(pg * per + 1)}–${nf0.format(Math.min(sorted.length, pg * per + per))} / ${nf0.format(sorted.length)}</span><span style="display:flex;gap:6px"><button class="btn" data-pg="${id}:-1" ${pg === 0 ? 'disabled' : ''}>${icon('sol', 15)}Önceki</button><button class="btn" data-pg="${id}:1" ${pg >= pages - 1 ? 'disabled' : ''}>Sonraki${icon('sag', 15)}</button></span></div>` : '';
@@ -4705,6 +4705,8 @@ function svOrnek() {
   return { ornek: true, araclar, seferler: out, havuz: hv, notlar };
 }
 // Planlanmış sayılan faturalar: bir seferde bekliyor ya da teslim edildi (evde yok / kabul etmedi yeniden planlanır)
+// Süzgeçler sekmeye özeldir: "Teslim bekleyenler"de seçilen gün ya da il havuza taşınınca havuz dolu olduğu hâlde liste boş çıkıyordu (v58.2)
+function svSuzSifir() { Object.assign(S, { svT: 'all', svGec: '0', svIl: 'all', svIlce: 'all', svDepo: 'all', svStok: 'all', svBas: '', svBit: '' }); S.q.svq = ''; S.pg = {}; }
 function svPlanli(V) {
   const planli = new Map(), deneme = new Map();
   for (const s of V.seferler) for (const d of s.duraklar || []) { const k = d.sube + '|' + d.fno; if (d.durum === 'bekliyor' || d.durum === 'teslim') planli.set(k, s); else if (!deneme.has(k) || deneme.get(k).gun < s.gun) deneme.set(k, { gun: s.gun, durum: d.durum }); }
@@ -4773,14 +4775,15 @@ function pSevk() {
   const gecL = Lk.filter((x) => x.kova === 'gec');
   const gecCip = S.svT === 'gec' ? `<div class="fchips"><span class="muted" style="align-self:center;font-size:13px">Ne kadar gecikmiş:</span>${[['0', 'Hepsi'], ['7', '7 günden çok'], ['30', '30 günden çok'], ['90', '90 günden çok'], ['365', '1 yıldan çok']].map(([v, l]) => `<button class="fchip ${S.svGec === v ? 'on' : ''}" data-set="svGec=${v}">${l}<b>${nf0.format(gecL.filter((x) => -x.fark >= +v).length)}</b></button>`).join('')}</div>` : '';
   const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
-  const ilS = [...new Set(A.map((x) => x.il).filter((i) => i >= 0))].sort((p, r) => ilN(p).localeCompare(ilN(r), 'tr'));
-  const icS = [...new Set(A.filter(F.il).map((x) => x.ic).filter((i) => i >= 0))].sort((p, r) => ilceN(p).localeCompare(ilceN(r), 'tr'));
-  const dpS = [...new Set(A.flatMap((x) => [...x.dps]).filter((i) => i >= 0))].sort((p, r) => depoN(p).localeCompare(depoN(r), 'tr'));
+  const secili = (v) => (v !== 'all' && +v >= 0 ? [+v] : []); // seçili süzgeç, bu listede hiç geçmese de kutuda yazar
+  const ilS = [...new Set([...A.map((x) => x.il).filter((i) => i >= 0), ...secili(S.svIl)])].sort((p, r) => ilN(p).localeCompare(ilN(r), 'tr'));
+  const icS = [...new Set([...A.filter(F.il).map((x) => x.ic).filter((i) => i >= 0), ...secili(S.svIlce)])].sort((p, r) => ilceN(p).localeCompare(ilceN(r), 'tr'));
+  const dpS = [...new Set([...A.flatMap((x) => [...x.dps]).filter((i) => i >= 0), ...secili(S.svDepo)])].sort((p, r) => depoN(p).localeCompare(depoN(r), 'tr'));
   const secimler = `<div class="sv-suz">${searchBox('svq', DB.hasMus ? 'Müşteri, telefon, adres, sipariş no, ürün…' : 'Sipariş no, ürün…')}
     <select class="sel" data-bind="svIl" aria-label="İl">${opt('all', 'Bütün iller', S.svIl)}${ilS.map((i) => opt(i, ilN(i), S.svIl)).join('')}</select>
     <select class="sel" data-bind="svIlce" aria-label="İlçe">${opt('all', 'Bütün ilçeler', S.svIlce)}${icS.map((i) => opt(i, ilceN(i) + (S.svIl === 'all' && DB.icIl[i] >= 0 ? ' / ' + ilN(DB.icIl[i]) : ''), S.svIlce)).join('')}</select>
     <select class="sel" data-bind="svDepo" aria-label="Teslim deposu">${opt('all', 'Bütün depolar', S.svDepo)}${dpS.map((i) => opt(i, depoN(i), S.svDepo)).join('')}</select>
-    <select class="sel" data-bind="svStok" aria-label="Stok">${opt('all', 'Stok: hepsi', S.svStok)}${opt('hazir', 'Stoğu hazır olanlar', S.svStok)}${opt('eksik', 'Stoğu eksik olanlar', S.svStok)}${opt('baska', 'Ürünü başka müşteriye ayrılı olanlar', S.svStok)}${A.some((x) => svAcik(x.ak)) ? opt('acik', 'Notunda ödeme beklenenler', S.svStok) : ''}</select>
+    <select class="sel" data-bind="svStok" aria-label="Stok">${opt('all', 'Stok: hepsi', S.svStok)}${opt('hazir', 'Stoğu hazır olanlar', S.svStok)}${opt('eksik', 'Stoğu eksik olanlar', S.svStok)}${opt('baska', 'Ürünü başka müşteriye ayrılı olanlar', S.svStok)}${S.svStok === 'acik' || A.some((x) => svAcik(x.ak)) ? opt('acik', 'Notunda ödeme beklenenler', S.svStok) : ''}</select>
     <span class="sv-ar"><small class="muted">Teslim günü</small><input class="inp" type="date" data-bind="svBas" value="${esc(S.svBas || '')}" aria-label="Planlanan teslim: ilk gün" /><span>–</span><input class="inp" type="date" data-bind="svBit" value="${esc(S.svBit || '')}" aria-label="Planlanan teslim: son gün" /></span>
     ${S.svBas || S.svBit || S.svIl !== 'all' || S.svIlce !== 'all' || S.svDepo !== 'all' || S.svStok !== 'all' || S.svT !== 'all' || q ? '<button class="btn sm" data-sv="suzTemizle">Süzgeçleri temizle</button>' : ''}
   </div>`;
@@ -4803,7 +4806,7 @@ function pSevk() {
     ${sec.size ? '<button class="btn" data-sv="temizle">Seçimi kaldır</button>' : ''}${havuzda ? `<button class="btn" data-sv="havuzForm" ${sec.size ? '' : 'disabled'}>${icon('fatura', 15)}Teslim formu</button><button class="btn" data-sv="havuzCikar" ${sec.size ? '' : 'disabled'}>Havuzdan çıkar</button><button class="btn pri" data-sv="ataAc" ${sec.size ? '' : 'disabled'}>${icon('kamyon', 15)}Araca ata…</button>` : `<button class="btn pri" data-sv="havuzEkle" ${sec.size ? '' : 'disabled'}>Havuza al</button>`}</div>` : '';
   const sekme = `<div class="seg sv-sek">${[['bek', 'Teslim bekleyenler', T0.length - nHavuz], ['havuz', 'Havuz', nHavuz], ...(DB.hasTf ? [['tes', 'Faturası kesilen teslimatlar', null]] : []), ['kay', 'Kayıtlar', null]].map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" data-sv="tab:${k}">${l}${n != null ? ` <b>${nf0.format(n)}</b>` : ''}</button>`).join('')}</div>`;
   const liste = tab === 'tes' ? svKesilen(V) : tab === 'kay' ? svKayitlar() : card(havuzda ? 'Havuz' : 'Teslim bekleyenler', `${nf0.format(L.length)} sipariş · ${havuzda ? 'araca atanmayı bekliyor' : 'henüz havuza alınmamış'}${yaz ? ' · satıra tıklayınca seçilir' : ''}`,
-    `<div class="sv-ust">${kovaCip}${gecCip}${secimler}${ilceCip}</div>${tbl('svl', cols, L, { per: 25, sonsuz: 1, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : (x) => `data-sv="det:${esc(x.ak)}"`, empty: havuzda && !A.length ? 'Havuz boş. Teslim bekleyenler listesinden sipariş seçip “Havuza al” deyin.' : 'Bu süzgeçlerle sipariş yok' })}${secBar}`, { flush: 1, right: (yaz && L.length ? `<button class="btn sm" data-sv="hepsiniSec">Listedekileri seç${L.length > SV_MAX ? ` (ilk ${SV_MAX})` : ''}</button>` : '') + (havuzda && L.length ? `<button class="btn sm" data-sv="havuzList">${icon('fatura', 15)}${sec.size ? `Seçilen ${nf0.format(sec.size)} siparişin listesini yazdır` : 'Havuz listesini yazdır'}</button>` : '') });
+    `<div class="sv-ust">${kovaCip}${gecCip}${secimler}${ilceCip}</div>${tbl('svl', cols, L, { per: 25, sonsuz: 1, attr: yaz ? (x) => `data-sv="sec:${esc(x.k)}"` : (x) => `data-sv="det:${esc(x.ak)}"`, empty: havuzda && !A.length ? 'Havuz boş. Teslim bekleyenler listesinden sipariş seçip “Havuza al” deyin.' : 'Teslim bekleyen sipariş yok', emptyHtml: A.length ? `${havuzda ? 'Havuzda' : 'Listede'} ${nf0.format(A.length)} sipariş var, seçili süzgeç hepsini gizliyor. <button class="btn sm" data-sv="suzTemizle">Süzgeçleri temizle</button>` : '' })}${secBar}`, { flush: 1, right: (yaz && L.length ? `<button class="btn sm" data-sv="hepsiniSec">Listedekileri seç${L.length > SV_MAX ? ` (ilk ${SV_MAX})` : ''}</button>` : '') + (havuzda && L.length ? `<button class="btn sm" data-sv="havuzList">${icon('fatura', 15)}${sec.size ? `Seçilen ${nf0.format(sec.size)} siparişin listesini yazdır` : 'Havuz listesini yazdır'}</button>` : '') });
   return `${aracKart}${sekme}${liste}
   <div class="pnote">${icon('bilgi')}<span>Sıra: teslim bekleyen sipariş önce havuza alınır, havuzdan araca atanır; teslim edilemeyen ya da seferden çıkarılan sipariş havuza döner. <b>Stok:</b> depodaki ürün, satış sırasıyla müşterilere ayrılır (önce alan önce); “Hazır” o müşteriye ayrılmış demektir, “Başkasına ayrılı” ürün depoda ama daha önce alan bir müşterinin sırası demektir. Bu ayrımı panel hesaplar, Logo’da kişiye ayırma kaydı yoktur. Stok saatte bir yenilenir. “Ödeme notu” işareti mağazanın sipariş notundan gelir (açık hesap, ürün gelince ödeyecek gibi); kesin borç bilgisi değildir, sonradan ödenmiş olabilir. Plan panelin kendi kaydıdır, Logo’ya yazılmaz. İl ve ilçe siparişteki adrestendir. “Teslim edildi” işareti teslimatçınındır; Logo’da teslim kesilince durakta “Logo’da teslim edildi” görünür ve sipariş teslim bekleyenlerden çıkar. ${CTX.sevk ? 'Planı yönetici ve sevkiyat yazar; mağazalar kendi siparişlerinin durumunu görür.' : 'Bu sürümde plan yalnız bu tarayıcıda saklanır; girişli portalda ortaktır.'}</span></div>`;
 }
@@ -4912,7 +4915,7 @@ async function svAct(v) {
   if (!V) { if (a === 'not' || a === 'det') svYukle().then(() => SV.veri && svAct(v)); return; } // müşteri penceresinden: plan henüz okunmadıysa önce okunur
   const bul = (x) => V.seferler.find((s) => s.id === x);
   const mdl = () => (S.svMdl ? svModalCiz() : null);
-  if (a === 'tab') { S.svTab = p[1]; S.svSec.clear(); S.pg = {}; return render(); }
+  if (a === 'tab') { if (S.svTab !== p[1]) svSuzSifir(); S.svTab = p[1]; S.svSec.clear(); S.pg = {}; return render(); }
   if (a === 'havuzEkle') {
     const X = svGruplar(DB.rows.filter(isPend)).filter((x) => S.svSec.has(x.k)), so = svSorunlar(X);
     if (!X.length) return;
@@ -4948,10 +4951,10 @@ async function svAct(v) {
   if (a === 'sec') { const k = v.slice(4); if (S.svSec.has(k)) S.svSec.delete(k); else S.svSec.add(k); return render(); }
   if (a === 'temizle') { S.svSec.clear(); return render(); }
   if (a === 'hepsiniSec') { for (const k of S.svListe || []) { if (S.svSec.size >= SV_MAX) break; S.svSec.add(k); } return render(); }
-  if (a === 'suzTemizle') { Object.assign(S, { svT: 'all', svGec: '0', svIl: 'all', svIlce: 'all', svDepo: 'all', svStok: 'all', svBas: '', svBit: '' }); S.q.svq = ''; S.pg = {}; return render(); }
+  if (a === 'suzTemizle') { svSuzSifir(); return render(); }
   if (a === 'filtre') { if (S.svTab === 'tes' || S.svTab === 'kay') S.svTab = 'bek'; S.svT = p[1]; S.svGec = p[2]; S.pg = {}; render(); document.getElementById('q-svq')?.closest('.card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (a === 'ataAc') { if (!S.svSec.size) return; S.svAtaGun = S.svGun; S.svMdl = { t: 'ata' }; return svModalCiz(); }
-  if (a === 'bosArac') { S.svAtaArac = p[1]; if (!S.svSec.size || S.svTab !== 'havuz') { S.svTab = 'havuz'; S.svSec.clear(); render(); return toast('Havuzdan siparişleri seçin, sonra “Araca ata” deyin'); } S.svAtaGun = S.svGun; S.svMdl = { t: 'ata' }; return svModalCiz(); }
+  if (a === 'bosArac') { S.svAtaArac = p[1]; if (!S.svSec.size || S.svTab !== 'havuz') { if (S.svTab !== 'havuz') svSuzSifir(); S.svTab = 'havuz'; S.svSec.clear(); render(); return toast('Havuzdan siparişleri seçin, sonra “Araca ata” deyin'); } S.svAtaGun = S.svGun; S.svMdl = { t: 'ata' }; return svModalCiz(); }
   if (a === 'ataGun') { S.svAtaGun = +p[1]; return mdl(); }
   if (a === 'ataArac') { S.svAtaArac = p[1]; return mdl(); }
   if (a === 'secCikar') { S.svSec.delete(v.slice(9)); render(); if (!S.svSec.size) return closeDrawer(); return mdl(); }
