@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RXcdW3iexhxlP5YFnNBCyzupOGOFIZZAUD1xFds2EM4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IQVLX48eaEKjz8EUCpJqcc+LbSYyrffDPcjjXybnGuY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -10632,7 +10632,9 @@ const AS_GRUP = {
   magaza: ['Mağaza', (r) => r.so, (r) => storeN(r.so)], marka: ['Marka', brandRow, brandRow], satici: ['Satıcı', (r) => r.se, (r) => sellerN(r.se)], aile: ['Ürün ailesi', (r) => r.fm, (r) => famN(r.fm)], urun: ['Ürün', (r) => r.pr, (r) => `${prodN(r.pr)} (${DB.prod[r.pr].code})`],
   il: ['İl', (r) => r.il, (r) => ilN(r.il)], ilce: ['İlçe', (r) => r.ic, (r) => ilceN(r.ic)], depo: ['Depo', (r) => r.dp, (r) => depoN(r.dp)], odeme: ['Ödeme', (r) => (r.pm >= 0 ? DB.pay[r.pm].cat : ''), (r) => (r.pm >= 0 ? DB.pay[r.pm].cat : 'Belirtilmemiş')],
   yil: ['Yıl', (r) => dt(r.sd).getUTCFullYear(), (r) => dt(r.sd).getUTCFullYear()], ay: ['Ay', (r) => monthOf(r.sd), (r) => ymOf(monthOf(r.sd))], gun: ['Gün', (r) => r.sd, (r) => iso(r.sd)], haftanin_gunu: ['Haftanın günü', (r) => (dow(r.sd) + 6) % 7, (r) => WD[dow(r.sd)]],
+  saat: ['Saat', (r) => asSaat(r), (r) => { const h = asSaat(r); return h < 0 ? 'Saati bilinmiyor' : saAralik(h); }],
 };
+const asSaat = (r) => { const m = saatOf(r.fn); return m == null ? -1 : Math.floor(m / 60); };
 const asTurAd = (r) => (r.k === 1 ? 'promosyon' : r.k === 2 ? (ipMi(r) ? 'iptal' : 'iade') : 'satis');
 function asSorgu(g, tam) { // tam: bütün satırlar (asTamSorgu); g.tam_liste ise Claude'a ilk 5 satır gider, tamamını panel gösterir
   const teslim = g.tarih === 'teslim', D = [[g.bas, g.bit]]; if (g.kiyas_bas && g.kiyas_bit) D.push([g.kiyas_bas, g.kiyas_bit]);
@@ -10645,16 +10647,22 @@ function asSorgu(g, tam) { // tam: bütün satırlar (asTamSorgu); g.tam_liste i
   if ((G.includes('odeme') || g.odeme) && (noPay() || NOAMT())) return { hata: 'Ödeme bilgisi bu yetkide yok.' };
   if ((G.includes('musteri') || g.musteri) && !DB.hasMus) return { hata: 'Müşteri bilgisi bu panelde yok.' };
   if (satir && kiyas) return { hata: 'Satır listesinde kıyas dönemi olmaz.' };
+  // Saat (v58.1): siparişin alındığı saat. İade ve iptal kendi saatinde gelir, satışın saatinden düşülemez: istenmedikçe katılmaz (Satış saatleri sayfası gibi)
+  const saB = g.saat_bas != null ? clamp(Math.round(+g.saat_bas || 0), 0, 23) : 0, saS = g.saat_bit != null ? clamp(Math.round(+g.saat_bit || 24), 1, 24) : 24, saSuz = saB > 0 || saS < 24, saat = G.includes('saat') || saSuz;
+  if (saat && !DB.hasFs) return { hata: 'Siparişin saati bu panelde yok.' };
+  if (saB >= saS) return { hata: 'saat_bas, saat_bit değerinden küçük olmalı.' };
   const ic = (q, f) => { const w = araQ(q); return !w ? null : (r) => araVar(fold(f(r)), w); }, tel = telKey(g.musteri), DS = asDepoSec({ depo_grubu: g.depo_grubu }); if (DS?.hata) return DS;
   const S1 = [ic(g.satici, (r) => sellerN(r.se)), ic(g.aile, (r) => famN(r.fm)), ic(g.urun, (r) => `${prodN(r.pr)} ${DB.prod[r.pr].code}`), ic(g.il, (r) => ilN(r.il)), ic(g.ilce, (r) => ilceN(r.ic)), ic(g.depo, (r) => depoN(r.dp)), DS ? (r) => DS.has(r.dp) : null, ic(g.odeme, (r) => (r.pm >= 0 ? `${DB.pay[r.pm].cat} ${DB.pay[r.pm].raw}` : '')),
-    g.musteri ? (tel ? (r) => r.mu >= 0 && [1, 2].some((j) => telKey(DB.mus[r.mu][j]) === tel) : ic(g.musteri, (r) => musN(r.mu))) : null].filter(Boolean);
-  const tur = Array.isArray(g.tur) && g.tur.length ? new Set(g.tur) : null, du = g.durum, bek = du === 'bekleyen' || du === 'gecikmis';
+    g.musteri ? (tel ? (r) => r.mu >= 0 && [1, 2].some((j) => telKey(DB.mus[r.mu][j]) === tel) : ic(g.musteri, (r) => musN(r.mu))) : null,
+    saSuz ? (r) => { const h = asSaat(r); return h >= saB && h < saS; } : null].filter(Boolean);
+  const tur = Array.isArray(g.tur) && g.tur.length ? new Set(g.tur) : saat ? new Set(['satis', 'promosyon']) : null, du = g.durum, bek = du === 'bekleyen' || du === 'gecikmis';
   const R = [], uyar = (r) => S1.every((f) => f(r)) && (!tur || tur.has(asTurAd(r))) && (!du || (du === 'bekleyen' ? isPend(r) : du === 'gecikmis' ? isLate(r) : r.k !== 2 && r.ok));
   for (const r of DB.rows) { const d = teslim ? (r.ok ? r.dd : -1) : r.sd; if (d < 0 || (ms && !ms.has(r.so))) continue; const i = A.findIndex(([a, b]) => d >= a && d <= b); if (i >= 0 && uyar(r)) R.push([r, i]); }
   const pay = (r) => (bek && r.q > 0 ? kalanQ(r) / r.q : 1), ilk = tam ? Infinity : clamp(Math.round(+g.ilk || (g.tam_liste ? 5 : 20)), 1, 100), tut = !NOAMT(), gos = (n) => (g.tam_liste && !tam && n ? { gosterim: AS_GOSTERIM(n) } : {});
-  const donem = A.map(([a, b]) => `${iso(a)} – ${iso(b)}`), bas = { donem: donem[0], ...(kiyas ? { kiyas_donemi: donem[1] } : {}), ...(teslim ? { tarih: 'teslim gününe göre' } : {}), ...(g.magaza ? { magaza_suzgeci: [...ms].map(storeN) } : {}) };
+  const donem = A.map(([a, b]) => `${iso(a)} – ${iso(b)}`), bas = { donem: donem[0], ...(kiyas ? { kiyas_donemi: donem[1] } : {}), ...(teslim ? { tarih: 'teslim gününe göre' } : {}), ...(g.magaza ? { magaza_suzgeci: [...ms].map(storeN) } : {}), ...(saSuz ? { saat_suzgeci: saAralik(saB, saS - saB) } : {}) };
+  if (saat && !(Array.isArray(g.tur) && g.tur.length)) not.push('Saat, siparişin Logo’ya girildiği andır. Alınan siparişler sayılır; iade ve iptal düşülmedi, toplam net satıştan yüksek çıkabilir.');
   if (satir) {
-    const C = [['Tarih', (r) => iso(r.sd)], ['Sipariş no', (r) => sipNo(r.fn)], ...(DB.hasMus ? [['Müşteri', (r) => musN(r.mu)], ...(g.iletisim ? [['Telefon', (r) => DB.mus[r.mu]?.[1] || ''], ['Teslim adresi', (r) => DB.mus[r.mu]?.[6] || DB.mus[r.mu]?.[4] || '']] : [])] : []), ['Mağaza', (r) => storeN(r.so)], ['Satıcı', (r) => sellerN(r.se)], ['Ürün', (r) => `${prodN(r.pr)} (${DB.prod[r.pr].code})`], ['Depo', (r) => depoN(r.dp)], ['İlçe', (r) => ilceN(r.ic)], ['Adet', (r) => (bek ? kalanQ(r) : r.q)], ...(tut ? [['Tutar (KDV hariç)', (r) => Math.round(r.n * pay(r))], ['Tutar (KDV dahil)', (r) => Math.round(r.g * pay(r))]] : []), ['Tür', asTurAd], ['Teslim', (r) => (r.k === 2 ? '' : r.iptal ? 'iptal' : r.ok ? `edildi ${r.dd >= 0 ? iso(r.dd) : ''}` : `bekliyor${r.dd >= 0 ? `, planlanan ${iso(r.dd)}` : ''}`)]];
+    const C = [['Tarih', (r) => iso(r.sd)], ...(DB.hasFs ? [['Saat', (r) => saatTxt(r.fn)]] : []), ['Sipariş no', (r) => sipNo(r.fn)], ...(DB.hasMus ? [['Müşteri', (r) => musN(r.mu)], ...(g.iletisim ? [['Telefon', (r) => DB.mus[r.mu]?.[1] || ''], ['Teslim adresi', (r) => DB.mus[r.mu]?.[6] || DB.mus[r.mu]?.[4] || '']] : [])] : []), ['Mağaza', (r) => storeN(r.so)], ['Satıcı', (r) => sellerN(r.se)], ['Ürün', (r) => `${prodN(r.pr)} (${DB.prod[r.pr].code})`], ['Depo', (r) => depoN(r.dp)], ['İlçe', (r) => ilceN(r.ic)], ['Adet', (r) => (bek ? kalanQ(r) : r.q)], ...(tut ? [['Tutar (KDV hariç)', (r) => Math.round(r.n * pay(r))], ['Tutar (KDV dahil)', (r) => Math.round(r.g * pay(r))]] : []), ['Tür', asTurAd], ['Teslim', (r) => (r.k === 2 ? '' : r.iptal ? 'iptal' : r.ok ? `edildi ${r.dd >= 0 ? iso(r.dd) : ''}` : `bekliyor${r.dd >= 0 ? `, planlanan ${iso(r.dd)}` : ''}`)]];
     const V1 = { adet: (r) => r.q, ad: null, satis: (r) => r.g }[g.sirala] || ((r) => r.sd), L = R.map((x) => x[0]).sort((x, y) => V1(y) - V1(x));
     return { ...bas, satir_sayisi: L.length, sutunlar: C.map((c) => c[0]), satirlar: L.slice(0, ilk).map((r) => C.map((c) => c[1](r))), ...gos(L.length), ...(not.length ? { not } : {}) };
   }
@@ -10668,12 +10676,12 @@ function asSorgu(g, tam) { // tam: bütün satırlar (asTamSorgu); g.tam_liste i
   const var_ = (x) => x.n > 0 || x.o.size > 0; let L = [...M.values()];
   if (kiyas && g.yalniz === 'kayip') L = L.filter((x) => var_(x.p[1]) && !var_(x.p[0])); else if (kiyas && g.yalniz === 'yeni') L = L.filter((x) => var_(x.p[0]) && !var_(x.p[1]));
   const ana = kiyas && g.yalniz === 'kayip' ? 1 : 0; if (+g.en_az_satis > 0) L = L.filter((x) => x.p[ana].g >= +g.en_az_satis); if (+g.en_az_siparis > 0) L = L.filter((x) => x.p[ana].o.size >= +g.en_az_siparis);
-  const zaman = !g.sirala && ['yil', 'ay', 'gun', 'haftanin_gunu'].includes(G[0]), V1 = { adet: (x) => x.q, siparis: (x) => x.o.size, iade: (x) => x.ia, iptal: (x) => x.ip, musteri: (x) => x.m.size, son_satis: (x) => x.son }[g.sirala] || ((x) => (tut ? x.n : x.q));
+  const zaman = !g.sirala && ['yil', 'ay', 'gun', 'haftanin_gunu', 'saat'].includes(G[0]), V1 = { adet: (x) => x.q, siparis: (x) => x.o.size, iade: (x) => x.ia, iptal: (x) => x.ip, musteri: (x) => x.m.size, son_satis: (x) => x.son }[g.sirala] || ((x) => (tut ? x.n : x.q));
   if (zaman) L.sort((x, y) => AS_GRUP[G[0]][1](x.r) - AS_GRUP[G[0]][1](y.r)); else if (g.sirala === 'ad') L.sort((x, y) => String(x.b[0]).localeCompare(String(y.b[0]), 'tr')); else if (g.sirala === 'degisim' && kiyas) L.sort((x, y) => (x.p[0].n - x.p[1].n) - (y.p[0].n - y.p[1].n)); else L.sort((x, y) => V1(y.p[ana]) - V1(x.p[ana]));
   if (g.yon === 'artan' && !zaman) L.reverse();
   const tekMus = G.includes('musteri'), y2 = (v) => Math.round(v * 100) / 100;
   const C = [...(tut ? [['Satış (KDV hariç)', (x) => Math.round(x.p[0].n)], ['Satış (KDV dahil)', (x) => Math.round(x.p[0].g)]] : []), ['Adet', (x) => y2(x.p[0].q)], ...(G.includes('siparis') ? [] : [['Sipariş', (x) => x.p[0].o.size]]), ...(DB.hasMus && !tekMus && !G.includes('siparis') ? [['Müşteri sayısı', (x) => x.p[0].m.size]] : []),
-    ...(tut && !bek ? [['İade (KDV hariç)', (x) => Math.round(x.p[0].ia)], ...(ipVar() ? [['İptal (KDV hariç)', (x) => Math.round(x.p[0].ip)]] : [])] : []), ...(T[0].pq ? [['Promosyon adedi', (x) => x.p[0].pq]] : []),
+    ...(tut && !bek && (!saat || g.tur) ? [['İade (KDV hariç)', (x) => Math.round(x.p[0].ia)], ...(ipVar() ? [['İptal (KDV hariç)', (x) => Math.round(x.p[0].ip)]] : [])] : []), ...(T[0].pq ? [['Promosyon adedi', (x) => x.p[0].pq]] : []),
     ...(kiyas ? [...(tut ? [['Kıyas satış (KDV hariç)', (x) => Math.round(x.p[1].n)], ['Değişim oranı', (x) => (x.p[1].n > 0 ? asR1((x.p[0].n / x.p[1].n - 1) * 100) : null)]] : []), ['Kıyas sipariş', (x) => x.p[1].o.size]] : []),
     ['Son satış', (x) => { const s = Math.max(x.p[0].son, x.p[1].son); return s >= 0 ? iso(s) : ''; }], ...(tekMus && g.iletisim ? [['Telefon', (x) => DB.mus[x.r.mu]?.[1] || '']] : [])];
   const top = { b: ['Toplam'], p: T, r: null };
