@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AD+GISqIZIBxEjQhnjqqL2nwp74apnTIgHvDko/2xig='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WhkHtXAOzla0GtBBl+9fBDCDf8E7dEtFO/AiJXAzy7k='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -328,6 +328,8 @@ table.krt > * > tr > td.sv-kc, table.krt > * > tr > td.sv-acc { flex: 1 1 100%; 
 .mbilgi { display: grid; gap: 9px; }
 .mrow { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 13.5px; }
 .mrow > span { color: var(--muted-fg); }
+#drawer .bo-h .mrow { grid-template-columns: 1fr auto; gap: 10px; }
+.bo-ek { color: var(--warn); font-weight: 600; }
 .mrow > b { font-weight: 600; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .mrow { grid-template-columns: 1fr; gap: 1px; } }
 td small { color: var(--muted-fg); font-size: 11.5px; }
@@ -1563,7 +1565,7 @@ const YAKINDA = {
   kasaoz: [['Bugünün tahsilatı: nakit, kart, havale, açık hesap', 'Mağaza mağaza ve gün gün'], 'Logo’dan tahsilat ve kasa hareketleri gelince açılır (portalda Logo bağlantısıyla).'],
   kasarap: [['Gün gün, banka banka tahsilat', 'AVM yönetimine verilen aylık Excel'], 'Logo’dan tahsilat ve kasa hareketleri gelince açılır (portalda Logo bağlantısıyla).'],
   kasa: [['Mağaza mağaza günün satış tahsilatı (nakit, kart, havale, açık hesap), iade ödemesi, cari tahsilat ve kasa hareketleri', 'Gün gün kasa özeti'], 'Logo’dan tahsilat ve kasa hareketleri gelince açılır (portalda Logo bağlantısıyla).'],
-  cari: [['Açık hesap borcu olan müşteriler: borç, ödenen, kalan, son ödeme', 'Borçlu ve teslim bekleyen ürünü olanlar: teslimden önce tahsilat; teslime hazır siparişlerde borçlu / borçsuz ayrımı'], 'Logo’nun web servisi müşteri bakiyesini doğru vermiyor: bakiye sorguları ya hesap numarasız ya da eksik dönüyor; faturalar ve tahsilatlardan hesaplanan bakiye de Logo’nun kendi cari raporunu tutturamıyor (kapanmış eski hesaplar borçlu görünüyor). Logo’dan çalışan bir cari bakiye sorgusu istendi.'],
+  cari: [['Açık hesap borcu olan müşteriler: borç, ödenen, kalan, son ödeme', 'Borçlu ve teslim bekleyen ürünü olanlar: teslimden önce tahsilat; teslime hazır siparişlerde borçlu / borçsuz ayrımı'], 'Muhasebenin cari bakiye listesi ile Logo’dan gelen sipariş, tahsilat ve havalelerden hesaplanır. Rakamlar kontrol ediliyor; bitince açılır.'],
   personel: [['Personel listesi: birim, görev, mağaza, işe giriş, kıdem', 'Ayrılanları pasife alma, değişiklik geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   maas: [['Ay ay maaş ve prim listesi', 'Maaş girişi ve maaş geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
   yemek: [['Kime, hangi günler, ne kadar yemek bedeli verileceğinin kuralları', 'Vardiya planından gelinen gün sayısı, ay sonu ödeme listesi ve geçmişi'], 'Girişli portalda yalnız yöneticiye açıktır; bu sürümde yok.'],
@@ -1763,7 +1765,7 @@ function* hazirlaAdim(P) {
   } else for (const no of P.fin?.borclu || []) D.borclu.set(String(no), null);
   yield 'hazir';
   // Menüde Yakında etiketi veriye göre: kasa Logo'nun tahsilat/kasa bilgisiyle, borçlu müşteriler bakiye bilgisiyle açılır
-  for (const [k, yok] of [['kasa', !D.fin], ['kasaoz', !D.fin], ['kasarap', !D.fin], ['cari', !D.fin?.h.length], ['fatura', !D.hasFno], ['saat', !D.hasFs], ['iptal', !D.ipf], ['urundisi', !D.ud], ['indirim', !D.meta.indirim], ['koleksiyon', !D.meta.seri], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ['talep', !D.stok || !D.storeKod.length || !(CTX.rol ? CTX.talep : D.meta?.ornekTeklif)], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)], ['anket', !(CTX.rol ? CTX.anket : D.meta?.ornekAnket)], ['asistan', !(SUNUCU() ? CTX.asistan : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
+  for (const [k, yok] of [['kasa', !D.fin], ['kasaoz', !D.fin], ['kasarap', !D.fin], ['cari', CTX.borc ? !boTam() : !D.fin?.h.length], ['fatura', !D.hasFno], ['saat', !D.hasFs], ['iptal', !D.ipf], ['urundisi', !D.ud], ['indirim', !D.meta.indirim], ['koleksiyon', !D.meta.seri], ['sevk', !D.hasFno || !D.storeKod.length], ['arac', !D.hasFno || !D.storeKod.length], ['serisonu', !D.stok], ['talep', !D.stok || !D.storeKod.length || !(CTX.rol ? CTX.talep : D.meta?.ornekTeklif)], ...['personel', 'maas', 'yemek', 'gider', 'gidekle', 'gidmag', 'gidper', 'gidarac', 'gidkalem'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.ik : D.meta?.ornekTeklif)]), ['vardiya', !(CTX.rol ? CTX.vardiya : D.meta?.ornekTeklif)], ...IL_SAYFA.map((k) => [k, !(CTX.rol ? CTX.iletisim : D.meta?.ornekTeklif)]), ...['belge', 'ozluk'].map((k) => [k, !D.storeKod.length || !(CTX.rol ? CTX.belge : D.meta?.ornekTeklif)]), ['basvuru', !D.storeKod.length || !(CTX.rol ? CTX.basvuru : D.meta?.ornekTeklif)], ['anket', !(CTX.rol ? CTX.anket : D.meta?.ornekAnket)], ['asistan', !(SUNUCU() ? CTX.asistan : D.meta?.ornekTeklif)]]) { const e = NAV.flatMap((g) => g.p).find((x) => x[0] === k); e[4] = yok ? 1 : 0; PAGE[k].y = yok; }
   D.ver = (DB?.ver || 0) + 1; DB = D; FC.sig = ''; FP.sig = '';
 }
 
@@ -4799,7 +4801,7 @@ function pSevk() {
     { k: 'fn', l: 'Sipariş', v: (x) => DB.fno[x.fn], f: (x) => `<span class="lnk num" data-sv="det:${esc(x.ak)}" title="Sipariş detayı">${esc(DB.fno[x.fn])}</span>${i2(`${esc(storeN(x.so))} · ${fdn(x.sd)}`)}`, cls: 'pc' },
     { k: 'kal', l: 'Bekleyen ürünler', v: (x) => x.q, f: (x) => svKalemler(x.rows, 4, x.ak), cls: 'pc sv-kc' },
     { k: 'dd', l: 'Teslim günü', def: 1, v: (x) => (x.dd < 0 ? -1e9 : -x.dd), f: (x) => (x.dd < 0 ? '<span class="tag neutral">Tarih yok</span>' : fdn(x.dd) + gecGun(x.dd)) + (deneme.has(x.k2 ??= svAnahtar(x.so, x.fn)) ? i2(`${esc(SV_DURAK[deneme.get(x.k2).durum]?.[0] || '')} · ${fdn(fromIso(deneme.get(x.k2).gun))}`, 'warn') : '') },
-    { k: 'dp', l: 'Stok', v: (x) => depoN([...x.dps][0]), f: (x) => `${svStokTag(x)}${svUyariTag(x.ak)}${DB.borclu?.has(musOf(x.mu)?.[7]) ? '' : svAcikTag(x.ak)}${i2(esc([...x.dps].map(depoN).join(', ')))}`, cls: 'pc' },
+    { k: 'dp', l: 'Stok', v: (x) => depoN([...x.dps][0]), f: (x) => `${svStokTag(x)}${svUyariTag(x.ak)}${borcOf(x.mu) !== undefined ? '' : svAcikTag(x.ak)}${i2(esc([...x.dps].map(depoN).join(', ')))}`, cls: 'pc' },
     { k: 'nt', l: 'Notlar', v: (x) => svNotSay(x.ak, x.mu), f: (x) => svNotHucre(x.ak, x.mu), cls: 'pc' },
     { k: 'ac', l: '', ns: 1, v: () => 0, f: (x) => `<button class="btn sm sv-ac" data-sv="det:${esc(x.ak)}" aria-label="Siparişi aç: ${esc(DB.fno[x.fn])}">Siparişi aç</button>`, cls: 'sv-acc' },
   ];
@@ -4840,7 +4842,7 @@ function svAtaHtml() {
   const adet = X.reduce((a, x) => a + x.q, 0), kalem = X.reduce((a, x) => a + x.rows.length, 0);
   const ilceler = [...X.reduce((m, x) => m.set(x.ic, (m.get(x.ic) || 0) + 1), new Map())].sort((p, r) => r[1] - p[1]);
   const depolar = [...X.flatMap((x) => x.rows).reduce((m, r) => m.set(r.dp, (m.get(r.dp) || 0) + svKal(r)), new Map())].sort((p, r) => r[1] - p[1]);
-  const eksik = X.filter((x) => !x.hazir).length, gec = X.filter((x) => x.kova === 'gec').length, borclu = DB.borclu?.size ? X.filter((x) => DB.borclu.has(musOf(x.mu)?.[7])).length : 0, acikN = borclu ? 0 : X.filter((x) => svAcik(svAnahtar(x.so, x.fn))).length;
+  const eksik = X.filter((x) => !x.hazir).length, gec = X.filter((x) => x.kova === 'gec').length, borclu = X.filter((x) => borcOf(x.mu) !== undefined).length, acikN = borclu ? 0 : X.filter((x) => svAcik(svAnahtar(x.so, x.fn))).length;
   const secA = aktif.find((a) => a.id === S.svAtaArac), hedefS = secA && V.seferler.find((s) => s.id === svId(gIso, secA.id));
   const fazla = hedefS && svBirlestir(hedefS.duraklar || [], X.map((x) => ({ sube: DB.storeKod[x.so], fno: DB.fno[x.fn] }))).length > SV_MAX;
   const body = `
@@ -5525,7 +5527,7 @@ function pTeslimat() {
   ];
   const n = [...sec].filter((k) => G.some((x) => x.k === k && !x.yer)).length;
   const secBar = yaz && n ? `<div class="sv-secbar"><b>${nf0.format(n)} sipariş seçili</b><div class="grow"></div><button class="btn" data-sv="temizle">Seçimi kaldır</button><button class="btn pri" data-sv="havuzEkle">Havuza al</button></div>` : '';
-  const csv = S.tf === 'ready' && !tek ? csvBtn('teslime-hazir', () => downloadCsv('teslime-hazir', ['Sipariş no', ...(DB.hasMus ? ['Müşteri', 'Telefon', 'Teslim adresi'] : []), 'Mağaza', 'Satış tarihi', 'Planlanan teslim', 'Kalem', ...(NOAMT() ? [] : ['Tutar']), ...(DB.borclu?.size ? ['Cari'] : [])], set.map((x) => [DB.fno[x.fn], ...(DB.hasMus ? [musOf(x.mu)?.[0] || '', musTel(x.mu), musAdr(x.mu)] : []), storeN(x.so), fdn(x.sd), x.dd >= 0 ? fdn(x.dd) : '', x.rows.length, ...(NOAMT() ? [] : [x.v]), ...(DB.borclu?.size ? [DB.borclu.has(musOf(x.mu)?.[7]) ? 'Borçlu, önce tahsilat' : 'Borçsuz, teslim edilebilir'] : [])]))) : linesCsv('teslim-bekleyen', () => kset);
+  const csv = S.tf === 'ready' && !tek ? csvBtn('teslime-hazir', () => downloadCsv('teslime-hazir', ['Sipariş no', ...(DB.hasMus ? ['Müşteri', 'Telefon', 'Teslim adresi'] : []), 'Mağaza', 'Satış tarihi', 'Planlanan teslim', 'Kalem', ...(NOAMT() ? [] : ['Tutar']), ...(borcVar() ? ['Cari'] : [])], set.map((x) => [DB.fno[x.fn], ...(DB.hasMus ? [musOf(x.mu)?.[0] || '', musTel(x.mu), musAdr(x.mu)] : []), storeN(x.so), fdn(x.sd), x.dd >= 0 ? fdn(x.dd) : '', x.rows.length, ...(NOAMT() ? [] : [x.v]), ...(borcVar() ? [borcOf(x.mu) !== undefined ? 'Borçlu, önce tahsilat' : 'Borçsuz, teslim edilebilir'] : [])]))) : linesCsv('teslim-bekleyen', () => kset);
   const bek = (l, x, c, alt) => ({ name: l, v: x.length, extra: NOAMT() ? '' : tlc(sumK(x)), color: c, attr: drill(`Teslim bekleyen · ${l}`, alt, () => x) }), kal = { fmt: (v) => nf0.format(v) + ' kalem' };
   return `
   <div class="pnote">${icon('bilgi')}<span>Gün hesapları ${raporGun() === DB.maxDay ? 'son veri günü' : 'bugün'} (${fd(raporGun())}) esas alınarak yapıldı. Teslim edilmemiş kalemlerin hepsi listelenir (seçili dönemden bağımsız${DB.firstDay < DB.minDay ? `; en eskisi ${fd(Math.min(...P.map((r) => r.sd), DB.maxDay))}` : ''}); teslim süresi ve oranı seçili döneme göredir.${DB.meta?.eskiKapanis ? ` ${esc(fd(fromIso(DB.meta.eskiKapanis)))} tarihinden önceki açık emanetler kapanmış sayılır (Logo kendi raporunda bunları kapanmış sayıyor; kapatan kayıt servisten okunamıyor).` : ''}${hasSk ? ' Stok durumu: planlanan teslim deposundaki stok, bekleyen satışlara satış tarihi sırasıyla ayrıldı (ürünü önce satın alan önce alır).' : ''}</span></div>
@@ -6024,7 +6026,7 @@ function showSiparis(k) {
       ${(() => { const X = inTop(S0), f = tut ? inFirma(r0) : ''; return tut && DB.meta.indirim && r0.k !== 2 ? satir('İndirim', X.oran >= IN_ESIK ? `${tl(X.ind)} · ${pct(X.oran)} <small class="muted">liste ${tl(X.liste)}</small>` : '') + satir('Anlaşmalı firma', esc(f)) : ''; })()}
       ${satir('Kalem · adet', `${nf0.format(R.length)} kalem · ${nf0.format(adet)} adet${R.some((r) => r.k === 1) ? ` · ${nf0.format(R.filter((r) => r.k === 1).length)} promosyon` : ''}`)}
       ${satir('Ödeme', odemeler.map(esc).join(', ') + (ak && svAcik(ak) ? svAcikTag(ak) : ''))}
-      ${m && DB.borclu?.has(m[7]) ? satir('Cari hesap', `<span class="tag bad">Borçlu</span>${DB.borclu.get(m[7]) != null ? ' ' + tl(DB.borclu.get(m[7])) : ''}`) : ''}
+      ${m && borcOf(r0.mu) !== undefined ? satir('Cari hesap', borcSatir(borcOf(r0.mu))) : ''}
       ${satir('Teslim durumu', durum)}
       ${satir('Planlanan teslim', P.length ? plan.map(fdn).join(', ') || 'tarih yok' : '')}
       ${satir('Teslim edildi', tgun.map(fdn).join(', '))}
@@ -6150,50 +6152,129 @@ function pOdeme() {
 // Tutarlar KDV dahildir (faturadaki ödeme tutarları). Borç = açık hesap (CH) ödemesi, alacak = tahsilat + açık hesaplı iade.
 const finYok = (ad) => `<div class="card"><div class="card-b"><div class="empty" style="padding:36px 12px">${icon('bilgi', 22)}<p style="margin-top:10px"><b>${esc(ad)}</b> Logo’dan gelen tahsilat ve kasa bilgisiyle çalışır. Bu veride o bilgi yok${DB.hasFno ? ' (sunucu henüz okumadı)' : ' (Excel raporunda cari ve kasa hareketi bulunmuyor)'}.</p></div></div></div>`;
 const finSo = (so) => S.st === 'all' || (so >= 0 && inStoreIdx(so));
-const finMusN = (h) => (h.mi >= 0 ? DB.fin.mus[h.mi]?.[0] : null) || (h.no ? `Hesap ${h.no}` : 'Adı yok');
-const finMusTel = (h) => (h.mi >= 0 ? DB.fin.mus[h.mi]?.[1] || DB.fin.mus[h.mi]?.[2] || '' : '');
+const finMusN = (h) => h.ad || (h.mi >= 0 ? DB.fin.mus[h.mi]?.[0] : null) || (h.no ? `Hesap ${h.no}` : 'Adı yok');
+const finMusTel = (h) => h.tel || (h.mi >= 0 ? DB.fin.mus[h.mi]?.[1] || DB.fin.mus[h.mi]?.[2] || '' : '');
+// Müşterinin cari hesap anahtarları: portalda şirketiyle ('E|no', ek mağazada 'D|no'), diğerlerinde yalnız no
+const muHesap = (mu) => { const no = musOf(mu)?.[7]; if (!no) return []; if (!CTX.borc) return [no]; const s = borcSirket(mu); return [...(s & 1 ? [`E|${no}`] : []), ...(s & 2 ? [`D|${no}`] : [])]; };
 // Paneldeki müşteri penceresi (alışverişler) müşteri numarasıyla bulunur
 function finMusIdx() {
   if (DB._musNo) return DB._musNo;
-  const m = new Map(); DB.mus.forEach((x, i) => { if (x[7] && !m.has(x[7])) m.set(x[7], i); });
+  const m = new Map(); DB.mus.forEach((x, i) => { for (const k of muHesap(i)) if (!m.has(k)) m.set(k, i); });
   return (DB._musNo = m);
 }
-const finMusLnk = (h) => { const i = finMusIdx().get(h.no); const n = esc(finMusN(h)); return i != null ? `<span class="lnk" data-open="mus:${i}">${n}</span>` : `<b>${n}</b>`; };
+const finMusLnk = (h) => { const i = finMusIdx().get(h.key || h.no); const n = esc(finMusN(h)); return i != null ? `<span class="lnk" data-open="mus:${i}">${n}</span>` : `<b>${n}</b>`; };
 // Müşteri no → teslim bekleyen kalem sayısı ve tutarı (dönemden bağımsız)
 function finBekleyen() {
   if (DB._finBek) return DB._finBek;
   const m = new Map();
-  for (const r of DB.rows) { if (!isPend(r)) continue; const no = musOf(r.mu)?.[7]; if (!no) continue; const x = m.get(no) || { n: 0, v: 0, hazir: 0 }; x.n++; x.v += r.q > 0 ? (r.g * kalanQ(r)) / r.q : r.g; if (r.sk === 2) x.hazir++; m.set(no, x); }
+  for (const r of DB.rows) { if (!isPend(r)) continue; const no = CTX.borc ? (musOf(r.mu)?.[7] ? `${(BO.veri?.divan || []).includes(DB.storeKod[r.so]) ? 'D' : 'E'}|${musOf(r.mu)[7]}` : '') : musOf(r.mu)?.[7]; if (!no) continue; const x = m.get(no) || { n: 0, v: 0, hazir: 0 }; x.n++; x.v += r.q > 0 ? (r.g * kalanQ(r)) / r.q : r.g; if (r.sk === 2) x.hazir++; m.set(no, x); }
   return (DB._finBek = m);
 }
-const borcTag = (i) => { const no = musOf(i)?.[7]; if (!no || !DB.borclu?.has(no)) return ''; const v = DB.borclu.get(no); return ` <span class="tag bad" data-tip="${esc(`<b>Cari hesabında borç var</b><br>${v != null ? tl(v) + ' · ' : ''}teslimden önce tahsilat`)}">Borçlu</span>`; };
+// Müşterinin borcu: undefined → borcu yok ya da bilinmiyor, null → borçlu (tutarı bu role gelmez), sayı → borç (TL).
+// Portalda sunucudan (BO, functions/borc.js); tanıtım ve demoda veriyle gelen cari listesinden (DB.fin.h)
+const borcMap = () => (CTX.borc ? BO.m : DB.borclu);
+const borcVar = () => !!borcMap()?.size;
+function borcOf(mu) {
+  const no = musOf(mu)?.[7], M = borcMap(); if (!no || !M?.size) return undefined;
+  if (!CTX.borc) return M.get(no);
+  const s = borcSirket(mu); for (const k of ['E', 'D']) if (s & (k === 'E' ? 1 : 2) && M.has(`${k}|${no}`)) return M.get(`${k}|${no}`);
+  return undefined;
+}
+// Ek mağaza ayrı şirkettir: aynı müşteri numarası iki şirkette ayrı hesaptır (1 ana şirket, 2 ek mağaza, 3 ikisi)
+function borcSirket(mu) {
+  if (!DB._muSir) { const D = new Set((BO.veri?.divan || []).map((k) => DB.storeKod.indexOf(k))); DB._muSir = new Uint8Array(DB.mus.length); for (const r of DB.rows) if (r.mu >= 0) DB._muSir[r.mu] |= D.has(r.so) ? 2 : 1; }
+  return DB._muSir[mu] || 1;
+}
+const borcTag = (i) => { const v = borcOf(i); return v === undefined ? '' : ` <span class="tag bad" data-tip="${esc(`<b>Cari hesabında borç var</b><br>${v != null ? tl(v) + ' · ' : ''}teslimden önce tahsilat`)}">Borçlu</span>`; };
+const borcSatir = (v) => `<span class="tag bad">Borçlu</span> ${v != null ? tl(v) : 'teslimden önce tahsilat'}`;
+
+// ───────── Müşteri borçları (v61, 2026-12-30; portal, sunucu: functions/borc.js + index.js borclar) ─────────
+// Borç = muhasebenin 29 Aralık 2026 bakiye listesi + sonraki sipariş, iade, tahsilat ve havaleler. Logo'nun vermediği kayıtlar (mahsup, düzeltme,
+// eski ekrandan girilen havaleler) için elle düzeltme vardır.
+const BO = { veri: null, yuk: null, hata: '', m: null };
+const boTam = () => !!CTX.borc && Array.isArray(BO.veri?.H);
+const boEksik = (h) => h.net >= 1 && (BO.veri?.eksik || []).some((k) => DB.storeKod[h.so] === k || h.h.some((x) => x[1] === 'satis' && x[3] === k));
+function boYukle() {
+  if (BO.yuk) return BO.yuk;
+  BO.hata = '';
+  BO.yuk = CTX.borc.yukle().then(boAl).catch((e) => { console.error(e); BO.hata = tkHata(e); }).finally(() => { BO.yuk = null; if (['cari', 'sevk', 'teslimat', 'emanet'].includes(S.page) && !formAcik() && !document.getElementById('drawer').classList.contains('open')) render(); });
+  return BO.yuk;
+}
+function boAl(v) {
+  BO.veri = v; if (DB) DB._muSir = DB._musNo = DB._finBek = null;
+  BO.m = new Map(v.H ? v.H.filter((h) => h.borc >= 100).map((h) => [h.k, h.borc / 100]) : (v.borclu || []).map((k) => [k, null]));
+  boMenu(); navYaz();
+}
+const boMenu = () => { if (!CTX.borc) return; const yok = !boTam(), e = NAV.flatMap((g) => g.p).find((x) => x[0] === 'cari'); if (e) e[4] = yok ? 1 : 0; PAGE.cari.y = yok; };
+const boGun = (iso) => (iso ? fromIso(iso) : -1);
+const boListe = () => (BO.L?.v === BO.veri && BO.L.d === DB ? BO.L.l : (BO.L = { v: BO.veri, d: DB, l: BO.veri.H.map((h, i) => ({ i, key: h.k, no: h.no, d: !!h.d, ad: h.ad, tel: h.tel, so: DB.storeKod.indexOf(h.sube), bas: h.bas / 100, net: h.borc / 100, son: (h.borc - h.bas) / 100, sb: boGun(h.sa), st: boGun(h.so), h: h.h, duz: h.duz || [] })) }).l);
+const BO_TUR = { satis: 'Sipariş (açık hesap ya da havale)', iade: 'İade', tahsilat: 'Tahsilat', havale: 'Banka havalesi' };
+function boAc(k) {
+  const h = boListe().find((x) => x.key === k); if (!h) return toast('Müşteri bulunamadı');
+  const mi = finMusIdx().get(k), iz = (v) => `<b class="num" style="color:var(${v > 0 ? '--bad' : '--good'})">${v > 0 ? '+' : '−'}${tl(Math.abs(v))}</b>`;
+  const satir = (a, b, c) => `<div class="mrow"><span>${a}</span><span style="text-align:right">${b}${c ? `<br><small class="muted">${c}</small>` : ''}</span></div>`;
+  openDrawer(dHead('cuzdan', finMusN(h), `Hesap ${esc(h.no)}${h.so >= 0 ? ` · ${esc(storeN(h.so))}` : ''}`), `<div class="il-pen">
+    <div class="grid g-kpi">${kpi('cuzdan', h.net <= -1 ? 'Fazla ödeme' : 'Borç', tl(Math.abs(h.net)), h.net <= -1 ? 'müşteri alacaklı' : h.net < 1 ? 'borcu yok' : 'KDV dahil', { tone: h.net >= 1 ? 'bad' : '' })}</div>
+    ${boEksik(h) ? `<div class="pnote" style="margin-top:12px">${icon('uyari')}<span>Bu mağazanın havaleleri Logo’dan panele gelmiyor olabilir. Müşteri havale yaptıysa borcu düzeltin.</span></div>` : ''}
+    <div class="card" style="margin-top:12px"><div class="card-b mbilgi bo-h">
+      ${satir(`${fd(boGun(BO.veri.liste.slice(0, 10)))} listesinde`, `<b>${h.bas ? tl(Math.abs(h.bas)) : '0 ₺'}</b>`, h.bas < 0 ? 'alacaklı' : '')}
+      ${h.h.map(([g, tur, v, sube, no]) => satir(`${fdn(boGun(g))} · ${BO_TUR[tur] || esc(tur)}`, iz(v / 100), tur === 'satis' || tur === 'iade' ? `${esc(no)}` : '')).join('')}
+      ${Math.abs(h.son - h.h.reduce((a, x) => a + x[2], 0) / 100 - h.duz.reduce((a, x) => a + x.fark, 0) / 100) >= 1 ? satir('Listeden önceki kayıtlarda sonradan yapılan değişiklik', iz(h.son - h.h.reduce((a, x) => a + x[2], 0) / 100 - h.duz.reduce((a, x) => a + x.fark, 0) / 100)) : ''}
+      ${h.duz.map((x) => `<div class="mrow"><span>Elle düzeltme<br><small class="muted">${esc(x.neden)} · ${esc(x.kim)} · ${esc(new Date(x.zaman).toLocaleDateString('tr-TR'))}</small></span><span style="text-align:right">${iz(x.fark / 100)}<br><button class="btn sm" data-bo="sil:${esc(x.id)}">Geri al</button></span></div>`).join('')}
+      ${satir('<b>Bugün</b>', `<b>${h.net < 0 ? '−' : ''}${tl(Math.abs(h.net))}</b>`)}
+    </div></div>
+    <div class="card" style="margin-top:12px"><div class="card-b">
+      <h3 style="margin:0 0 4px;font-size:14px">Borcu düzelt</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:13px">Ödeme geldiği hâlde borç görünüyorsa kalan borcu yazın; kapandıysa 0 yazın. Logo’ya yazılmaz.</p>
+      <div class="ar-form"><label class="ar-f"><span>Doğru borç (₺)</span><input class="inp num" id="boTutar" inputmode="decimal" autocomplete="off" placeholder="${esc(tl(h.net))}"></label>
+      <label class="ar-f"><span>Nedeni</span><input class="inp" id="boNeden" maxlength="200" autocomplete="off" placeholder="Örnek: 28 Aralık’ta havale geldi"></label></div>
+      <div class="toolbar" style="margin:12px 0 0"><button class="btn primary" data-bo="kaydet:${esc(k)}">Kaydet</button>${mi != null ? `<button class="btn" data-open="mus:${mi}">Bütün alışverişleri</button>` : ''}</div>
+    </div></div></div>`);
+  document.getElementById('drawer').classList.add('mdl', 'il');
+}
+async function boYaz(veri, ileti, k) {
+  if (BO.is) return; BO.is = true;
+  try { boAl(await CTX.borc.islem(veri)); if (k) closeDrawer(); render(); toast(ileti); } catch (e) { console.error(e); toast(tkHata(e)); if (/az önce değişti/.test(tkHata(e))) boYukle(); } finally { BO.is = false; }
+}
+function boTikla(s) {
+  const n = s.indexOf(':'), a = n < 0 ? s : s.slice(0, n), b = n < 0 ? '' : s.slice(n + 1);
+  if (a === 'yenile') { boYukle(); return render(); }
+  if (a === 'ac') return boAc(b);
+  if (a === 'sil') return confirm('Bu düzeltme geri alınsın mı?') && boYaz({ islem: 'duzeltSil', id: b }, 'Düzeltme geri alındı', 1);
+  if (a === 'yayin') { const ac = b === '1'; return confirm(ac ? 'Borçlu müşteriler sayfası yönetici ve muhasebeye açılsın mı? Sevkiyat da kimin borçlu olduğunu görür (tutarsız).' : 'Sayfa yeniden yalnız size mi görünsün?') && boYaz({ islem: 'ac', acik: ac }, ac ? 'Sayfa açıldı' : 'Sayfa yalnız size görünüyor'); }
+  if (a !== 'kaydet') return;
+  const e = document.getElementById('boTutar'), t = e.value.trim().replace(/[₺\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'), ne = document.getElementById('boNeden'), h = BO.veri.H.find((x) => x.k === b);
+  if (!/^-?\d+(\.\d{1,2})?$/.test(t)) { e.focus(); return toast('Doğru borcu yazın. Örnek: 12.500 (kapandıysa 0)'); }
+  if (ne.value.trim().length < 3) { ne.focus(); return toast('Nedenini yazın'); }
+  return boYaz({ islem: 'duzelt', k: b, hedef: Math.round(+t * 100), once: h.borc, neden: ne.value.trim() }, 'Borç düzeltildi', 1);
+}
 const payKisa = (pi) => { const p = DB.fin.pay[pi]; return p ? (p.cards.length ? p.cards.join(', ') : p.cat) : 'Belirtilmemiş'; };
 
 function pCari() {
-  const X = DB.fin;
+  const B = boTam(), X = B ? { h: boListe(), t: [] } : DB.fin;
   if (!X) return finYok('Borçlu müşteriler');
-  const bek = finBekleyen();
+  const bekM = finBekleyen(), bek = { get: (h) => bekM.get(h.key || h.no) };
   const H = X.h.filter((h) => finSo(h.so));
   const borclu = H.filter((h) => h.net >= 1), alacakli = H.filter((h) => h.net <= -1);
-  const once = borclu.filter((h) => bek.get(h.no)?.n), teslimli = borclu.filter((h) => !bek.get(h.no)?.n);
+  const once = borclu.filter((h) => bek.get(h)?.n), teslimli = borclu.filter((h) => !bek.get(h)?.n);
   const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
   const T = X.t.filter((t) => t.d >= S.from && t.d <= S.to && finSo(t.so));
   const f = (S.cariF ||= 'borclu');
   const liste = { borclu, once, teslim: teslimli, alacakli }[f] || borclu;
-  const durum = (h) => (h.net <= -1 ? '<span class="tag good">Alacaklı</span>' : bek.get(h.no)?.n ? '<span class="tag bad">Önce tahsilat</span>' : '<span class="tag warn">Teslim edilmiş, borç sürüyor</span>');
+  const durum = (h) => (h.net <= -1 ? '<span class="tag good">Alacaklı</span>' : bek.get(h)?.n ? '<span class="tag bad">Önce tahsilat</span>' : '<span class="tag warn">Teslim edilmiş, borç sürüyor</span>');
   const cols = [
     { k: 'mu', l: 'Müşteri', v: (h) => finMusN(h), f: (h) => `${finMusLnk(h)}${finMusTel(h) ? `<br><small class="num">${esc(finMusTel(h))}</small>` : ''}${h.no ? `<br><small>hesap ${esc(h.no)}</small>` : ''}`, cls: 'pc mus' },
     { k: 'so', l: 'Mağaza', v: (h) => storeN(h.so), f: (h) => (h.so >= 0 ? esc(storeN(h.so)) : '—') },
-    { k: 'borc', l: 'Açık hesap', r: 1, v: (h) => h.borc, f: (h) => tl(h.borc) },
-    { k: 'alacak', l: 'Ödenen', r: 1, v: (h) => h.alacak, f: (h) => tl(h.alacak) },
-    { k: 'net', l: f === 'alacakli' ? 'Fazla ödeme' : 'Kalan borç', r: 1, def: 1, v: (h) => (f === 'alacakli' ? -h.net : h.net), f: (h) => `<b>${tl(Math.abs(h.net))}</b>` },
+    ...(B ? [] : [{ k: 'borc', l: 'Açık hesap', r: 1, v: (h) => h.borc, f: (h) => tl(h.borc) },
+      { k: 'alacak', l: 'Ödenen', r: 1, v: (h) => h.alacak, f: (h) => tl(h.alacak) }]),
+    { k: 'net', l: f === 'alacakli' ? 'Fazla ödeme' : 'Kalan borç', r: 1, def: 1, v: (h) => (f === 'alacakli' ? -h.net : h.net), f: (h) => `<b>${tl(Math.abs(h.net))}</b>${B && h.duz.length ? '<br><small>elle düzeltildi</small>' : ''}` },
     { k: 'sb', l: 'Son alış', v: (h) => h.sb, f: (h) => (h.sb >= 0 ? fdn(h.sb) : '—') },
     { k: 'st', l: 'Son ödeme', v: (h) => h.st, f: (h) => (h.st >= 0 ? `${fdn(h.st)}<br><small>${nf0.format(DB.maxDay - h.st)} gün önce</small>` : '<span class="muted">yok</span>') },
-    { k: 'bk', l: 'Teslim bekleyen', r: 1, v: (h) => bek.get(h.no)?.n || 0, f: (h) => { const b = bek.get(h.no); return b?.n ? `${nf0.format(b.n)} kalem${b.hazir ? `<br><small>${nf0.format(b.hazir)} stokta hazır</small>` : ''}` : '—'; } },
-    { k: 'du', l: 'Durum', v: (h) => (h.net <= -1 ? 0 : bek.get(h.no)?.n ? 2 : 1), f: durum },
+    { k: 'bk', l: 'Teslim bekleyen', r: 1, v: (h) => bek.get(h)?.n || 0, f: (h) => { const b = bek.get(h); return b?.n ? `${nf0.format(b.n)} kalem${b.hazir ? `<br><small>${nf0.format(b.hazir)} stokta hazır</small>` : ''}` : '—'; } },
+    { k: 'du', l: 'Durum', v: (h) => (h.net <= -1 ? 0 : bek.get(h)?.n ? 2 : 1), f: (h) => `${durum(h)}${B && boEksik(h) ? '<br><small class="bo-ek">havale eksik olabilir</small>' : ''}` },
   ];
-  const csvH = (ad, rows) => csvBtn(ad, () => downloadCsv(ad, ['Müşteri', 'Telefon', 'Hesap no', 'Mağaza', 'Açık hesap', 'Ödenen', 'Kalan borç', 'Son alış', 'Son ödeme', 'Teslim bekleyen kalem', 'Durum'],
-    rows.map((h) => [finMusN(h), finMusTel(h), h.no, h.so >= 0 ? storeN(h.so) : '', h.borc, h.alacak, h.net, h.sb >= 0 ? fdn(h.sb) : '', h.st >= 0 ? fdn(h.st) : '', bek.get(h.no)?.n || 0, h.net <= -1 ? 'Alacaklı' : bek.get(h.no)?.n ? 'Önce tahsilat' : 'Teslim edilmiş, borç sürüyor'])));
+  const csvH = (ad, rows) => csvBtn(ad, () => downloadCsv(ad, ['Müşteri', 'Telefon', 'Hesap no', 'Mağaza', ...(B ? [] : ['Açık hesap', 'Ödenen']), 'Kalan borç', 'Son alış', 'Son ödeme', 'Teslim bekleyen kalem', 'Durum'],
+    rows.map((h) => [finMusN(h), finMusTel(h), h.no, h.so >= 0 ? storeN(h.so) : '', ...(B ? [] : [h.borc, h.alacak]), h.net, h.sb >= 0 ? fdn(h.sb) : '', h.st >= 0 ? fdn(h.st) : '', bek.get(h)?.n || 0, h.net <= -1 ? 'Alacaklı' : bek.get(h)?.n ? 'Önce tahsilat' : 'Teslim edilmiş, borç sürüyor'])));
   const tcols = [
     { k: 'd', l: 'Tarih', def: 1, v: (t) => t.d, f: (t) => fdn(t.d) },
     { k: 'mu', l: 'Müşteri', v: (t) => finMusN(X.h[t.hi]), f: (t) => finMusLnk(X.h[t.hi]), cls: 'pc' },
@@ -6203,21 +6284,27 @@ function pCari() {
   ];
   const magB = new Map(); for (const h of borclu) { const x = magB.get(h.so) || { v: 0, n: 0 }; x.v += h.net; x.n++; magB.set(h.so, x); }
   return `
-  <div class="pnote">${icon('bilgi')}<span>Borç, faturalarda “açık hesap” ile ödenen tutardır; ödenen, sonradan yapılan tahsilatlar ve açık hesaplı iadelerdir (KDV dahil). Bakiye dönemden bağımsızdır, tahsilat listesi seçili döneme göredir. Logo’nun cari bakiye raporuyla aynı mantık; ${X.h.length ? `${nf0.format(X.h.length)} hesap` : 'hesap yok'}.</span></div>
+  ${B ? boUst(borclu) : `<div class="pnote">${icon('bilgi')}<span>Borç, faturalarda “açık hesap” ile ödenen tutardır; ödenen, sonradan yapılan tahsilatlar ve açık hesaplı iadelerdir (KDV dahil). Bakiye dönemden bağımsızdır, tahsilat listesi seçili döneme göredir. Logo’nun cari bakiye raporuyla aynı mantık; ${X.h.length ? `${nf0.format(X.h.length)} hesap` : 'hesap yok'}.</span></div>`}
   <div class="grid g-kpi">
     ${kpi('fatura', 'Hepsi', nf0.format(borclu.length), `toplam borç ${tl(sum(borclu, (h) => h.net))}`, { tone: borclu.length ? 'bad' : '', attr: 'data-set="cariF=borclu"' })}
     ${kpi('kamyon', 'Önce tahsilat', nf0.format(once.length), `teslim bekleyen ürünü var · ${tl(sum(once, (h) => h.net))}`, { tone: once.length ? 'warn' : '', attr: 'data-set="cariF=once"', hint: 'Borcu olan ve teslim bekleyen ürünü olan müşteriler: teslimattan önce tahsilat yapılmalı.' })}
     ${kpi('uyari', 'Teslim edilmiş borçlu', nf0.format(teslimli.length), `ürünü teslim edildi, borcu sürüyor · ${tl(sum(teslimli, (h) => h.net))}`, { tone: teslimli.length ? 'bad' : '', attr: 'data-set="cariF=teslim"' })}
-    ${kpi('cuzdan', 'Tahsilat', tl(sum(T, (t) => t.v)), `${nf0.format(T.length)} ödeme · seçili dönem`, { tone: 'good' })}
+    ${B ? '' : kpi('cuzdan', 'Tahsilat', tl(sum(T, (t) => t.v)), `${nf0.format(T.length)} ödeme · seçili dönem`, { tone: 'good' })}
     ${alacakli.length ? kpi('iade', 'Alacaklı müşteri', nf0.format(alacakli.length), `fazla ödeme ${tl(-sum(alacakli, (h) => h.net))}`, { attr: 'data-set="cariF=alacakli"' }) : ''}
   </div>
   ${card({ borclu: 'Borçlu müşteriler', once: 'Önce tahsilat: borçlu ve teslim bekleyen ürünü var', teslim: 'Ürünü teslim edilmiş, borcu süren müşteriler', alacakli: 'Alacaklı müşteriler (fazla ödeme)' }[f] || 'Borçlu müşteriler', `${nf0.format(liste.length)} müşteri · ${tl(Math.abs(sum(liste, (h) => h.net)))}`,
-    `${tbl('cr', cols, liste, { per: 20 })}`,
+    `${tbl('cr', cols, liste, B ? { sonsuz: 1, sik: 1, attr: (h) => `data-bo="ac:${esc(h.key)}"` } : { per: 20 })}`,
     { flush: 1, right: csvH('borclu-musteriler', liste) })}
-  <div class="grid g-2">
+  <div class="${B ? '' : 'grid g-2'}">
     ${card('Mağazalara göre borç', 'kalan borç · son açık hesaplı alışın mağazası', bars([...magB].sort((a, b) => b[1].v - a[1].v).map(([so, x]) => ({ name: so >= 0 ? storeN(so) : 'Belirsiz', v: x.v, extra: `${nf0.format(x.n)} müşteri`, color: so >= 0 ? stColor(so) : undefined }))))}
-    ${card('Tahsilatlar', `${nf0.format(T.length)} ödeme · ${tl(sum(T, (t) => t.v))}`, T.length ? tbl('ct', tcols, T, { per: 10 }) : '<div class="empty">Bu dönemde tahsilat yok</div>', { flush: 1, right: csvBtn('tahsilatlar', () => downloadCsv('tahsilatlar', ['Tarih', 'Müşteri', 'Hesap no', 'Mağaza', 'Ödeme', 'Tutar'], T.map((t) => [fdn(t.d), finMusN(X.h[t.hi]), X.h[t.hi].no, t.so >= 0 ? storeN(t.so) : '', payKisa(t.p), t.v]))) })}
+    ${B ? '' : card('Tahsilatlar', `${nf0.format(T.length)} ödeme · ${tl(sum(T, (t) => t.v))}`, T.length ? tbl('ct', tcols, T, { per: 10 }) : '<div class="empty">Bu dönemde tahsilat yok</div>', { flush: 1, right: csvBtn('tahsilatlar', () => downloadCsv('tahsilatlar', ['Tarih', 'Müşteri', 'Hesap no', 'Mağaza', 'Ödeme', 'Tutar'], T.map((t) => [fdn(t.d), finMusN(X.h[t.hi]), X.h[t.hi].no, t.so >= 0 ? storeN(t.so) : '', payKisa(t.p), t.v]))) })}
   </div>`;
+}
+// Sayfanın üstü (portal): borcun nereden hesaplandığı, eksik olabilecek mağazalar; sahipte açma düğmesi
+function boUst(borclu) {
+  const V = BO.veri, ek = (V.eksik || []).map((k) => DB.storeKod.indexOf(k)).filter((i) => i >= 0), n = borclu.filter(boEksik).length;
+  return `${V.sahip && !V.acik ? `<div class="pnote">${icon('bilgi')}<span><b>Bu sayfayı şimdilik yalnız siz görüyorsunuz.</b> Kontrol edip onaylayınca yönetici ve muhasebeye açılır.</span><button class="btn sm" data-bo="yayin:1">Herkese aç</button></div>` : ''}
+  <div class="pnote">${icon('bilgi')}<span>Muhasebenin ${fd(boGun(V.liste.slice(0, 10)))} bakiye listesine sonraki siparişler, iadeler, tahsilatlar ve havaleler Logo’dan kendiliğinden eklenir (KDV dahil). Mahsup ve düzeltme fişleri Logo’dan gelmez; müşteriye basıp borcu düzeltebilirsiniz.${n ? ` <b>${ek.map((i) => esc(storeN(i))).join(', ')}:</b> ${nf0.format(n)} müşterinin havalesi eksik olabilir.` : ''}${V.sahip && V.acik ? ' <button class="btn sm" data-bo="yayin:0">Yeniden yalnız bana göster</button>' : ''}</span></div>`;
 }
 
 // Kasa belge türleri: Logo kodları (adları Logo'dan gelmiyor); BA 1 kasaya giriş, 2 kasadan çıkış
@@ -7050,7 +7137,7 @@ function showMus(i) {
       ${satir('Fatura adresi', esc(m[4] || ''))}
       ${satir('Teslim alacak kişi', esc(m[5] || ''))}
       ${satir('Teslim adresi', esc(m[6] || ''))}
-      ${DB.borclu?.has(m[7]) ? satir('Cari hesap', `<span class="tag bad">Borçlu</span>${DB.borclu.get(m[7]) != null ? ' ' + tl(DB.borclu.get(m[7])) : ''}`) : ''}
+      ${borcOf(i) !== undefined ? satir('Cari hesap', borcSatir(borcOf(i))) : ''}
       ${!m[1] && !m[2] && !m[3] && !m[4] && !m[6] ? '<div class="empty">Logo’da bu müşterinin iletişim bilgisi yok</div>' : ''}
     </div></div>
     <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ürün</th><th class="r">Adet</th>${NOAMT() ? '' : '<th class="r">Tutar</th>'}<th>Durum</th></tr></thead><tbody>${R.slice(0, lim).map((r) => `<tr${satirAc(r) ? ` class="click" ${satirAc(r)}` : ''}><td class="num">${fdn(r.sd)}${r.fn >= 0 ? `<br><small>${esc(DB.fno[r.fn])}</small>${DB.storeKod.length && ilkF(r) ? `<br><button class="btn sm" data-sv="not:${esc(svAnahtar(r.so, r.fn))}">Notlar</button>` : ''}` : ''}</td><td class="pc">${r.k !== 2 && ilkF2(r) && DB.sn.get(svAnahtar(r.so, r.fn))?.[0] ? `<small class="sv-nt">Sipariş notu: <b>${esc(DB.sn.get(svAnahtar(r.so, r.fn))[0])}</b></small>` : ''}${lnk('prod', r.pr, prodN(r.pr))}<br><small>${lnk('store', r.so, storeN(r.so))} · ${lnk('seller', r.se, sellerN(r.se))}${isPend(r) ? ` · ${r.dd >= 0 ? 'planlanan ' + fdn(r.dd) : 'tarih yok'} · ${lnk('depo', r.dp, depoN(r.dp))}` : ''}</small></td><td class="r num">${nf0.format(r.q)}</td>${NOAMT() ? '' : `<td class="r num">${r.k === 1 ? '<span class="tag neutral">Promosyon</span>' : tl(V(r))}</td>`}<td>${statusTag(r)}${r.sk != null && !r.ok ? ' ' + skTag(r) : ''}</td></tr>`).join('')}</tbody></table></div>${R.length > lim ? `<div class="pager"><span>İlk ${lim} satır gösteriliyor; hepsi için Excel'e aktarın.</span></div>` : ''}</div>
@@ -7964,7 +8051,7 @@ const NOPER = ['urundisi', 'kasarap', 'anket', 'talep', 'emanet', 'asistan', 'be
 const KDVLI = ['kart', 'ozet', 'gunluk', 'trend', 'donem', 'oneri', 'magaza', 'ekip', 'magaile', 'aile', 'urun', 'depo', 'matris', 'iade', 'iptal', 'odeme', 'bolge', 'kalem', 'promo', 'teslimat', 'emanet', 'kesin', 'saat', 'fatura', 'indirim', 'koleksiyon', 'urundisi'];
 function filtersHtml() {
   if ((S.page === 'hedef' && S.hKap && pkGorur()) || S.page === 'yukle' || S.page === 'serisonu' || S.page === 'vardiya' || IL_SAYFA.includes(S.page) || S.page === 'belge' || S.page === 'ozluk' || S.page === 'basvuru' || S.page === 'anket' || S.page === 'gidarac' || S.page === 'gidkalem' || PAGE[S.page]?.y) return '';
-  const usesPer = !NOPER.includes(S.page) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
+  const usesPer = !NOPER.includes(S.page) && !(S.page === 'cari' && boTam()) && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   const y0 = fromIso(`${dt(DB.maxDay).getUTCFullYear()}-01-01`);
   const sa = monthOf(DB.maxDay), gunY = (m) => (m === sa && monthEnd(m) > DB.maxDay ? ` (${DB.maxDay - monthStart(m) + 1} gün)` : ''), bu = buAyVar() && sa === monthOf(svBugun());
   const opts = [...(bu ? [['m:' + sa, `Bu ay · ${monthLabel(sa)}${gunY(sa)}`]] : []), ['ytd', 'Yıl başından bugüne'], ...(DB.minDay < y0 ? [['all', 'Bütün veri']] : []), ['30', 'Son 30 gün'], ['90', 'Son 90 gün'], ['dun', 'Dün'], ['hafta', 'Bu hafta'], ['ceyrek', 'Bu çeyrek'], ...DB.months.slice().reverse().filter((m) => !bu || m !== sa).map((m) => ['m:' + m, monthLabel(m) + gunY(m)]), ['custom', 'Özel aralık…']];
@@ -7998,7 +8085,7 @@ function render() {
     { const nv = document.querySelector('.ctabbar .tabs'), on = nv?.querySelector('.tab.on'); if (on) { const d = on.getBoundingClientRect().left - nv.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > nv.clientWidth) nv.scrollLeft += d - 8; } } // seçili sekme dar ekranda görünür kalsın
     return bindPage();
   }
-  const usesPer = !NOPER.includes(S.page) && !pg.y && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
+  const usesPer = !NOPER.includes(S.page) && !(S.page === 'cari' && boTam()) && !pg.y && !(S.page === 'kasa' && ['hafta', 'ay'].includes(S.gsKip));
   document.getElementById('phead').innerHTML = `<div class="ph-row"><h1>${esc(S.page === 'ekip' && CTX.rol === 'satici' ? 'Karnem' : pg.l)}</h1><details class="yard"${yardAcik ? ' open' : ''}><summary aria-label="Bu sayfa hakkında" title="Bu sayfa hakkında">?</summary><div class="yard-k"></div></details><div class="ph-sag">${filtersHtml()}<div class="ph-ana"></div></div></div>`;
   const fn = asSayfa(S.page);
   const bekle = hedefEksik() && ['hedef', 'maas', 'gider', 'gidmag', 'gidper'].includes(S.page);
@@ -8127,7 +8214,7 @@ function bindPage() {
 }
 // Olaylar (tek yerden)
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-menu],[data-suz],[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-sip],[data-sip-ac],[data-ta],[data-rp],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be],[data-bv],[data-an],[data-kr],[data-am],[data-as],[data-sn]');
+  const t = e.target.closest('[data-menu],[data-suz],[data-back],[data-ctab],[data-page],[data-grp],[data-open],[data-sort],[data-pg],[data-set],[data-vat],[data-csv],[data-day],[data-dstep],[data-month],[data-gopen],[data-kact],[data-ukact],[data-tk],[data-sv],[data-sip],[data-sip-ac],[data-ta],[data-rp],[data-ss],[data-karne],[data-pr],[data-vd],[data-il],[data-be],[data-bv],[data-an],[data-kr],[data-bo],[data-am],[data-as],[data-sn]');
   if (!t) { if (!e.target.closest('#gs')) document.getElementById('gres').classList.remove('open'); if (e.target.id === 'scrim') closeDrawer(); return; }
   const d = t.dataset;
   if (d.sip) return sipBildir(d.sip);
@@ -8144,6 +8231,7 @@ document.addEventListener('click', (e) => {
   if (d.bv) return bvTikla(d.bv);
   if (d.an) return anTikla(d.an);
   if (d.kr) return krTikla(d.kr);
+  if (d.bo) return boTikla(d.bo);
   if (d.as) return asTikla(d.as);
   if (d.sn) return snTikla(d.sn);
   if (d.karne) return karneYazdir(d.karne === 'hepsi' ? null : [+d.karne]);
@@ -8347,6 +8435,7 @@ function start(P, ctx = {}) {
   if (ilk?.drawer) { try { history.replaceState({ ...ilk, drawer: 0 }, ''); } catch {} }
   nav(location.hash.slice(1) || homePage(), false, ilk);
   ssYukle(true);
+  BO.veri = BO.m = null; if (CTX.borc) boYukle(); // müşteri borçları: teslim ve sevkiyatta “Borçlu” işareti
   if (CTX.rol === 'yonetici' || CTX.rol === 'magaza') vdYukle(); // menüde karar bekleyen izin sayısı
   if (ilVar()) ilYukle(); // menüde bekleyen görev, okunmamış duyuru ve mesaj
   if (beVar() && DB.storeKod.length) beYukle(); // menüde ve zilde süresi geçen/yaklaşan belgeler
@@ -10422,12 +10511,12 @@ function asArac(ad, girdi) {
 // seçimleri değişmez), çıkan HTML sade yazıya çevrilir (asEkranMd). Yeni eklenen her sayfa kendiliğinden kapsanır; canSee geçerlidir.
 // ASOKU doluyken: tablolar ilk n satırla çizilir (tbl), hiçbir şey saklanmaz (store.set), pencereler ekrana açılmaz (openDrawer yakalanır).
 const asModul = (k) => {
-  const L = { indirim: ['ra'], koleksiyon: ['ra'], kasarap: ['kr'], teklif: ['tk'], serisonu: ['ss'], sevk: ['sv'], arac: ['sv', 'yt'], vardiya: ['vd'], belge: ['be'], ozluk: ['be'], basvuru: ['bv', 'pr'], anket: ['an'], talep: ['ta'], gorev: ['il'], duyuru: ['il'], mesaj: ['il'], ekip: ['tk'], hedef: ['pr'], personel: ['pr'], maas: ['pr'], yemek: ['pr'] }[k];
+  const L = { indirim: ['ra'], koleksiyon: ['ra'], kasarap: ['kr'], cari: ['bo'], teklif: ['tk'], serisonu: ['ss'], sevk: ['sv'], arac: ['sv', 'yt'], vardiya: ['vd'], belge: ['be'], ozluk: ['be'], basvuru: ['bv', 'pr'], anket: ['an'], talep: ['ta'], gorev: ['il'], duyuru: ['il'], mesaj: ['il'], ekip: ['tk'], hedef: ['pr'], personel: ['pr'], maas: ['pr'], yemek: ['pr'] }[k];
   if (L) return L;
   if (/^gid/.test(k)) return ['pr', 'sv', 'yt'];
   return k === 'ozet' ? ['tk', 'sv', 'il', 'be', 'bv', 'vd', 'ta'] : [];
 };
-const AS_MOD = { yt: [() => YT, ytYukle, ytVar], tk: [() => TK, tkYukle, () => canSee('teklif')], ss: [() => SS, ssYukle, ssVar], sv: [() => SV, svYukle, () => DB.hasFno && DB.storeKod.length > 0 && canSee('sevk')], pr: [() => PR, prYukle, prVar], vd: [() => VD, vdYukle, vdVar], il: [() => IL, ilYukle, ilVar], be: [() => BE, beYukle, () => beVar() && canSee('belge')], bv: [() => BV, bvYukle, () => bvVar() && canSee('basvuru')], an: [() => AN, anYukle, () => anVar() && canSee('anket')], ta: [() => TA, taYukle, () => taVar() && canSee('talep')], ra: [() => RA, raYukle, () => raVar() && canSee('koleksiyon')], kr: [() => KR, krYukle, krVar] };
+const AS_MOD = { yt: [() => YT, ytYukle, ytVar], tk: [() => TK, tkYukle, () => canSee('teklif')], ss: [() => SS, ssYukle, ssVar], sv: [() => SV, svYukle, () => DB.hasFno && DB.storeKod.length > 0 && canSee('sevk')], pr: [() => PR, prYukle, prVar], vd: [() => VD, vdYukle, vdVar], il: [() => IL, ilYukle, ilVar], be: [() => BE, beYukle, () => beVar() && canSee('belge')], bv: [() => BV, bvYukle, () => bvVar() && canSee('basvuru')], an: [() => AN, anYukle, () => anVar() && canSee('anket')], ta: [() => TA, taYukle, () => taVar() && canSee('talep')], ra: [() => RA, raYukle, () => raVar() && canSee('koleksiyon')], kr: [() => KR, krYukle, krVar], bo: [() => BO, boYukle, () => !!CTX.borc] };
 // Bölümün bilgisi (teklif, sevkiyat, personel …) henüz inmediyse indirir. zorunlu: alınamazsa hata
 async function asYukle(L, zorunlu) {
   await Promise.all(L.map(async (m) => {
@@ -13006,6 +13095,7 @@ const veriDegistir = ({ P, parcalar, hedef }) => yukSira(async () => {
   const sf = document.getElementById('sfDate'); if (sf) sf.textContent = 'son veri ' + fd(DB.maxDay);
   yerindeCiz(); CTX.yenilendi?.(P);
   ssYukle(true); // kampanya ürünlerinin stoğu da değişmiştir
+  if (CTX.borc) boYukle(); // yeni sipariş ve tahsilat borcu değiştirir
 });
 // Sayfayı yeniden çizer; sayfanın ve içindeki kaydırılan tabloların yeri kalır
 function yerindeCiz() {
@@ -13030,6 +13120,7 @@ async function yenileBak() {
     if (T.includes('teklif') && TK.veri) await bolum('teklif', TK, tkYukle);
     if (T.includes('talep') && TA.veri) await bolum('talep', TA, taYukle);
     if (T.includes('yakit') && YT.veri) await bolum('yakit', YT, ytYukle);
+    if (T.includes('borc') && CTX.borc) await bolum('borc', BO, boYukle);
     if (T.includes('rapor') && RA.veri) await bolum('rapor', RA, raYukle);
     if (T.includes('kampanya')) { await ssYukle(true); if (SS.sonHata) YENI.tekrar.set('kampanya', Date.now() + 60e3); }
     if (T.some((x) => x === 'ik' || x === 'vardiya') && PR.veri) await bolum('ik', PR, prYukle); // yemek bedeli vardiya planından sayılır
