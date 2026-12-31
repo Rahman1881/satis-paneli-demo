@@ -6,7 +6,7 @@
 <title>Mağaza Satış Paneli</title>
 <meta name="robots" content="noindex, nofollow" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FEwmKukhK4gegn0+NcaPGQrYqhzEdhaSYhj/n44b4wA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+86rwME40UQuubaYKUn0Rb8zV1M57YLyMkCdoK/DTnM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -5112,7 +5112,11 @@ function fbYukle() {
   return FB.yuk;
 }
 const fbIste = () => { if (fbVar() && !FB.veri && !FB.yuk && !FB.hata) fbYukle(); };
-const FB_DUR = { u: ['Üretimde', 'warn'], b: ['Sevk bekliyor', 'neutral'], y: ['Yükleniyor', 'good'], c: ['Fabrikadan çıktı', 'good'], d: ['Siparişte', 'neutral'] };
+const FB_DUR = { u: ['Üretimde', 'warn'], b: ['Sevk bekliyor', 'neutral'], y: ['Yükleniyor', 'good'], c: ['Yola çıktı', 'good'], d: ['Siparişte', 'neutral'] };
+// Ürün, fabrikanın faturası kesildiği gün yola çıkar ve çoğunlukla 3 gün içinde depo stoğuna girer (canlı veride ölçüldü, 2026-12-31:
+// üçüncü günde %93'ü stokta). Servis varışı bildirmez; depoya geldiği Logo stoğundan anlaşılır.
+const FB_YOL = 3, fbUzun = (c) => !!c && raporGun() - fromIso(c) > FB_YOL;
+const fbVaris = (c, R) => (R.length && R.every((r) => r.sk === 2) ? 'geldi' : !c ? '' : !fbUzun(c) ? 'yolda' : R.length ? 'kayip' : 'eski');
 const fbEnGeri = (d) => ['u', 'd', 'b', 'y', 'c'].find((k) => d[k]) || 'd';
 const fbDurTag = (d) => { const K = ['u', 'd', 'b', 'y', 'c'].filter((k) => d[k]), L = K.length ? K : ['d']; return L.map((k) => `<span class="tag ${FB_DUR[k][1]}">${FB_DUR[k][0]}${L.length > 1 ? ` ${nf0.format(d[k])}` : ''}</span>`).join(' '); };
 const fbAnahtar = (r) => (r.fn >= 0 ? `${DB.storeKod[r.so]}|${DB.fno[r.fn]}|${DB.prod[r.pr].code}` : '');
@@ -5134,7 +5138,7 @@ function fbIndeks() {
 function fbDurum(r) {
   const X = fbIndeks(); if (!X) return null;
   const L = X.es.get(fbAnahtar(r));
-  if (L) { const S1 = ['u', 'd', 'b', 'y', 'c'], e = [...L].sort((a, b) => S1.indexOf(fbEnGeri(a.d)) - S1.indexOf(fbEnGeri(b.d)))[0]; return { t: fbEnGeri(e.d), p: e.p, c: e.c, no: e.no }; }
+  if (L) { const S1 = ['u', 'd', 'b', 'y', 'c'], e = [...L].sort((a, b) => S1.indexOf(fbEnGeri(a.d)) - S1.indexOf(fbEnGeri(b.d)))[0]; const t = fbEnGeri(e.d); return { t, p: e.p, c: e.c, no: e.no, uzun: t === 'c' && r.sk !== 2 && fbUzun(e.c) }; }
   if (X.v.kisi) return null;
   const n = X.bos.get(DB.prod[r.pr].code); return n ? { t: 'urun', n } : { t: 'yok' };
 }
@@ -5143,13 +5147,14 @@ function fbYazi(r, tam) {
   const d = isPend(r) ? fbDurum(r) : null; if (!d || (!tam && r.sk === 2)) return '';
   if (d.t === 'urun') return `<span class="muted">Fabrikada aynı üründen ${nf0.format(d.n)} adet sipariş var</span>`;
   if (d.t === 'yok') return tam ? '<span class="muted">Fabrika siparişi bulunamadı</span>' : '';
-  if (d.t === 'c') return `<span class="fb-iyi">Fabrikadan çıktı${d.c ? ' · ' + fdn(fromIso(d.c)) : ''}</span>`;
+  if (d.uzun) return `<span class="fb-kot">Fabrikadan ${fdn(fromIso(d.c))} günü çıktı, depo stoğunda görünmüyor</span>`;
+  if (d.t === 'c') return `<span class="fb-iyi">${r.sk === 2 ? 'Fabrikadan geldi' : 'Yolda'}${d.c ? ` · fabrikadan çıkış ${fdn(fromIso(d.c))}` : ''}</span>`;
   return `<span class="${fbGec(d.p) ? 'fb-kot' : ''}">Fabrika: ${FB_DUR[d.t][0].toLocaleLowerCase('tr')}${d.p ? ` · plan ${fdn(fromIso(d.p))}${fbGec(d.p) ? ' (geçti)' : ''}` : ''}</span>`;
 }
 // Siparişin bütünü (Teslim bekleyenler listesi): stoğu hazır olmayan kalemlerin en geride olanı
 function fbSiparis(rows) {
   const L = rows.filter((r) => r.sk !== 2 && isPend(r)).map((r) => [r, fbDurum(r)]).filter(([, d]) => d && FB_DUR[d.t]); if (!L.length) return '';
-  const S1 = ['u', 'd', 'b', 'y', 'c']; return i2(fbYazi(L.sort((a, b) => S1.indexOf(a[1].t) - S1.indexOf(b[1].t))[0][0], true));
+  const S1 = ['u', 'd', 'b', 'y', 'c']; return i2(fbYazi(L.sort((a, b) => !!b[1].uzun - !!a[1].uzun || S1.indexOf(a[1].t) - S1.indexOf(b[1].t))[0][0], true));
 }
 // m³: [[stok no, adet]] → toplam ve m³'ü bilinmeyen adet
 const nf1h = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
@@ -5177,7 +5182,7 @@ function pFabrika() {
   const sipS = { k: 'g', l: 'Fabrika siparişi', v: (x) => x.g, f: (x) => `${x.g ? fdn(fromIso(x.g)) : '—'}${i2(`<span class="num">${esc(x.no)}</span>`)}` };
   const sayS = [{ k: 'q', l: 'Adet', r: 1, f: (x) => `${nf0.format(x.q)}${hc[x.s] ? i2(`${nf1h.format(hc[x.s] * x.q)} m³`) : ''}` }, ...(tut ? [{ k: 't', l: 'Tutar', r: 1, v: (x) => x.q * x.f, f: (x) => tl(x.q * x.f) }] : [])];
   const ac = (x) => (x.R.length ? satirAc(x.R[0]) : ''), P = DB.rows.filter((r) => inStore(r) && isPend(r) && r.sk !== 2 && r.k !== 1), YOK0 = P.map((r) => ({ r, d: fbDurum(r) })).filter((x) => x.d && !FB_DUR[x.d.t]), YOK = q ? YOK0.filter(((f) => (x) => f(x.r))(satirAra(q))) : YOK0;
-  const ust = `<div class="toolbar">${segBtns('fbTab', [['acik', 'Fabrikada bekleyen'], ['cikan', 'Fabrikadan çıkan'], ...(tut ? [['fat', 'Faturalar']] : []), ['yok', 'Siparişi bulunamayan satışlar']])}${searchBox('fb', 'Ürün, müşteri, sipariş no…')}</div>`;
+  const ust = `<div class="toolbar">${segBtns('fbTab', [['acik', 'Fabrikada bekleyen'], ['cikan', 'Yola çıkan'], ...(tut ? [['fat', 'Faturalar']] : []), ['yok', 'Siparişi bulunamayan satışlar']])}${searchBox('fb', 'Ürün, müşteri, sipariş no…')}</div>`;
   const not = `<div class="pnote">${icon('bilgi')}<span>Fabrikanın sipariş servisinden gündüz yarım saatte bir kendiliğinden okunur${v.zaman ? ` (son okuma ${esc(new Date(v.sonBasari || v.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))})` : ''}; son 15 ayın siparişleri.${v.eksik ? ` İlk okuma sürüyor, ${nf0.format(v.eksik)} bölüm kaldı.` : ''} Sipariş, ürünü ve açıklamasındaki müşteri adı satışla birlikte tutuyorsa o satışa bağlanır.${tut ? ' Tutarlar KDV hariç fabrika fiyatıdır.' : ''}</span></div>`;
   const spec = (ad, sut, satir) => () => ({ ad, don: fdn(bugun), secim: [['Mağaza', S.st === 'all' ? 'Bütün mağazalar' : S.st.startsWith('b:') ? `${S.st.slice(2)} mağazaları` : storeN(+S.st)], ...(S.q.fb ? [['Arama', S.q.fb]] : [])], ozet: [['Kalem', satir().length, 'sayi']], tablo: [{ ad, sut, satir: satir() }] });
   const musX = (x) => (x.R[0] ? musN(x.R[0].mu) : x.r), gx = (g) => (g ? fdn(fromIso(g)) : '');
@@ -5190,17 +5195,22 @@ function pFabrika() {
   if (tab === 'fat') {
     const G = new Map(); for (const t of v.tes || []) if (t.fn) { let g = G.get(t.fn); if (!g) G.set(t.fn, (g = { fn: t.fn, g: t.fg || t.g, b: new Set(), n: 0, q: 0, t: 0 })); g.n++; g.q += t.q; g.t += t.q * t.f; if (t.b) g.b.add(t.b); }
     const F0 = [...G.values()].map((g) => ({ ...g, b: [...g.b] })), FL = q ? F0.filter((g) => araVar(fold(`${g.fn} ${g.b.join(' ')}`), q)) : F0, ay = ymOf(monthOf(bugun)), top = (L) => L.reduce((a, g) => a + g.t, 0), bu = FL.filter((g) => g.g.startsWith(ay)), on = ymOf(monthOf(bugun) - 1), onc = FL.filter((g) => g.g.startsWith(on));
+    const adi = new Map(X.L.map((x) => [x.s, x.ad])), NF0 = (v.tes || []).filter((t) => t.g && !t.fn), NF = q ? NF0.filter((t) => araVar(fold(`${adi.get(t.s) || ''} ${t.s} ${t.no} ${t.t}`), q)) : NF0;
+    const nc = [{ k: 'g', l: 'Çıkış', def: 1, v: (x) => x.g, f: (x) => fdn(fromIso(x.g)) }, { k: 'ad', l: 'Ürün', cls: 'pc', v: (x) => adi.get(x.s) || x.s, f: (x) => `${esc(nice(adi.get(x.s) || 'Ürün'))}${i2(esc(x.s))}` }, { k: 'no', l: 'Fabrika siparişi', v: (x) => x.no, f: (x) => `<span class="num">${esc(x.no)}</span>${i2(`teslimat ${esc(x.t)}`)}` }, { k: 'q', l: 'Adet', r: 1, f: (x) => nf0.format(x.q) }, { k: 'tu', l: 'Tutar', r: 1, v: (x) => x.q * x.f, f: (x) => tl(x.q * x.f) }];
     const col = [{ k: 'g', l: 'Fatura günü', def: 1, v: (x) => x.g, f: (x) => (x.g ? fdn(fromIso(x.g)) : '—') }, { k: 'fn', l: 'Fatura no', cls: 'pc', v: (x) => x.b[0] || x.fn, f: (x) => `<span class="num">${esc(x.b[0] || x.fn)}</span>${x.b.length > 1 ? ` <span class="muted">+${x.b.length - 1}</span>` : ''}${x.b.length ? i2(esc(x.fn)) : ''}` }, { k: 'n', l: 'Kalem', r: 1, f: (x) => nf0.format(x.n) }, { k: 'q', l: 'Adet', r: 1, f: (x) => nf0.format(x.q) }, { k: 't', l: 'Tutar', r: 1, f: (x) => `<b>${tl(x.t)}</b>` }];
-    return `${ust}<div class="grid g-kpi">${kpi('takvim', monthLabel(monthOf(bugun)), tl(top(bu)), `${nf0.format(bu.length)} fatura`)}${kpi('takvim', monthLabel(monthOf(bugun) - 1), tl(top(onc)), `${nf0.format(onc.length)} fatura`)}</div>
+    return `${ust}<div class="grid g-kpi">${kpi('takvim', monthLabel(monthOf(bugun)), tl(top(bu)), `${nf0.format(bu.length)} fatura`)}${kpi('takvim', monthLabel(monthOf(bugun) - 1), tl(top(onc)), `${nf0.format(onc.length)} fatura`)}${kpi('uyari', 'Fatura no’su gelmeyen', tl(para(NF)), `${nf0.format(NF.length)} kalem yola çıkmış`, { tone: NF.length ? 'warn' : '' })}</div>
     ${card('Fabrika faturaları', `${nf0.format(FL.length)} fatura · KDV hariç`, tbl('fbf', col, FL, { sik: 1, per: 25, sonsuz: 1, attr: (x) => `data-fb="fat:${esc(x.fn)}"`, empty: 'Fatura yok' }), { flush: 1, right: ciktiBtn(spec('Fabrika faturaları', [['Fatura günü', '', 12], ['Belge no', '', 40], ['Fatura no', '', 14], ['Kalem', 'sayi'], ['Adet', 'sayi'], ['Tutar (KDV hariç)', 'tl', 18]], () => tblSirala('fbf', col, FL).map((x) => [gx(x.g), x.b.join(', '), x.fn, x.n, x.q, x.t])), 'fabrika-faturalari') })}
-    <div class="pnote">${icon('bilgi')}<span>Son dört ayda verilen siparişlerin faturalarıdır; tutar fabrikanın gönderdiği birim fiyat × adettir, fatura altı iskontolar varsa yansımaz.</span></div>`;
+    ${NF.length ? card('Fatura numarası gelmeyen kalemler', `${nf0.format(NF.length)} kalem · ${tl(para(NF))} KDV hariç`, tbl('fbn', nc, NF, { sik: 1, per: 25, sonsuz: 1 }), { flush: 1, right: ciktiBtn(spec('Fatura numarası gelmeyen kalemler', [['Çıkış günü', '', 12], ['Ürün', '', 44], ['Stok no', '', 12], ['Fabrika siparişi', '', 14], ['Teslimat no', '', 14], ['Adet', 'sayi'], ['Tutar (KDV hariç)', 'tl', 18]], () => tblSirala('fbn', nc, NF).map((x) => [gx(x.g), nice(adi.get(x.s) || ''), x.s, x.no, x.t, x.q, x.q * x.f])), 'fabrika-faturasiz') }) : ''}
+    <div class="pnote">${icon('bilgi')}<span>Son dört ayda verilen siparişlerin faturalarıdır; fatura, ürünün yola çıktığı gün kesilir. Bazı kalemlerde fabrikanın servisi fatura numarası göndermiyor: onlar ayrı listelenir, ay toplamına girmez. Ay toplamını muhasebedeki faturalarla karşılaştırın. Tutar fabrikanın gönderdiği birim fiyat × adettir, fatura altı iskontolar varsa yansımaz.</span></div>`;
   }
   if (tab === 'cikan') {
-    const son = (n) => C.filter((x) => x.c && fromIso(x.c) > bugun - n && fromIso(x.c) <= bugun), FC = S.fbC === '7' ? son(7) : S.fbC === '30' ? son(30) : S.fbC === 'bag' ? C.filter((x) => x.R.length) : C, k = (f, l, L) => kpi('', l, nf0.format(L.length), alt(L), { attr: `data-set="fbC=${f}"` });
-    const col = [musS, urunS, sipS, { k: 'c', l: 'Fabrikadan çıkış', def: 1, v: (x) => x.c, f: (x) => (x.c ? fdn(fromIso(x.c)) : '<span class="muted">günü gelmedi</span>') + (x.fn ? i2(`fatura ${esc(x.fn)}`) : '') }, ...sayS];
-    return `${ust}${not}<div class="g-kpi">${k('', 'Hepsi', C)}${k('7', 'Son 7 günde çıkan', son(7))}${k('30', 'Son 30 günde çıkan', son(30))}${k('bag', 'Müşterisi hâlâ bekleyen', C.filter((x) => x.R.length))}</div>
-    ${card('Fabrikadan çıkanlar', [`${nf0.format(FC.length)} kalem`, `${nf0.format(adet(FC))} adet`, hac(FC)].filter(Boolean).join(' · '), tbl('fbc', col, FC, { sik: 1, per: 25, sonsuz: 1, attr: ac, empty: 'Bu seçimde kalem yok' }), { flush: 1, right: ciktiBtn(spec('Fabrikadan çıkanlar', [['Müşteri', '', 30], ['Ürün', '', 44], ['Stok no', '', 12], ['Fabrika siparişi', '', 14], ['Sipariş günü', '', 12], ['Çıkış günü', '', 12], ['Adet', 'sayi'], ...(tut ? [['Tutar (KDV hariç)', 'tl', 18]] : [])], () => tblSirala('fbc', col, FC).map((x) => [musX(x), nice(x.ad), x.s, x.no, gx(x.g), gx(x.c), x.q, ...(tut ? [x.q * x.f] : [])])), 'fabrikadan-cikan') })}
-    <div class="pnote">${icon('bilgi')}<span>Son dört ayda verilen siparişler. Servis, ürünün depoya vardığını bildirmiyor; “fabrikadan çıktı” yolda ya da depoda demektir.</span></div>`;
+    for (const x of C) x.vr = fbVaris(x.c, x.R);
+    const FCZ = { '': () => true, yolda: (x) => x.vr === 'yolda', kayip: (x) => x.vr === 'kayip', geldi: (x) => x.vr === 'geldi', 30: (x) => !!x.c && fromIso(x.c) > bugun - 30 }; if (!FCZ[S.fbC]) S.fbC = '';
+    const son = (f) => C.filter(FCZ[f]), FC = son(S.fbC), VR = { geldi: ['Depoda', 'good'], yolda: ['Yolda', 'warn'], kayip: ['Stokta görünmüyor', 'bad'] }, k = (f, l, L, tone) => kpi('', l, nf0.format(L.length), alt(L), { tone: L.length ? tone : '', attr: `data-set="fbC=${f}"` });
+    const col = [musS, urunS, sipS, { k: 'c', l: tut ? 'Çıkış ve fatura' : 'Fabrikadan çıkış', def: 1, v: (x) => x.c, f: (x) => (x.c ? fdn(fromIso(x.c)) : '<span class="muted">günü gelmedi</span>') + (tut && x.c ? i2(x.fn ? `<span class="num">${esc(x.fn)}</span>` : 'fatura no gelmedi') : '') }, { k: 'vr', l: 'Durum', v: (x) => ['kayip', 'yolda', 'geldi', 'eski', ''].indexOf(x.vr), f: (x) => (VR[x.vr] ? `<span class="tag ${VR[x.vr][1]}">${VR[x.vr][0]}</span>` : '<span class="muted">—</span>') }, ...sayS];
+    return `${ust}${not}<div class="g-kpi">${k('', 'Hepsi', C)}${k('yolda', 'Yolda', son('yolda'))}${k('kayip', 'Stokta görünmüyor', son('kayip'), 'bad')}${k('geldi', 'Depoda, müşterisi bekliyor', son('geldi'))}${k('30', 'Son 30 günde çıkan', son('30'))}</div>
+    ${card('Fabrikadan yola çıkanlar', [`${nf0.format(FC.length)} kalem`, `${nf0.format(adet(FC))} adet`, hac(FC)].filter(Boolean).join(' · '), tbl('fbc', col, FC, { sik: 1, per: 25, sonsuz: 1, attr: ac, empty: 'Bu seçimde kalem yok' }), { flush: 1, right: ciktiBtn(spec('Fabrikadan yola çıkanlar', [['Müşteri', '', 30], ['Ürün', '', 44], ['Stok no', '', 12], ['Fabrika siparişi', '', 14], ['Sipariş günü', '', 12], ['Çıkış günü', '', 12], ['Durum', '', 18], ['Adet', 'sayi'], ...(tut ? [['Tutar (KDV hariç)', 'tl', 18]] : [])], () => tblSirala('fbc', col, FC).map((x) => [musX(x), nice(x.ad), x.s, x.no, gx(x.g), gx(x.c), VR[x.vr]?.[0] || '', x.q, ...(tut ? [x.q * x.f] : [])])), 'fabrikadan-cikan') })}
+    <div class="pnote">${icon('bilgi')}<span>Son dört ayda verilen siparişler. Ürün, faturası kesildiği gün yola çıkar ve çoğunlukla ${FB_YOL} gün içinde depo stoğuna girer. Fabrika varışı bildirmediği için “Depoda”, müşteriye ayrılan ürünün Logo stoğunda olmasıdır. “Stokta görünmüyor”: ${FB_YOL} günden önce çıkmış ama müşterisi için stokta ürün yok; gelmemiş, girişi yapılmamış ya da başka müşteriye ayrılmış olabilir. Satışa bağlanmayan eski çıkışlarda durum yazmaz.</span></div>`;
   }
   const SZ = { all: () => true, gec: (x) => fbGec(x.p), hafta: (x) => !!x.p && fromIso(x.p) >= bugun && fromIso(x.p) <= bugun + 7, u: (x) => !!x.d.u, b: (x) => !!x.d.b, y: (x) => !!x.d.y, bag: (x) => x.R.length > 0 }; if (!SZ[S.fbF]) S.fbF = 'all';
   const FA = A.filter(SZ[S.fbF]), k = (f, l, tone) => { const L = A.filter(SZ[f]); return kpi('', l, nf0.format(L.length), alt(L), { tone: L.length ? tone : '', attr: `data-set="fbF=${f}"` }); };
@@ -5225,7 +5235,7 @@ function fbOrnek() {
     const cik = i % 6 === 1, no = String(4400100000 + (i >> 1)), k = String((i % 2) * 10 + 10).padStart(6, '0'), q = kalanQ(r), g = Math.min(b, r.sd + 1 + (i % 3)), p = Math.max(g + 16 + ((i * 5) % 30), b - 9 + (i % 34)), d = cik ? { c: q } : { [i % 4 === 0 ? 'b' : i % 9 === 0 ? 'y' : 'u']: q }, s = DB.prod[r.pr].code;
     const x = { no, k, s, ad: prodN(r.pr), r: i % 11 === 5 ? 'TEŞHİR' : musN(r.mu), q, d, g: iso(g), p: iso(p), m: '', ...(tut ? { f: Math.round((r.n / r.q) * 0.56) || 900 } : {}) };
     (cik ? cikan : acik).push(x); if (i % 11 !== 5) es.push({ a: fbAnahtar(r), no, k, q });
-    if (cik) { const c = Math.min(b, g + 6 + (i % 21)), fn = String(9600200000 + (i >> 3)); tes.push({ t: 'T' + i, no, k, s, q, g: iso(c), ...(tut ? { fn, fg: iso(c), b: `FAB${iso(c).slice(0, 4)}${String(100 + (i >> 3)).padStart(9, '0')}`, f: x.f } : {}) }); }
+    if (cik) { const c = Math.min(b, g + 6 + (i % 21)), fn = String(9600200000 + (i >> 3)); tes.push({ t: 'T' + i, no, k, s, q, g: iso(c), ...(tut && i % 13 !== 1 ? { fn, fg: iso(c), b: `FAB${iso(c).slice(0, 4)}${String(100 + (i >> 3)).padStart(9, '0')}` } : {}), ...(tut ? { f: x.f } : {}) }); }
   });
   return { zaman: new Date().toISOString(), eksik: 0, acik, cikan, tes, es, hacim };
 }
@@ -5488,7 +5498,7 @@ function pEmanet() {
   const kv = (f) => (L) => L.filter(f);
   fbIste();
   const FBD = fbIndeks() ? new Map(P.map((r) => [r, r.sk === 2 ? { t: 'hazir' } : fbDurum(r) || { t: 'yok' }])) : null;
-  const FB_EM = [['Stoğu hazır', (d) => d.t === 'hazir'], ['Fabrikadan çıktı', (d) => d.t === 'c'], ['Yükleniyor ya da sevk bekliyor', (d) => d.t === 'y' || d.t === 'b'], ['Üretimde', (d) => d.t === 'u' || d.t === 'd'], ...(FB.veri?.kisi ? [] : [['Aynı ürün siparişte, müşterisi belli değil', (d) => d.t === 'urun']]), ['Fabrika siparişi bulunamadı', (d) => d.t === 'yok']];
+  const FB_EM = [['Stoğu hazır', (d) => d.t === 'hazir'], ['Yolda', (d) => d.t === 'c' && !d.uzun], [`${FB_YOL} günden önce yola çıktı, stokta görünmüyor`, (d) => d.uzun], ['Yükleniyor ya da sevk bekliyor', (d) => d.t === 'y' || d.t === 'b'], ['Üretimde', (d) => d.t === 'u' || d.t === 'd'], ...(FB.veri?.kisi ? [] : [['Aynı ürün siparişte, müşterisi belli değil', (d) => d.t === 'urun']]), ['Fabrika siparişi bulunamadı', (d) => d.t === 'yok']];
   const ozet = `<div class="tbl-wrap"><table class="emo"><thead><tr><th>Gösterge</th>${sut.map(([m]) => `<th class="r">${esc(m)}</th>`).join('')}</tr></thead><tbody>
     ${bas('Teslim durumu (kalem)')}
     ${satir('Toplam bekleyen kalem', (L) => L.length, { drill: (L) => L })}
